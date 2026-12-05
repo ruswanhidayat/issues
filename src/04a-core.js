@@ -43,6 +43,7 @@ function shell(main,kpi){
 }
 const KPIPAGES=['penandaan','capaian'];
 function render(){
+ try{ddClose()}catch(e){}
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
  if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'))S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;

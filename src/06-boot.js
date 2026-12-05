@@ -27,4 +27,39 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.d
  const p=location.hash.slice(1);if(PAGES[p])S.page=p;
  render();
 })();
+
+/* dropdown kustom: daftar nilai tampil sebagai kartu bulat terpisah */
+var DD=null;
+function ddClose(){if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
+function ddOpen(sel){
+ ddClose();if(sel.disabled)return;
+ const el=document.createElement('div');el.className='dd';el.setAttribute('role','listbox');
+ [...sel.options].forEach((o,i)=>{const d=document.createElement('div');d.textContent=o.textContent;d.dataset.i=i;
+  if(o.disabled)d.classList.add('off');if(i===sel.selectedIndex)d.classList.add('on');el.appendChild(d)});
+ document.body.appendChild(el);
+ const r=sel.getBoundingClientRect();el.style.minWidth=r.width+'px';el.style.left=r.left+'px';
+ const below=innerHeight-r.bottom-12,above=r.top-12,h=Math.min(300,el.scrollHeight+12);
+ if(below<h&&above>below){el.style.maxHeight=Math.min(300,above)+'px';el.style.bottom=(innerHeight-r.top+6)+'px'}
+ else{el.style.maxHeight=Math.min(300,below)+'px';el.style.top=(r.bottom+6)+'px'}
+ if(el.getBoundingClientRect().right>innerWidth-8)el.style.left=Math.max(8,innerWidth-8-el.offsetWidth)+'px';
+ sel.setAttribute('aria-expanded','true');DD={el,sel};
+ const on=el.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
+ el.addEventListener('mousedown',e=>e.preventDefault());
+ el.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(!d||d.classList.contains('off'))return;
+  const s=DD.sel,i=+d.dataset.i;ddClose();if(s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}))}try{s.focus()}catch(x){}});
+}
+document.addEventListener('mousedown',e=>{
+ const s=e.target.closest&&e.target.closest('select');
+ if(s){e.preventDefault();if(DD&&DD.sel===s){ddClose()}else{try{s.focus()}catch(x){}ddOpen(s)}return}
+ if(DD&&!e.target.closest('.dd'))ddClose();
+},true);
+document.addEventListener('keydown',e=>{
+ if(DD){if(e.key==='Escape'||e.key==='Tab'){ddClose();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const s=DD.sel,n=s.options.length;let i=s.selectedIndex+(e.key==='ArrowDown'?1:-1);i=Math.max(0,Math.min(n-1,i));
+   if(!s.options[i].disabled){s.selectedIndex=i;DD.el.querySelectorAll('div').forEach((d,k)=>d.classList.toggle('on',k===i));const on=DD.el.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}return}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();const s=DD.sel;ddClose();s.dispatchEvent(new Event('change',{bubbles:true}));return}}
+ else if(e.target&&e.target.tagName==='SELECT'&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();ddOpen(e.target)}
+},true);
+window.addEventListener('resize',ddClose);
+window.addEventListener('scroll',e=>{if(DD&&!(e.target.classList&&e.target.classList.contains('dd')))ddClose()},true);
 </script></body></html>

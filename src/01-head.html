@@ -56,6 +56,14 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#F4F8FA}
 .pri{background:var(--navy);border-color:var(--navy);color:#fff}.pri:hover{background:var(--navy);filter:brightness(1.25)}
 .lnk{background:none;border:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer;padding:4px 2px}
 input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #7A93A8;border-radius:14px;padding:0 12px;min-height:40px}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2303045E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}
+select[aria-expanded=true]{border-color:var(--ac);box-shadow:0 0 0 3px var(--tint)}
+.dd{position:fixed;z-index:300;background:#fff;border:1px solid var(--tint2);border-radius:18px;box-shadow:0 12px 32px rgba(3,4,94,.18);padding:6px;overflow:auto;max-height:300px}
+.dd div{padding:9px 14px;border-radius:12px;cursor:pointer;font-size:13px;color:var(--ink);white-space:nowrap}
+.dd div:hover,.dd div.hv{background:var(--tint)}
+.dd div.on{background:var(--tint2);font-weight:600}
+.dd div.off{opacity:.45;cursor:default}
+.blk select{background-position:right 10px center;padding-right:28px}
 input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--ac)}
 textarea{padding:10px 12px;width:100%;min-height:80px;font:12px ui-monospace,monospace}
 label.f{display:block;font-size:12px;color:var(--mute);margin-top:10px}
