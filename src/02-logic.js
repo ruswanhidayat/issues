@@ -21,6 +21,7 @@ function qOfDate(s){return Math.floor((+s.slice(5,7)-1)/3)+1}
 /* ============ defaults ============ */
 const fixLv=()=>{for(const p of DB.people)if(p.level==='Staf General')p.level='Staff'};
 const LEVELS=['Staff','Specialist','Lead Specialist','Manager'];
+const DEFCAP={Staff:2};const defCap=lv=>DEFCAP[lv]||8;
 const DEFAULT_TYPES=[
  {name:'AD Request',parents:[],req:false,dash:false,kpi:''},
  {name:'RFC Request',parents:[],req:false,dash:false,kpi:''},
@@ -246,7 +247,7 @@ function importRows(rows,map,opts){
  if(opts.auto){
   for(const x of recs){
    if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++}
-   if(x.t.pic){let c=resolvePic(x.t.pic);if(!c){c=newCode();DB.people.push({name:c,level:'Staff',cap:8,teams:[]});REF[c]=x.t.pic;res.newPeople++}x.t.pic=c}
+   if(x.t.pic){let c=resolvePic(x.t.pic);if(!c){c=newCode();DB.people.push({name:c,level:'Staff',cap:defCap('Staff'),teams:[]});REF[c]=x.t.pic;res.newPeople++}x.t.pic=c}
   }
  }
  for(const x of recs)if(x.t.pic){const c=resolvePic(x.t.pic);if(c)x.t.pic=c}

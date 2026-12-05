@@ -278,6 +278,7 @@ function qOfDate(s){return Math.floor((+s.slice(5,7)-1)/3)+1}
 /* ============ defaults ============ */
 const fixLv=()=>{for(const p of DB.people)if(p.level==='Staf General')p.level='Staff'};
 const LEVELS=['Staff','Specialist','Lead Specialist','Manager'];
+const DEFCAP={Staff:2};const defCap=lv=>DEFCAP[lv]||8;
 const DEFAULT_TYPES=[
  {name:'AD Request',parents:[],req:false,dash:false,kpi:''},
  {name:'RFC Request',parents:[],req:false,dash:false,kpi:''},
@@ -503,7 +504,7 @@ function importRows(rows,map,opts){
  if(opts.auto){
   for(const x of recs){
    if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++}
-   if(x.t.pic){let c=resolvePic(x.t.pic);if(!c){c=newCode();DB.people.push({name:c,level:'Staff',cap:8,teams:[]});REF[c]=x.t.pic;res.newPeople++}x.t.pic=c}
+   if(x.t.pic){let c=resolvePic(x.t.pic);if(!c){c=newCode();DB.people.push({name:c,level:'Staff',cap:defCap('Staff'),teams:[]});REF[c]=x.t.pic;res.newPeople++}x.t.pic=c}
   }
  }
  for(const x of recs)if(x.t.pic){const c=resolvePic(x.t.pic);if(c)x.t.pic=c}
@@ -1136,7 +1137,7 @@ ${M.err?`<div class="err">${esc(M.err)}</div>`:''}${M.ok?`<div class="okm">${esc
 <div class="card"><h2>Referensi nama petugas</h2><p class="sub">Tiket, riwayat, dan cadangan hanya menyimpan kode petugas (P01, P02, dan seterusnya). Nama asli ada di tabel referensi yang hanya tersimpan di browser ini. Kalau referensi belum dimuat, layar menampilkan kode.</p>
 <p class="sub"><b>${DB.people.filter(p=>REF[p.name]).length} dari ${DB.people.length}</b> kode sudah punya nama.</p>
 <div class="bar"><button class="btn pri" data-a="refdl">Unduh referensi (CSV)</button></div>
-${fileBtn('ref_file','reffile','.csv,.txt,text/csv','Unggah referensi (kolom: kode, nama, level opsional)')}
+${fileBtn('ref_file','reffile','.csv,.txt,text/csv','Unggah referensi (kolom: kode, nama; level dan kapasitas opsional)')}
 ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 <p class="rule">File referensi berisi nama asli. Simpan di tempat yang aman dan jangan dikirim ke repo atau server. Cadangan data tidak memuat nama, jadi referensi harus dimuat ulang setelah pulihkan atau hapus cache.</p></div>
 <div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala. ${Store.ok?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
@@ -1162,7 +1163,7 @@ CHG.plevel=a=>{DB.people[+a.dataset.i2].level=a.value;saveMeta();flash('Level di
 CHG.pcap=a=>{DB.people[+a.dataset.i2].cap=Math.max(1,+a.value||1);saveMeta();flash('Kapasitas diubah.')};
 CHG.pteam=a=>{DB.people[+a.dataset.i2].teams=a.value.split(',').map(s=>s.trim()).filter(Boolean);saveMeta();flash('Tim diubah.')};
 ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;if(DB.tickets.some(t=>t.pic===n)){flash('','Personil '+n+' masih memegang tiket, tidak bisa dihapus. Pindahkan tiketnya dulu.');return}DB.people.splice(i,1);delete REF[n];saveRef();saveMeta();flash('Personil dihapus.')};
-ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Isi nama yang belum dipakai.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:8,teams:[]});REF[c]=n;saveRef();saveMeta();flash('Personil ditambahkan.')};
+ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Isi nama yang belum dipakai.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:defCap(val('new_pl')||'Staff'),teams:[]});REF[c]=n;saveRef();saveMeta();flash('Personil ditambahkan.')};
 CHG.tpar=a=>{const i=+a.dataset.i2;const L=a.value.split(',').map(s=>s.trim()).filter(Boolean);const bad=L.filter(x=>!DB.types.some(t=>t.name===x));if(bad.length){flash('','Tipe tidak dikenal: '+bad.join(', '));return}DB.types[i].parents=L;if(!L.length)DB.types[i].req=false;reindex();saveMeta();flash('Aturan induk diubah.')};
 CHG.treq=a=>{const t=DB.types[+a.dataset.i2];if(a.checked&&!t.parents.length){flash('','Isi induk yang diizinkan dulu sebelum mewajibkan induk.');return}t.req=a.checked;saveMeta();flash('Aturan induk diubah.')};
 CHG.tdash=a=>{DB.types[+a.dataset.i2].dash=a.checked;saveMeta();flash('Satuan hitung diubah.')};
@@ -1206,13 +1207,13 @@ ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=
  saveMeta();S.master.del={};flash('Data yang dicentang sudah dihapus.')};
 ACT.wipe=async()=>{if(S.master.confirm!=='wipe'){S.master.confirm='wipe';render();setTimeout(()=>{S.master.confirm='';if(S.page==='master')render()},4000);return}S.master.confirm='';await clearAll();S.master.ok='Aplikasi dikembalikan ke setelan awal.';render()};
 
-ACT.refdl=async()=>{const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';const L=['kode,nama,level'].concat(DB.people.map(p=>[p.name,REF[p.name]||'',p.level].map(q).join(',')));const ok=await saveFile('referensi-petugas.csv',L.join('\n'),'text/csv');S.master.refmsg=ok?'File referensi disiapkan. Simpan di tempat aman.':'Browser menolak mengunduh file.';render()};
+ACT.refdl=async()=>{const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';const L=['kode,nama,level,kapasitas'].concat(DB.people.map(p=>[p.name,REF[p.name]||'',p.level,p.cap||''].map(q).join(',')));const ok=await saveFile('referensi-petugas.csv',L.join('\n'),'text/csv');S.master.refmsg=ok?'File referensi disiapkan. Simpan di tempat aman.':'Browser menolak mengunduh file.';render()};
 CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result||''));if(rows.length<2){S.master.refmsg='File kosong atau tidak ada baris data.';render();return}
- const h=rows[0].map(x=>x.trim().toLowerCase());const ic=h.findIndex(x=>/^(kode|code|id)$/.test(x)),inm=h.findIndex(x=>/^(nama|name)$/.test(x)),il=h.findIndex(x=>/^(level|jabatan)$/.test(x));
+ const h=rows[0].map(x=>x.trim().toLowerCase());const ic=h.findIndex(x=>/^(kode|code|id)$/.test(x)),inm=h.findIndex(x=>/^(nama|name)$/.test(x)),il=h.findIndex(x=>/^(level|jabatan)$/.test(x)),ik=h.findIndex(x=>/^(kapasitas|capacity|cap)$/.test(x));
  if(ic<0||inm<0){S.master.refmsg='Kolom kode dan nama tidak ditemukan di baris pertama.';render();return}
  const lvN=x=>{const k=String(x||'').trim().toLowerCase().replace(/\s+/g,' ');if(/^staf(f| general)?$/.test(k))return 'Staff';return LEVELS.find(l=>l.toLowerCase()===k)||''};
- let n=0,add=0,upd=0;const bad=new Set();for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v)continue;REF[c]=v;n++;const raw=il>=0?(r2[il]||'').trim():'';const lv=lvN(raw);if(il>=0&&raw&&!lv)bad.add(raw);const p=personOf(c);if(!p){DB.people.push({name:c,level:lv||'Staff',cap:8,teams:[]});add++}else if(lv&&p.level!==lv){p.level=lv;upd++}}
- saveRef();saveMeta();S.master.refmsg=n+' nama dimuat'+(add?', '+add+' kode baru ditambahkan':'')+(upd?', '+upd+' level diperbarui':'')+'.'+(il<0?' Kolom level tidak ditemukan, level tidak diubah.':'')+(bad.size?' Level tidak dikenali: '+[...bad].join(', ')+' (yang valid: '+LEVELS.join(', ')+').':'');render()};r.readAsText(f)};
+ let n=0,add=0,upd=0,capn=0;const bad=new Set();for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v)continue;REF[c]=v;n++;const raw=il>=0?(r2[il]||'').trim():'';const lv=lvN(raw);if(il>=0&&raw&&!lv)bad.add(raw);const kv=ik>=0?Math.round(+String(r2[ik]||'').replace(',','.')):NaN;let p=personOf(c);if(!p){p={name:c,level:lv||'Staff',cap:defCap(lv||'Staff'),teams:[]};DB.people.push(p);add++}else if(lv&&p.level!==lv){p.level=lv;upd++}if(ik>=0&&kv>=1&&p.cap!==kv){p.cap=kv;capn++}}
+ saveRef();saveMeta();S.master.refmsg=n+' nama dimuat'+(add?', '+add+' kode baru ditambahkan':'')+(upd?', '+upd+' level diperbarui':'')+(capn?', '+capn+' kapasitas diperbarui':'')+'.'+(il<0?' Kolom level tidak ditemukan, level tidak diubah.':'')+(bad.size?' Level tidak dikenali: '+[...bad].join(', ')+' (yang valid: '+LEVELS.join(', ')+').':'');render()};r.readAsText(f)};
 /* ============ Master data: tab KPI ============ */
 const gripSvg='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></g></svg>';
 const FB={
