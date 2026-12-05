@@ -138,7 +138,7 @@ PAGES.cek=()=>{
  for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.type==='AD Request'||t.type==='RFC Request')continue;if(t.end<c.from||t.start>c.to)continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)arr[i]++}load.set(p.name,arr)}
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
  const head=days.map(d=>`<th class="c" style="text-align:center;padding:8px 2px">${d.slice(8)}<small>${MON[+d.slice(5,7)-1]}</small></th>`).join('');
- const rowsH=ppl.map(p=>{const a=load.get(p.name);const cap=p.cap||1;const avg=a.length?mean(a)/cap:0;return `<tr><td><b>${esc(nm(p.name))}</b><small>${esc(p.level)}, kapasitas ${p.cap}</small></td>${a.map(x=>`<td class="c ${cls(x/cap)}" title="${x} tiket dari kapasitas ${cap}">${x}</td>`).join('')}<td style="white-space:nowrap">${Math.round(avg*100)}%</td></tr>`}).join('');
+ const rowsH=ppl.map(p=>{const a=load.get(p.name);const cap=p.cap||1;const avg=a.length?mean(a)/cap:0;return `<tr><td><b>${esc(nm(p.name))}</b><small>${esc(p.level)}</small></td>${a.map(x=>`<td class="c ${cls(x/cap)}" title="${x} tiket dari kapasitas ${cap}">${x}</td>`).join('')}<td style="white-space:nowrap">${Math.round(avg*100)}%</td></tr>`}).join('');
  const dur=Math.max(1,Math.min(+c.dur||1,days.length||1));
  const recs=[];for(const p of ppl){const a=load.get(p.name),cap=p.cap||1;for(let i=0;i+dur<=a.length;i++){const w=a.slice(i,i+dur);recs.push({p,from:days[i],to:days[i+dur-1],avg:mean(w)/cap,max:Math.max(...w)/cap,raw:mean(w)})}}
  recs.sort((x,y)=>x.avg-y.avg||x.max-y.max);
@@ -151,9 +151,9 @@ PAGES.cek=()=>{
 <label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label>
 <div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Master data.</p></div>`:`${filt}
-<div class="card beban"><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span>
+<div class="card beban"><div class="bhd"><div><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span></div><div class="lgd"><span class="tag l0">di bawah 50%</span><span class="tag l1">50–79%</span><span class="tag l2">80–99%</span><span class="tag l3">100% atau lebih</span></div></div>
 <div class="sc"><table class="hm"><tr><th>PIC</th>${head}<th>Rata-rata</th></tr>${rowsH}</table></div>
-<p class="sub" style="margin-top:8px"><span class="tag l0">di bawah 50%</span> <span class="tag l1">50–79%</span> <span class="tag l2">80–99%</span> <span class="tag l3">100% atau lebih</span></p></div>`;
+</div>`;
  const right=`<div class="card"><h2>Rekomendasi ${dur} hari kerja</h2><span class="sub">Periode paling longgar per PIC dalam rentang tanggal.</span><div class="sc">
 ${best.length?best.map((r,i)=>`<div class="nl" style="cursor:default"><b>${i+1}. ${esc(nm(r.p.name))}</b>, ${dshow(r.from)} sampai ${dshow(r.to)}<small>${esc(r.p.level)}. Rata-rata ${num1(r.raw)} dari ${r.p.cap} tiket per hari (${Math.round(r.avg*100)}%)${r.max>=1?'. Ada hari yang penuh.':''}</small></div>`).join(''):'<p class="sub">Rentang tanggal terlalu pendek untuk durasi ini.</p>'}</div></div>
 <div class="card"><h2>Hindari</h2><span class="sub">Hari dengan PIC yang sudah penuh.</span><div class="sc">
