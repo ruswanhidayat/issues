@@ -718,7 +718,12 @@ ${over.length?over.map(o=>`<div class="nl" style="cursor:default"><b>${dshow(o.d
  return `<div class="fitpg"><div class="ttl"><div><h1>Cek kepadatan</h1><p class="sub" title="Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).">Dipakai sebelum kamu menentukan mulai dan selesai di aplikasi utama. Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).</p></div></div>
 <div class="ckg"><div class="ckl">${left}</div><div class="ckr">${right}</div></div></div>`;
 };
-CHG.ck=()=>{const c=S.cek;c.from=val('ck_from')||c.from;c.to=val('ck_to')||c.to;c.dur=+val('ck_dur')||1;c.bp=val('ck_bp');render()};
+CHG.ck=()=>{const c=S.cek;c.from=val('ck_from')||c.from;c.to=val('ck_to')||c.to;c.dur=+val('ck_dur')||1;c.bp=val('ck_bp');
+ let msg='';
+ if(c.to<c.from){c.from=today();c.to=addDays(c.from,13);msg='Tanggal "Sampai" tidak boleh lebih awal dari "Dari". Rentang dikembalikan ke 14 hari dari hari ini.'}
+ else if(diffDays(c.from,c.to)>30){c.to=addDays(c.from,30);msg='Rentang maksimal 30 hari. Tanggal "Sampai" disesuaikan ke '+dshow(c.to)+'.'}
+ if(c.dur>30){c.dur=30;msg=msg||'Durasi maksimal 30 hari kerja.'}
+ render();if(msg)toast(msg)};
 CHG.cklv=a=>{S.cek.lv[a.dataset.l]=a.checked;render()};
 /* ============ mode server (opsional): sinkronisasi ke /api, login 2 peran ============ */
 const metaObj=()=>({bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now});
