@@ -42,16 +42,16 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <div class="f idf"><span>ID tiket</span><div class="idr"><select id="a_idp" aria-label="Awalan ID">${opts(IDP,f.idp||IDP[0])}</select><input id="a_idn" data-num inputmode="numeric" autocomplete="off" aria-label="Nomor tiket" placeholder="Nomor, contoh: 35" value="${esc(f.idn||'')}"></div></div>
 <label class="f">Judul<input id="a_title" value="${esc(f.title)}"></label>
 <div class="r2"><label class="f">Tipe tiket<select id="a_type" data-c="atype">${opts(DB.types.map(t=>t.name),f.type)}</select></label>
-<label class="f">Induk${ty.req?' (wajib)':''}<input id="a_parent" data-sg="parent" data-up autocomplete="off" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label></div>
+<label class="f">Induk${ty.req?' (wajib)':''}<input id="a_parent" data-c="aparent" data-sg="parent" data-up autocomplete="off" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label></div>
 <p class="sub" style="font-size:12px;margin:4px 0 0">${ty.parents.length?'Induk yang diizinkan: '+esc(ty.parents.join(' atau '))+'.':'Tipe ini tidak punya induk.'}</p>
 <label class="f">Tiket terkait (opsional, satu tiket, untuk Bugfix dan Deploy Task)<input id="a_related" data-sg="related" data-up autocomplete="off" placeholder="Ketik ID atau judul tiket" value="${esc(f.related)}"></label>
-<div class="r2"><label class="f">Business process<select id="a_bp">${opts(DB.bps.map(b=>b.name),f.bp)}</select></label><label class="f">PIC<select id="a_pic">${opts(picOpts(),f.pic)}</select></label></div>
+<div class="r2"><label class="f">Business process<select id="a_bp" data-c="abp">${opts(DB.bps.map(b=>b.name),f.bp)}</select></label><label class="f">PIC<select id="a_pic">${opts(picOpts(),f.pic)}</select></label></div>
 <div class="r2"><label class="f">Tanggal rekam di aplikasi utama<input id="a_rec" type="date" value="${f.rec}" data-c="afield"></label></div>
 <div class="r2"><label class="f">Mulai<input id="a_start" type="date" value="${f.start}"></label><label class="f">End date<input id="a_end" type="date" value="${f.end}" data-c="afield"></label></div>
 ${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">Tahun KPI (pratinjau): ${kp||'isi tanggal rekam dan end date dulu.'}</p>`:''}
 <div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Simpan tiket</button><label class="sw" title="Tambah lagi setelah simpan"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Tambah lagi setelah simpan"${getAgain()?' checked':''}><i></i></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tambah lagi setelah simpan: form dikosongkan dan tetap terbuka untuk tiket berikutnya. Kalau mati, panel ditutup setelah simpan. Pilihan diingat di browser ini.">i</span><button class="btn" data-a="closepanel">Batal</button></div>`;
 }
-function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={idp:g('a_idp'),idn:g('a_idn').replace(/\D/g,''),id:g('a_idn').replace(/\D/g,'')?g('a_idp')+g('a_idn').replace(/\D/g,''):'',title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
+function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={bpTouched:!!S.tiket.form.bpTouched,idp:g('a_idp'),idn:g('a_idn').replace(/\D/g,''),id:g('a_idn').replace(/\D/g,'')?g('a_idp')+g('a_idn').replace(/\D/g,''):'',title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
 function editPanel(){
  const t=byId(S.tiket.sel);if(!t)return '<p class="sub">Tiket tidak ditemukan.</p>';
  const ty=T(t.type);const ay=ty.kpi?(t.kpiYear===''||t.kpiYear==null?'<span class="tag warn">Tahun KPI kosong</span>':t.kpiYear==='none'?'<span class="tag">Tidak diukur</span>':`<span class="tag ok">Tahun KPI ${t.kpiYear}</span>`):'';
@@ -104,7 +104,13 @@ ACT.newtiket=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form
 ACT.openimp=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.edit=a=>{Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
-CHG.atype=()=>{captureAdd();S.tiket.errs=[];render()};
+function autoBp(){const f=S.tiket.form;if(f.bpTouched)return;
+ if(f.type==='General Task'){ensureUmum();f.bp='Umum';return}
+ const p=f.parent&&byId(String(f.parent).toUpperCase());if(p){f.bp=p.bp;return}
+ if(f.bp==='Umum')delete f.bp}
+CHG.atype=()=>{captureAdd();S.tiket.errs=[];autoBp();render()};
+CHG.abp=()=>{captureAdd();S.tiket.form.bpTouched=true};
+CHG.aparent=()=>{captureAdd();const f=S.tiket.form;if(f.bpTouched)return;const p=byId(String(f.parent||'').toUpperCase());const s=document.getElementById('a_bp');if(p&&s){s.value=p.bp;f.bp=p.bp}};
 CHG.afield=()=>{captureAdd();render()};
 ACT.addsave=()=>{captureAdd();const f=formDefaults();const up=s=>String(s||'').trim().toUpperCase();const t={id:up(f.id),title:f.title,type:f.type,parent:T(f.type).parents.length?up(f.parent):'',related:up(f.related),bp:f.bp,pic:f.pic,rec:f.rec,start:f.start,end:f.end};
  const e=addTicket(t);if(e.length){S.tiket.errs=e;render();return}

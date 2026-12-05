@@ -162,7 +162,10 @@ function applyEdit(id,patch,reason){
 }
 let BATCH=null;
 function indexAdd(t){IDX.set(t.id,t);if(t.parent){if(!KIDS.has(t.parent))KIDS.set(t.parent,[]);KIDS.get(t.parent).push(t)}if(t.pic){if(!BYPIC.has(t.pic))BYPIC.set(t.pic,[]);BYPIC.get(t.pic).push(t)}}
+function ensureUmum(){if(!DB.bps.some(b=>b.name==='Umum')){DB.bps.push({name:'Umum'});if(!BATCH)saveMeta()}}
+function fillBp(t){if(t.bp)return;if(t.type==='General Task'){ensureUmum();t.bp='Umum';return}if(t.parent){const p=byId(t.parent);if(p)t.bp=p.bp}}
 function addTicket(t){
+ fillBp(t);
  const e=validateTicket(t,true);if(e.length)return e;
  t.done=t.done||'';t.kpi=t.kpi||{};
  if(T(t.type).kpi){const ay=autoYear(t);t.kpiYear=ay===''?'':ay}
@@ -268,7 +271,7 @@ function importRows(rows,map,opts){
     if(x.t.done&&x.t.done!==ex.done){markDone(ex.id,x.t.done)}
     progress=true;continue;
    }
-   const e=validateTicket(x.t,true);
+   fillBp(x.t);const e=validateTicket(x.t,true);
    const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
    if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}

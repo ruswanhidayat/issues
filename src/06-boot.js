@@ -46,7 +46,7 @@ function sgOpen(inp){
  el.addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;sgPick(d.dataset.id)});
  SGV={el,inp,i:-1};
 }
-function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();inp.value=id;try{inp.focus()}catch(x){}}
+function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();inp.value=id;try{inp.focus()}catch(x){}inp.dispatchEvent(new Event('change',{bubbles:true}))}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.clx');if(!x)return;const i=x.parentNode.querySelector('input');if(!i)return;i.value='';x.hidden=true;i.dispatchEvent(new Event('input',{bubbles:true}));try{i.focus()}catch(z){}});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;
  if(t.matches('[data-num]')){const v=t.value.replace(/\D/g,'');if(v!==t.value)t.value=v}
