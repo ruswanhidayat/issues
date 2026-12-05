@@ -16,23 +16,28 @@ html,body{height:100%;margin:0}
 body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--page);font-size:14px;color-scheme:light}
 .app{min-height:100%;padding:24px}
 .shell{background:var(--bg);border-radius:24px;padding:24px;min-height:calc(100vh - 48px)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.top{display:flex;align-items:stretch;gap:14px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--ink);padding:0 8px 0 2px;white-space:nowrap}
 .brand i{width:40px;height:40px;border-radius:12px;background:var(--navy);display:flex;align-items:center;justify-content:center}
-.nv{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.nv a{display:flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.6);color:var(--ink);text-decoration:none;font-size:14px}
-.nv a:hover{background:#fff}
-.nv a.on{background:var(--ink);color:#fff;font-weight:500;box-shadow:0 6px 16px rgba(3,4,94,.22)}
-.nv a.on:hover{background:var(--ink)}
-.nv small{font-size:11px;letter-spacing:.06em;color:var(--mute);padding:0 4px 0 10px;border-left:1px solid #B9D3E0;margin-left:4px;height:20px;display:flex;align-items:center}
-.who{display:flex;align-items:center;gap:10px}
-.chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.7);font-size:13px;color:var(--mute)}
-.chip b{color:var(--ink);font-weight:500}
+.bar{flex:1;min-width:0;background:var(--ink);border-radius:24px;height:72px;display:flex;align-items:flex-end;gap:12px;padding:0 14px 0 14px}
+.nv{position:relative;display:flex;align-items:flex-end;height:100%;flex:1;min-width:0;padding-left:20px}
+.nv a{position:relative;z-index:1;display:flex;align-items:center;height:50px;padding:0 20px;color:var(--tint);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .25s}
+.nv a:hover{color:#fff}
+.nv a.on,.nv a.on:hover{color:var(--ink);font-weight:500}
+.tabh{position:absolute;z-index:0;bottom:0;left:0;height:50px;background:var(--bg);border-radius:18px 18px 0 0;transition:left .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
+.tabh:before,.tabh:after{content:"";position:absolute;bottom:0;width:18px;height:18px}
+.tabh:before{left:-18px;background:radial-gradient(circle at 0 0,transparent 18px,var(--bg) 18.5px)}
+.tabh:after{right:-18px;background:radial-gradient(circle at 100% 0,transparent 18px,var(--bg) 18.5px)}
+.nv small{align-self:center;font-size:11px;letter-spacing:.06em;color:var(--tint2);padding:0 6px 0 12px;border-left:1px solid rgba(255,255,255,.25);margin-left:4px;height:20px;display:flex;align-items:center}
+.who{align-self:center;display:flex;align-items:center;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px;color:var(--tint);white-space:nowrap}
+.chip b{color:#fff;font-weight:500}
 .chip.warn{background:var(--badbg);color:var(--bad)}
-.me{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:4px 6px 4px 4px}
+.me{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 6px 4px 4px}
 .me i{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--ink);font-style:normal;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
-.me span{display:flex;flex-direction:column;line-height:1.15;font-size:13px;font-weight:500}.me span small{font-size:11px;font-weight:400;color:var(--mute)}.me span small.bad{color:var(--bad)}
-.me .btn{min-height:32px;padding:0 12px;font-size:12px}
+.me span{color:#fff}
+.me span{display:flex;flex-direction:column;line-height:1.15;font-size:13px;font-weight:500}.me span small{font-size:11px;font-weight:400;color:var(--tint2)}.me span small.bad{color:#FFB4A6}
+.me .btn{min-height:32px;padding:0 12px;font-size:12px;background:transparent;color:var(--tint);border-color:rgba(202,240,248,.5)}.me .btn:hover{background:rgba(255,255,255,.12)}
 .mn{min-width:0;--ac:#0077B6}
 h1{margin:0 0 4px;font-size:40px;font-weight:300;letter-spacing:-.02em;line-height:1.1}h2{margin:0 0 4px;font-size:18px;font-weight:400}h3{margin:16px 0 6px;font-size:14px;font-weight:500}
 .sub{color:var(--mute);margin:0 0 14px;font-size:13px}
@@ -203,7 +208,9 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .fitpg .qbar{flex:none;margin-top:12px;padding:8px 8px 8px 22px}.fitpg .qbar a{height:36px}
 .fitpg .bx{min-height:0;padding:10px 14px;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:flex-end;align-content:flex-end;gap:2px 10px}.fitpg .bx .lt{margin:0}.fitpg .bx b{font-size:24px}.fitpg .tree{margin-top:8px}
 }
-@media (max-width:1100px){.right{width:100%}}
+@media (max-width:1500px){.nv a{padding:0 12px}.nv{padding-left:16px}.bar{padding:0 12px 0 8px;gap:8px}.me span small{display:none}.chip .cl{display:none}}
+@media (max-width:1300px){.top{flex-wrap:wrap}.bar{height:auto;flex-wrap:wrap;padding:10px;border-radius:20px;align-items:center}.nv{flex-wrap:wrap;height:auto;padding-left:0;gap:6px}.nv a{height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12)}.nv a.on,.nv a.on:hover{background:var(--tint)}.tabh{display:none}.who{flex-wrap:wrap}}
+@media (max-width:1100px){.right{width:100%}.top{flex-wrap:wrap}.bar{height:auto;flex-wrap:wrap;padding:10px;border-radius:20px;align-items:center}.nv{flex-wrap:wrap;height:auto;padding-left:0;gap:6px}.nv a{height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12)}.nv a.on,.nv a.on:hover{background:var(--tint)}.tabh{display:none}.who{flex-wrap:wrap}}
 @media (max-width:900px){.app{padding:10px}.shell{padding:14px;border-radius:16px}h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
