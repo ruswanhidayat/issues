@@ -47,7 +47,10 @@ function sgOpen(inp){
  SGV={el,inp,i:-1};
 }
 function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();inp.value=id;try{inp.focus()}catch(x){}}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.clx');if(!x)return;const i=x.parentNode.querySelector('input');if(!i)return;i.value='';x.hidden=true;i.dispatchEvent(new Event('input',{bubbles:true}));try{i.focus()}catch(z){}});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;
+ if(t.matches('[data-num]')){const v=t.value.replace(/\D/g,'');if(v!==t.value)t.value=v}
+ if(t.hasAttribute('data-clr')){const x=t.parentNode.querySelector('.clx');if(x)x.hidden=!t.value}
  if(t.matches('[data-up]')){let s=null;try{s=t.selectionStart}catch(x){}t.value=t.value.toUpperCase();try{if(s!=null)t.setSelectionRange(s,s)}catch(x){}}
  if(t.dataset.sg)sgOpen(t)});
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sg&&!(SGV&&SGV.inp===t))sgOpen(t)});

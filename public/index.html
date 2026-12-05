@@ -187,6 +187,10 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .ar:before{top:-3px;border-bottom:5px solid currentColor;border-top:0}.ar:after{bottom:-3px;border-top:5px solid currentColor;border-bottom:0}
 .srt:hover .ar{opacity:.7}.ar.asc,.ar.desc{opacity:1;color:var(--ac)}.ar.asc:after,.ar.desc:before{display:none}
 [data-up]:not(:placeholder-shown){text-transform:uppercase}
+.clr{position:relative;display:inline-block}.clr>input{padding-right:34px}
+.clx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--mute);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.clx:hover{background:var(--tint);color:var(--ink)}.clx[hidden]{display:none}
+.idf{font-size:12px;color:var(--mute);margin-top:10px}.idr{display:flex;gap:8px;margin-top:4px}.idr select{width:112px;flex:none}.idr input{flex:1;min-width:0}
 .fb{margin-top:10px;font-size:12px;color:var(--mute)}.fp{display:flex;align-items:center;gap:10px;margin-top:6px;min-width:0}
 .fp input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.fp .btn{flex:none}
 .fn{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -682,6 +686,8 @@ function render(){
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
  window.scrollTo(0,sc);
  document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
+
+ document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
  fitCk();if(typeof fitTk==='function')fitTk();
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
 }
@@ -944,6 +950,7 @@ function fitTk(){
  const n=Math.max(3,Math.floor((w.clientHeight-h0.offsetHeight-2)/r0.parentNode.offsetHeight));
  if(n!==TPER){TPER=n;const el=$('#tlist');if(el)el.innerHTML=tiketTable()}
 }
+const IDP=['AKSI-','PMS-','RKTIK-'];
 function getAgain(){if(S.tiket.again==null){try{S.tiket.again=localStorage.getItem('tops_again')==='1'}catch(e){S.tiket.again=false}}return S.tiket.again}
 CHG.addagain=a=>{S.tiket.again=a.checked;try{localStorage.setItem('tops_again',a.checked?'1':'0')}catch(e){}};
 function formDefaults(){const f=S.tiket.form;return Object.assign({id:'',title:'',type:'Task',parent:'',related:'',bp:(DB.bps[0]||{}).name||'',pic:(DB.people[0]||{}).name||'',rec:today(),start:today(),end:''},f)}
@@ -954,7 +961,7 @@ function addPanel(){
  if(ty.kpi&&isDate(f.rec)&&isDate(f.end)){const ay=autoYear({rec:f.rec,end:f.end});kp=ay!==''?`<span class="tag ok">${ay}</span> Memenuhi aturan, terisi otomatis.`:`<span class="tag warn">Kosong</span> Di luar aturan Tahun KPI. Isi atau tandai Tidak diukur di Penandaan tiket, tiketnya muncul di Perlu perhatian sampai itu dilakukan.`}
  return `<h2>Tambah tiket</h2><p class="sub">Isi dari aplikasi utama. Nomor tiket dan tanggal rekam diketik sendiri.</p>
 ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</div>`:''}
-<label class="f">ID tiket<input id="a_id" data-up autocomplete="off" value="${esc(f.id)}" placeholder="Contoh: TKT-150"></label>
+<div class="f idf"><span>ID tiket</span><div class="idr"><select id="a_idp" aria-label="Awalan ID">${opts(IDP,f.idp||IDP[0])}</select><input id="a_idn" data-num inputmode="numeric" autocomplete="off" aria-label="Nomor tiket" placeholder="Nomor, contoh: 35" value="${esc(f.idn||'')}"></div></div>
 <label class="f">Judul<input id="a_title" value="${esc(f.title)}"></label>
 <div class="r2"><label class="f">Tipe tiket<select id="a_type" data-c="atype">${opts(DB.types.map(t=>t.name),f.type)}</select></label>
 <label class="f">Induk${ty.req?' (wajib)':''}<input id="a_parent" data-sg="parent" data-up autocomplete="off" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label></div>
@@ -966,7 +973,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 ${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">Tahun KPI (pratinjau): ${kp||'isi tanggal rekam dan end date dulu.'}</p>`:''}
 <div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Simpan tiket</button><label class="sw" title="Tambah lagi setelah simpan"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Tambah lagi setelah simpan"${getAgain()?' checked':''}><i></i></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tambah lagi setelah simpan: form dikosongkan dan tetap terbuka untuk tiket berikutnya. Kalau mati, panel ditutup setelah simpan. Pilihan diingat di browser ini.">i</span><button class="btn" data-a="closepanel">Batal</button></div>`;
 }
-function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={id:g('a_id'),title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
+function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={idp:g('a_idp'),idn:g('a_idn').replace(/\D/g,''),id:g('a_idn').replace(/\D/g,'')?g('a_idp')+g('a_idn').replace(/\D/g,''):'',title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
 function editPanel(){
  const t=byId(S.tiket.sel);if(!t)return '<p class="sub">Tiket tidak ditemukan.</p>';
  const ty=T(t.type);const ay=ty.kpi?(t.kpiYear===''||t.kpiYear==null?'<span class="tag warn">Tahun KPI kosong</span>':t.kpiYear==='none'?'<span class="tag">Tidak diukur</span>':`<span class="tag ok">Tahun KPI ${t.kpiYear}</span>`):'';
@@ -1000,14 +1007,13 @@ PAGES.tiket=()=>{
  const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Data tiket</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="bar"><input id="tq" data-i="tq" aria-label="Cari tiket" placeholder="Cari ID, judul, atau PIC" value="${esc(f.q)}" style="width:210px">
+<div class="bar"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari ID, judul, atau PIC" value="${esc(f.q)}" style="width:210px">
 <select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:160px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:150px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:120px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
 <button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="openimp">Impor CSV</button>'}<button class="btn" data-a="expcsv">Ekspor CSV</button></div>
 ${f.card?`<p class="sub">Filter kartu: <span class="tag">${cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
-${S.tiket.msg?`<div class="okm">${esc(S.tiket.msg)}</div>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
 ${panel?`<aside class="card" style="width:340px;flex:none">${panel}</aside>`:''}</div></div>`;
 };
@@ -1022,12 +1028,12 @@ CHG.atype=()=>{captureAdd();S.tiket.errs=[];render()};
 CHG.afield=()=>{captureAdd();render()};
 ACT.addsave=()=>{captureAdd();const f=formDefaults();const up=s=>String(s||'').trim().toUpperCase();const t={id:up(f.id),title:f.title,type:f.type,parent:T(f.type).parents.length?up(f.parent):'',related:up(f.related),bp:f.bp,pic:f.pic,rec:f.rec,start:f.start,end:f.end};
  const e=addTicket(t);if(e.length){S.tiket.errs=e;render();return}
- const again=getAgain();S.tiket.errs=[];S.tiket.msg='Tiket '+t.id+' disimpan.';S.tiket.form={};
- if(again){render();setTimeout(()=>{const x=document.getElementById('a_id');if(x)x.focus()},0)}else{S.tiket.mode=null;S.tiket.q=t.id;render()}};
+ const again=getAgain();S.tiket.errs=[];S.tiket.form={};toast('Tiket '+t.id+' disimpan.');
+ if(again){render();setTimeout(()=>{const x=document.getElementById('a_idn');if(x)x.focus()},0)}else{S.tiket.mode=null;S.tiket.q=t.id;render()}};
 ACT.editsave=()=>{const t=byId(S.tiket.sel);const e=applyEdit(t.id,{bp:val('e_bp'),pic:val('e_pic'),start:val('e_start'),end:val('e_end')},val('e_reason'));
- if(e.length){S.tiket.errs=e;render();return}S.tiket.errs=[];S.tiket.msg='Perubahan '+t.id+' disimpan dan dicatat di Riwayat perubahan.';render()};
-ACT.markdone=()=>{const d=val('e_done')||today();if(!isDate(d)){S.tiket.errs=['Tanggal selesai tidak valid.'];render();return}markDone(S.tiket.sel,d);S.tiket.errs=[];S.tiket.msg='Tiket '+S.tiket.sel+' ditandai selesai '+dshow(d,1)+'.';render()};
-ACT.undone=()=>{markDone(S.tiket.sel,'');S.tiket.msg='Tanda selesai dibatalkan.';render()};
+ if(e.length){S.tiket.errs=e;render();return}S.tiket.errs=[];toast('Perubahan '+t.id+' disimpan dan dicatat di Riwayat perubahan.');render()};
+ACT.markdone=()=>{const d=val('e_done')||today();if(!isDate(d)){S.tiket.errs=['Tanggal selesai tidak valid.'];render();return}markDone(S.tiket.sel,d);S.tiket.errs=[];toast('Tiket '+S.tiket.sel+' ditandai selesai '+dshow(d,1)+'.');render()};
+ACT.undone=()=>{markDone(S.tiket.sel,'');toast('Tanda selesai dibatalkan.');render()};
 ACT.expcsv=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business Process','PIC','Rekam','Mulai','End','Selesai'];const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
  const L=tiketFiltered().map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
  const ok=await saveFile('tiket.csv',[hdr.join(',')].concat(L).join('\n'),'text/csv');toast(ok?'File tiket.csv disiapkan ('+L.length+' tiket).':'Browser menolak mengunduh file.')};
@@ -1051,7 +1057,7 @@ PAGES.riwayat=()=>{
  const pages=Math.max(1,Math.ceil(L.length/PER));if(f.page>pages)f.page=pages;
  const fmtTs=ts=>{const s=ts.split('#')[0];const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+' '+MON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
  return `<h1>Riwayat perubahan</h1><p class="sub">Daftar tiket yang pernah diedit. Semua halaman memakai nilai terbaru, di sini kamu bisa melihat nilai sebelumnya.</p>
-<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="bar"><input id="rq" data-i="rq" aria-label="Cari tiket" placeholder="Cari ID tiket" value="${esc(f.q)}" style="width:160px"><select aria-label="Isian" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI'],f.field,'Semua isian')}</select></div>
+<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Cari tiket" placeholder="Cari ID tiket" value="${esc(f.q)}" style="width:160px"><select aria-label="Isian" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI'],f.field,'Semua isian')}</select></div>
 <div class="card" id="rlist"><table><tr><th>Waktu</th><th>Tiket</th><th>Isian</th><th>Sebelum</th><th>Sesudah</th><th>Alasan</th></tr>${slice(L,f.page,PER).map(h=>{const t=byId(h.id);return `<tr><td>${fmtTs(h.ts)}</td><td><b>${esc(h.id)}</b><small>${t?esc(t.title):''}</small></td><td>${esc(h.field)}${h.sys?' <span class="tag">Sistem</span>':''}</td><td class="mut" style="text-decoration:line-through">${esc(/^\d{4}-\d\d-\d\d$/.test(h.from)?dshow(h.from,1):(h.field==='PIC'?nm(h.from):h.from))}</td><td>${esc(/^\d{4}-\d\d-\d\d$/.test(h.to)?dshow(h.to,1):(h.field==='PIC'?nm(h.to):h.to))}</td><td>${esc(h.reason||'–')}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Belum ada perubahan.</td></tr>'}</table>${pager(L.length,f.page,PER,'rw.page')}</div></div>
 <aside class="card" style="width:280px;flex:none;align-self:flex-start"><h2>Tiket yang pernah diedit</h2><p class="sub" style="font-size:12px">${per.size} tiket, ${DB.history.length} perubahan.</p><table><tr><th>Tiket</th><th>Perubahan</th></tr>${tk.map(([id,o])=>`<tr><td><button class="lnk" data-a="open" data-id="${esc(id)}">${esc(id)}</button></td><td>${o.n}</td></tr>`).join('')||'<tr><td colspan="2" class="mut">Belum ada.</td></tr>'}</table><p class="sub" style="font-size:12px;margin-top:10px">Baris bertanda Sistem dibuat otomatis, misalnya saat Tahun KPI dihitung ulang karena end date berubah.</p></aside></div>`;
 };
@@ -1438,7 +1444,10 @@ function sgOpen(inp){
  SGV={el,inp,i:-1};
 }
 function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();inp.value=id;try{inp.focus()}catch(x){}}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.clx');if(!x)return;const i=x.parentNode.querySelector('input');if(!i)return;i.value='';x.hidden=true;i.dispatchEvent(new Event('input',{bubbles:true}));try{i.focus()}catch(z){}});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;
+ if(t.matches('[data-num]')){const v=t.value.replace(/\D/g,'');if(v!==t.value)t.value=v}
+ if(t.hasAttribute('data-clr')){const x=t.parentNode.querySelector('.clx');if(x)x.hidden=!t.value}
  if(t.matches('[data-up]')){let s=null;try{s=t.selectionStart}catch(x){}t.value=t.value.toUpperCase();try{if(s!=null)t.setSelectionRange(s,s)}catch(x){}}
  if(t.dataset.sg)sgOpen(t)});
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sg&&!(SGV&&SGV.inp===t))sgOpen(t)});
