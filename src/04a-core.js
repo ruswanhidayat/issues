@@ -1,6 +1,6 @@
 /* ============ UI core ============ */
 const S={page:'ringkasan',toast:'',
- tiket:{q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
+ tiket:{nokpi:false,due:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
  imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''},
  cek:{from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''},
  rw:{q:'',field:'',page:1},
@@ -109,11 +109,12 @@ PAGES.ringkasan=()=>{
  const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx ${['','b2','b3','b4','b5'][j%5]}" style="flex:${o.n}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${esc(n)}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
  const od=DB.tickets.filter(t=>!t.done&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
- const MAXL=1000;
- const odH=od.slice(0,MAXL).map(t=>`<div class="nl" data-a="open" data-id="${esc(t.id)}"><b>${esc(t.id)}</b> ${esc(t.title)}<small>${esc(nm(t.pic))}, ${esc(t.type)}, end date ${dshow(t.end)}</small><span class="lt">Terlambat ${diffDays(t.end,td)} hari</span></div>`).join('');
- const nyH=ny.slice(0,MAXL).map(t=>`<div class="nl" data-a="openpen" data-id="${esc(t.id)}"><b>${esc(t.id)}</b> ${esc(t.title)}<small>${esc(nm(t.pic))}, ${esc(t.type)}, rekam ${dshow(t.rec,1)}, end date ${dshow(t.end,1)}</small><span class="kp">${esc(whyNoYear(t))}</span></div>`).join('');
+ const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
+ const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{let ix=DB.bps.findIndex(b=>b.name===n);if(ix<0)ix=0;const p=BDGP[ix%BDGP.length];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('')};
+ const odH=bpBadges(od,'late'),nyH=bpBadges(ny,'nokpi');
  /* capaian unit (ring) */
- const y=defYear(),q=defQ(y),tg=kcfg(y).targets.unit[q-1];const U=unitCapaian(y,'akum',q);
+ const y=+td.slice(0,4);if(!DB.kpi[y])DB.kpi[y]=defKpi(y);const q=defQ(y),tg=kcfg(y).targets.unit[q-1];const U=unitCapaian(y,'akum',q);
  const gap=tg-U.unit*100;
  const ringCard=`<section class="dk"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 style="color:#fff">Capaian unit</h2><div class="sub" style="margin:0">Akumulatif sampai TW ${['I','II','III','IV'][q-1]} ${y}</div></div><button class="btn" data-a="nav" data-p="capaian" style="border-color:#CAF0F8;color:#CAF0F8;min-height:34px;padding:0 14px">Buka</button></div>
 <div class="rg" style="margin-top:12px">${ringSvg(U.unit,tg)}<div style="display:flex;flex-direction:column;gap:8px;font-size:13px"><span style="color:#9CC3DC">Target TW ${['I','II','III','IV'][q-1]}</span><span class="nm">${tg}%</span>${U.N?`<span class="tag ${gap>0?'bad':'ok'}">${gap>0?'Selisih '+gap.toFixed(1).replace('.',',')+' poin':'Tercapai'}</span>`:'<span class="tag">Belum ada data</span>'}</div></div></section>`;
@@ -124,7 +125,9 @@ PAGES.ringkasan=()=>{
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
  const heat=hl.length?`<div style="display:flex;gap:4px;margin:12px 0 6px;padding-left:76px">${days.map(d=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)">${d.slice(8)}</span>`).join('')}</div>${hl.map(h=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="width:68px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map(n=>`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Master data.</p>';
  const dueL=units.filter(t=>cardTest(t,'week')).sort((a,b)=>a.end<b.end?-1:1);
- const dueH=dueL.slice(0,FIT()?40:5).map(t=>`<div class="nl" data-a="open" data-id="${esc(t.id)}" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b>${esc(t.id)}</b> ${esc(t.title)}<small style="margin:2px 0 0">${esc(nm(t.pic))}</small></div><span class="tag ok">${dshow(t.end)}</span></div>`).join('');
+ const dm=new Map();for(const t of dueL)dm.set(t.end,(dm.get(t.end)||0)+1);const dmx=Math.max(1,...dm.values());
+ const DUEC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];
+ const dueH=[...dm.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([d,n])=>{const p=DUEC[Math.max(0,Math.ceil(4*n/dmx)-1)];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attdue" data-d="${d}"><span>${dshow(d)}</span><b>${n}</b></button>`}).join('');
  return `<div class="fitpg"><div class="ttl"><div><h1>Ringkasan</h1><p class="sub" title="Pekerjaan yang ditandai selesai tidak dihitung. Tiket anak ikut induknya.">Pekerjaan yang kamu tandai selesai tidak dihitung. Satuan hitung: ${DB.types.filter(t=>t.dash).map(t=>esc(t.name)).join(', ')||'belum ada tipe yang dipilih'}. Tiket anak ikut induknya. ${DB.tickets.length?'':'Belum ada data: tambahkan tiket di Data tiket, atau muat data contoh di Master data.'}</p></div></div>
 <div class="cards">
 <button class="cd r" data-a="card" data-k="late"><b>${c.late}</b><span>Terlambat</span></button>
@@ -139,16 +142,16 @@ PAGES.ringkasan=()=>{
 ${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}
 ${w.next?'<p class="sub" style="margin:12px 0 0">Sabtu dan Minggu: kartu ketiga menghitung Senin sampai Jumat minggu depan.</p>':''}</div>
 <div class="botrow" style="display:flex;gap:18px;flex-wrap:wrap"><div class="card" style="flex:1.35;min-width:320px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div>
-<div class="card dueb" style="flex:1;min-width:280px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div><div class="sc">${dueH||'<p class="sub">Tidak ada.</p>'}</div>${dueL.length>(FIT()?40:5)?`<button class="lnk" data-a="card" data-k="week">Lihat semua ${dueL.length}</button>`:''}</div></div></div>
-<div class="right">${ringCard}<div class="attw"><div class="card att"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Perlu perhatian</h2><span class="lt" style="margin:0">${od.length} terlambat</span></div><span class="sub">Semua tiket ditampilkan. Kalau banyak, daftar digulir di dalam kartu ini.</span>
-<h3>Lewat end date, belum selesai (${od.length})</h3>${odH||'<p class="sub">Tidak ada.</p>'}${od.length>MAXL?`<p class="sub">Dan ${od.length-MAXL} lainnya. Pakai filter Terlambat di Data tiket.</p>`:''}
-<p class="sub" style="margin-top:8px">Kalau sudah selesai, isi tanggal selesai di Data tiket.</p>
-<h3 style="margin-top:20px">Tahun KPI belum ditentukan (${ny.length})</h3>${nyH||'<p class="sub">Tidak ada.</p>'}
-<p class="sub" style="margin-top:8px">Buka Penandaan tiket untuk mengisi Tahun KPI, atau pilih Tidak diukur supaya tidak muncul lagi di sini.</p></div></div></div></div>
+<div class="card dueb" style="flex:1;min-width:280px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div><div class="sc"><div class="bdgs">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>
+<div class="right">${ringCard}<div class="attw"><div class="card att"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Perlu perhatian</h2><span class="lt" style="margin:0">${od.length} terlambat</span></div><span class="sub">Klik badge untuk membuka Data tiket per business process.</span>
+<h3>Lewat end date, belum selesai (${od.length})</h3><div class="bdgs">${odH||'<p class="sub">Tidak ada.</p>'}</div>
+<h3 style="margin-top:18px">Tahun KPI belum ditentukan (${ny.length})</h3><div class="bdgs">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>
 ${qbarHtml(y)}</div>`;
 };
-ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null});go('tiket')};
-ACT.open=a=>{Object.assign(S.tiket,{card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'edit',sel:a.dataset.id,errs:[]});go('tiket')};
+ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
+ACT.attbp=a=>{Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'late':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:''});go('tiket')};
+ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d});go('tiket')};
+ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,due:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'edit',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
 

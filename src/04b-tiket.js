@@ -9,6 +9,8 @@ function tiketFiltered(){
  if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q)||t.pic.toLowerCase().includes(q)||nm(t.pic).toLowerCase().includes(q));
  if(f.bp)L=L.filter(t=>t.bp===f.bp);if(f.type)L=L.filter(t=>t.type===f.type);if(f.pic)L=L.filter(t=>t.pic===f.pic);
  if(f.status)L=L.filter(t=>status(t).k===f.status);
+ if(f.nokpi)L=L.filter(t=>T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
+ if(f.due)L=L.filter(t=>!t.done&&T(t.type).dash&&t.end===f.due);
  const s=f.sort||{k:'id',d:-1},g=SORTV[s.k]||SORTV.id;
  const cmp=(a,b)=>{const x=g(a),y=g(b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true})};
  return L.slice().sort((a,b)=>s.d*cmp(a,b)||b.id.localeCompare(a.id,'id',{numeric:true}));
@@ -83,19 +85,21 @@ PAGES.tiket=()=>{
  const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Data tiket</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="bar"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari ID, judul, atau PIC" value="${esc(f.q)}" style="width:210px">
-<select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
-<select aria-label="Business process" data-c="tf" data-f="bp" style="width:160px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
-<select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:150px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
-<select aria-label="PIC" data-c="tf" data-f="pic" style="width:120px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
+<div class="bar"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px">
+<select aria-label="Status" data-c="tf" data-f="status" style="width:136px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
+<select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
+<select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
+<select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
+<span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun KPI"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun KPI</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun KPI-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Penandaan tiket.">i</span></span>
 <button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="openimp">Impor CSV</button>'}<button class="btn" data-a="expcsv">Ekspor CSV</button></div>
-${f.card?`<p class="sub">Filter kartu: <span class="tag">${cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
+${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Jatuh tempo '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
 ${panel?`<aside class="card" style="width:340px;flex:none">${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
+CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
-ACT.clearcard=()=>{S.tiket.card='';S.tiket.page=1;render()};
+ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.page=1;render()};
 ACT.newtiket=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
 ACT.openimp=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
