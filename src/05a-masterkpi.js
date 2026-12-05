@@ -1,0 +1,80 @@
+/* ============ Master data: tab KPI ============ */
+const gripSvg='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></g></svg>';
+const FB={
+ get(root,path){if(path==='')return root;let n=root;for(const i of path.split('.'))n=n.children[+i];return n},
+ parent(root,path){const p=path.split('.');const last=+p.pop();return {g:FB.get(root,p.join('.')),i:last}},
+ used(n,out){out=out||[];if(n.el)out.push(n.el);else n.children.forEach(c=>FB.used(c,out));return out},
+ sum(g){return g.children.reduce((a,c)=>a+(+c.w||0),0)},
+ groups(root,path,out,label){out=out||[];path=path||'';label=label||'Tingkat atas';out.push({p:path,l:label});let k=0;root.children&&root.children.forEach((c,i)=>{if(c.children){k++;FB.groups(c,(path===''?'':path+'.')+i,out,'Kelompok '+k)}});return out}
+};
+// FB.groups needs sub-trees with correct paths: build recursively from the real root
+function fbGroups(root){const out=[{p:'',l:'Tingkat atas'}];let k=0;(function walk(n,path){n.children.forEach((c,i)=>{const p=path===''?String(i):path+'.'+i;if(c.children){k++;out.push({p,l:'Kelompok '+k});walk(c,p)}})})(root,'');return out}
+function fbMove(fb,fromPath,toPath){ // leaf or group from path to group toPath
+ if(fromPath===toPath||toPath.startsWith(fromPath+'.'))return;
+ const {g,i}=FB.parent(fb,fromPath);const node=g.children.splice(i,1)[0];
+ let tp=toPath;
+ // paths after removal may shift when same parent and later sibling index
+ const fp=fromPath.split('.'),tpp=toPath===''?[]:toPath.split('.');
+ if(fp.length<=tpp.length&&fp.slice(0,-1).join('.')===tpp.slice(0,fp.length-1).join('.')&&+tpp[fp.length-1]>+fp[fp.length-1]){tpp[fp.length-1]=String(+tpp[fp.length-1]-1);tp=tpp.join('.')}
+ const tg=FB.get(fb,tp);node.w=Math.max(0,100-FB.sum(tg));tg.children.push(node);
+}
+function fbLeafH(c,p,fb){
+ const m=EL_META[c.el];const cls=c.el==='survey'?'bs':'bt';
+ const gs=fbGroups(fb);
+ return `<div class="blk ${cls}" draggable="true" data-drag="${p}">${gripSvg}<span class="t">${m.n}<small>${m.d}</small></span><input type="number" min="0" max="100" aria-label="Bobot ${m.n}" value="${c.w}" data-c="fw" data-p="${p}"><span>%</span><select aria-label="Pindahkan ${m.n}" data-c="fmove" data-p="${p}"><option value="">Pindahkan</option>${gs.map(g=>`<option value="g:${g.p}">${g.l}</option>`).join('')}<option value="pal">Lepas dari rumus</option></select></div>`;
+}
+function fbGroupH(g,p,fb,isRoot){
+ const s=FB.sum(g),ok=g.children.length&&Math.abs(s-100)<.001;
+ const inner=g.children.map((c,i)=>{const cp=p===''?String(i):p+'.'+i;return c.el?fbLeafH(c,cp,fb):fbGroupH(c,cp,fb,false)}).join('');
+ const chip=`<span class="chip2${ok?'':' bad'}">${g.children.length?'Isi '+s+'%':'Kosong'}</span>`;
+ const head=isRoot?`<div class="blk bg"><span class="t">Nilai kegiatan<small>Jumlah dari bobot × nilai di bawah</small></span>${chip}</div>`
+  :`<div class="blk bg" draggable="true" data-drag="${p}">${gripSvg}<span class="t">Kelompok<small>Jumlah bobot di dalam</small></span><input type="number" min="0" max="100" aria-label="Bobot kelompok" value="${g.w}" data-c="fw" data-p="${p}"><span>%</span>${chip}${g.children.length?'':`<button class="btn" data-a="fdelg" data-p="${p}" style="min-height:30px">Hapus</button>`}</div>`;
+ return `<div class="grp">${head}<div class="in" data-drop="${p}">${inner}<div class="drop" data-drop="${p}">Seret blok ke ${isRoot?'tingkat atas':'kelompok ini'}</div></div></div>`;
+}
+PAGES.masterKpi=()=>{
+ const M=S.master;if(!M.year)M.year=defYear();const y=M.year;if(!DB.kpi[y])M.year=y;const c=kcfg(y);
+ if(!M.fb||M.fbYear!==y){M.fb=JSON.parse(JSON.stringify(c.formula));M.fbYear=y}
+ const fb=M.fb;const ok=formulaOk(fb);const used=FB.used(fb);const free=Object.keys(EL_META).filter(e=>!used.includes(e));
+ const dirty=JSON.stringify(fb)!==JSON.stringify(c.formula);
+ const sample={plan:.8,handover:1,test:1,survey:.85};const flat=formulaFlat(fb);const total=evalNode(fb,sample);
+ const tq=(g,i)=>`<td${defQ(y)===i+1&&+today().slice(0,4)===y?' style="background:#E4F2F0"':''}><input class="ti" type="number" aria-label="Target ${g==='unit'?'Unit':'Organisasi'} triwulan ${i+1}" min="0" max="100" value="${c.targets[g][i]}" data-c="ktg" data-g="${g}" data-q="${i}" style="width:72px"> %</td>`;
+ return `<h1>Master data</h1><p class="sub">Aturan, target, dan rumus KPI. Semua pengaturan di tab ini berlaku per Tahun KPI.</p>${masterTabs()}
+${M.err?`<div class="err">${esc(M.err)}</div>`:''}${M.ok?`<div class="okm">${esc(M.ok)}</div>`:''}
+<div class="bar"><select id="ky" aria-label="Tahun KPI" data-c="kyear2" style="width:160px">${opts(yearOpts(),y)}</select><input id="ny" type="number" placeholder="Tahun baru" style="width:120px"><button class="btn" data-a="addyear">Tambah tahun KPI (salin dari tahun sebelumnya)</button></div>
+<div class="row"><div class="card"><h2>Aturan Tahun KPI otomatis</h2><p class="sub">Tiket masuk hitungan Tahun KPI ${y} kalau memenuhi dua aturan ini. Kalau tidak memenuhi, Tahun KPI kosong dan kamu yang mengisi, misalnya sebagai pengecualian.</p>
+<div class="bar" style="align-items:flex-end"><label class="f" style="margin:0;width:170px">Tanggal rekam tiket dari<input id="kr_from" type="date" value="${c.recFrom}" data-c="krule"></label><label class="f" style="margin:0;width:170px">sampai<input id="kr_to" type="date" value="${c.recTo}" data-c="krule"></label><label class="f" style="margin:0;width:170px">End date harus di tahun<input id="kr_end" type="number" value="${c.endYear}" data-c="krule"></label></div>
+<p class="rule">Tanggal rekam adalah tanggal tiket dibuat di aplikasi utama. Tahun KPI dihitung ulang otomatis kalau end date tiket berubah. Kalau tidak lagi memenuhi aturan, isian kembali kosong, termasuk yang kamu isi manual. Mengubah aturan di sini tidak mengubah tiket yang sudah ada.</p>
+<div class="bar" style="margin-top:12px"><button class="btn" data-a="fillyear">Isi Tahun KPI otomatis untuk tiket yang masih kosong</button></div></div>
+<div class="card"><h2>Target triwulan ${y}</h2><p class="sub">Hanya dua jenis target. Target dibandingkan dengan capaian akumulatif sampai triwulan itu. Disimpan otomatis.</p>
+<table><tr><th>Target</th><th>Triwulan I</th><th>Triwulan II</th><th>Triwulan III</th><th>Triwulan IV</th></tr><tr><td>Unit</td>${[0,1,2,3].map(i=>tq('unit',i)).join('')}</tr><tr><td>Organisasi</td>${[0,1,2,3].map(i=>tq('org',i)).join('')}</tr></table></div></div>
+<div class="card" style="margin-bottom:16px"><h2>Rumus penilaian Tahun KPI ${y}</h2><p class="sub">Rumus ini hanya untuk Work Package. Seret blok ke dalam kelompok dan atur bobotnya, atau pakai menu Pindahkan di tiap blok. Total bobot di setiap kelompok harus 100%, kalau tidak rumus tidak bisa disimpan. Mengubah bobot menghitung ulang seluruh angka Tahun KPI ${y}.</p>
+<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div class="pal" data-drop="pal"><h3 style="margin:0 0 4px">Blok elemen</h3><p class="sub" style="font-size:12px;margin:0 0 10px">Satu blok dipakai sekali. Seret blok kembali ke sini untuk menonaktifkannya.</p>
+${free.length?free.map(e=>`<div class="blk ${e==='survey'?'bs':'bt'}" draggable="true" data-drag="pal:${e}" style="margin-bottom:8px">${gripSvg}<span class="t">${EL_META[e].n}<small>${EL_META[e].d}</small></span></div>`).join(''):'<p class="sub" style="font-size:12px">Semua blok sedang terpakai.</p>'}
+<button class="btn" data-a="faddg" style="width:100%;margin-top:4px">Tambah kelompok</button></div>
+<div style="flex:1;min-width:320px">${fbGroupH(fb,'',fb,true)}
+<div class="formula">Nilai kegiatan = ${esc(formulaOk(fb)?formulaText(fb):'rumus belum lengkap')}</div>
+<div class="bar" style="margin-top:14px"><button class="btn pri" data-a="fsave"${ok&&dirty?'':' disabled'}>Simpan rumus ${y}</button><button class="btn" data-a="freset"${dirty?'':' disabled'}>Batalkan perubahan</button>${!ok?'<span class="chip2 bad">Total bobot belum 100% atau ada kelompok kosong</span>':''}</div></div></div></div>
+<div class="row"><div class="card"><h2>Pratinjau dengan contoh nilai</h2><p class="sub">Perhitungan memakai rumus di atas dan contoh nilai: Perencanaan 0,80 (4 dari 5 User Requirement), Penyerahan 1, Pengujian 1, Survei 85.</p>
+${ok?`<table><tr><th>Elemen</th><th>Nilai contoh</th><th>Bobot efektif</th><th>Kontribusi</th></tr>${flat.map(f=>`<tr><td>${EL_META[f.el].n}</td><td>${num1(sample[f.el]*(f.el==='survey'?100:1)).replace(/,0$/,'')}${f.el==='survey'?' (nilai 85)':''}</td><td>${num1(f.w*100)}%</td><td>${num1(sample[f.el]*f.w*100)}</td></tr>`).join('')}<tr class="t"><td>Nilai kegiatan</td><td></td><td>${num1(flat.reduce((a,f)=>a+f.w,0)*100)}%</td><td>${num1(total*100)}</td></tr></table>`:'<p class="sub">Lengkapi rumus untuk melihat pratinjau.</p>'}</div>
+<div class="card"><h2>Rumus 1 dan rumus 3</h2><p class="sub">Strukturnya tetap, hanya parameter yang ditampilkan.</p><h3 style="margin-top:6px">Rumus 1, per tiket</h3><p class="sub" style="margin:0">Skor 1 kalau tanggal selesai tidak melewati end date tiket, selain itu 0. Dipakai untuk staf, Hotfix, Infra Change Request, dan tiket mandiri.</p>
+<h3>Rumus 3, unit</h3><p class="sub" style="margin:0">Capaian unit = (jumlah staf ÷ total personil) × capaian staf + (jumlah specialist ÷ total personil) × capaian specialist. Capaian tiap level adalah rata-rata per orang, tiap orang berbobot sama.</p><div class="rule">Yang masuk total personil: Staff dan Specialist. Tidak masuk: Lead Specialist dan Manager, yang mengikuti capaian unit.</div></div></div>`;
+};
+CHG.kyear2=a=>{S.master.year=+a.value;S.master.fb=null;render()};
+ACT.addyear=()=>{const y=+val('ny');if(!y||y<2000||y>2100||DB.kpi[y]){flash('','Isi tahun yang belum ada, misalnya 2028.');return}
+ const prev=DB.kpi[y-1]||DB.kpi[Math.max(...Object.keys(DB.kpi).map(Number).filter(k=>k<y))]||defKpi(y);const c=JSON.parse(JSON.stringify(prev));c.recFrom=(y-1)+'-10-01';c.recTo=y+'-09-30';c.endYear=y;DB.kpi[y]=c;saveMeta();S.master.year=y;S.master.fb=null;flash('Tahun KPI '+y+' ditambahkan dengan pengaturan disalin dari tahun sebelumnya.')};
+CHG.krule=()=>{const c=kcfg(S.master.year);const f=val('kr_from'),t=val('kr_to'),e=+val('kr_end');if(!isDate(f)||!isDate(t)||!e||t<f){flash('','Rentang tanggal rekam atau tahun end date tidak valid.');return}c.recFrom=f;c.recTo=t;c.endYear=e;saveMeta();flash('Aturan Tahun KPI disimpan. Berlaku untuk tiket baru dan tiket yang end date-nya berubah.')};
+CHG.ktg=a=>{const c=kcfg(S.master.year);c.targets[a.dataset.g][+a.dataset.q]=Math.max(0,Math.min(100,+a.value||0));saveMeta();toast('Target disimpan.')};
+ACT.fillyear=()=>{const y=S.master.year;let n=0;const ch=[];for(const t of DB.tickets){if(T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null)){const ay=autoYear(t);if(ay===y){t.kpiYear=ay;ch.push(t);n++}}}Store.many('tickets',ch);flash(n+' tiket diisi Tahun KPI '+y+' otomatis.')};
+/* pembuat rumus */
+CHG.fw=a=>{const n=FB.get(S.master.fb,a.dataset.p);n.w=Math.max(0,Math.min(100,+a.value||0));render()};
+CHG.fmove=a=>{if(!a.value)return;const fb=S.master.fb,p=a.dataset.p;if(a.value==='pal'){const {g,i}=FB.parent(fb,p);g.children.splice(i,1)}else fbMove(fb,p,a.value.slice(2));render()};
+ACT.faddg=()=>{const fb=S.master.fb;fb.children.push({w:Math.max(0,100-FB.sum(fb)),children:[]});render()};
+ACT.fdelg=a=>{const {g,i}=FB.parent(S.master.fb,a.dataset.p);g.children.splice(i,1);render()};
+ACT.fsave=()=>{const fb=S.master.fb;if(!formulaOk(fb))return;kcfg(S.master.year).formula=JSON.parse(JSON.stringify(fb));saveMeta();flash('Rumus Tahun KPI '+S.master.year+' disimpan. Angka capaian dihitung ulang.')};
+ACT.freset=()=>{S.master.fb=null;render()};
+function fbDrop(payload,toPath){const fb=S.master.fb;
+ if(toPath==='pal'){if(payload.startsWith('pal:'))return;const {g,i}=FB.parent(fb,payload);g.children.splice(i,1);return}
+ const tg=FB.get(fb,toPath);if(!tg||!tg.children)return;
+ if(payload.startsWith('pal:')){const el=payload.slice(4);if(FB.used(fb).includes(el))return;tg.children.push({el,w:Math.max(0,100-FB.sum(tg))});return}
+ fbMove(fb,payload,toPath);
+}

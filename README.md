@@ -1,0 +1,61 @@
+# Ticket Ops
+
+Pemantauan beban kerja tiket (jatuh tempo, Cek kepadatan) dan KPI (Penandaan tiket, Capaian).
+Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual atau lewat impor CSV.
+
+## Privasi data petugas
+
+- Di server (Neon) petugas hanya berupa **kode** (P01, P02, ...). Tidak ada nama asli di database.
+- Nama asli hanya ada di **tabel referensi** yang disimpan di browser (IndexedDB) dan dimuat lewat
+  Master data > Umum > Referensi nama petugas (CSV: `kode,nama,level`).
+- Jangan pernah commit file referensi atau file cadangan ke repo ini (sudah ada di `.gitignore`).
+- Judul tiket dan alasan perubahan adalah teks bebas dan ikut tersimpan di server. Jangan menulis nama orang di sana.
+
+## Mode
+
+- **Mode server** (di Vercel): login Admin dan User, data tersimpan di Neon, banyak perangkat.
+- **Mode browser**: buka `public/index.html` langsung dari file. Tanpa login, data hanya di browser itu.
+  Aplikasi memilih mode otomatis: kalau `/api/me` menjawab, mode server dipakai.
+
+## Peran
+
+| | Admin | User |
+|---|---|---|
+| Ringkasan, Cek kepadatan, Riwayat, Capaian, Gantt/Kalender | ya | ya |
+| Tambah dan edit tiket, tandai selesai | ya | ya |
+| Impor CSV, Master data (personil, tipe, aturan, target, rumus), Penandaan tiket KPI, hapus atau pulihkan data | ya | tidak |
+
+Server menolak perubahan master data dan penghapusan dari akun User. Penandaan KPI disembunyikan dari menu User,
+tetapi tidak dibatasi per bidang di server, jadi pakai akun User hanya untuk orang yang dipercaya.
+
+## Pasang di Vercel dan Neon
+
+1. **Neon**: buat project dan salin connection string (`postgresql://...?sslmode=require`). Tabel dibuat otomatis saat pertama dipakai.
+2. **Vercel**: Add New > Project > impor repo ini. Framework: Other. Biarkan Build Command kosong, Output Directory `public`.
+3. Di Settings > Environment Variables isi (lihat `.env.example`):
+   - `DATABASE_URL`
+   - `ADMIN_PASSWORD`
+   - `USER_PASSWORD`
+   - `SESSION_SECRET` (acak, minimal 24 karakter, mis. `openssl rand -base64 36`)
+4. Deploy. Buka situsnya, masuk sebagai Admin.
+5. Muat data awal: Master data > Umum > Referensi nama petugas > unggah referensi, lalu impor tiket (Data tiket > Impor CSV)
+   atau Pulihkan dari file cadangan yang dibuat di mode browser.
+
+Kata sandi gagal 5 kali dari satu alamat dikunci 15 menit. Sesi berlaku 12 jam. Cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
+
+## Pengembangan
+
+Sumber ada di `src/`. Setelah mengubahnya jalankan `node build.js` untuk membuat `public/index.html`
+(file hasil build ikut di-commit supaya Vercel tidak perlu build).
+
+```
+api/_lib.js     sesi, akses Neon, pembungkus handler
+api/login.js    POST masuk
+api/logout.js   POST keluar
+api/me.js       GET peran sesi
+api/state.js    GET seluruh data atau perubahan sejak waktu tertentu
+api/save.js     POST simpan (upsert tiket, riwayat, meta; hapus semua hanya admin)
+```
+
+Sinkronisasi: perubahan dikirim ke server setelah jeda singkat dan diambil ulang tiap 45 detik atau saat tab aktif lagi.
+Bila dua orang mengubah tiket yang sama, versi terakhir yang tersimpan menang, dan Riwayat perubahan mencatat semuanya.

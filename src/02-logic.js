@@ -1,0 +1,280 @@
+'use strict';
+/* ============ util ============ */
+const pad=n=>String(n).padStart(2,'0');
+const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+let NOW_OVERRIDE='';
+const today=()=>NOW_OVERRIDE||fmtD(new Date());
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return fmtD(d)};
+const diffDays=(a,b)=>{const x=parseD(a),y=parseD(b);return Math.round((Date.UTC(y.getFullYear(),y.getMonth(),y.getDate())-Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()))/864e5)};
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const dshow=(s,y)=>{if(!s)return '–';const [yy,m,d]=s.split('-');return d+' '+MON[+m-1]+(y?' '+yy:'')};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(parseD(s));
+const dow=s=>parseD(s).getDay(); // 0 Sun
+const pct=x=>(x*100).toFixed(1).replace('.',',')+'%';
+const num1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+function qRange(y,q){const m1=3*q-2;const last=new Date(y,m1+2,0).getDate();return [y+'-'+pad(m1)+'-01',y+'-'+pad(m1+2)+'-'+pad(last)]}
+function qOfDate(s){return Math.floor((+s.slice(5,7)-1)/3)+1}
+
+/* ============ defaults ============ */
+const fixLv=()=>{for(const p of DB.people)if(p.level==='Staf General')p.level='Staff'};
+const LEVELS=['Staff','Specialist','Lead Specialist','Manager'];
+const DEFAULT_TYPES=[
+ {name:'AD Request',parents:[],req:false,dash:false,kpi:''},
+ {name:'RFC Request',parents:[],req:false,dash:false,kpi:''},
+ {name:'Work Package',parents:['AD Request','RFC Request'],req:true,dash:false,kpi:'wp'},
+ {name:'User Requirement',parents:['Work Package'],req:true,dash:true,kpi:''},
+ {name:'Task',parents:['User Requirement'],req:true,dash:false,kpi:''},
+ {name:'Non Code Task',parents:['User Requirement','Hotfix'],req:true,dash:false,kpi:''},
+ {name:'Infra Task',parents:['User Requirement','Infra Change Request'],req:true,dash:false,kpi:''},
+ {name:'Bugfix',parents:[],req:false,dash:false,kpi:''},
+ {name:'Deploy Task',parents:[],req:false,dash:false,kpi:''},
+ {name:'Hotfix',parents:[],req:false,dash:true,kpi:'ticket'},
+ {name:'Hotfix Task',parents:['Hotfix'],req:true,dash:false,kpi:''},
+ {name:'Infra Change Request',parents:[],req:false,dash:true,kpi:'ticket'},
+ {name:'Rollback Task',parents:[],req:false,dash:true,kpi:'ticket'},
+ {name:'General Task',parents:[],req:false,dash:true,kpi:'ticket'},
+ {name:'Emergency',parents:[],req:false,dash:true,kpi:'ticket'}
+];
+const EL_META={plan:{n:'Perencanaan',d:'Proporsi dari User Requirement'},handover:{n:'Penyerahan',d:'Tanggal dan tepat waktu'},test:{n:'Pengujian',d:'Tanggal dan tepat waktu'},survey:{n:'Survei',d:'Nilai 0 sampai 100'}};
+const defFormula=()=>({children:[{w:40,children:[{el:'plan',w:30},{el:'handover',w:40},{el:'test',w:30}]},{el:'survey',w:60}]});
+function defKpi(y){return {recFrom:(y-1)+'-10-01',recTo:y+'-09-30',endYear:y,targets:{unit:[70,75,78,80],org:[72,76,80,82]},formula:defFormula()}}
+
+/* ============ state ============ */
+const DB={tickets:[],history:[],bps:[],people:[],types:JSON.parse(JSON.stringify(DEFAULT_TYPES)),rules:{soon:2,weekend:false},kpi:{},now:''};
+let IDX=new Map(),KIDS=new Map(),BYPIC=new Map(),TYPEMAP=new Map();
+function reindex(){
+ IDX=new Map();KIDS=new Map();BYPIC=new Map();TYPEMAP=new Map(DB.types.map(t=>[t.name,t]));
+ for(const t of DB.tickets){IDX.set(t.id,t)}
+ for(const t of DB.tickets){
+  if(t.parent){if(!KIDS.has(t.parent))KIDS.set(t.parent,[]);KIDS.get(t.parent).push(t)}
+  if(t.pic){if(!BYPIC.has(t.pic))BYPIC.set(t.pic,[]);BYPIC.get(t.pic).push(t)}
+ }
+}
+const byId=id=>IDX.get(id);
+const T=n=>TYPEMAP.get(n)||{name:n,parents:[],req:false,dash:false,kpi:''};
+const kids=id=>KIDS.get(id)||[];
+const personOf=n=>DB.people.find(p=>p.name===n);
+/* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
+let REF={};
+const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c;
+const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name)}));
+const saveRef=()=>Store.put('kv',REF,'ref');
+function newCode(){let mx=0;for(const p of DB.people){const m=/^P(\d+)$/.exec(p.name);if(m)mx=Math.max(mx,+m[1])}const n=mx+1;return 'P'+String(n).padStart(2,'0')}
+function resolvePic(s){s=String(s||'').trim();if(!s)return '';if(personOf(s))return s;const l=s.toLowerCase();for(const c in REF)if(String(REF[c]).trim().toLowerCase()===l&&personOf(c))return c;return ''}
+function ensureYears(){const cy=new Date().getFullYear();[cy,cy+1].forEach(y=>{if(!DB.kpi[y])DB.kpi[y]=defKpi(y)})}
+const kcfg=y=>DB.kpi[y]||(DB.kpi[y]=defKpi(+y));
+
+/* ============ persistence (IndexedDB, data stays in this browser) ============ */
+const Store={
+ db:null,ok:false,
+ open(){return new Promise(res=>{try{
+  const r=indexedDB.open('ticketops',1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('tickets',{keyPath:'id'});d.createObjectStore('history',{autoIncrement:true});d.createObjectStore('kv')};
+  r.onsuccess=()=>{this.db=r.result;this.ok=true;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false);
+ }catch(e){res(false)}})},
+ all(s){return new Promise(res=>{if(!this.ok)return res([]);try{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}})},
+ put(s,v,k){if(Remote.on&&(s==='tickets'||s==='history'||(s==='kv'&&k==='meta')))return Remote.up(s,[v],k);if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');k===undefined?tx.objectStore(s).put(v):tx.objectStore(s).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
+ many(s,arr){if(Remote.on&&(s==='tickets'||s==='history'))return Remote.up(s,arr);if(!this.ok||!arr.length)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');const o=tx.objectStore(s);arr.forEach(v=>o.put(v));tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
+ clear(s){if(Remote.on&&(s==='tickets'||s==='history')){Remote.clr(s);return Promise.resolve()}if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).clear();tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
+ async kv(k){if(!this.ok)return undefined;return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch(e){res()}})}
+};
+const saveMeta=()=>Store.put('kv',{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now},'meta');
+const saveTicket=t=>Store.put('tickets',t);
+async function loadAll(){
+ const ok=await Store.open();
+ if(ok){
+  const meta=await Store.kv('meta');
+  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||''})}
+  DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};
+  DB.history=(await Store.all('history')).sort((a,b)=>b.ts<a.ts?-1:1);
+ }
+ fixLv();ensureYears();NOW_OVERRIDE=DB.now||'';reindex();return ok;
+}
+
+/* ============ status & validation ============ */
+function status(t){
+ if(t.done)return {k:'done',label:'Selesai '+dshow(t.done)};
+ const td=today();
+ if(td<t.start)return {k:'soon',label:'Belum mulai'};
+ if(td>t.end){const n=diffDays(t.end,td);return {k:'late',label:'Terlambat '+n+' hari',n}}
+ return {k:'run',label:'Berjalan'};
+}
+function validateTicket(t,isNew){
+ const e=[];
+ if(!t.id)e.push('ID tiket wajib diisi.');
+ else if(isNew&&byId(t.id))e.push('ID '+t.id+' sudah ada. Pakai Edit untuk mengubahnya.');
+ if(!t.title)e.push('Judul wajib diisi.');
+ if(!TYPEMAP.has(t.type))e.push('Tipe tiket tidak dikenal.');
+ if(!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Master data.');
+ if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" belum ada di Master data.');
+ ['rec','start','end'].forEach(k=>{if(!isDate(t[k]))e.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' wajib diisi dengan tanggal yang valid.')});
+ if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date tidak boleh sebelum tanggal mulai.');
+ if(TYPEMAP.has(t.type)){
+  const ty=T(t.type);
+  if(ty.parents.length){
+   if(t.parent){const p=byId(t.parent);
+    if(!p)e.push('Induk '+t.parent+' belum ada. Tambahkan induknya dulu.');
+    else if(!ty.parents.includes(p.type))e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+', bukan '+p.type+'.');
+    else if(t.parent===t.id)e.push('Tiket tidak boleh menjadi induk dirinya sendiri.');
+   }else if(ty.req)e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+'.');
+  }else if(t.parent)e.push('Tipe '+t.type+' tidak memakai induk. Kosongkan kolom induk.');
+ }
+ if(t.related&&!byId(t.related)&&isNew)e.push('Tiket terkait '+t.related+' belum ada.');
+ return e;
+}
+
+/* ============ KPI year ============ */
+function owner(t,d){d=d||0;if(!t||d>10)return null;if(T(t.type).kpi)return t;
+ if(t.parent){const p=byId(t.parent);if(p)return owner(p,d+1)}
+ if(t.related){const r=byId(t.related);if(r)return owner(r,d+1)}return null}
+function autoYear(t){for(const y of Object.keys(DB.kpi)){const c=DB.kpi[y];if(t.rec>=c.recFrom&&t.rec<=c.recTo&&String(t.end).slice(0,4)===String(c.endYear))return +y}return ''}
+function whyNoYear(t){const ys=Object.keys(DB.kpi).sort();if(!ys.length)return '';const c=DB.kpi[ys[ys.length-1]];
+ if(String(t.end).slice(0,4)!==String(c.endYear)){
+  const m=ys.find(y=>String(t.end).slice(0,4)===String(DB.kpi[y].endYear));if(!m)return 'End date di luar tahun KPI yang diatur'}
+ return 'Tanggal rekam di luar rentang aturan'}
+function kpiYear(t){const o=owner(t);return o?o.kpiYear:null}
+function isOrg(wp){let p=wp.parent?byId(wp.parent):null,g=0;while(p&&g++<6){if(p.orgTarget)return true;p=p.parent?byId(p.parent):null}return false}
+function topAncestor(t){let p=t,g=0;while(p.parent&&byId(p.parent)&&g++<8)p=byId(p.parent);return p}
+
+/* ============ history & edit ============ */
+let HIST_SEQ=0;
+function logChange(id,field,from,to,reason,sys){const h={ts:new Date().toISOString()+'#'+(HIST_SEQ++)+'-'+Math.random().toString(36).slice(2,6),id,field,from:from==null?'':String(from),to:to==null?'':String(to),reason:reason||'',sys:!!sys};DB.history.unshift(h);Store.put('history',h);return h}
+function applyEdit(id,patch,reason){
+ const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+ const n=Object.assign({},t,patch);const e=[];
+ if(!isDate(n.start)||!isDate(n.end))e.push('Tanggal mulai dan end date wajib diisi.');
+ else if(n.end<n.start)e.push('End date tidak boleh sebelum tanggal mulai.');
+ if(!DB.bps.some(b=>b.name===n.bp))e.push('Business process tidak valid.');
+ if(!personOf(n.pic))e.push('PIC tidak valid.');
+ if(e.length)return e;
+ const labels={bp:'Business process',pic:'PIC',start:'Tanggal mulai',end:'End date'};
+ for(const k of ['bp','pic','start','end']){if(n[k]!==t[k]){logChange(id,labels[k],t[k],n[k],reason,false)}}
+ const endChanged=n.end!==t.end;
+ if(n.pic!==t.pic){const a=BYPIC.get(t.pic);if(a){const i=a.indexOf(t);if(i>=0)a.splice(i,1)}if(!BYPIC.has(n.pic))BYPIC.set(n.pic,[]);BYPIC.get(n.pic).push(t)}
+ Object.assign(t,{bp:n.bp,pic:n.pic,start:n.start,end:n.end});
+ if(endChanged&&T(t.type).kpi){const old=t.kpiYear;const ay=autoYear(t);const nw=ay===''?'':ay;
+  if(String(old==null?'':old)!==String(nw)){t.kpiYear=nw;logChange(id,'Tahun KPI',old===''||old==null?'kosong':old,nw===''?'kosong':nw,'Dihitung ulang karena end date berubah',true)}}
+ if(BATCH)BATCH.push(t);else saveTicket(t);return [];
+}
+let BATCH=null;
+function indexAdd(t){IDX.set(t.id,t);if(t.parent){if(!KIDS.has(t.parent))KIDS.set(t.parent,[]);KIDS.get(t.parent).push(t)}if(t.pic){if(!BYPIC.has(t.pic))BYPIC.set(t.pic,[]);BYPIC.get(t.pic).push(t)}}
+function addTicket(t){
+ const e=validateTicket(t,true);if(e.length)return e;
+ t.done=t.done||'';t.kpi=t.kpi||{};
+ if(T(t.type).kpi){const ay=autoYear(t);t.kpiYear=ay===''?'':ay}
+ if(T(t.type).name==='AD Request'||T(t.type).name==='RFC Request')t.orgTarget=false;
+ DB.tickets.push(t);indexAdd(t);if(BATCH)BATCH.push(t);else saveTicket(t);return [];
+}
+function markDone(id,date){const t=byId(id);if(!t)return;t.done=date||'';saveTicket(t)}
+
+/* ============ KPI math ============ */
+function ticketScore(t,asOf){return t.done&&t.done<=t.end&&(!asOf||t.done<=asOf)?1:0}
+function stageVal(o,k,asOf){const s=o.kpi&&o.kpi[k];if(!s||!s.date)return 0;if(asOf&&s.date>asOf)return 0;return s.ok?1:0}
+function planVal(wp,asOf){const u=kids(wp.id).filter(c=>c.type==='User Requirement');if(!u.length)return 0;let n=0;for(const x of u){const s=x.kpi&&x.kpi.plan;if(s&&s.date&&(!asOf||s.date<=asOf)&&s.ok)n++}return n/u.length}
+function surveyVal(wp){const s=wp.kpi&&wp.kpi.survey;if(s&&s.ok&&s.score!==''&&s.score!=null)return Math.max(0,Math.min(100,+s.score))/100;return 0}
+function evalNode(n,v){if(n.el)return v[n.el]||0;return n.children.reduce((a,c)=>a+(c.w/100)*evalNode(c,v),0)}
+function wpVals(wp,asOf){return {plan:planVal(wp,asOf),handover:stageVal(wp,'handover',asOf),test:stageVal(wp,'test',asOf),survey:surveyVal(wp)}}
+function wpScore(wp,year,asOf){return evalNode(kcfg(year).formula,wpVals(wp,asOf))}
+function formulaOk(n){if(n.el)return true;if(!n.children.length)return false;const s=n.children.reduce((a,c)=>a+(+c.w||0),0);if(n.children.length&&Math.abs(s-100)>0.001)return false;return n.children.every(formulaOk)}
+function formulaText(n,top){if(n.el)return EL_META[n.el].n;const parts=n.children.map(c=>(c.w)+'% × '+(c.children?'('+formulaText(c)+')':EL_META[c.el].n));return parts.join(' + ')}
+function formulaFlat(n,mult,out){mult=mult==null?1:mult;out=out||[];if(n.el){out.push({el:n.el,w:mult});return out}n.children.forEach(c=>formulaFlat(c,mult*(n.w!=null?n.w/100:1)*(c.w/100),out));return out}
+
+function itemsFor(year,mode,q){ // rows per person
+ const [qs,qe]=qRange(year,q);const rows=new Map();
+ for(const p of DB.people){
+  if(!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
+  const list=[];
+  for(const t of (BYPIC.get(p.name)||[])){
+   const o=owner(t);if(!o||+o.kpiYear!==+year)continue;
+   let s0,e0,score,subject=o;
+   if(p.level==='Staff'){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
+   else{s0=o.start;e0=o.end;score=T(o.type).kpi==='wp'?wpScore(o,year,qe):ticketScore(o,qe)}
+   const inc=mode==='saja'?(e0>=qs&&e0<=qe):(s0<=qe);
+   if(inc)list.push({t,o,score,s0,e0});
+  }
+  rows.set(p.name,list);
+ }
+ return rows;
+}
+function unitCapaian(year,mode,q){
+ const rows=itemsFor(year,mode,q);
+ const lv=l=>{const ps=DB.people.filter(p=>p.level===l);const persons=ps.map(p=>{const r=rows.get(p.name)||[];return {name:p.name,rows:r,avg:r.length?mean(r.map(x=>x.score)):null}});
+  const withRows=persons.filter(x=>x.avg!==null);return {n:ps.length,persons,avg:withRows.length?mean(withRows.map(x=>x.avg)):0,hasData:withRows.length>0}};
+ const staf=lv('Staff'),spec=lv('Specialist'),lead=lv('Lead Specialist');
+ const N=staf.n+spec.n;const unit=N?(staf.n/N)*staf.avg+(spec.n/N)*spec.avg:0;
+ return {unit,staf,spec,lead,N};
+}
+function orgCapaian(year,mode,q){
+ const [qs,qe]=qRange(year,q);const items=[];
+ for(const t of DB.tickets){if(T(t.type).kpi!=='wp'||+t.kpiYear!==+year||!isOrg(t))continue;
+  const inc=mode==='saja'?(t.end>=qs&&t.end<=qe):(t.start<=qe);
+  if(inc)items.push({t,score:wpScore(t,year,qe),vals:wpVals(t,qe)})}
+ return {items,avg:items.length?mean(items.map(x=>x.score)):0,n:items.length};
+}
+function quarterStarted(year,q){return qRange(year,q)[0]<=today()}
+
+/* ============ CSV ============ */
+function parseCSV(text){
+ text=text.replace(/^﻿/,'');
+ const first=text.split(/\r?\n/)[0]||'';
+ const sep=[',',';','\t'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[]}
+  else cur+=c}
+ row.push(cur);if(row.some(x=>x.trim()!==''))rows.push(row);
+ return rows;
+}
+function normDate(s){s=(s||'').trim();if(!s)return '';
+ let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+ m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]);
+ return s}
+const FIELD_ALIAS={id:['id','no tiket','nomor tiket','ticket','ticket id','key','nomor'],title:['judul','title','summary','nama','ringkasan'],type:['tipe','type','issue type','jenis'],parent:['induk','parent','parent id'],related:['terkait','related','relasi','tiket terkait'],bp:['business process','bp','proses bisnis','process'],pic:['pic','assignee','petugas','penanggung jawab'],rec:['rekam','tanggal rekam','created','dibuat','tanggal tiket','tgl rekam'],start:['mulai','start','start date','tanggal mulai'],end:['end','end date','selesai target','due date','tanggal selesai target','due'],done:['tanggal selesai','selesai','done','resolved','done date','tgl selesai']};
+function guessMap(headers){const m={};const low=headers.map(h=>h.trim().toLowerCase());
+ for(const f of Object.keys(FIELD_ALIAS)){let i=low.findIndex(h=>FIELD_ALIAS[f].includes(h));m[f]=i}
+ return m}
+function importRows(rows,map,opts){
+ const res={added:0,updated:0,skipped:0,errors:[],newBps:0,newPeople:0};
+ const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
+ BATCH=[];
+ const recs=rows.map((r,i)=>({line:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:get(r,'parent'),related:get(r,'related'),bp:get(r,'bp'),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
+ if(opts.auto){
+  for(const x of recs){
+   if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++}
+   if(x.t.pic){let c=resolvePic(x.t.pic);if(!c){c=newCode();DB.people.push({name:c,level:'Staff',cap:8,teams:[]});REF[c]=x.t.pic;res.newPeople++}x.t.pic=c}
+  }
+ }
+ for(const x of recs)if(x.t.pic){const c=resolvePic(x.t.pic);if(c)x.t.pic=c}
+ if(res.newPeople){saveRef();saveMeta()}
+ // normalise type names case-insensitively
+ const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));
+ for(const x of recs)if(x.t.type&&tmap.has(x.t.type.toLowerCase()))x.t.type=tmap.get(x.t.type.toLowerCase());
+ // first pass: add parents-first by repeating until no progress
+ let pending=recs.slice();const changed=[];let progress=true;
+ while(pending.length&&progress){progress=false;const next=[];
+  for(const x of pending){
+   const ex=byId(x.t.id);
+   if(ex){
+    if(!opts.update){res.skipped++;progress=true;continue}
+    const patch={};['bp','pic','start','end'].forEach(k=>{if(x.t[k]&&x.t[k]!==ex[k])patch[k]=x.t[k]});
+    if(Object.keys(patch).length){const er=applyEdit(ex.id,patch,'Impor CSV');if(er.length)res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]);else res.updated++}
+    else res.skipped++;
+    if(x.t.done&&x.t.done!==ex.done){markDone(ex.id,x.t.done)}
+    progress=true;continue;
+   }
+   const e=validateTicket(x.t,true);
+   const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
+   if(parentMissing){next.push(x);continue}
+   if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}
+   addTicket(x.t);res.added++;progress=true;
+  }
+  pending=next;
+ }
+ for(const x of pending){res.errors.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ditemukan.');res.skipped++}
+ const b=BATCH;BATCH=null;Store.many('tickets',b);saveMeta();return res;
+}

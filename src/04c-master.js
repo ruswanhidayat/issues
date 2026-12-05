@@ -1,0 +1,78 @@
+/* ============ Master data (umum) ============ */
+function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done?1:0),0)}
+function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">KPI</button></div></div>`}
+ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
+PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
+function masterUmum(){
+ const M=S.master;
+ const bpRows=DB.bps.map((b,i)=>`<tr><td><input aria-label="Nama business process" value="${esc(b.name)}" data-c="bpname" data-i2="${i}" style="width:100%"></td><td>${bpCount(b.name)}</td><td><button class="lnk" data-a="bpdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
+ const pRows=DB.people.map((p,i)=>`<tr><td><input aria-label="Kode personil" value="${esc(p.name)}" data-c="pname" data-i2="${i}" style="width:70px"></td><td><input aria-label="Nama asli (lokal)" value="${esc(REF[p.name]||'')}" placeholder="Belum ada nama" data-c="pnm" data-i2="${i}" style="width:140px"></td><td><select aria-label="Level" data-c="plevel" data-i2="${i}">${opts(LEVELS,p.level)}</select></td><td><input aria-label="Kapasitas per hari" type="number" min="1" value="${p.cap}" data-c="pcap" data-i2="${i}" style="width:70px"></td><td><input aria-label="Tim (business process)" value="${esc((p.teams||[]).join(', '))}" data-c="pteam" data-i2="${i}" placeholder="Tidak terikat" style="width:100%"></td><td><button class="lnk" data-a="pdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
+ const kpiSel=v=>opts([{v:'',l:'Tidak dinilai sendiri'},{v:'wp',l:'Kegiatan (rumus 2)'},{v:'ticket',l:'Per tiket (rumus 1)'}],v);
+ const tRows=DB.types.map((t,i)=>`<tr><td>${esc(t.name)}</td><td><input aria-label="Induk yang diizinkan untuk ${esc(t.name)}" value="${esc(t.parents.join(', '))}" data-c="tpar" data-i2="${i}" placeholder="Tidak ada" style="width:100%"></td><td style="text-align:center"><input type="checkbox" aria-label="Induk wajib ${esc(t.name)}" data-c="treq" data-i2="${i}"${t.req?' checked':''}></td><td style="text-align:center"><input type="checkbox" aria-label="Satuan hitung Ringkasan ${esc(t.name)}" data-c="tdash" data-i2="${i}"${t.dash?' checked':''}></td><td><select aria-label="Dinilai di KPI ${esc(t.name)}" data-c="tkpi" data-i2="${i}">${kpiSel(t.kpi)}</select></td><td><button class="lnk" data-a="tdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
+ return `<h1>Master data</h1><p class="sub">Daftar business process, personil, dan tipe tiket yang dipakai di semua menu. Perubahan tersimpan otomatis.</p>${masterTabs()}
+${M.err?`<div class="err">${esc(M.err)}</div>`:''}${M.ok?`<div class="okm">${esc(M.ok)}</div>`:''}
+<div class="row"><div class="card" style="max-width:360px"><h2>Business process</h2><p class="sub">Dipilih saat mengisi tiket. Mengubah nama ikut mengubah tiketnya.</p><table><tr><th>Nama</th><th>Tiket aktif</th><th></th></tr>${bpRows}</table><div class="bar" style="margin-top:12px"><input id="new_bp" placeholder="Nama baru" style="width:170px"><button class="btn pri" data-a="bpadd">Tambah</button></div></div>
+<div class="card" style="flex:2"><h2>Personil</h2><p class="sub">Level menentukan cara penilaian KPI: Staff per tiket, Specialist per kegiatan, Lead Specialist hanya informasi, Manager mengikuti capaian unit. Tim bersifat opsional dan hanya dipakai sebagai filter di Cek kepadatan. Pisahkan beberapa tim dengan koma.</p><table><tr><th>Kode</th><th>Nama (hanya di browser ini)</th><th>Level</th><th>Kapasitas per hari</th><th>Tim (business process)</th><th></th></tr>${pRows}</table>
+<div class="bar" style="margin-top:12px"><input id="new_pn" placeholder="Nama baru (kode dibuat otomatis)" style="width:230px"><select id="new_pl" aria-label="Level baru" style="width:150px">${opts(LEVELS,'Staff')}</select><button class="btn pri" data-a="padd">Tambah personil</button></div></div></div>
+<div class="card" style="margin-bottom:16px"><h2>Tipe tiket dan aturan induk</h2><p class="sub">Samakan dengan aturan di aplikasi utama. Saat tiket disimpan, tipe anak ditolak kalau tidak punya induk dengan tipe yang diizinkan. Relasi boleh melompati level. Kolom Ringkasan menentukan satuan hitung di dashboard, kolom KPI menentukan cara penilaiannya.</p>
+<table><tr><th>Tipe tiket</th><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Ringkasan</th><th>Dinilai di KPI</th><th></th></tr>${tRows}</table>
+<div class="bar" style="margin-top:12px"><input id="new_tn" placeholder="Nama tipe baru" style="width:200px"><button class="btn pri" data-a="tadd">Tambah tipe tiket</button></div></div>
+<div class="row"><div class="card"><h2>Aturan pemantauan</h2><label class="chk" style="margin-top:8px">Mendekati due date<input type="number" min="0" value="${DB.rules.soon}" data-c="rsoon" style="width:64px">hari sebelum tanggal selesai</label><label class="chk" style="margin-top:8px"><input type="checkbox" data-c="rweek"${DB.rules.weekend?' checked':''}>Akhir pekan dihitung sebagai hari kerja (Cek kepadatan)</label>
+<h3>Tanggal simulasi</h3><p class="sub">Untuk uji. Kosongkan untuk memakai tanggal hari ini.</p><div class="bar"><input id="now_in" type="date" value="${DB.now}" style="width:160px"><button class="btn" data-a="nowset">Terapkan</button></div></div>
+<div class="card"><h2>Referensi nama petugas</h2><p class="sub">Tiket, riwayat, dan cadangan hanya menyimpan kode petugas (P01, P02, dan seterusnya). Nama asli ada di tabel referensi yang hanya tersimpan di browser ini. Kalau referensi belum dimuat, layar menampilkan kode.</p>
+<p class="sub"><b>${DB.people.filter(p=>REF[p.name]).length} dari ${DB.people.length}</b> kode sudah punya nama.</p>
+<div class="bar"><button class="btn pri" data-a="refdl">Unduh referensi (CSV)</button></div>
+<label class="f">Unggah referensi (kolom: kode, nama, level opsional)<input id="ref_file" type="file" accept=".csv,.txt,text/csv" data-c="reffile" style="padding:6px 8px"></label>
+${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
+<p class="rule">File referensi berisi nama asli. Simpan di tempat yang aman dan jangan dikirim ke repo atau server. Cadangan data tidak memuat nama, jadi referensi harus dimuat ulang setelah pulihkan atau hapus cache.</p></div>
+<div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala. ${Store.ok?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
+<div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>
+<label class="f">Pulihkan dari file cadangan<input id="bk_file" type="file" accept=".json,application/json" data-c="bkfile" style="padding:6px 8px"></label>
+<label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
+${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data (mengganti semua data)</button></div></div>
+<div class="card"><h2>Data contoh dan hapus data</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
+<div class="bar"><button class="btn" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk menghapus semua data':'Hapus semua data'}</button></div></div></div>`;
+}
+const flash=(ok,err)=>{S.master.ok=ok||'';S.master.err=err||'';render()};
+async function renameAll(field,from,to){const ch=[];for(const t of DB.tickets)if(t[field]===from){t[field]=to;ch.push(t)}reindex();await Store.many('tickets',ch)}
+CHG.bpname=async a=>{const i=+a.dataset.i2,old=DB.bps[i].name,n=a.value.trim();if(!n||DB.bps.some((b,j)=>j!==i&&b.name===n)){flash('','Nama business process kosong atau sudah dipakai.');return}DB.bps[i].name=n;DB.people.forEach(p=>{p.teams=(p.teams||[]).map(x=>x===old?n:x)});await renameAll('bp',old,n);saveMeta();flash('Business process diubah.')};
+ACT.bpdel=a=>{const i=+a.dataset.i2,n=DB.bps[i].name;if(DB.tickets.some(t=>t.bp===n)){flash('','Business process '+n+' masih dipakai tiket, tidak bisa dihapus.');return}DB.bps.splice(i,1);saveMeta();flash('Business process dihapus.')};
+ACT.bpadd=()=>{const n=val('new_bp');if(!n||DB.bps.some(b=>b.name===n)){flash('','Isi nama yang belum dipakai.');return}DB.bps.push({name:n});saveMeta();flash('Business process ditambahkan.')};
+CHG.pname=async a=>{const i=+a.dataset.i2,old=DB.people[i].name,n=a.value.trim();if(!n||DB.people.some((p,j)=>j!==i&&p.name===n)){flash('','Kode kosong atau sudah dipakai.');return}DB.people[i].name=n;if(REF[old]!=null){REF[n]=REF[old];delete REF[old];saveRef()}await renameAll('pic',old,n);saveMeta();flash('Kode personil diubah dan ikut diterapkan ke tiketnya.')};
+CHG.pnm=a=>{const c=DB.people[+a.dataset.i2].name,v=a.value.trim();if(v)REF[c]=v;else delete REF[c];saveRef();flash('Nama disimpan di browser ini saja.')};
+CHG.plevel=a=>{DB.people[+a.dataset.i2].level=a.value;saveMeta();flash('Level diubah.')};
+CHG.pcap=a=>{DB.people[+a.dataset.i2].cap=Math.max(1,+a.value||1);saveMeta();flash('Kapasitas diubah.')};
+CHG.pteam=a=>{DB.people[+a.dataset.i2].teams=a.value.split(',').map(s=>s.trim()).filter(Boolean);saveMeta();flash('Tim diubah.')};
+ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;if(DB.tickets.some(t=>t.pic===n)){flash('','Personil '+n+' masih memegang tiket, tidak bisa dihapus. Pindahkan tiketnya dulu.');return}DB.people.splice(i,1);delete REF[n];saveRef();saveMeta();flash('Personil dihapus.')};
+ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Isi nama yang belum dipakai.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:8,teams:[]});REF[c]=n;saveRef();saveMeta();flash('Personil ditambahkan.')};
+CHG.tpar=a=>{const i=+a.dataset.i2;const L=a.value.split(',').map(s=>s.trim()).filter(Boolean);const bad=L.filter(x=>!DB.types.some(t=>t.name===x));if(bad.length){flash('','Tipe tidak dikenal: '+bad.join(', '));return}DB.types[i].parents=L;if(!L.length)DB.types[i].req=false;reindex();saveMeta();flash('Aturan induk diubah.')};
+CHG.treq=a=>{const t=DB.types[+a.dataset.i2];if(a.checked&&!t.parents.length){flash('','Isi induk yang diizinkan dulu sebelum mewajibkan induk.');return}t.req=a.checked;saveMeta();flash('Aturan induk diubah.')};
+CHG.tdash=a=>{DB.types[+a.dataset.i2].dash=a.checked;saveMeta();flash('Satuan hitung diubah.')};
+CHG.tkpi=a=>{DB.types[+a.dataset.i2].kpi=a.value;reindex();saveMeta();flash('Cara penilaian diubah.')};
+ACT.tdel=a=>{const i=+a.dataset.i2,n=DB.types[i].name;if(DB.tickets.some(t=>t.type===n)){flash('','Tipe '+n+' masih dipakai tiket, tidak bisa dihapus.');return}DB.types.splice(i,1);DB.types.forEach(t=>{t.parents=t.parents.filter(p=>p!==n)});reindex();saveMeta();flash('Tipe dihapus.')};
+ACT.tadd=()=>{const n=val('new_tn');if(!n||DB.types.some(t=>t.name===n)){flash('','Isi nama tipe yang belum dipakai.');return}DB.types.push({name:n,parents:[],req:false,dash:false,kpi:''});reindex();saveMeta();flash('Tipe ditambahkan.')};
+CHG.rsoon=a=>{DB.rules.soon=Math.max(0,+a.value||0);saveMeta();toast('Disimpan.')};
+CHG.rweek=a=>{DB.rules.weekend=a.checked;saveMeta();toast('Disimpan.')};
+ACT.nowset=()=>{const v=val('now_in');if(v&&!isDate(v)){flash('','Tanggal tidak valid.');return}DB.now=v;NOW_OVERRIDE=v;saveMeta();flash(v?'Tanggal simulasi diatur ke '+dshow(v,1)+'.':'Memakai tanggal hari ini.')};
+function backupText(){return JSON.stringify({v:1,at:new Date().toISOString(),meta:{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now},tickets:DB.tickets,history:DB.history})}
+ACT.bkdl=async()=>{const ok=await saveFile('cadangan-ticket-ops-'+fmtD(new Date())+'.json',backupText(),'application/json');S.master.bkmsg=ok?'Cadangan disiapkan ('+DB.tickets.length+' tiket).':'Browser menolak mengunduh. Pakai Salin ke clipboard.';render()};
+ACT.bkcopy=async()=>{const ok=await copyText(backupText());S.master.bkmsg=ok?'Cadangan disalin ke clipboard. Tempel ke file teks dan simpan.':'Clipboard ditolak browser. Pakai Unduh cadangan.';render()};
+async function restoreFrom(text){
+ let d;try{d=JSON.parse(text)}catch(e){S.master.bkmsg='Isi bukan JSON yang valid.';render();return}
+ if(!d||!d.meta||!Array.isArray(d.tickets)){S.master.bkmsg='Format cadangan tidak dikenali.';render();return}
+ Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||''});
+ DB.tickets=d.tickets;DB.history=d.history||[];fixLv();ensureYears();NOW_OVERRIDE=DB.now;reindex();
+ await Store.clear('tickets');await Store.clear('history');await Store.many('tickets',DB.tickets);await Store.many('history',DB.history.slice().reverse());await saveMeta();
+ S.master.bk='';S.master.bkmsg='Data dipulihkan: '+DB.tickets.length+' tiket.';render();
+}
+CHG.bkfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreFrom(String(r.result||''));r.readAsText(f)};
+ACT.bkrestore=()=>{const t=val('bk_text');if(!t){S.master.bkmsg='Pilih file atau tempel isi cadangan dulu.';render();return}restoreFrom(t)};
+ACT.seed=async a=>{S.master.ok='Memuat data contoh...';render();await seedData(+a.dataset.n);S.pen.year=0;S.cap.year=0;S.master.ok='Data contoh dimuat: '+DB.tickets.length+' tiket. Tanggal simulasi 15 Jun 2027.';render()};
+ACT.wipe=async()=>{if(S.master.confirm!=='wipe'){S.master.confirm='wipe';render();setTimeout(()=>{S.master.confirm='';if(S.page==='master')render()},4000);return}S.master.confirm='';await clearAll();S.master.ok='Semua data dihapus.';render()};
+
+ACT.refdl=async()=>{const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';const L=['kode,nama,level'].concat(DB.people.map(p=>[p.name,REF[p.name]||'',p.level].map(q).join(',')));const ok=await saveFile('referensi-petugas.csv',L.join('\n'),'text/csv');S.master.refmsg=ok?'File referensi disiapkan. Simpan di tempat aman.':'Browser menolak mengunduh file.';render()};
+CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result||''));if(rows.length<2){S.master.refmsg='File kosong atau tidak ada baris data.';render();return}
+ const h=rows[0].map(x=>x.trim().toLowerCase());const ic=h.findIndex(x=>/^(kode|code|id)$/.test(x)),inm=h.findIndex(x=>/^(nama|name)$/.test(x)),il=h.findIndex(x=>/^(level|jabatan)$/.test(x));
+ if(ic<0||inm<0){S.master.refmsg='Kolom kode dan nama tidak ditemukan di baris pertama.';render();return}
+ let n=0,add=0;for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v)continue;REF[c]=v;n++;if(!personOf(c)){const lv=il>=0&&LEVELS.includes((r2[il]||'').trim().replace('Staf General','Staff'))?r2[il].trim().replace('Staf General','Staff'):'Staff';DB.people.push({name:c,level:lv,cap:8,teams:[]});add++}}
+ saveRef();saveMeta();S.master.refmsg=n+' nama dimuat'+(add?', '+add+' kode baru ditambahkan ke Master data':'')+'.';render()};r.readAsText(f)};

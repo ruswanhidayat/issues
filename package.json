@@ -1,0 +1,9 @@
+{
+  "name": "ticket-ops",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pemantauan beban kerja tiket dan KPI. Data petugas disamarkan menjadi kode, nama asli hanya di browser.",
+  "engines": { "node": ">=18" },
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "@neondatabase/serverless": "^1.0.0" }
+}
