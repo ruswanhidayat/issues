@@ -144,21 +144,22 @@ PAGES.cek=()=>{
  recs.sort((x,y)=>x.avg-y.avg||x.max-y.max);
  const best=[];const used=new Set();for(const r of recs){const k=r.p.name;if(used.has(k))continue;used.add(k);best.push(r);if(best.length>=5)break}
  const over=days.map((d,i)=>({d,n:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1).map(p=>nm(p.name))})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length).slice(0,5);
- return `<h1>Cek kepadatan</h1><p class="sub">Dipakai sebelum kamu menentukan mulai dan selesai di aplikasi utama. Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).</p>
-<div class="card" style="margin-bottom:16px"><div class="bar" style="align-items:flex-end">
+ const filt=`<div class="card"><div class="bar" style="align-items:flex-end;margin:0">
 <label class="f" style="margin:0">Dari<input id="ck_from" type="date" value="${c.from}" data-c="ck" style="width:150px"></label>
 <label class="f" style="margin:0">Sampai<input id="ck_to" type="date" value="${c.to}" data-c="ck" style="width:150px"></label>
-<label class="f" style="margin:0">Durasi pekerjaan (hari kerja)<input id="ck_dur" type="number" min="1" max="30" value="${c.dur}" data-c="ck" style="width:120px"></label>
-<label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck" style="width:180px">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label></div>
-<div class="bar"><span class="sub" style="margin:0">Level PIC:</span>${LEVELS.map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join(' ')}</div></div>
-${!ppl.length?'<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Master data.</p></div>':`
-<div class="card" style="margin-bottom:16px"><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span>
-<table class="hm"><tr><th>PIC</th>${head}<th>Rata-rata</th></tr>${rowsH}</table>
-<p class="sub" style="margin-top:8px"><span class="tag l0">di bawah 50%</span> <span class="tag l1">50–79%</span> <span class="tag l2">80–99%</span> <span class="tag l3">100% atau lebih</span></p></div>
-<div class="row"><div class="card"><h2>Rekomendasi untuk ${dur} hari kerja</h2><span class="sub">Periode paling longgar per PIC dalam rentang tanggal di atas.</span>
-${best.length?best.map((r,i)=>`<div class="nl" style="cursor:default"><b>${i+1}. ${esc(nm(r.p.name))}</b>, ${dshow(r.from)} sampai ${dshow(r.to)}<small>${esc(r.p.level)}. Rata-rata ${num1(r.raw)} dari ${r.p.cap} tiket per hari (${Math.round(r.avg*100)}%)${r.max>=1?'. Ada hari yang penuh.':''}</small></div>`).join(''):'<p class="sub">Rentang tanggal terlalu pendek untuk durasi ini.</p>'}</div>
-<div class="card"><h2>Hindari</h2><span class="sub">Hari dengan PIC yang sudah penuh.</span>
-${over.length?over.map(o=>`<div class="nl" style="cursor:default"><b>${dshow(o.d)}</b><small>${o.n.length} PIC penuh: ${esc(o.n.slice(0,6).join(', '))}${o.n.length>6?' dan lainnya':''}</small></div>`).join(''):'<p class="sub">Tidak ada hari yang penuh di rentang ini.</p>'}</div></div>`}`;
+<label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="30" value="${c.dur}" data-c="ck" style="width:110px"></label>
+<label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck" style="width:180px">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label>
+<div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div></div></div>`;
+ const left=!ppl.length?`${filt}<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Master data.</p></div>`:`${filt}
+<div class="card beban"><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span>
+<div class="sc"><table class="hm"><tr><th>PIC</th>${head}<th>Rata-rata</th></tr>${rowsH}</table></div>
+<p class="sub" style="margin-top:8px"><span class="tag l0">di bawah 50%</span> <span class="tag l1">50–79%</span> <span class="tag l2">80–99%</span> <span class="tag l3">100% atau lebih</span></p></div>`;
+ const right=`<div class="card"><h2>Rekomendasi ${dur} hari kerja</h2><span class="sub">Periode paling longgar per PIC dalam rentang tanggal.</span><div class="sc">
+${best.length?best.map((r,i)=>`<div class="nl" style="cursor:default"><b>${i+1}. ${esc(nm(r.p.name))}</b>, ${dshow(r.from)} sampai ${dshow(r.to)}<small>${esc(r.p.level)}. Rata-rata ${num1(r.raw)} dari ${r.p.cap} tiket per hari (${Math.round(r.avg*100)}%)${r.max>=1?'. Ada hari yang penuh.':''}</small></div>`).join(''):'<p class="sub">Rentang tanggal terlalu pendek untuk durasi ini.</p>'}</div></div>
+<div class="card"><h2>Hindari</h2><span class="sub">Hari dengan PIC yang sudah penuh.</span><div class="sc">
+${over.length?over.map(o=>`<div class="nl" style="cursor:default"><b>${dshow(o.d)}</b><small>${o.n.length} PIC penuh: ${esc(o.n.slice(0,6).join(', '))}${o.n.length>6?' dan lainnya':''}</small></div>`).join(''):'<p class="sub">Tidak ada hari yang penuh di rentang ini.</p>'}</div></div>`;
+ return `<div class="fitpg"><div class="ttl"><div><h1>Cek kepadatan</h1><p class="sub" title="Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).">Dipakai sebelum kamu menentukan mulai dan selesai di aplikasi utama. Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).</p></div></div>
+<div class="ckg"><div class="ckl">${left}</div><div class="ckr">${right}</div></div></div>`;
 };
 CHG.ck=()=>{const c=S.cek;c.from=val('ck_from')||c.from;c.to=val('ck_to')||c.to;c.dur=+val('ck_dur')||1;c.bp=val('ck_bp');render()};
 CHG.cklv=a=>{S.cek.lv[a.dataset.l]=a.checked;render()};
