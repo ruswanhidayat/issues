@@ -42,6 +42,12 @@ function shell(main,kpi){
  return `<div class="app"><div class="shell"><header class="top"><div class="brand"><i>${logo}</i>Ticket Ops</div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Ringkasan')}${nav('cek','Cek kepadatan')}${nav('tiket','Data tiket')}${nav('riwayat','Riwayat')}${adm?nav('master','Master data'):''}<small>KPI</small>${adm?nav('penandaan','Penandaan'):''}${nav('capaian','Capaian')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
+function fitCk(){
+ if(S.page!=='cek'||!FIT())return;const col=$('.ckr');if(!col)return;const cs=col.querySelectorAll(':scope>.card');if(cs.length<2)return;
+ const rows=c=>[...c.querySelectorAll(':scope>.rrow')];
+ let g=0;while(cs[0].offsetHeight>col.clientHeight*.6&&rows(cs[0]).length>1&&g++<20)rows(cs[0]).pop().remove();
+ g=0;while(cs[1].scrollHeight>cs[1].clientHeight+1&&rows(cs[1]).length>1&&g++<30)rows(cs[1]).pop().remove();
+}
 function render(){
  try{ddClose()}catch(e){}
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
@@ -50,6 +56,7 @@ function render(){
  const sc=window.scrollY;const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
  window.scrollTo(0,sc);
+ fitCk();
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
 }
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
@@ -71,6 +78,7 @@ function qbarHtml(y){
  const cells=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const v=st?pct(unitCapaian(y,'akum',i).unit):'Belum berjalan';return `<a href="#capaian" data-a="qgo" data-y="${y}" data-q="${i}" class="${i===cq?'on':''}"><b>TW ${Q[i-1]}</b><span>${v}</span></a>`}).join('');
  return `<div class="qbar"><div><span class="y">${y}</span><small>Tahun KPI, capaian akumulatif unit per triwulan</small></div><div class="qs">${cells}</div></div>`;
 }
+ACT.ckcopy=async a=>{const t=a.dataset.t;let ok=await copyText(t);if(!ok){try{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e){}}toast(ok?'Disalin: '+t:'Tidak bisa menyalin. Salin manual: '+t)};
 ACT.qgo=a=>{Object.assign(S.cap,{tab:'unit',year:+a.dataset.y,q:+a.dataset.q,mode:'akum'});go('capaian')};
 PAGES.ringkasan=()=>{
  const td=today(),w=weekRange();
@@ -143,7 +151,7 @@ PAGES.cek=()=>{
  const recs=[];for(const p of ppl){const a=load.get(p.name),cap=p.cap||1;for(let i=0;i+dur<=a.length;i++){const w=a.slice(i,i+dur);recs.push({p,from:days[i],to:days[i+dur-1],avg:mean(w)/cap,max:Math.max(...w)/cap,raw:mean(w)})}}
  recs.sort((x,y)=>x.avg-y.avg||x.max-y.max);
  const best=[];const used=new Set();for(const r of recs){const k=r.p.name;if(used.has(k))continue;used.add(k);best.push(r);if(best.length>=5)break}
- const over=days.map((d,i)=>({d,n:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1).map(p=>nm(p.name))})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length).slice(0,5);
+ const over=days.map((d,i)=>({d,n:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1).map(p=>nm(p.name))})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length||(a.d<b.d?-1:1));
  const filt=`<div class="card"><div class="ckf">
 <label class="f" style="margin:0">Dari<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
 <label class="f" style="margin:0">Sampai<input id="ck_to" type="date" value="${c.to}" data-c="ck"></label>
@@ -154,10 +162,19 @@ PAGES.cek=()=>{
 <div class="card beban"><div class="bhd"><div><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span></div><div class="lgd"><span class="tag l0">di bawah 50%</span><span class="tag l1">50–79%</span><span class="tag l2">80–99%</span><span class="tag l3">100% atau lebih</span></div></div>
 <div class="sc"><table class="hm"><tr><th>PIC</th>${head}<th>Rata-rata</th></tr>${rowsH}</table></div>
 </div>`;
- const right=`<div class="card"><h2>Rekomendasi ${dur} hari kerja</h2><span class="sub">Periode paling longgar per PIC dalam rentang tanggal.</span><div class="sc">
-${best.length?best.map((r,i)=>`<div class="nl" style="cursor:default"><b>${i+1}. ${esc(nm(r.p.name))}</b>, ${dshow(r.from)} sampai ${dshow(r.to)}<small>${esc(r.p.level)}. Rata-rata ${num1(r.raw)} dari ${r.p.cap} tiket per hari (${Math.round(r.avg*100)}%)${r.max>=1?'. Ada hari yang penuh.':''}</small></div>`).join(''):'<p class="sub">Rentang tanggal terlalu pendek untuk durasi ini.</p>'}</div></div>
-<div class="card"><h2>Hindari</h2><span class="sub">Hari dengan PIC yang sudah penuh.</span><div class="sc">
-${over.length?over.map(o=>`<div class="nl" style="cursor:default"><b>${dshow(o.d)}</b><small>${o.n.length} PIC penuh: ${esc(o.n.slice(0,6).join(', '))}${o.n.length>6?' dan lainnya':''}</small></div>`).join(''):'<p class="sub">Tidak ada hari yang penuh di rentang ini.</p>'}</div></div>`;
+  const nR=4;
+ const nH=FIT()?12:5;
+ const ini=n=>{const w=String(n).trim().split(/\s+/);if(w.length>1&&w[w.length-1].length<=2)return w[w.length-1].toUpperCase();if(/^P\d+$/i.test(n))return n.slice(1);return w.slice(0,2).map(x=>x[0]).join('').toUpperCase()};
+ const pct=r=>Math.round(r.avg*100);
+ const rbar=r=>`<div class="rbar"><i style="width:${Math.min(100,pct(r))}%${r.max>=1?';background:var(--coral)':''}"></i></div>`;
+ const hero=best[0]?`<div class="rh"><div class="rhh"><span class="rpill">Paling longgar</span><button class="btn" data-a="ckcopy" data-t="${esc(nm(best[0].p.name)+', '+dshow(best[0].from)+' – '+dshow(best[0].to))}">Salin</button></div>
+<div class="rhn">${esc(nm(best[0].p.name))}</div><div class="rhd">${dshow(best[0].from)} – ${dshow(best[0].to)}</div>
+<div class="rhb">${rbar(best[0])}<b>${pct(best[0])}%</b></div><div class="rhs">${esc(best[0].p.level)}, rata-rata ${num1(best[0].raw)} tiket per hari${best[0].max>=1?' <span class="rwarn">Ada hari penuh</span>':''}</div></div>`:'<p class="sub">Rentang tanggal terlalu pendek untuk durasi ini.</p>';
+ const rrows=best.slice(1,1+nR).map((r,i)=>`<div class="rrow"><span class="rrk">${i+2}</span><div class="rm"><b>${esc(nm(r.p.name))}</b><small>${dshow(r.from)} – ${dshow(r.to)}${r.max>=1?', ada hari penuh':''}</small></div>${rbar(r)}<b class="rpc">${pct(r)}%</b></div>`).join('');
+ const omax=over.length?over[0].n.length:0;
+ const orows=over.slice(0,nH).map(o=>`<div class="rrow"><div class="hdt${o.n.length>=omax*.8?'':' w'}"><b>${o.d.slice(8)}</b><small>${MON[+o.d.slice(5,7)-1]}</small></div><div class="rm"><b>${o.n.length} PIC penuh</b><div class="hav">${o.n.slice(0,4).map(x=>`<span title="${esc(x)}">${esc(ini(x))}</span>`).join('')}${o.n.length>4?`<span class="mo" title="${esc(o.n.slice(4).join(', '))}">+${o.n.length-4}</span>`:''}</div></div></div>`).join('');
+ const right=`<div class="card"><h2>Rekomendasi ${dur} hari kerja</h2><span class="sub">Periode paling longgar per PIC</span>${hero}${rrows}</div>
+<div class="card"><h2>Hindari</h2><span class="sub">Hari dengan PIC yang sudah penuh</span>${over.length?orows:'<p class="sub" style="margin-top:12px">Tidak ada hari yang penuh di rentang ini.</p>'}</div>`;
  return `<div class="fitpg"><div class="ttl"><div><h1>Cek kepadatan</h1><p class="sub" title="Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).">Dipakai sebelum kamu menentukan mulai dan selesai di aplikasi utama. Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).</p></div></div>
 <div class="ckg"><div class="ckl">${left}</div><div class="ckr">${right}</div></div></div>`;
 };
