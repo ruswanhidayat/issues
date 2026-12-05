@@ -37,7 +37,7 @@ PAGES.masterKpi=()=>{
  const fb=M.fb;const ok=formulaOk(fb);const used=FB.used(fb);const free=Object.keys(EL_META).filter(e=>!used.includes(e));
  const dirty=JSON.stringify(fb)!==JSON.stringify(c.formula);
  const sample={plan:.8,handover:1,test:1,survey:.85};const flat=formulaFlat(fb);const total=evalNode(fb,sample);
- const tq=(g,i)=>`<td${defQ(y)===i+1&&+today().slice(0,4)===y?' style="background:#E4F2F0"':''}><input class="ti" type="number" aria-label="Target ${g==='unit'?'Unit':'Organisasi'} triwulan ${i+1}" min="0" max="100" value="${c.targets[g][i]}" data-c="ktg" data-g="${g}" data-q="${i}" style="width:72px"> %</td>`;
+ const tq=(g,i)=>`<td${defQ(y)===i+1&&+today().slice(0,4)===y?' style="background:#EAF6FA"':''}><input class="ti" type="number" aria-label="Target ${g==='unit'?'Unit':'Organisasi'} triwulan ${i+1}" min="0" max="100" value="${c.targets[g][i]}" data-c="ktg" data-g="${g}" data-q="${i}" style="width:72px"> %</td>`;
  return `<h1>Master data</h1><p class="sub">Aturan, target, dan rumus KPI. Semua pengaturan di tab ini berlaku per Tahun KPI.</p>${masterTabs()}
 ${M.err?`<div class="err">${esc(M.err)}</div>`:''}${M.ok?`<div class="okm">${esc(M.ok)}</div>`:''}
 <div class="bar"><select id="ky" aria-label="Tahun KPI" data-c="kyear2" style="width:160px">${opts(yearOpts(),y)}</select><input id="ny" type="number" placeholder="Tahun baru" style="width:120px"><button class="btn" data-a="addyear">Tambah tahun KPI (salin dari tahun sebelumnya)</button></div>

@@ -35,7 +35,11 @@ function shell(main,kpi){
  const on=k=>S.page===k||(k==='ringkasan'&&S.page==='bp');
  const adm=Remote.on?Remote.role==='admin':true;
  const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${l}</a>`;
- return `<div class="app"><nav class="sb" aria-label="Menu utama"><b>Ticket Ops</b>${nav('ringkasan','Ringkasan')}${nav('cek','Cek kepadatan')}${nav('tiket','Data tiket')}${nav('riwayat','Riwayat perubahan')}${adm?nav('master','Master data'):''}<small>KPI</small>${adm?nav('penandaan','Penandaan tiket'):''}${nav('capaian','Capaian')}${DB.now?`<div class="sim">Tanggal simulasi<br><b style="display:inline;padding:0;font-size:13px">${dshow(DB.now,1)}</b></div>`:''}${Remote.on?`<div class="sim">Masuk sebagai <b style="display:inline;padding:0;font-size:13px">${Remote.role==='admin'?'Admin':'User'}</b><br><span id="sync">${syncText()}</span><br><button class="btn" data-a="logout" style="min-height:30px;margin-top:8px">Keluar</button></div>`:''}${Store.ok||Remote.on?'':'<div class="sim warn">Penyimpanan browser tidak tersedia di tampilan ini. Data akan hilang saat ditutup. Buka file aplikasi langsung untuk menyimpan.</div>'}</nav><main class="mn${kpi?' k':''}" id="mn">${main}</main></div>`;
+ const logo='<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 24a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v4a4 4 0 0 0 0 8v4a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4v-4a4 4 0 0 0 0-8z" fill="none" stroke="#00B4D8" stroke-width="4" stroke-linejoin="round"/><path d="m24 32 6 6 11-12" fill="none" stroke="#CAF0F8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const me=Remote.on?`<div class="me"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small id="sync">${syncText()}</small></span><button class="btn" data-a="logout">Keluar</button></div>`:'';
+ const sim=DB.now?`<span class="chip">Simulasi <b>${dshow(DB.now,1)}</b></span>`:'';
+ const wr=Store.ok||Remote.on?'':'<span class="chip warn">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</span>';
+ return `<div class="app"><div class="shell"><header class="top"><div class="brand"><i>${logo}</i>Ticket Ops</div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Ringkasan')}${nav('cek','Cek kepadatan')}${nav('tiket','Data tiket')}${nav('riwayat','Riwayat')}${adm?nav('master','Master data'):''}<small>KPI</small>${adm?nav('penandaan','Penandaan'):''}${nav('capaian','Capaian')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 function render(){
@@ -55,6 +59,16 @@ function weekRange(){const td=today();const dw=dow(td);if(dw===6||dw===0){const 
 function cardTest(t,k){const td=today();if(k==='late')return t.end<td;if(k==='today')return t.end===td;if(k==='week'){const w=weekRange();return t.end>=w.ws&&t.end<=w.we}if(k==='run')return t.start<=td&&t.end>=td;if(k==='soon')return t.start>td;return true}
 
 /* ============ Ringkasan ============ */
+function ringSvg(p,t){
+ const r=68,c=2*Math.PI*r,arc=c*Math.min(1,p);const ang=t/100*2*Math.PI-Math.PI/2;
+ const x1=85+(r-9)*Math.cos(ang),y1=85+(r-9)*Math.sin(ang),x2=85+(r+9)*Math.cos(ang),y2=85+(r+9)*Math.sin(ang);
+ return `<svg width="150" height="150" viewBox="0 0 170 170" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen"><circle cx="85" cy="85" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle cx="85" cy="85" r="${r}" fill="none" stroke="#00B4D8" stroke-width="12" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 85 85)"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="85" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="32" font-weight="300" fill="#fff">${(p*100).toFixed(1).replace('.',',')}<tspan font-size="16">%</tspan></text><text x="85" y="110" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#9CC3DC">akumulatif</text></svg>`;
+}
+function qbarHtml(y){
+ const Q=['I','II','III','IV'],cq=defQ(y);
+ const cells=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const v=st?pct(unitCapaian(y,'akum',i).unit):'Belum berjalan';return `<a href="#capaian" data-a="nav" data-p="capaian" class="${i===cq?'on':''}"><b>TW ${Q[i-1]}</b><span>${v}</span></a>`}).join('');
+ return `<div class="qbar"><div><span class="y">${y}</span><small>Tahun KPI, capaian akumulatif unit per triwulan</small></div><div class="qs">${cells}</div></div>`;
+}
 PAGES.ringkasan=()=>{
  const td=today(),w=weekRange();
  const units=DB.tickets.filter(t=>!t.done&&T(t.type).dash);
@@ -64,30 +78,49 @@ PAGES.ringkasan=()=>{
  const arr=[...bpc.entries()].sort((a,b)=>b[1].n-a[1].n);
  const cols=[[],[],[]],tot=[0,0,0];
  for(const e of arr){let i=tot.indexOf(Math.min(...tot));cols[i].push(e);tot[i]+=e[1].n}
- const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx ${j%3===1?'b2':j%3===2?'b3':''}" style="flex:${o.n}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${esc(n)}</span>${o.late?`<br><span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
+ const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx ${['','b2','b3','b4','b5'][j%5]}" style="flex:${o.n}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${esc(n)}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
  const od=DB.tickets.filter(t=>!t.done&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const MAXL=1000;
  const odH=od.slice(0,MAXL).map(t=>`<div class="nl" data-a="open" data-id="${esc(t.id)}"><b>${esc(t.id)}</b> ${esc(t.title)}<small>${esc(nm(t.pic))}, ${esc(t.type)}, end date ${dshow(t.end)}</small><span class="lt">Terlambat ${diffDays(t.end,td)} hari</span></div>`).join('');
  const nyH=ny.slice(0,MAXL).map(t=>`<div class="nl" data-a="openpen" data-id="${esc(t.id)}"><b>${esc(t.id)}</b> ${esc(t.title)}<small>${esc(nm(t.pic))}, ${esc(t.type)}, rekam ${dshow(t.rec,1)}, end date ${dshow(t.end,1)}</small><span class="kp">${esc(whyNoYear(t))}</span></div>`).join('');
- return `<h1>Ringkasan</h1><p class="sub">Pekerjaan yang kamu tandai selesai tidak dihitung. Satuan hitung: ${DB.types.filter(t=>t.dash).map(t=>esc(t.name)).join(', ')||'belum ada tipe yang dipilih'}. Tiket anak ikut induknya. ${DB.tickets.length?'':'Belum ada data: tambahkan tiket di Data tiket, atau muat data contoh di Master data.'}</p>
+ /* capaian unit (ring) */
+ const y=defYear(),q=defQ(y),tg=kcfg(y).targets.unit[q-1];const U=unitCapaian(y,'akum',q);
+ const gap=tg-U.unit*100;
+ const ringCard=`<section class="dk"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 style="color:#fff">Capaian unit</h2><div class="sub" style="margin:0">Akumulatif sampai TW ${['I','II','III','IV'][q-1]} ${y}</div></div><button class="btn" data-a="nav" data-p="capaian" style="border-color:#CAF0F8;color:#CAF0F8;min-height:34px;padding:0 14px">Buka</button></div>
+<div class="rg" style="margin-top:12px">${ringSvg(U.unit,tg)}<div style="display:flex;flex-direction:column;gap:8px;font-size:13px"><span style="color:#9CC3DC">Target TW ${['I','II','III','IV'][q-1]}</span><span class="nm">${tg}%</span>${U.N?`<span class="tag ${gap>0?'bad':'ok'}">${gap>0?'Selisih '+gap.toFixed(1).replace('.',',')+' poin':'Tercapai'}</span>`:'<span class="tag">Belum ada data</span>'}</div></div></section>`;
+ /* beban kerja 2 minggu */
+ const days=workDays(td,addDays(td,13)).slice(0,10);
+ const ppl=DB.people.filter(p=>p.level!=='Manager');
+ const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a)/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,7);
+ const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
+ const heat=hl.length?`<div style="display:flex;gap:4px;margin:12px 0 6px;padding-left:76px">${days.map(d=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)">${d.slice(8)}</span>`).join('')}</div>${hl.map(h=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="width:68px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map(n=>`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Master data.</p>';
+ const dueL=units.filter(t=>cardTest(t,'week')).sort((a,b)=>a.end<b.end?-1:1);
+ const dueH=dueL.slice(0,5).map(t=>`<div class="nl" data-a="open" data-id="${esc(t.id)}" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b>${esc(t.id)}</b> ${esc(t.title)}<small style="margin:2px 0 0">${esc(nm(t.pic))}</small></div><span class="tag ok">${dshow(t.end)}</span></div>`).join('');
+ return `<div class="ttl"><div><h1>Ringkasan</h1><p class="sub">Pekerjaan yang kamu tandai selesai tidak dihitung. Satuan hitung: ${DB.types.filter(t=>t.dash).map(t=>esc(t.name)).join(', ')||'belum ada tipe yang dipilih'}. Tiket anak ikut induknya. ${DB.tickets.length?'':'Belum ada data: tambahkan tiket di Data tiket, atau muat data contoh di Master data.'}</p></div><div class="bar" style="margin:0"><button class="btn pri" data-a="qadd">+ Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="qimp">Impor CSV</button>'}</div></div>
 <div class="cards">
 <button class="cd r" data-a="card" data-k="late"><b>${c.late}</b><span>Terlambat</span></button>
 <button class="cd" data-a="card" data-k="today"><b>${c.today}</b><span>Jatuh tempo hari ini</span></button>
-<button class="cd" data-a="card" data-k="week"><b>${c.week}</b><span>${w.next?'Jatuh tempo minggu depan (Sen–Jum)':'Jatuh tempo minggu ini (Sen–Jum, mulai hari ini)'}</span></button>
+<button class="cd" data-a="card" data-k="week"><b>${c.week}</b><span>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</span></button>
 <button class="cd" data-a="card" data-k="run"><b>${c.run}</b><span>Berjalan</span></button>
 <button class="cd" data-a="card" data-k="soon"><b>${c.soon}</b><span>Akan datang</span></button>
 </div>
 <div class="row" style="align-items:stretch;flex-wrap:nowrap">
-<div class="card" style="flex:2;min-width:0"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan. Klik untuk membuka Gantt atau Kalender.</span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px">
+<div class="card"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan. Klik untuk membuka Gantt atau Kalender.</span>
 ${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}
-${w.next?'<p class="sub" style="margin-top:12px">Sabtu dan Minggu: kartu ketiga menghitung Senin sampai Jumat minggu depan.</p>':''}</div>
-<div class="attw"><div class="card att"><h2>Perlu perhatian</h2><span class="sub">Semua tiket ditampilkan. Kalau banyak, daftar digulir di dalam kartu ini.</span>
+${w.next?'<p class="sub" style="margin:12px 0 0">Sabtu dan Minggu: kartu ketiga menghitung Senin sampai Jumat minggu depan.</p>':''}</div>
+<div style="display:flex;gap:18px;flex-wrap:wrap"><div class="card" style="flex:1.35;min-width:320px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div>
+<div class="card" style="flex:1;min-width:280px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div>${dueH||'<p class="sub">Tidak ada.</p>'}${dueL.length>5?`<button class="lnk" data-a="card" data-k="week">Lihat semua ${dueL.length}</button>`:''}</div></div></div>
+<div class="right">${ringCard}<div class="attw"><div class="card att"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Perlu perhatian</h2><span class="lt" style="margin:0">${od.length} terlambat</span></div><span class="sub">Semua tiket ditampilkan. Kalau banyak, daftar digulir di dalam kartu ini.</span>
 <h3>Lewat end date, belum selesai (${od.length})</h3>${odH||'<p class="sub">Tidak ada.</p>'}${od.length>MAXL?`<p class="sub">Dan ${od.length-MAXL} lainnya. Pakai filter Terlambat di Data tiket.</p>`:''}
 <p class="sub" style="margin-top:8px">Kalau sudah selesai, isi tanggal selesai di Data tiket.</p>
 <h3 style="margin-top:20px">Tahun KPI belum ditentukan (${ny.length})</h3>${nyH||'<p class="sub">Tidak ada.</p>'}
-<p class="sub" style="margin-top:8px">Buka Penandaan tiket untuk mengisi Tahun KPI, atau pilih Tidak diukur supaya tidak muncul lagi di sini.</p></div></div></div>`;
+<p class="sub" style="margin-top:8px">Buka Penandaan tiket untuk mengisi Tahun KPI, atau pilih Tidak diukur supaya tidak muncul lagi di sini.</p></div></div></div></div>
+${qbarHtml(y)}`;
 };
+ACT.qadd=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,card:'',q:'',status:'',bp:'',type:'',pic:'',page:1});go('tiket')};
+ACT.qimp=()=>{Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null,card:'',q:'',status:'',bp:'',type:'',pic:'',page:1});go('tiket')};
 ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null});go('tiket')};
 ACT.open=a=>{Object.assign(S.tiket,{card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'edit',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};

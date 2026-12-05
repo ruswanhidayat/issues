@@ -11,7 +11,7 @@ function tiketFiltered(){
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const pages=Math.max(1,Math.ceil(L.length/PER));if(f.page>pages)f.page=pages;
  const rows=slice(L,f.page,PER).map(t=>`<tr class="${f.sel===t.id?'sel':''}"><td>${esc(t.id)}</td><td>${esc(t.title)}</td><td>${esc(t.bp)}</td><td>${esc(t.type)}</td><td>${esc(t.parent||'–')}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
- return `<table><tr><th>ID</th><th>Judul</th><th>Business process</th><th>Tipe</th><th>Induk</th><th>PIC</th><th>Rekam</th><th>Periode</th><th>Status</th><th></th></tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table>${pager(L.length,f.page,PER,'tiket.page')}`;
+ return `<table class="nw"><tr><th>ID</th><th>Judul</th><th>Business process</th><th>Tipe</th><th>Induk</th><th>PIC</th><th>Rekam</th><th>Periode</th><th>Status</th><th></th></tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table>${pager(L.length,f.page,PER,'tiket.page')}`;
 }
 function formDefaults(){const f=S.tiket.form;return Object.assign({id:'',title:'',type:'Task',parent:'',related:'',bp:(DB.bps[0]||{}).name||'',pic:(DB.people[0]||{}).name||'',rec:today(),start:today(),end:''},f)}
 function addPanel(){
@@ -69,11 +69,11 @@ PAGES.tiket=()=>{
  return `<h1>Data tiket</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0">
 <div class="bar"><input id="tq" data-i="tq" aria-label="Cari tiket" placeholder="Cari ID, judul, atau PIC" value="${esc(f.q)}" style="width:210px">
-<select aria-label="Status" data-c="tf" data-f="status" style="width:130px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
+<select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:160px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:150px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:120px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
-<button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button><button class="btn" data-a="openimp">Impor CSV</button><button class="btn" data-a="expcsv">Ekspor CSV</button></div>
+<button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="openimp">Impor CSV</button>'}<button class="btn" data-a="expcsv">Ekspor CSV</button></div>
 ${f.card?`<p class="sub">Filter kartu: <span class="tag">${cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 ${S.tiket.msg?`<div class="okm">${esc(S.tiket.msg)}</div>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
@@ -154,7 +154,7 @@ PAGES.bp=()=>{
  const todayX=td>=b.from&&td<=to?pos(td):null;
  return head+`<div class="card"><div class="bar"><label class="chk">Mulai<input type="date" value="${b.from}" data-c="bpfrom"></label><label class="chk">Rentang<select data-c="bpspan" style="width:110px">${opts([{v:14,l:'2 minggu'},{v:28,l:'4 minggu'},{v:56,l:'8 minggu'},{v:91,l:'3 bulan'}],span)}</select></label><span class="sub" style="margin:0">${L.length} tiket di rentang ini.</span></div>
 ${L.length?`<div style="display:flex"><div style="width:300px;flex:none"><div class="gl" style="font-weight:500;color:var(--mute)">Tiket</div>${part.map(t=>`<div class="gl" title="${esc(t.title)}"><b>${esc(t.id)}</b>&nbsp;${esc(t.title)}&nbsp;<span class="mut">${esc(nm(t.pic))}, ${esc(t.type)}</span></div>`).join('')}</div>
-<div style="flex:1;min-width:300px;position:relative"><div class="gl" style="position:relative;color:var(--mute)">${ticks.map(i=>`<span style="position:absolute;left:${i/span*100}%">${dshow(addDays(b.from,i))}</span>`).join('')}</div>${bars}${todayX!=null?`<div style="position:absolute;top:0;bottom:0;left:${todayX}%;border-left:2px solid #B3261E;pointer-events:none"></div>`:''}</div></div>${pager(L.length,b.page,per,'bp.page')}`:'<p class="sub">Tidak ada tiket di rentang dan filter ini.</p>'}</div>`;
+<div style="flex:1;min-width:300px;position:relative"><div class="gl" style="position:relative;color:var(--mute)">${ticks.map(i=>`<span style="position:absolute;left:${i/span*100}%">${dshow(addDays(b.from,i))}</span>`).join('')}</div>${bars}${todayX!=null?`<div style="position:absolute;top:0;bottom:0;left:${todayX}%;border-left:2px solid #E8604C;pointer-events:none"></div>`:''}</div></div>${pager(L.length,b.page,per,'bp.page')}`:'<p class="sub">Tidak ada tiket di rentang dan filter ini.</p>'}</div>`;
 };
 CHG.bpsel=a=>{S.bp.name=a.value;S.bp.page=1;render()};
 ACT.bpview=a=>{S.bp.view=a.dataset.v;render()};
