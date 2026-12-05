@@ -58,7 +58,7 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#F4F8FA}
 input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #7A93A8;border-radius:14px;padding:0 12px;min-height:40px}
 select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2303045E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}
 select[aria-expanded=true]{border-color:var(--ac);box-shadow:0 0 0 3px var(--tint)}
-.tree2{display:flex;flex-direction:column;gap:12px;margin-top:10px}.tree2 .tg{display:flex;flex-direction:column;gap:6px}.tree2 .tk{margin-left:26px;font-size:13px}.tree2 small{color:var(--mute)}
+.tree2{display:flex;flex-direction:column;gap:12px;margin-top:10px}.tree2 .tg{display:flex;flex-direction:column;gap:6px}.tree2 .tk{margin-left:26px;font-size:13px}.tree2 small{display:block;color:var(--mute);font-size:12px;margin-top:1px}.tree2 .chk{align-items:flex-start}.tree2 .chk input{flex:none;margin:1px 0 0}.tree2 .tg>.chk:first-child{align-items:center}
 .dd{position:fixed;z-index:300;background:#fff;border:1px solid var(--tint2);border-radius:18px;box-shadow:0 12px 32px rgba(3,4,94,.18);padding:6px;overflow:auto;max-height:300px}
 .dd div{padding:9px 14px;border-radius:12px;cursor:pointer;font-size:13px;color:var(--ink);white-space:nowrap}
 .dd div:hover,.dd div.hv{background:var(--tint)}
@@ -138,7 +138,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .drop.over{border-color:var(--ac);background:#EAF6FA}
 .blk select{min-height:30px;max-width:130px;font-size:12px;border-radius:10px}
 .formula{background:var(--page);border-radius:14px;padding:10px 12px;font-size:13px;margin:10px 0 0}
-.chk{display:flex;gap:6px;align-items:center;font-size:13px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px}.chk input[type=checkbox]{flex:none}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}.login .card{width:100%;max-width:400px}
 #sync.bad{color:var(--bad)}
 
@@ -1044,7 +1044,7 @@ ACT.bkrestore=()=>{const t=val('bk_text');if(!t){S.master.bkmsg='Pilih file atau
 ACT.seed=async a=>{S.master.ok='Memuat data contoh...';render();await seedData(+a.dataset.n);S.pen.year=0;S.cap.year=0;S.master.ok='Data contoh dimuat: '+DB.tickets.length+' tiket. Tanggal simulasi 15 Jun 2027.';render()};
 const DELG=[['Data tiket',[['tik','Tiket',()=>DB.tickets.length+' tiket'],['riw','Riwayat perubahan',()=>DB.history.length+' catatan']]],['Master data',[['pers','Personil',()=>DB.people.length+' orang, nama asli ikut terhapus'],['bp','Business process',()=>DB.bps.length+' item'],['tipe','Tipe tiket dan aturan jatuh tempo',()=>'dikembalikan ke bawaan'],['kpi','Pengaturan KPI',()=>'target, rumus, dan tahun KPI dikembalikan ke bawaan']]],['Lainnya',[['sim','Tanggal simulasi',()=>DB.now?dshow(DB.now,1):'tidak dipakai']]]];
 function delTree(){const D=S.master.del||(S.master.del={});
- return '<div class="tree2">'+DELG.map(([g,items])=>{const all=items.every(([k])=>D[k]);return `<div class="tg"><label class="chk"><input type="checkbox" data-c="delgrp" data-g="${esc(g)}"${all?' checked':''}><b>${esc(g)}</b></label>${items.map(([k,l,n])=>`<label class="chk tk"><input type="checkbox" data-c="delck" data-k="${k}"${D[k]?' checked':''}>${esc(l)} <small>${esc(n())}</small></label>`).join('')}</div>`}).join('')+'</div>'}
+ return '<div class="tree2">'+DELG.map(([g,items])=>{const all=items.every(([k])=>D[k]);return `<div class="tg"><label class="chk"><input type="checkbox" data-c="delgrp" data-g="${esc(g)}"${all?' checked':''}><b>${esc(g)}</b></label>${items.map(([k,l,n])=>`<label class="chk tk"><input type="checkbox" data-c="delck" data-k="${k}"${D[k]?' checked':''}><span>${esc(l)}<small>${esc(n())}</small></span></label>`).join('')}</div>`}).join('')+'</div>'}
 CHG.delck=a=>{S.master.del=S.master.del||{};S.master.del[a.dataset.k]=a.checked;S.master.confirm='';render()};
 CHG.delgrp=a=>{const g=DELG.find(x=>x[0]===a.dataset.g);S.master.del=S.master.del||{};g[1].forEach(([k])=>S.master.del[k]=a.checked);S.master.confirm='';render()};
 ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=>D[k]);
