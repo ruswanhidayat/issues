@@ -180,6 +180,19 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 @media (max-width:1100px){.ckg{grid-template-columns:1fr}}
 @media (min-width:1100px) and (min-height:800px){
 .app{padding:16px}
+.srt{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.srt:hover,.srt.on{color:var(--ink)}
+.ar{width:8px;height:10px;display:inline-block;position:relative;opacity:.35}
+.ar:before,.ar:after{content:"";position:absolute;left:0;border:4px solid transparent}
+.ar:before{top:-3px;border-bottom:5px solid currentColor;border-top:0}.ar:after{bottom:-3px;border-top:5px solid currentColor;border-bottom:0}
+.srt:hover .ar{opacity:.7}.ar.asc,.ar.desc{opacity:1;color:var(--ac)}.ar.asc:after,.ar.desc:before{display:none}
+.tkl{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}.tkl>.bar{margin:0}.tkl>.sub,.tkl>.okm{margin:0}
+.tkpg table.tk{table-layout:fixed}.tkpg table.tk td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:44px;padding:0 8px;vertical-align:middle}.tkpg table.tk th{height:40px}
+.fitpg.tkpg>p.sub{flex:none;margin:0 0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
+.fitpg.tkpg>.row{align-items:stretch}.fitpg.tkpg .tkl{min-height:0}
+.fitpg.tkpg .tkl>.card{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 20px 12px}
+.fitpg.tkpg .tkw{flex:1;min-height:0;overflow:hidden}.fitpg.tkpg .pg{flex:none;margin-top:8px}
+.fitpg.tkpg aside{overflow:auto;min-height:0}
 .shell:has(.fitpg){height:calc(100vh - 32px);min-height:0;display:flex;flex-direction:column}
 .shell:has(.fitpg)>.mn{flex:1;min-height:0;display:flex;flex-direction:column}
 .fitpg{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -649,7 +662,7 @@ function render(){
  const sc=window.scrollY;const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
  window.scrollTo(0,sc);
- fitCk();
+ fitCk();if(typeof fitTk==='function')fitTk();
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
 }
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
@@ -885,18 +898,31 @@ ACT.logout=async()=>{
 };
 /* ============ Data tiket ============ */
 const PER=50;
+const SORTV={id:t=>t.id,title:t=>t.title.toLowerCase(),bp:t=>t.bp.toLowerCase(),type:t=>t.type.toLowerCase(),parent:t=>t.parent||'',pic:t=>nm(t.pic).toLowerCase(),rec:t=>t.rec,per:t=>t.start+t.end,st:t=>({late:0,run:1,soon:2,done:3})[status(t).k]};
+const TCOLS=[['id','ID',9],['title','Judul',16],['bp','Business process',14],['type','Tipe',12],['parent','Induk',9],['pic','PIC',7],['rec','Rekam',7],['per','Periode',11],['st','Status',11]];
+let TPER=12;const tper=()=>FIT()?TPER:25;
 function tiketFiltered(){
  const f=S.tiket,q=f.q.toLowerCase();let L=DB.tickets;
  if(f.card)L=L.filter(t=>!t.done&&T(t.type).dash&&cardTest(t,f.card));
  if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q)||t.pic.toLowerCase().includes(q)||nm(t.pic).toLowerCase().includes(q));
  if(f.bp)L=L.filter(t=>t.bp===f.bp);if(f.type)L=L.filter(t=>t.type===f.type);if(f.pic)L=L.filter(t=>t.pic===f.pic);
  if(f.status)L=L.filter(t=>status(t).k===f.status);
- return L.slice().sort((a,b)=>a.id<b.id?1:a.id>b.id?-1:0);
+ const s=f.sort||{k:'id',d:-1},g=SORTV[s.k]||SORTV.id;
+ const cmp=(a,b)=>{const x=g(a),y=g(b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true})};
+ return L.slice().sort((a,b)=>s.d*cmp(a,b)||b.id.localeCompare(a.id,'id',{numeric:true}));
 }
+ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
- const L=tiketFiltered();const f=S.tiket;const pages=Math.max(1,Math.ceil(L.length/PER));if(f.page>pages)f.page=pages;
- const rows=slice(L,f.page,PER).map(t=>`<tr class="${f.sel===t.id?'sel':''}"><td>${esc(t.id)}</td><td>${esc(t.title)}</td><td>${esc(t.bp)}</td><td>${esc(t.type)}</td><td>${esc(t.parent||'–')}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
- return `<table class="nw"><tr><th>ID</th><th>Judul</th><th>Business process</th><th>Tipe</th><th>Induk</th><th>PIC</th><th>Rekam</th><th>Periode</th><th>Status</th><th></th></tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table>${pager(L.length,f.page,PER,'tiket.page')}`;
+ const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
+ const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}"><td title="${esc(t.id)}">${esc(t.id)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${esc(t.bp)}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${esc(t.parent||'–')}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
+ const th=TCOLS.map(([k,l])=>`<th aria-sort="${s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${s.k===k?' on':''}" data-a="tsort" data-k="${k}">${l}<i class="ar ${s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('')+'<th></th>';
+ return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:5%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
+}
+function fitTk(){
+ if(S.page!=='tiket'||!FIT())return;const w=$('.tkw');if(!w)return;
+ const h0=w.querySelector('th'),r0=w.querySelector('tr:nth-child(2) td');if(!h0||!r0||r0.colSpan>1)return;
+ const n=Math.max(3,Math.floor((w.clientHeight-h0.offsetHeight-2)/r0.parentNode.offsetHeight));
+ if(n!==TPER){TPER=n;const el=$('#tlist');if(el)el.innerHTML=tiketTable()}
 }
 function formDefaults(){const f=S.tiket.form;return Object.assign({id:'',title:'',type:'Task',parent:'',related:'',bp:(DB.bps[0]||{}).name||'',pic:(DB.people[0]||{}).name||'',rec:today(),start:today(),end:''},f)}
 function addPanel(){
@@ -950,9 +976,9 @@ ${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"
 }
 PAGES.tiket=()=>{
  const f=S.tiket;
- const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():`<h2>Tiket</h2><p class="sub">Pilih Edit di salah satu baris, atau tambahkan tiket baru. Untuk banyak tiket sekaligus, pakai Impor CSV.</p><div class="bar"><button class="btn pri" data-a="newtiket">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="openimp">Impor CSV</button>'}</div>`;
- return `<h1>Data tiket</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
-<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0">
+ const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';
+ return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Data tiket</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl">
 <div class="bar"><input id="tq" data-i="tq" aria-label="Cari tiket" placeholder="Cari ID, judul, atau PIC" value="${esc(f.q)}" style="width:210px">
 <select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:160px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
@@ -962,13 +988,13 @@ PAGES.tiket=()=>{
 ${f.card?`<p class="sub">Filter kartu: <span class="tag">${cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 ${S.tiket.msg?`<div class="okm">${esc(S.tiket.msg)}</div>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
-<aside class="card" style="width:340px;flex:none;align-self:flex-start">${panel}</aside></div>`;
+${panel?`<aside class="card" style="width:340px;flex:none">${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
 ACT.clearcard=()=>{S.tiket.card='';S.tiket.page=1;render()};
 ACT.newtiket=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null});render()};
-ACT.openimp=()=>{Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
+ACT.openimp=()=>{S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null});render()};
 ACT.edit=a=>{Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
 CHG.atype=()=>{captureAdd();S.tiket.errs=[];render()};
@@ -1405,6 +1431,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();const s=DD.sel;ddClose();s.dispatchEvent(new Event('change',{bubbles:true}));return}}
  else if(e.target&&e.target.tagName==='SELECT'&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();ddOpen(e.target)}
 },true);
-let rzT=0;window.addEventListener('resize',()=>{ddClose();if(S.page!=='ringkasan'&&S.page!=='cek')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek')&&!(Remote.on&&!Remote.authed))render()},250)});
+let rzT=0;window.addEventListener('resize',()=>{ddClose();if(S.page!=='ringkasan'&&S.page!=='cek'&&S.page!=='tiket')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek'||S.page==='tiket')&&!(Remote.on&&!Remote.authed))render()},250)});
 window.addEventListener('scroll',e=>{if(DD&&!(e.target.classList&&e.target.classList.contains('dd')))ddClose()},true);
 </script></body></html>

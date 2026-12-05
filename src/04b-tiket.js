@@ -1,17 +1,30 @@
 /* ============ Data tiket ============ */
 const PER=50;
+const SORTV={id:t=>t.id,title:t=>t.title.toLowerCase(),bp:t=>t.bp.toLowerCase(),type:t=>t.type.toLowerCase(),parent:t=>t.parent||'',pic:t=>nm(t.pic).toLowerCase(),rec:t=>t.rec,per:t=>t.start+t.end,st:t=>({late:0,run:1,soon:2,done:3})[status(t).k]};
+const TCOLS=[['id','ID',9],['title','Judul',16],['bp','Business process',14],['type','Tipe',12],['parent','Induk',9],['pic','PIC',7],['rec','Rekam',7],['per','Periode',11],['st','Status',11]];
+let TPER=12;const tper=()=>FIT()?TPER:25;
 function tiketFiltered(){
  const f=S.tiket,q=f.q.toLowerCase();let L=DB.tickets;
  if(f.card)L=L.filter(t=>!t.done&&T(t.type).dash&&cardTest(t,f.card));
  if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q)||t.pic.toLowerCase().includes(q)||nm(t.pic).toLowerCase().includes(q));
  if(f.bp)L=L.filter(t=>t.bp===f.bp);if(f.type)L=L.filter(t=>t.type===f.type);if(f.pic)L=L.filter(t=>t.pic===f.pic);
  if(f.status)L=L.filter(t=>status(t).k===f.status);
- return L.slice().sort((a,b)=>a.id<b.id?1:a.id>b.id?-1:0);
+ const s=f.sort||{k:'id',d:-1},g=SORTV[s.k]||SORTV.id;
+ const cmp=(a,b)=>{const x=g(a),y=g(b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true})};
+ return L.slice().sort((a,b)=>s.d*cmp(a,b)||b.id.localeCompare(a.id,'id',{numeric:true}));
 }
+ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
- const L=tiketFiltered();const f=S.tiket;const pages=Math.max(1,Math.ceil(L.length/PER));if(f.page>pages)f.page=pages;
- const rows=slice(L,f.page,PER).map(t=>`<tr class="${f.sel===t.id?'sel':''}"><td>${esc(t.id)}</td><td>${esc(t.title)}</td><td>${esc(t.bp)}</td><td>${esc(t.type)}</td><td>${esc(t.parent||'–')}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
- return `<table class="nw"><tr><th>ID</th><th>Judul</th><th>Business process</th><th>Tipe</th><th>Induk</th><th>PIC</th><th>Rekam</th><th>Periode</th><th>Status</th><th></th></tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table>${pager(L.length,f.page,PER,'tiket.page')}`;
+ const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
+ const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}"><td title="${esc(t.id)}">${esc(t.id)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${esc(t.bp)}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${esc(t.parent||'–')}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
+ const th=TCOLS.map(([k,l])=>`<th aria-sort="${s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${s.k===k?' on':''}" data-a="tsort" data-k="${k}">${l}<i class="ar ${s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('')+'<th></th>';
+ return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:5%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
+}
+function fitTk(){
+ if(S.page!=='tiket'||!FIT())return;const w=$('.tkw');if(!w)return;
+ const h0=w.querySelector('th'),r0=w.querySelector('tr:nth-child(2) td');if(!h0||!r0||r0.colSpan>1)return;
+ const n=Math.max(3,Math.floor((w.clientHeight-h0.offsetHeight-2)/r0.parentNode.offsetHeight));
+ if(n!==TPER){TPER=n;const el=$('#tlist');if(el)el.innerHTML=tiketTable()}
 }
 function formDefaults(){const f=S.tiket.form;return Object.assign({id:'',title:'',type:'Task',parent:'',related:'',bp:(DB.bps[0]||{}).name||'',pic:(DB.people[0]||{}).name||'',rec:today(),start:today(),end:''},f)}
 function addPanel(){
@@ -65,9 +78,9 @@ ${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"
 }
 PAGES.tiket=()=>{
  const f=S.tiket;
- const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():`<h2>Tiket</h2><p class="sub">Pilih Edit di salah satu baris, atau tambahkan tiket baru. Untuk banyak tiket sekaligus, pakai Impor CSV.</p><div class="bar"><button class="btn pri" data-a="newtiket">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="openimp">Impor CSV</button>'}</div>`;
- return `<h1>Data tiket</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
-<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0">
+ const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';
+ return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Data tiket</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl">
 <div class="bar"><input id="tq" data-i="tq" aria-label="Cari tiket" placeholder="Cari ID, judul, atau PIC" value="${esc(f.q)}" style="width:210px">
 <select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:160px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
@@ -77,13 +90,13 @@ PAGES.tiket=()=>{
 ${f.card?`<p class="sub">Filter kartu: <span class="tag">${cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 ${S.tiket.msg?`<div class="okm">${esc(S.tiket.msg)}</div>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
-<aside class="card" style="width:340px;flex:none;align-self:flex-start">${panel}</aside></div>`;
+${panel?`<aside class="card" style="width:340px;flex:none">${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
 ACT.clearcard=()=>{S.tiket.card='';S.tiket.page=1;render()};
 ACT.newtiket=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null});render()};
-ACT.openimp=()=>{Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
+ACT.openimp=()=>{S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null});render()};
 ACT.edit=a=>{Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
 CHG.atype=()=>{captureAdd();S.tiket.errs=[];render()};
