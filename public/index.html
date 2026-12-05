@@ -16,19 +16,20 @@ html,body{height:100%;margin:0}
 body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--page);font-size:14px;color-scheme:light}
 .app{min-height:100%;padding:24px}
 .shell{background:var(--bg);border-radius:24px;padding:24px;min-height:calc(100vh - 48px)}
-.top{display:flex;align-items:stretch;gap:14px;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--ink);padding:0 8px 0 2px;white-space:nowrap}
-.brand i{width:40px;height:40px;border-radius:12px;background:var(--navy);display:flex;align-items:center;justify-content:center}
-.bar{flex:1;min-width:0;background:var(--ink);border-radius:24px;height:72px;display:flex;align-items:flex-end;gap:12px;padding:0 14px 0 14px}
-.nv{position:relative;display:flex;align-items:flex-end;height:100%;flex:1;min-width:0;padding-left:20px}
-.nv a{position:relative;z-index:1;display:flex;align-items:center;height:50px;padding:0 20px;color:var(--tint);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .25s}
-.nv a:hover{color:#fff}
-.nv a.on,.nv a.on:hover{color:var(--ink);font-weight:500}
-.tabh{position:absolute;z-index:0;bottom:0;left:0;height:50px;background:var(--bg);border-radius:18px 18px 0 0;transition:left .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
-.tabh:before,.tabh:after{content:"";position:absolute;bottom:0;width:18px;height:18px}
-.tabh:before{left:-18px;background:radial-gradient(circle at 0 0,transparent 18px,var(--bg) 18.5px)}
-.tabh:after{right:-18px;background:radial-gradient(circle at 100% 0,transparent 18px,var(--bg) 18.5px)}
-.nv small{align-self:center;font-size:11px;letter-spacing:.06em;color:var(--tint2);padding:0 6px 0 12px;border-left:1px solid rgba(255,255,255,.25);margin-left:4px;height:20px;display:flex;align-items:center}
+.top{position:relative;display:flex;align-items:flex-end;background:var(--ink);border-radius:22px 22px 0 0;height:86px;padding:0 16px 0 14px;margin-bottom:16px}
+.lg{width:58px;height:58px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;align-self:center;flex:none;margin-right:14px}
+.lg i{width:38px;height:38px;border-radius:11px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.tab{position:relative;background:var(--bg);border-radius:26px 26px 0 0;height:72px;padding:0 30px 0 28px;flex:none;margin-right:26px;display:flex;flex-direction:column;justify-content:center}
+.tab:before,.tab:after{content:"";position:absolute;bottom:0;width:26px;height:26px}
+.tab:before{left:-26px;background:radial-gradient(circle at 0 0,transparent 26px,var(--bg) 26.5px)}
+.tab:after{right:-26px;background:radial-gradient(circle at 100% 0,transparent 26px,var(--bg) 26.5px)}
+.tab small{font-size:11px;color:var(--mute);line-height:1.2}.tab b{font-size:26px;font-weight:400;color:var(--ink);line-height:1.15;white-space:nowrap;letter-spacing:-.01em}
+.nv{display:flex;gap:6px;align-items:center;flex:1;min-width:0;align-self:center}
+.nv a{height:38px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--tint);text-decoration:none;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:7px;transition:background .2s,color .2s}
+.nv a:hover{background:rgba(255,255,255,.2);color:#fff}
+.nv a.on,.nv a.on:hover{background:var(--tint);color:var(--ink);font-weight:500}
+.nv a s{width:6px;height:6px;border-radius:50%;background:var(--cy)}
+.nv small{font-size:10px;letter-spacing:.06em;color:var(--tint2);padding:0 4px 0 10px;border-left:1px solid rgba(255,255,255,.25);height:18px;display:flex;align-items:center}
 .who{align-self:center;display:flex;align-items:center;gap:10px}
 .chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px;color:var(--tint);white-space:nowrap}
 .chip b{color:#fff;font-weight:500}
@@ -208,9 +209,9 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .fitpg .qbar{flex:none;margin-top:12px;padding:8px 8px 8px 22px}.fitpg .qbar a{height:36px}
 .fitpg .bx{min-height:0;padding:10px 14px;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:flex-end;align-content:flex-end;gap:2px 10px}.fitpg .bx .lt{margin:0}.fitpg .bx b{font-size:24px}.fitpg .tree{margin-top:8px}
 }
-@media (max-width:1500px){.nv a{padding:0 12px}.nv{padding-left:16px}.bar{padding:0 12px 0 8px;gap:8px}.me span small{display:none}.chip .cl{display:none}}
-@media (max-width:1300px){.top{flex-wrap:wrap}.bar{height:auto;flex-wrap:wrap;padding:10px;border-radius:20px;align-items:center}.nv{flex-wrap:wrap;height:auto;padding-left:0;gap:6px}.nv a{height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12)}.nv a.on,.nv a.on:hover{background:var(--tint)}.tabh{display:none}.who{flex-wrap:wrap}}
-@media (max-width:1100px){.right{width:100%}.top{flex-wrap:wrap}.bar{height:auto;flex-wrap:wrap;padding:10px;border-radius:20px;align-items:center}.nv{flex-wrap:wrap;height:auto;padding-left:0;gap:6px}.nv a{height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12)}.nv a.on,.nv a.on:hover{background:var(--tint)}.tabh{display:none}.who{flex-wrap:wrap}}
+@media (max-width:1650px){.nv a{padding:0 11px;font-size:13px}.nv{gap:4px}.tab{padding:0 22px;margin-right:22px}.tab b{font-size:23px}.me span small,.chip .cl{display:none}}
+@media (max-width:1320px){.top{height:auto;flex-wrap:wrap;padding:10px 12px 0;border-radius:20px 20px 0 0}.nv{order:3;flex-basis:100%;flex-wrap:wrap;padding:8px 0 12px}.who{margin-left:auto;padding-bottom:12px}.tab{height:60px}.tab b{font-size:22px}}
+@media (max-width:1100px){.right{width:100%}.bar{height:auto;flex-wrap:wrap;padding:10px;border-radius:20px;align-items:center}.nv{flex-wrap:wrap;height:auto;padding-left:0;gap:6px}.nv a{height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12)}.nv a.on,.nv a.on:hover{background:var(--tint)}.tabh{display:none}.who{flex-wrap:wrap}}
 @media (max-width:900px){.app{padding:10px}.shell{padding:14px;border-radius:16px}h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -617,12 +618,13 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 function shell(main,kpi){
  const on=k=>S.page===k||(k==='ringkasan'&&S.page==='bp');
  const adm=Remote.on?Remote.role==='admin':true;
- const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${l}</a>`;
+ const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${on(k)?'<s></s>':''}${l}</a>`;
  const logo='<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 24a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v4a4 4 0 0 0 0 8v4a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4v-4a4 4 0 0 0 0-8z" fill="none" stroke="#00B4D8" stroke-width="4" stroke-linejoin="round"/><path d="m24 32 6 6 11-12" fill="none" stroke="#CAF0F8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const me=Remote.on?`<div class="me"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small id="sync">${syncText()}</small></span><button class="btn" data-a="logout">Keluar</button></div>`:'';
  const sim=DB.now?`<span class="chip"><span class="cl">Simulasi </span><b>${dshow(DB.now,1)}</b></span>`:'';
  const wr=Store.ok||Remote.on?'':'<span class="chip warn">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</span>';
- return `<div class="app"><div class="shell"><header class="top"><div class="brand"><i>${logo}</i>Ticket Ops</div><div class="bar"><nav class="nv" aria-label="Menu utama"><span class="tabh" aria-hidden="true"></span>${nav('ringkasan','Ringkasan')}${nav('cek','Cek kepadatan')}${nav('tiket','Data tiket')}${nav('riwayat','Riwayat')}${adm?nav('master','Master data'):''}<small>KPI</small>${adm?nav('penandaan','Penandaan'):''}${nav('capaian','Capaian')}</nav><div class="who">${wr}${sim}${me}</div></div></header><main class="mn" id="mn">${main}</main></div></div>`;
+ const hm=main.match(/<h1>([\s\S]*?)<\/h1>/),ttl=hm?hm[1]:'';if(hm)main=main.replace(hm[0],'');
+ return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Ringkasan')}${nav('cek','Cek kepadatan')}${nav('tiket','Data tiket')}${nav('riwayat','Riwayat')}${adm?nav('master','Master data'):''}<small>KPI</small>${adm?nav('penandaan','Penandaan'):''}${nav('capaian','Capaian')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 var NAVPOS=null;
@@ -647,7 +649,7 @@ function render(){
  const sc=window.scrollY;const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
  window.scrollTo(0,sc);
- fitCk();placeTab();
+ fitCk();
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
 }
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}

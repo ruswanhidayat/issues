@@ -34,12 +34,13 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 function shell(main,kpi){
  const on=k=>S.page===k||(k==='ringkasan'&&S.page==='bp');
  const adm=Remote.on?Remote.role==='admin':true;
- const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${l}</a>`;
+ const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${on(k)?'<s></s>':''}${l}</a>`;
  const logo='<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 24a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v4a4 4 0 0 0 0 8v4a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4v-4a4 4 0 0 0 0-8z" fill="none" stroke="#00B4D8" stroke-width="4" stroke-linejoin="round"/><path d="m24 32 6 6 11-12" fill="none" stroke="#CAF0F8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const me=Remote.on?`<div class="me"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small id="sync">${syncText()}</small></span><button class="btn" data-a="logout">Keluar</button></div>`:'';
  const sim=DB.now?`<span class="chip"><span class="cl">Simulasi </span><b>${dshow(DB.now,1)}</b></span>`:'';
  const wr=Store.ok||Remote.on?'':'<span class="chip warn">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</span>';
- return `<div class="app"><div class="shell"><header class="top"><div class="brand"><i>${logo}</i>Ticket Ops</div><div class="bar"><nav class="nv" aria-label="Menu utama"><span class="tabh" aria-hidden="true"></span>${nav('ringkasan','Ringkasan')}${nav('cek','Cek kepadatan')}${nav('tiket','Data tiket')}${nav('riwayat','Riwayat')}${adm?nav('master','Master data'):''}<small>KPI</small>${adm?nav('penandaan','Penandaan'):''}${nav('capaian','Capaian')}</nav><div class="who">${wr}${sim}${me}</div></div></header><main class="mn" id="mn">${main}</main></div></div>`;
+ const hm=main.match(/<h1>([\s\S]*?)<\/h1>/),ttl=hm?hm[1]:'';if(hm)main=main.replace(hm[0],'');
+ return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Ringkasan')}${nav('cek','Cek kepadatan')}${nav('tiket','Data tiket')}${nav('riwayat','Riwayat')}${adm?nav('master','Master data'):''}<small>KPI</small>${adm?nav('penandaan','Penandaan'):''}${nav('capaian','Capaian')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 var NAVPOS=null;
@@ -64,7 +65,7 @@ function render(){
  const sc=window.scrollY;const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
  window.scrollTo(0,sc);
- fitCk();placeTab();
+ fitCk();
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
 }
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
