@@ -26,6 +26,8 @@ function fitTk(){
  const n=Math.max(3,Math.floor((w.clientHeight-h0.offsetHeight-2)/r0.parentNode.offsetHeight));
  if(n!==TPER){TPER=n;const el=$('#tlist');if(el)el.innerHTML=tiketTable()}
 }
+function getAgain(){if(S.tiket.again==null){try{S.tiket.again=localStorage.getItem('tops_again')==='1'}catch(e){S.tiket.again=false}}return S.tiket.again}
+CHG.addagain=a=>{S.tiket.again=a.checked;try{localStorage.setItem('tops_again',a.checked?'1':'0')}catch(e){}};
 function formDefaults(){const f=S.tiket.form;return Object.assign({id:'',title:'',type:'Task',parent:'',related:'',bp:(DB.bps[0]||{}).name||'',pic:(DB.people[0]||{}).name||'',rec:today(),start:today(),end:''},f)}
 function addPanel(){
  const f=formDefaults();const ty=T(f.type);
@@ -34,18 +36,18 @@ function addPanel(){
  if(ty.kpi&&isDate(f.rec)&&isDate(f.end)){const ay=autoYear({rec:f.rec,end:f.end});kp=ay!==''?`<span class="tag ok">${ay}</span> Memenuhi aturan, terisi otomatis.`:`<span class="tag warn">Kosong</span> Di luar aturan Tahun KPI. Isi atau tandai Tidak diukur di Penandaan tiket, tiketnya muncul di Perlu perhatian sampai itu dilakukan.`}
  return `<h2>Tambah tiket</h2><p class="sub">Isi dari aplikasi utama. Nomor tiket dan tanggal rekam diketik sendiri.</p>
 ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</div>`:''}
-<label class="f">ID tiket<input id="a_id" value="${esc(f.id)}" placeholder="Contoh: TKT-150"></label>
+<label class="f">ID tiket<input id="a_id" data-up autocomplete="off" value="${esc(f.id)}" placeholder="Contoh: TKT-150"></label>
 <label class="f">Judul<input id="a_title" value="${esc(f.title)}"></label>
 <div class="r2"><label class="f">Tipe tiket<select id="a_type" data-c="atype">${opts(DB.types.map(t=>t.name),f.type)}</select></label>
-<label class="f">Induk${ty.req?' (wajib)':''}<input id="a_parent" list="dl" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label></div>
-<datalist id="dl">${cand.map(p=>`<option value="${esc(p.id)}">${esc(p.type)}, ${esc(p.title)}</option>`).join('')}</datalist>
+<label class="f">Induk${ty.req?' (wajib)':''}<input id="a_parent" data-sg="parent" data-up autocomplete="off" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label></div>
 <p class="sub" style="font-size:12px;margin:4px 0 0">${ty.parents.length?'Induk yang diizinkan: '+esc(ty.parents.join(' atau '))+'.':'Tipe ini tidak punya induk.'}</p>
-<label class="f">Tiket terkait (opsional, untuk Bugfix dan Deploy Task)<input id="a_related" value="${esc(f.related)}"></label>
+<label class="f">Tiket terkait (opsional, satu tiket, untuk Bugfix dan Deploy Task)<input id="a_related" data-sg="related" data-up autocomplete="off" placeholder="Ketik ID atau judul tiket" value="${esc(f.related)}"></label>
 <div class="r2"><label class="f">Business process<select id="a_bp">${opts(DB.bps.map(b=>b.name),f.bp)}</select></label><label class="f">PIC<select id="a_pic">${opts(picOpts(),f.pic)}</select></label></div>
 <div class="r2"><label class="f">Tanggal rekam di aplikasi utama<input id="a_rec" type="date" value="${f.rec}" data-c="afield"></label></div>
 <div class="r2"><label class="f">Mulai<input id="a_start" type="date" value="${f.start}"></label><label class="f">End date<input id="a_end" type="date" value="${f.end}" data-c="afield"></label></div>
 ${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">Tahun KPI (pratinjau): ${kp||'isi tanggal rekam dan end date dulu.'}</p>`:''}
-<div class="bar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave" data-again="0">Simpan tiket</button><button class="btn" data-a="addsave" data-again="1">Simpan dan tambah lagi</button><button class="btn" data-a="closepanel">Batal</button></div>`;
+<div class="again"><label class="sw"><input type="checkbox" id="a_again" data-c="addagain"${getAgain()?' checked':''}><i></i><span>Tambah lagi setelah simpan</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Setelah disimpan, form dikosongkan dan tetap terbuka untuk tiket berikutnya. Kalau mati, panel ditutup setelah simpan. Pilihan ini diingat di browser ini.">i</span></div>
+<div class="bar" style="margin:12px 0 0"><button class="btn pri" data-a="addsave">Simpan tiket</button><button class="btn" data-a="closepanel">Batal</button></div>`;
 }
 function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={id:g('a_id'),title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
 function editPanel(){
@@ -67,7 +69,7 @@ ${t.done?'<p style="margin:8px 0 0"><button class="lnk" data-a="undone">Batalkan
 function importPanel(){
  const m=S.imp;const fields=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
  return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang.</p>
-<label class="f">Pilih file CSV<input id="imp_file" type="file" accept=".csv,.txt,text/csv" data-c="impfile" style="padding:6px 8px"></label>
+${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
 <label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="ID;Judul;Tipe;Induk;Business Process;PIC;Rekam;Mulai;End">${esc(m.text)}</textarea></label>
 <div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca kolom</button><button class="btn" data-a="closepanel">Tutup</button></div>
 ${m.hdr?`<h3>Cocokkan kolom (${m.rows.length} baris)</h3>${fields.map(([k,l])=>`<label class="f" style="margin-top:6px">${l}${k==='id'||k==='title'||k==='type'||k==='bp'||k==='pic'||k==='rec'||k==='start'||k==='end'?' (wajib)':''}<select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}
@@ -95,17 +97,16 @@ ${panel?`<aside class="card" style="width:340px;flex:none">${panel}</aside>`:''}
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
 ACT.clearcard=()=>{S.tiket.card='';S.tiket.page=1;render()};
-ACT.newtiket=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null});render()};
-ACT.openimp=()=>{S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
-ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null});render()};
+ACT.newtiket=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
+ACT.openimp=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
+ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.edit=a=>{Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
 CHG.atype=()=>{captureAdd();S.tiket.errs=[];render()};
 CHG.afield=()=>{captureAdd();render()};
-ACT.addsave=a=>{captureAdd();const f=formDefaults();const t={id:f.id,title:f.title,type:f.type,parent:T(f.type).parents.length?f.parent:'',related:f.related,bp:f.bp,pic:f.pic,rec:f.rec,start:f.start,end:f.end};
+ACT.addsave=()=>{captureAdd();const f=formDefaults();const up=s=>String(s||'').trim().toUpperCase();const t={id:up(f.id),title:f.title,type:f.type,parent:T(f.type).parents.length?up(f.parent):'',related:up(f.related),bp:f.bp,pic:f.pic,rec:f.rec,start:f.start,end:f.end};
  const e=addTicket(t);if(e.length){S.tiket.errs=e;render();return}
- S.tiket.errs=[];S.tiket.msg='Tiket '+t.id+' disimpan.';
- if(a.dataset.again==='1'){S.tiket.form={type:f.type,bp:f.bp,pic:f.pic,rec:f.rec,start:f.start,parent:f.parent}}else{S.tiket.form={};S.tiket.mode=null}
- S.tiket.q=a.dataset.again==='1'?S.tiket.q:t.id;render()};
+ const again=getAgain();S.tiket.errs=[];S.tiket.msg='Tiket '+t.id+' disimpan.';S.tiket.form={};
+ if(again){render();setTimeout(()=>{const x=document.getElementById('a_id');if(x)x.focus()},0)}else{S.tiket.mode=null;S.tiket.q=t.id;render()}};
 ACT.editsave=()=>{const t=byId(S.tiket.sel);const e=applyEdit(t.id,{bp:val('e_bp'),pic:val('e_pic'),start:val('e_start'),end:val('e_end')},val('e_reason'));
  if(e.length){S.tiket.errs=e;render();return}S.tiket.errs=[];S.tiket.msg='Perubahan '+t.id+' disimpan dan dicatat di Riwayat perubahan.';render()};
 ACT.markdone=()=>{const d=val('e_done')||today();if(!isDate(d)){S.tiket.errs=['Tanggal selesai tidak valid.'];render();return}markDone(S.tiket.sel,d);S.tiket.errs=[];S.tiket.msg='Tiket '+S.tiket.sel+' ditandai selesai '+dshow(d,1)+'.';render()};

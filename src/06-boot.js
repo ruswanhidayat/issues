@@ -29,8 +29,36 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.d
 })();
 
 /* dropdown kustom: daftar nilai tampil sebagai kartu bulat terpisah */
-var DD=null;
-function ddClose(){if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
+var DD=null,SGV=null;
+function sgClose(){if(SGV){SGV.el.remove();SGV=null}}
+function sgCands(inp){const q=inp.value.trim().toLowerCase();let L=DB.tickets;
+ if(inp.dataset.sg==='parent'){const ty=T(val('a_type'));L=L.filter(p=>ty.parents.includes(p.type))}
+ if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q));
+ return L.slice().sort((a,b)=>b.id.localeCompare(a.id,'id',{numeric:true})).slice(0,8)}
+function sgOpen(inp){
+ sgClose();if(inp.disabled)return;const L=sgCands(inp);if(!L.length)return;
+ const el=document.createElement('div');el.className='dd sg';el.setAttribute('role','listbox');
+ L.forEach((t,i)=>{const d=document.createElement('div');d.dataset.id=t.id;d.innerHTML='<b>'+esc(t.id)+'</b><span>'+esc(t.title)+' · '+esc(t.type)+'</span>';el.appendChild(d)});
+ document.body.appendChild(el);const r=inp.getBoundingClientRect();el.style.width=r.width+'px';el.style.left=r.left+'px';
+ const below=innerHeight-r.bottom-12,above=r.top-12,h=Math.min(300,el.scrollHeight+12);
+ if(below<h&&above>below){el.style.maxHeight=Math.min(300,above)+'px';el.style.bottom=(innerHeight-r.top+6)+'px'}else{el.style.maxHeight=Math.min(300,below)+'px';el.style.top=(r.bottom+6)+'px'}
+ el.addEventListener('mousedown',e=>e.preventDefault());
+ el.addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;sgPick(d.dataset.id)});
+ SGV={el,inp,i:-1};
+}
+function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();inp.value=id;try{inp.focus()}catch(x){}}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;
+ if(t.matches('[data-up]')){let s=null;try{s=t.selectionStart}catch(x){}t.value=t.value.toUpperCase();try{if(s!=null)t.setSelectionRange(s,s)}catch(x){}}
+ if(t.dataset.sg)sgOpen(t)});
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sg&&!(SGV&&SGV.inp===t))sgOpen(t)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sg)sgClose()});
+document.addEventListener('keydown',e=>{if(!SGV)return;const n=SGV.el.children.length;
+ if(e.key==='Escape'||e.key==='Tab'){sgClose();return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();SGV.i=Math.max(0,Math.min(n-1,SGV.i+(e.key==='ArrowDown'?1:-1)));[...SGV.el.children].forEach((d,k)=>d.classList.toggle('hv',k===SGV.i));SGV.el.children[SGV.i].scrollIntoView({block:'nearest'});return}
+ if(e.key==='Enter'&&SGV.i>=0){e.preventDefault();sgPick(SGV.el.children[SGV.i].dataset.id)}
+},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file'){FN[t.id]=t.files&&t.files[0]?t.files[0].name:''}},true);
+function ddClose(){sgClose();if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
 function ddOpen(sel){
  ddClose();if(sel.disabled)return;
  const el=document.createElement('div');el.className='dd';el.setAttribute('role','listbox');
@@ -61,5 +89,5 @@ document.addEventListener('keydown',e=>{
  else if(e.target&&e.target.tagName==='SELECT'&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();ddOpen(e.target)}
 },true);
 let rzT=0;window.addEventListener('resize',()=>{ddClose();if(S.page!=='ringkasan'&&S.page!=='cek'&&S.page!=='tiket')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek'||S.page==='tiket')&&!(Remote.on&&!Remote.authed))render()},250)});
-window.addEventListener('scroll',e=>{if(DD&&!(e.target.classList&&e.target.classList.contains('dd')))ddClose()},true);
+window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd')))sgClose();if(DD&&!(e.target.classList&&e.target.classList.contains('dd')))ddClose()},true);
 </script></body></html>

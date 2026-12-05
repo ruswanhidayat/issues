@@ -22,12 +22,12 @@ ${M.err?`<div class="err">${esc(M.err)}</div>`:''}${M.ok?`<div class="okm">${esc
 <div class="card"><h2>Referensi nama petugas</h2><p class="sub">Tiket, riwayat, dan cadangan hanya menyimpan kode petugas (P01, P02, dan seterusnya). Nama asli ada di tabel referensi yang hanya tersimpan di browser ini. Kalau referensi belum dimuat, layar menampilkan kode.</p>
 <p class="sub"><b>${DB.people.filter(p=>REF[p.name]).length} dari ${DB.people.length}</b> kode sudah punya nama.</p>
 <div class="bar"><button class="btn pri" data-a="refdl">Unduh referensi (CSV)</button></div>
-<label class="f">Unggah referensi (kolom: kode, nama, level opsional)<input id="ref_file" type="file" accept=".csv,.txt,text/csv" data-c="reffile" style="padding:6px 8px"></label>
+${fileBtn('ref_file','reffile','.csv,.txt,text/csv','Unggah referensi (kolom: kode, nama, level opsional)')}
 ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 <p class="rule">File referensi berisi nama asli. Simpan di tempat yang aman dan jangan dikirim ke repo atau server. Cadangan data tidak memuat nama, jadi referensi harus dimuat ulang setelah pulihkan atau hapus cache.</p></div>
 <div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala. ${Store.ok?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
 <div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>
-<label class="f">Pulihkan dari file cadangan<input id="bk_file" type="file" accept=".json,application/json" data-c="bkfile" style="padding:6px 8px"></label>
+${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data (mengganti semua data)</button></div></div>
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}

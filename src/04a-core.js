@@ -18,8 +18,13 @@ function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(t
 const yearOpts=()=>Object.keys(DB.kpi).map(Number).sort().map(y=>({v:y,l:'Tahun KPI '+y}));
 function pager(total,page,per,key){
  const pages=Math.max(1,Math.ceil(total/per));const a=(page-1)*per+1,b=Math.min(total,page*per);
- return `<div class="pg"><span>${total?`Menampilkan ${a}–${b} dari ${total}`:'Tidak ada data'}</span><button class="btn" data-a="pg" data-k="${key}" data-d="-1"${page<=1?' disabled':''}>Sebelumnya</button><span>Halaman ${page} dari ${pages}</span><button class="btn" data-a="pg" data-k="${key}" data-d="1"${page>=pages?' disabled':''}>Berikutnya</button></div>`;
+ const sel=`<select class="pgsel" aria-label="Pilih halaman" data-c="pgsel" data-k="${key}">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>${i+1}</option>`).join('')}</select>`;
+ return `<div class="pg"><span>${total?`Menampilkan ${a}–${b} dari ${total}`:'Tidak ada data'}</span><button class="btn" data-a="pg" data-k="${key}" data-d="-1"${page<=1?' disabled':''}>Sebelumnya</button><span class="pgn">Halaman ${sel} dari ${pages}</span><button class="btn" data-a="pg" data-k="${key}" data-d="1"${page>=pages?' disabled':''}>Berikutnya</button></div>`;
 }
+var FN={};
+function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</span><div class="fp"><input id="${id}" type="file" accept="${accept}" data-c="${dc}" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="${id}">Pilih file</button><span class="fn">${FN[id]?esc(FN[id]):'Belum ada file'}</span></div></div>`}
+ACT.pickfile=a=>{const e=document.getElementById(a.dataset.for);if(e)e.click()};
+CHG.pgsel=a=>{const [o,kk]=a.dataset.k.split('.');S[o][kk]=Math.max(1,+a.value||1);render()};
 const slice=(L,page,per)=>L.slice((page-1)*per,page*per);
 function stTag(t){const s=status(t);const c={run:'ok',late:'bad',done:'done',soon:''}[s.k];return `<span class="tag ${c}">${esc(s.label)}</span>`}
 function toast(m){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},3200)}
@@ -65,6 +70,7 @@ function render(){
  const sc=window.scrollY;const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
  window.scrollTo(0,sc);
+ document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
  fitCk();if(typeof fitTk==='function')fitTk();
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
 }
