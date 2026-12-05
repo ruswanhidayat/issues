@@ -1019,8 +1019,9 @@ ACT.refdl=async()=>{const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';const L=
 CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result||''));if(rows.length<2){S.master.refmsg='File kosong atau tidak ada baris data.';render();return}
  const h=rows[0].map(x=>x.trim().toLowerCase());const ic=h.findIndex(x=>/^(kode|code|id)$/.test(x)),inm=h.findIndex(x=>/^(nama|name)$/.test(x)),il=h.findIndex(x=>/^(level|jabatan)$/.test(x));
  if(ic<0||inm<0){S.master.refmsg='Kolom kode dan nama tidak ditemukan di baris pertama.';render();return}
- let n=0,add=0;for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v)continue;REF[c]=v;n++;if(!personOf(c)){const lv=il>=0&&LEVELS.includes((r2[il]||'').trim().replace('Staf General','Staff'))?r2[il].trim().replace('Staf General','Staff'):'Staff';DB.people.push({name:c,level:lv,cap:8,teams:[]});add++}}
- saveRef();saveMeta();S.master.refmsg=n+' nama dimuat'+(add?', '+add+' kode baru ditambahkan ke Master data':'')+'.';render()};r.readAsText(f)};
+ const lvN=x=>{const k=String(x||'').trim().toLowerCase().replace(/\s+/g,' ');if(/^staf(f| general)?$/.test(k))return 'Staff';return LEVELS.find(l=>l.toLowerCase()===k)||''};
+ let n=0,add=0,upd=0;const bad=new Set();for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v)continue;REF[c]=v;n++;const raw=il>=0?(r2[il]||'').trim():'';const lv=lvN(raw);if(il>=0&&raw&&!lv)bad.add(raw);const p=personOf(c);if(!p){DB.people.push({name:c,level:lv||'Staff',cap:8,teams:[]});add++}else if(lv&&p.level!==lv){p.level=lv;upd++}}
+ saveRef();saveMeta();S.master.refmsg=n+' nama dimuat'+(add?', '+add+' kode baru ditambahkan':'')+(upd?', '+upd+' level diperbarui':'')+'.'+(il<0?' Kolom level tidak ditemukan, level tidak diubah.':'')+(bad.size?' Level tidak dikenali: '+[...bad].join(', ')+' (yang valid: '+LEVELS.join(', ')+').':'');render()};r.readAsText(f)};
 /* ============ Master data: tab KPI ============ */
 const gripSvg='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></g></svg>';
 const FB={
