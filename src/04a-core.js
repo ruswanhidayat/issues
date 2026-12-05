@@ -104,10 +104,10 @@ PAGES.ringkasan=()=>{
  for(const t of units)for(const k in c)if(cardTest(t,k))c[k]++;
  const bpc=new Map();for(const t of units){const o=bpc.get(t.bp)||{n:0,late:0};o.n++;if(t.end<td)o.late++;bpc.set(t.bp,o)}
  const arr=[...bpc.entries()].sort((a,b)=>b[1].n-a[1].n);
- const mxl=Math.max(1,...arr.map(e=>e[1].late)),TRC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];
+ const mxl=Math.max(1,...arr.map(e=>e[1].n)),TRC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];
  const cols=[[],[],[]],tot=[0,0,0];
  for(const e of arr){let i=tot.indexOf(Math.min(...tot));cols[i].push(e);tot[i]+=e[1].n}
- const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.late/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.late/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${esc(n)}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
+ const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${esc(n)}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
  const od=DB.tickets.filter(t=>!t.done&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
@@ -139,7 +139,7 @@ PAGES.ringkasan=()=>{
 </div>
 <div class="row" style="align-items:stretch;flex-wrap:nowrap">
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px">
-<div class="card"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang terlambat. Klik untuk membuka Gantt atau Kalender.</span>
+<div class="card"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
 ${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}
 ${w.next?'<p class="sub" style="margin:12px 0 0">Sabtu dan Minggu: kartu ketiga menghitung Senin sampai Jumat minggu depan.</p>':''}</div>
 <div class="botrow" style="display:flex;gap:18px;flex-wrap:wrap"><div class="card" style="flex:1.35;min-width:320px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div>
