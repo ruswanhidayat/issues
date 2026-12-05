@@ -51,7 +51,9 @@ tr.cur td{background:#EAF6FA}
 tr.clk{cursor:pointer}tr.clk:hover td{background:#F4F8FA}
 .btn{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
 .btn:hover{background:rgba(255,255,255,.7)}
-.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,180,216,.2)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--cy);outline-offset:2px;box-shadow:none}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .pri{background:var(--navy);border-color:var(--navy);color:#fff}.pri:hover{background:var(--navy);filter:brightness(1.25)}
 .lnk{background:none;border:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer;padding:4px 2px}
@@ -145,7 +147,10 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 
 .ckg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:14px;align-items:start}
 .ckl,.ckr{display:flex;flex-direction:column;gap:14px;min-width:0}
-.lvg{display:flex;flex-direction:column;gap:4px}.lvg>div{display:flex;gap:14px;align-items:center;height:42px}
+.ckf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,2.4fr);gap:20px;align-items:end}.ckf input:not([type=checkbox]),.ckf select{width:100%}
+.lvg .chk{flex:none;justify-content:flex-start;white-space:nowrap}
+.lvg{display:flex;flex-direction:column;gap:4px}.lvg>div{display:flex;gap:6px 20px;align-items:center;min-height:42px;flex-wrap:wrap}
+@media (max-width:1100px){.ckf{grid-template-columns:repeat(2,minmax(0,1fr))}.lvg{grid-column:1/-1}}
 .hm th{position:sticky;top:0;background:#fff;z-index:1;box-shadow:0 1px 0 var(--line)}
 @media (max-width:1100px){.ckg{grid-template-columns:1fr}}
 @media (min-width:1100px) and (min-height:800px){
@@ -696,11 +701,11 @@ PAGES.cek=()=>{
  recs.sort((x,y)=>x.avg-y.avg||x.max-y.max);
  const best=[];const used=new Set();for(const r of recs){const k=r.p.name;if(used.has(k))continue;used.add(k);best.push(r);if(best.length>=5)break}
  const over=days.map((d,i)=>({d,n:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1).map(p=>nm(p.name))})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length).slice(0,5);
- const filt=`<div class="card"><div class="bar" style="align-items:flex-end;margin:0">
-<label class="f" style="margin:0">Dari<input id="ck_from" type="date" value="${c.from}" data-c="ck" style="width:150px"></label>
-<label class="f" style="margin:0">Sampai<input id="ck_to" type="date" value="${c.to}" data-c="ck" style="width:150px"></label>
-<label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="30" value="${c.dur}" data-c="ck" style="width:110px"></label>
-<label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck" style="width:180px">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label>
+ const filt=`<div class="card"><div class="ckf">
+<label class="f" style="margin:0">Dari<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
+<label class="f" style="margin:0">Sampai<input id="ck_to" type="date" value="${c.to}" data-c="ck"></label>
+<label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="30" value="${c.dur}" data-c="ck"></label>
+<label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label>
 <div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Master data.</p></div>`:`${filt}
 <div class="card beban"><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span>
