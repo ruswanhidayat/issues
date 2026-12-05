@@ -30,8 +30,12 @@ ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 <label class="f">Pulihkan dari file cadangan<input id="bk_file" type="file" accept=".json,application/json" data-c="bkfile" style="padding:6px 8px"></label>
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data (mengganti semua data)</button></div></div>
-<div class="card"><h2>Data contoh dan hapus data</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
-<div class="bar"><button class="btn" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk menghapus semua data':'Hapus semua data'}</button></div></div></div>`;
+<div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
+</div>
+<div class="card"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}
+<div class="bar" style="margin-top:12px"><button class="btn${M.confirm==='del'?' pri':''}" data-a="delrun">${M.confirm==='del'?'Klik lagi untuk menghapus yang dicentang':'Hapus yang dicentang'}</button></div></div>
+<div class="card"><h2>Reset ke setelan awal</h2><p class="sub">Mengosongkan semua data dan mengembalikan semua pengaturan ke bawaan, seperti aplikasi baru. Dilakukan sekaligus untuk semua jenis data di atas.</p>
+<div class="bar"><button class="btn${M.confirm==='wipe'?' pri':''}" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk reset ke setelan awal':'Reset ke setelan awal'}</button></div></div></div>`;
 }
 const flash=(ok,err)=>{S.master.ok=ok||'';S.master.err=err||'';render()};
 async function renameAll(field,from,to){const ch=[];for(const t of DB.tickets)if(t[field]===from){t[field]=to;ch.push(t)}reindex();await Store.many('tickets',ch)}
@@ -68,7 +72,25 @@ async function restoreFrom(text){
 CHG.bkfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreFrom(String(r.result||''));r.readAsText(f)};
 ACT.bkrestore=()=>{const t=val('bk_text');if(!t){S.master.bkmsg='Pilih file atau tempel isi cadangan dulu.';render();return}restoreFrom(t)};
 ACT.seed=async a=>{S.master.ok='Memuat data contoh...';render();await seedData(+a.dataset.n);S.pen.year=0;S.cap.year=0;S.master.ok='Data contoh dimuat: '+DB.tickets.length+' tiket. Tanggal simulasi 15 Jun 2027.';render()};
-ACT.wipe=async()=>{if(S.master.confirm!=='wipe'){S.master.confirm='wipe';render();setTimeout(()=>{S.master.confirm='';if(S.page==='master')render()},4000);return}S.master.confirm='';await clearAll();S.master.ok='Semua data dihapus.';render()};
+const DELG=[['Data tiket',[['tik','Tiket',()=>DB.tickets.length+' tiket'],['riw','Riwayat perubahan',()=>DB.history.length+' catatan']]],['Master data',[['pers','Personil',()=>DB.people.length+' orang, nama asli ikut terhapus'],['bp','Business process',()=>DB.bps.length+' item'],['tipe','Tipe tiket dan aturan jatuh tempo',()=>'dikembalikan ke bawaan'],['kpi','Pengaturan KPI',()=>'target, rumus, dan tahun KPI dikembalikan ke bawaan']]],['Lainnya',[['sim','Tanggal simulasi',()=>DB.now?dshow(DB.now,1):'tidak dipakai']]]];
+function delTree(){const D=S.master.del||(S.master.del={});
+ return '<div class="tree2">'+DELG.map(([g,items])=>{const all=items.every(([k])=>D[k]);return `<div class="tg"><label class="chk"><input type="checkbox" data-c="delgrp" data-g="${esc(g)}"${all?' checked':''}><b>${esc(g)}</b></label>${items.map(([k,l,n])=>`<label class="chk tk"><input type="checkbox" data-c="delck" data-k="${k}"${D[k]?' checked':''}>${esc(l)} <small>${esc(n())}</small></label>`).join('')}</div>`}).join('')+'</div>'}
+CHG.delck=a=>{S.master.del=S.master.del||{};S.master.del[a.dataset.k]=a.checked;S.master.confirm='';render()};
+CHG.delgrp=a=>{const g=DELG.find(x=>x[0]===a.dataset.g);S.master.del=S.master.del||{};g[1].forEach(([k])=>S.master.del[k]=a.checked);S.master.confirm='';render()};
+ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=>D[k]);
+ if(!sel.length){flash('','Belum ada jenis data yang dicentang.');return}
+ if((D.pers||D.bp)&&!D.tik&&DB.tickets.length){flash('','Personil dan business process dipakai oleh tiket. Centang Tiket juga, atau hapus tiketnya dulu.');return}
+ if(S.master.confirm!=='del'){S.master.confirm='del';render();setTimeout(()=>{if(S.master.confirm==='del'){S.master.confirm='';if(S.page==='master')render()}},5000);return}
+ S.master.confirm='';
+ if(D.tik){DB.tickets=[];reindex();await Store.clear('tickets');S.tiket.sel=null;S.tiket.mode=null}
+ if(D.riw){DB.history=[];await Store.clear('history')}
+ if(D.pers){DB.people=[];REF={};saveRef()}
+ if(D.bp)DB.bps=[];
+ if(D.tipe){DB.types=JSON.parse(JSON.stringify(DEFAULT_TYPES));DB.rules={soon:2,weekend:false};reindex()}
+ if(D.kpi){DB.kpi={};ensureYears()}
+ if(D.sim){DB.now='';NOW_OVERRIDE=''}
+ saveMeta();S.master.del={};flash('Data yang dicentang sudah dihapus.')};
+ACT.wipe=async()=>{if(S.master.confirm!=='wipe'){S.master.confirm='wipe';render();setTimeout(()=>{S.master.confirm='';if(S.page==='master')render()},4000);return}S.master.confirm='';await clearAll();S.master.ok='Aplikasi dikembalikan ke setelan awal.';render()};
 
 ACT.refdl=async()=>{const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';const L=['kode,nama,level'].concat(DB.people.map(p=>[p.name,REF[p.name]||'',p.level].map(q).join(',')));const ok=await saveFile('referensi-petugas.csv',L.join('\n'),'text/csv');S.master.refmsg=ok?'File referensi disiapkan. Simpan di tempat aman.':'Browser menolak mengunduh file.';render()};
 CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result||''));if(rows.length<2){S.master.refmsg='File kosong atau tidak ada baris data.';render();return}
