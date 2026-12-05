@@ -65,11 +65,13 @@ function ringSvg(p,t){
  const x1=85+(r-9)*Math.cos(ang),y1=85+(r-9)*Math.sin(ang),x2=85+(r+9)*Math.cos(ang),y2=85+(r+9)*Math.sin(ang);
  return `<svg width="150" height="150" viewBox="0 0 170 170" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen"><circle cx="85" cy="85" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle cx="85" cy="85" r="${r}" fill="none" stroke="#00B4D8" stroke-width="12" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 85 85)"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="85" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="32" font-weight="300" fill="#fff">${(p*100).toFixed(1).replace('.',',')}<tspan font-size="16">%</tspan></text><text x="85" y="110" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#9CC3DC">akumulatif</text></svg>`;
 }
+const FIT=()=>innerWidth>=1100&&innerHeight>=800;
 function qbarHtml(y){
  const Q=['I','II','III','IV'],cq=defQ(y);
- const cells=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const v=st?pct(unitCapaian(y,'akum',i).unit):'Belum berjalan';return `<a href="#capaian" data-a="nav" data-p="capaian" class="${i===cq?'on':''}"><b>TW ${Q[i-1]}</b><span>${v}</span></a>`}).join('');
+ const cells=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const v=st?pct(unitCapaian(y,'akum',i).unit):'Belum berjalan';return `<a href="#capaian" data-a="qgo" data-y="${y}" data-q="${i}" class="${i===cq?'on':''}"><b>TW ${Q[i-1]}</b><span>${v}</span></a>`}).join('');
  return `<div class="qbar"><div><span class="y">${y}</span><small>Tahun KPI, capaian akumulatif unit per triwulan</small></div><div class="qs">${cells}</div></div>`;
 }
+ACT.qgo=a=>{Object.assign(S.cap,{tab:'unit',year:+a.dataset.y,q:+a.dataset.q,mode:'akum'});go('capaian')};
 PAGES.ringkasan=()=>{
  const td=today(),w=weekRange();
  const units=DB.tickets.filter(t=>!t.done&&T(t.type).dash);
@@ -93,12 +95,12 @@ PAGES.ringkasan=()=>{
  /* beban kerja 2 minggu */
  const days=workDays(td,addDays(td,13)).slice(0,10);
  const ppl=DB.people.filter(p=>p.level!=='Manager');
- const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a)/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,7);
+ const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a)/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,FIT()?Math.max(3,Math.min(7,Math.floor((innerHeight-700)/26))):7);
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
  const heat=hl.length?`<div style="display:flex;gap:4px;margin:12px 0 6px;padding-left:76px">${days.map(d=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)">${d.slice(8)}</span>`).join('')}</div>${hl.map(h=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="width:68px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map(n=>`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Master data.</p>';
  const dueL=units.filter(t=>cardTest(t,'week')).sort((a,b)=>a.end<b.end?-1:1);
- const dueH=dueL.slice(0,5).map(t=>`<div class="nl" data-a="open" data-id="${esc(t.id)}" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b>${esc(t.id)}</b> ${esc(t.title)}<small style="margin:2px 0 0">${esc(nm(t.pic))}</small></div><span class="tag ok">${dshow(t.end)}</span></div>`).join('');
- return `<div class="ttl"><div><h1>Ringkasan</h1><p class="sub">Pekerjaan yang kamu tandai selesai tidak dihitung. Satuan hitung: ${DB.types.filter(t=>t.dash).map(t=>esc(t.name)).join(', ')||'belum ada tipe yang dipilih'}. Tiket anak ikut induknya. ${DB.tickets.length?'':'Belum ada data: tambahkan tiket di Data tiket, atau muat data contoh di Master data.'}</p></div><div class="bar" style="margin:0"><button class="btn pri" data-a="qadd">+ Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="qimp">Impor CSV</button>'}</div></div>
+ const dueH=dueL.slice(0,FIT()?40:5).map(t=>`<div class="nl" data-a="open" data-id="${esc(t.id)}" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b>${esc(t.id)}</b> ${esc(t.title)}<small style="margin:2px 0 0">${esc(nm(t.pic))}</small></div><span class="tag ok">${dshow(t.end)}</span></div>`).join('');
+ return `<div class="fitpg"><div class="ttl"><div><h1>Ringkasan</h1><p class="sub" title="Pekerjaan yang ditandai selesai tidak dihitung. Tiket anak ikut induknya.">Pekerjaan yang kamu tandai selesai tidak dihitung. Satuan hitung: ${DB.types.filter(t=>t.dash).map(t=>esc(t.name)).join(', ')||'belum ada tipe yang dipilih'}. Tiket anak ikut induknya. ${DB.tickets.length?'':'Belum ada data: tambahkan tiket di Data tiket, atau muat data contoh di Master data.'}</p></div><div class="bar" style="margin:0"><button class="btn pri" data-a="qadd">+ Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="qimp">Impor CSV</button>'}</div></div>
 <div class="cards">
 <button class="cd r" data-a="card" data-k="late"><b>${c.late}</b><span>Terlambat</span></button>
 <button class="cd" data-a="card" data-k="today"><b>${c.today}</b><span>Jatuh tempo hari ini</span></button>
@@ -111,14 +113,14 @@ PAGES.ringkasan=()=>{
 <div class="card"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan. Klik untuk membuka Gantt atau Kalender.</span>
 ${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}
 ${w.next?'<p class="sub" style="margin:12px 0 0">Sabtu dan Minggu: kartu ketiga menghitung Senin sampai Jumat minggu depan.</p>':''}</div>
-<div style="display:flex;gap:18px;flex-wrap:wrap"><div class="card" style="flex:1.35;min-width:320px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div>
-<div class="card" style="flex:1;min-width:280px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div>${dueH||'<p class="sub">Tidak ada.</p>'}${dueL.length>5?`<button class="lnk" data-a="card" data-k="week">Lihat semua ${dueL.length}</button>`:''}</div></div></div>
+<div class="botrow" style="display:flex;gap:18px;flex-wrap:wrap"><div class="card" style="flex:1.35;min-width:320px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div>
+<div class="card dueb" style="flex:1;min-width:280px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div><div class="sc">${dueH||'<p class="sub">Tidak ada.</p>'}</div>${dueL.length>(FIT()?40:5)?`<button class="lnk" data-a="card" data-k="week">Lihat semua ${dueL.length}</button>`:''}</div></div></div>
 <div class="right">${ringCard}<div class="attw"><div class="card att"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Perlu perhatian</h2><span class="lt" style="margin:0">${od.length} terlambat</span></div><span class="sub">Semua tiket ditampilkan. Kalau banyak, daftar digulir di dalam kartu ini.</span>
 <h3>Lewat end date, belum selesai (${od.length})</h3>${odH||'<p class="sub">Tidak ada.</p>'}${od.length>MAXL?`<p class="sub">Dan ${od.length-MAXL} lainnya. Pakai filter Terlambat di Data tiket.</p>`:''}
 <p class="sub" style="margin-top:8px">Kalau sudah selesai, isi tanggal selesai di Data tiket.</p>
 <h3 style="margin-top:20px">Tahun KPI belum ditentukan (${ny.length})</h3>${nyH||'<p class="sub">Tidak ada.</p>'}
 <p class="sub" style="margin-top:8px">Buka Penandaan tiket untuk mengisi Tahun KPI, atau pilih Tidak diukur supaya tidak muncul lagi di sini.</p></div></div></div></div>
-${qbarHtml(y)}`;
+${qbarHtml(y)}</div>`;
 };
 ACT.qadd=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,card:'',q:'',status:'',bp:'',type:'',pic:'',page:1});go('tiket')};
 ACT.qimp=()=>{Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null,card:'',q:'',status:'',bp:'',type:'',pic:'',page:1});go('tiket')};

@@ -60,6 +60,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();const s=DD.sel;ddClose();s.dispatchEvent(new Event('change',{bubbles:true}));return}}
  else if(e.target&&e.target.tagName==='SELECT'&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();ddOpen(e.target)}
 },true);
-window.addEventListener('resize',ddClose);
+let rzT=0;window.addEventListener('resize',()=>{ddClose();if(S.page!=='ringkasan')return;clearTimeout(rzT);rzT=setTimeout(()=>{if(S.page==='ringkasan'&&!(Remote.on&&!Remote.authed))render()},250)});
 window.addEventListener('scroll',e=>{if(DD&&!(e.target.classList&&e.target.classList.contains('dd')))ddClose()},true);
 </script></body></html>
