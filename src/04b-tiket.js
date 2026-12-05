@@ -23,10 +23,11 @@ function tiketTable(){
  return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:5%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
 }
 function fitTk(){
- if(S.page!=='tiket'||!FIT())return;const w=$('.tkw');if(!w)return;
+ const isT=S.page==='tiket',isR=S.page==='riwayat';if(!(isT||isR)||!FIT())return;const w=$('.tkw');if(!w)return;
  const h0=w.querySelector('th'),r0=w.querySelector('tr:nth-child(2) td');if(!h0||!r0||r0.colSpan>1)return;
  const n=Math.max(3,Math.floor((w.clientHeight-h0.offsetHeight-2)/r0.parentNode.offsetHeight));
- if(n!==TPER){TPER=n;const el=$('#tlist');if(el)el.innerHTML=tiketTable()}
+ if(isT&&n!==TPER){TPER=n;const el=$('#tlist');if(el)el.innerHTML=tiketTable()}
+ if(isR&&n!==RPER){RPER=n;const el=$('#rlist');if(el)el.innerHTML=rwTable()}
 }
 const IDP=['AKSI-','PMS-','RKTIK-'];
 function getAgain(){if(S.tiket.again==null){try{S.tiket.again=localStorage.getItem('tops_again')==='1'}catch(e){S.tiket.again=false}}return S.tiket.again}
@@ -135,17 +136,31 @@ ACT.impgo=()=>{const m=S.imp.map;const miss=['id','title','type','bp','pic','rec
  S.imp.res=importRows(S.imp.rows,m,{auto:S.imp.auto,update:S.imp.update});S.tiket.q='';render()};
 
 /* ============ Riwayat perubahan ============ */
-PAGES.riwayat=()=>{
- const f=S.rw;const q=f.q.toLowerCase();let L=DB.history;
- if(q)L=L.filter(h=>h.id.toLowerCase().includes(q));if(f.field)L=L.filter(h=>h.field===f.field);
- const per=new Map();for(const h of DB.history){const o=per.get(h.id)||{n:0,last:h.ts};o.n++;per.set(h.id,o)}
- const tk=[...per.entries()].slice(0,40);
- const pages=Math.max(1,Math.ceil(L.length/PER));if(f.page>pages)f.page=pages;
+let RPER=10;const rper=()=>FIT()?RPER:25;
+const RCOLS=[['ts','Waktu',11],['id','Tiket',22],['field','Isian',14],['from','Sebelum',17],['to','Sesudah',17],['reason','Alasan',19]];
+function rwList(){
+ const f=S.rw;const q=f.q.toLowerCase();let L=DB.history.map((h,i)=>({h,i}));
+ if(q)L=L.filter(x=>x.h.id.toLowerCase().includes(q));if(f.field)L=L.filter(x=>x.h.field===f.field);
+ const s=f.sort||{k:'ts',d:-1};
+ const shown=h=>{const v=k=>/^\d{4}-\d\d-\d\d$/.test(h[k])?h[k]:(h.field==='PIC'?nm(h[k]):String(h[k]||''));return {ts:String(h.ts||''),id:h.id,field:h.field,from:v('from'),to:v('to'),reason:h.reason||''}};
+ if(f.sort){const g=x=>shown(x.h)[s.k];L.sort((a,b)=>s.d*String(g(a)).localeCompare(String(g(b)),'id',{numeric:true})||a.i-b.i)}
+ return L.map(x=>x.h);
+}
+function rwTable(){
+ const f=S.rw;const L=rwList();const per=rper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'ts',d:-1};
  const fmtTs=ts=>{const s=ts.split('#')[0];const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+' '+MON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
- return `<h1>Riwayat perubahan</h1><p class="sub">Daftar tiket yang pernah diedit. Semua halaman memakai nilai terbaru, di sini kamu bisa melihat nilai sebelumnya.</p>
-<div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Cari tiket" placeholder="Cari ID tiket" value="${esc(f.q)}" style="width:160px"><select aria-label="Isian" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI'],f.field,'Semua isian')}</select></div>
-<div class="card" id="rlist"><table><tr><th>Waktu</th><th>Tiket</th><th>Isian</th><th>Sebelum</th><th>Sesudah</th><th>Alasan</th></tr>${slice(L,f.page,PER).map(h=>{const t=byId(h.id);return `<tr><td>${fmtTs(h.ts)}</td><td><b>${esc(h.id)}</b><small>${t?esc(t.title):''}</small></td><td>${esc(h.field)}${h.sys?' <span class="tag">Sistem</span>':''}</td><td class="mut" style="text-decoration:line-through">${esc(/^\d{4}-\d\d-\d\d$/.test(h.from)?dshow(h.from,1):(h.field==='PIC'?nm(h.from):h.from))}</td><td>${esc(/^\d{4}-\d\d-\d\d$/.test(h.to)?dshow(h.to,1):(h.field==='PIC'?nm(h.to):h.to))}</td><td>${esc(h.reason||'–')}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Belum ada perubahan.</td></tr>'}</table>${pager(L.length,f.page,PER,'rw.page')}</div></div>
-<aside class="card" style="width:280px;flex:none;align-self:flex-start"><h2>Tiket yang pernah diedit</h2><p class="sub" style="font-size:12px">${per.size} tiket, ${DB.history.length} perubahan.</p><table><tr><th>Tiket</th><th>Perubahan</th></tr>${tk.map(([id,o])=>`<tr><td><button class="lnk" data-a="open" data-id="${esc(id)}">${esc(id)}</button></td><td>${o.n}</td></tr>`).join('')||'<tr><td colspan="2" class="mut">Belum ada.</td></tr>'}</table><p class="sub" style="font-size:12px;margin-top:10px">Baris bertanda Sistem dibuat otomatis, misalnya saat Tahun KPI dihitung ulang karena end date berubah.</p></aside></div>`;
+ const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshow(h[k],1):(h.field==='PIC'?nm(h[k]):h[k]);
+ const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id);return `<tr><td>${fmtTs(h.ts)}</td><td><button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small></td><td>${esc(h.field)}${h.sys?' <span class="tag">Sistem</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td title="${esc(h.reason||'')}">${esc(h.reason||'–')}</td></tr>`}).join('');
+ const th=RCOLS.map(([k,l])=>`<th aria-sort="${f.sort&&s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${f.sort&&s.k===k?' on':''}" data-a="rsort" data-k="${k}">${l}<i class="ar ${f.sort&&s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('');
+ return `<div class="tkw"><table class="nw tk rw"><colgroup>${RCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}</colgroup><tr>${th}</tr>${rows||'<tr><td colspan="6" class="mut">Belum ada perubahan.</td></tr>'}</table></div>${pager(L.length,f.page,per,'rw.page')}`;
+}
+ACT.rsort=a=>{const f=S.rw,k=a.dataset.k,s=f.sort||{k:'ts',d:-1};f.sort=f.sort&&s.k===k?{k,d:-s.d}:{k,d:k==='ts'?-1:1};f.page=1;render()};
+PAGES.riwayat=()=>{
+ const f=S.rw;const ids=new Set(DB.history.map(h=>h.id));
+ return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Riwayat perubahan</h1><p class="sub">Daftar tiket yang pernah diedit. Semua halaman memakai nilai terbaru, di sini kamu bisa melihat nilai sebelumnya.</p>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Cari tiket" placeholder="Cari ID tiket" value="${esc(f.q)}" style="width:160px"><select aria-label="Isian" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI'],f.field,'Semua isian')}</select>
+<span class="sub" style="margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${ids.size} tiket, ${DB.history.length} perubahan<span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Baris bertanda Sistem dibuat otomatis, misalnya saat Tahun KPI dihitung ulang karena end date berubah.">i</span></span></div>
+<div class="card" id="rlist">${rwTable()}</div></div></div></div>`;
 };
 INP.rq=a=>{S.rw.q=a.value;S.rw.page=1;clearTimeout(INP._r);INP._r=setTimeout(render,200)};
 CHG.rf=a=>{S.rw.field=a.value;S.rw.page=1;render()};
