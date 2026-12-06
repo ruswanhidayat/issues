@@ -1361,7 +1361,7 @@ PAGES.penandaan=()=>{
  const pass=t=>base(t)&&ysT(t)&&(!P.bp||t.bp===P.bp);
  const wps=DB.tickets.filter(t=>T(t.type).kpi==='wp'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
  const tix=DB.tickets.filter(t=>T(t.type).kpi==='ticket'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
- const tops=DB.tickets.filter(t=>(t.type==='AD Request'||t.type==='RFC Request')&&kids(t.id).some(k=>T(k.type).kpi==='wp'&&(P.ys==='blank'||(P.ys==='none'?k.kpiYear==='none':(String(k.kpiYear)===String(y)||k.kpiYear===''||k.kpiYear==null)))&&(!P.bp||k.bp===P.bp)));
+ const tops=DB.tickets.filter(t=>(t.type==='AD Request'||t.type==='RFC Request')&&kids(t.id).some(k=>T(k.type).kpi==='wp'&&pass(k)));
  const pg=(n,k)=>{const pages=Math.max(1,Math.ceil(n/PP));if(P[k]>pages)P[k]=pages};
  pg(tops.length,'p1');pg(wps.length,'p2');pg(tix.length,'p3');
  const topsH=slice(tops,P.p1,PP).map(t=>{const w=kids(t.id).filter(k=>T(k.type).kpi==='wp');return `<tr><td><b>${esc(t.id)}</b> ${esc(t.title)}</td><td>${esc(t.type)}</td><td>${w.slice(0,3).map(k=>esc(k.id)).join(', ')}${w.length>3?' dan '+(w.length-3)+' lainnya':''}</td><td><label class="chk"><input type="checkbox" aria-label="Target organisasi ${esc(t.id)}" data-c="orgt" data-id="${esc(t.id)}"${t.orgTarget?' checked':''}>Organisasi</label></td></tr>`}).join('');
