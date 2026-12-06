@@ -109,8 +109,8 @@ function validateTicket(t,isNew){
  else if(isNew&&byId(t.id))e.push('ID '+t.id+' sudah ada. Pakai Edit untuk mengubahnya.');
  if(!t.title)e.push('Judul wajib diisi.');
  if(!TYPEMAP.has(t.type))e.push('Tipe tiket tidak dikenal.');
- if(!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Master data.');
- if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" belum ada di Master data.');
+ if(!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
+ if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" belum ada di Settings.');
  ['rec','start','end'].forEach(k=>{if(!isDate(t[k]))e.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' wajib diisi dengan tanggal yang valid.')});
  if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date tidak boleh sebelum tanggal mulai.');
  if(TYPEMAP.has(t.type)){
@@ -127,14 +127,14 @@ function validateTicket(t,isNew){
  return e;
 }
 
-/* ============ KPI year ============ */
+/* ============ IKU year ============ */
 function owner(t,d){d=d||0;if(!t||d>10)return null;if(T(t.type).kpi)return t;
  if(t.parent){const p=byId(t.parent);if(p)return owner(p,d+1)}
  if(t.related){const r=byId(t.related);if(r)return owner(r,d+1)}return null}
 function autoYear(t){for(const y of Object.keys(DB.kpi)){const c=DB.kpi[y];if(t.rec>=c.recFrom&&t.rec<=c.recTo&&String(t.end).slice(0,4)===String(c.endYear))return +y}return ''}
 function whyNoYear(t){const ys=Object.keys(DB.kpi).sort();if(!ys.length)return '';const c=DB.kpi[ys[ys.length-1]];
  if(String(t.end).slice(0,4)!==String(c.endYear)){
-  const m=ys.find(y=>String(t.end).slice(0,4)===String(DB.kpi[y].endYear));if(!m)return 'End date di luar tahun KPI yang diatur'}
+  const m=ys.find(y=>String(t.end).slice(0,4)===String(DB.kpi[y].endYear));if(!m)return 'End date di luar tahun IKU yang diatur'}
  return 'Tanggal rekam di luar rentang aturan'}
 function kpiYear(t){const o=owner(t);return o?o.kpiYear:null}
 function isOrg(wp){let p=wp.parent?byId(wp.parent):null,g=0;while(p&&g++<6){if(p.orgTarget)return true;p=p.parent?byId(p.parent):null}return false}
@@ -174,7 +174,7 @@ function addTicket(t){
 }
 function markDone(id,date){const t=byId(id);if(!t)return;t.done=date||'';saveTicket(t)}
 
-/* ============ KPI math ============ */
+/* ============ IKU math ============ */
 function ticketScore(t,asOf){return t.done&&t.done<=t.end&&(!asOf||t.done<=asOf)?1:0}
 function stageVal(o,k,asOf){const s=o.kpi&&o.kpi[k];if(!s||!s.date)return 0;if(asOf&&s.date>asOf)return 0;return s.ok?1:0}
 function planVal(wp,asOf){const u=kids(wp.id).filter(c=>c.type==='User Requirement');if(!u.length)return 0;let n=0;for(const x of u){const s=x.kpi&&x.kpi.plan;if(s&&s.date&&(!asOf||s.date<=asOf)&&s.ok)n++}return n/u.length}
