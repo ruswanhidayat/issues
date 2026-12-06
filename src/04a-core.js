@@ -147,9 +147,9 @@ PAGES.ringkasan=()=>{
 </div>
 <div class="sumg">
 <div class="sg-l">
-<div class="card"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Kartu Jatuh tempo menghitung Senin sampai Jumat pada minggu berjalan. Pada hari Sabtu dan Minggu, kartu ketiga menghitung Senin sampai Jumat minggu depan.">i</span></div><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
 ${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}
-${w.next?'<p class="sub" style="margin:12px 0 0">Sabtu dan Minggu: kartu ketiga menghitung Senin sampai Jumat minggu depan.</p>':''}</div>
+</div>
 <div class="botrow" style="display:flex;gap:18px"><div class="card" style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div></div></div>
 <div class="sg-m">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Lewat end date, belum selesai</h2><span style="margin:0;flex:none;display:inline-flex;align-items:center;gap:6px"><span class="lt" style="margin:0">${od.length} terlambat</span><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Data tiket per business process.">i</span></span></div><div class="bdgs">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
