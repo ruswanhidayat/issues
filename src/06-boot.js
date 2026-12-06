@@ -39,6 +39,7 @@ function tipShow(t){tipHide();const s=t.getAttribute('data-tip');if(!s)return;co
  e.style.left=x+'px';e.style.top=y+'px';e.style.visibility='';TIPE=e}
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t)});
 document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t&&!t.contains(e.relatedTarget))tipHide()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t);else tipHide()});
 document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t)});
 document.addEventListener('focusout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipHide()});
 window.addEventListener('scroll',tipHide,true);window.addEventListener('resize',tipHide);
