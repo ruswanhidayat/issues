@@ -174,8 +174,8 @@ CHG.rf=a=>{S.rw.field=a.value;S.rw.page=1;render()};
 
 /* ============ Detail business process: Gantt dan Kalender ============ */
 const ICX='<svg class="ex" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-function calChip(t,td){const late=t.end<td?' late':'',txt=esc(t.id)+' · '+esc(nm(t.pic)),h=tkUrl(t.id);
- return h?`<a class="ch${late}" href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="${esc(t.title)}"><span>${txt}</span>${ICX}</a>`:`<span class="ch${late}" title="${esc(t.title)}"><span>${txt}</span></span>`}
+function calChip(t,td,col){const late=t.end<td?' late':'',st=col&&!late?` style="background:${bpColor(t.bp)[0]};color:${bpColor(t.bp)[1]}"`:'',txt=esc(t.id)+' · '+esc(nm(t.pic)),h=tkUrl(t.id);
+ return h?`<a class="ch${late}"${st} href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="${esc(col?t.bp+' · '+t.title:t.title)}"><span>${txt}</span>${ICX}</a>`:`<span class="ch${late}"${st} title="${esc(col?t.bp+' · '+t.title:t.title)}"><span>${txt}</span></span>`}
 const MONF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const ds=btn.dataset.d,td=today(),b=S.bp,allBp=b.name==='*';
@@ -183,7 +183,7 @@ ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  if(b.f==='late')L=L.filter(t=>t.end<td);else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const el=document.createElement('div');el.className='cpop';el.setAttribute('role','dialog');
- el.innerHTML=`<header><b>${+ds.slice(8)} ${MONF[+ds.slice(5,7)-1]} ${ds.slice(0,4)}</b><button class="cx" aria-label="Tutup" data-x>✕</button></header><section>${L.map(t=>calChip(t,td)).join('')}</section>`;
+ el.innerHTML=`<header><b>${+ds.slice(8)} ${MONF[+ds.slice(5,7)-1]} ${ds.slice(0,4)}</b><button class="cx" aria-label="Tutup" data-x>✕</button></header><section>${L.map(t=>calChip(t,td,allBp)).join('')}</section>`;
  document.body.appendChild(el);const r=btn.getBoundingClientRect();
  el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left-20))+'px';
  const below=innerHeight-r.bottom-12;el.style.maxHeight=Math.max(160,Math.min(380,below>200?below:r.top-12))+'px';
@@ -204,7 +204,7 @@ PAGES.bp=()=>{
   const byDay=new Map();for(const t of L){if(t.end.slice(0,7)===b.month){const k=+t.end.slice(8);if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(t)}}
   let cells='';for(const h of ['Sen','Sel','Rab','Kam','Jum','Sab','Min'])cells+=`<div class="h">${h}</div>`;
   for(let i=0;i<lead;i++)cells+='<div class="x"></div>';
-  for(let d=1;d<=nd;d++){const ds=b.month+'-'+pad(d);const a=byDay.get(d)||[];cells+=`<div${ds===td?' style="border:2px solid var(--ac)"':''}><b>${d}</b>${a.length?` <span class="tag">${a.length}</span>`:''}${a.slice(0,3).map(t=>calChip(t,td)).join('')}${a.length>3?`<button class="ch more" data-a="calmore" data-d="${ds}">+${a.length-3} lainnya</button>`:''}</div>`}
+  for(let d=1;d<=nd;d++){const ds=b.month+'-'+pad(d);const a=byDay.get(d)||[];cells+=`<div${ds===td?' style="border:2px solid var(--ac)"':''}><b>${d}</b>${a.length?` <span class="tag">${a.length}</span>`:''}${a.slice(0,3).map(t=>calChip(t,td,allBp)).join('')}${a.length>3?`<button class="ch more" data-a="calmore" data-d="${ds}">+${a.length-3} lainnya</button>`:''}</div>`}
   return head+`<div class="card"><div class="bar"><button class="btn" data-a="bpmonth" data-d="-1">Bulan sebelumnya</button><b>${MON[m-1]} ${y}</b><button class="btn" data-a="bpmonth" data-d="1">Bulan berikutnya</button><span class="sub" style="margin:0">Menampilkan tiket menurut end date.</span></div><div class="cal">${cells}</div></div>`;
  }
  const span=+b.span||28;const to=addDays(b.from,span-1);
