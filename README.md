@@ -43,6 +43,35 @@ tetapi tidak dibatasi per bidang di server, jadi pakai akun User hanya untuk ora
 
 Kata sandi gagal 5 kali dari satu alamat dikunci 15 menit. Sesi berlaku 12 jam. Cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
 
+## Fork dan pasang sendiri
+
+1. Di GitHub buka repo ini, klik **Fork** > Create fork. Anda mendapat salinan di akun sendiri.
+2. Di Vercel: Add New > Project > pilih repo hasil fork. Isi variabel lingkungan seperti di bagian atas, lalu Deploy.
+   Setiap push ke cabang `main` di fork Anda otomatis dideploy.
+3. Data dan kata sandi tidak ikut ter-fork. Semuanya ada di Neon dan di Environment Variables Vercel milik Anda.
+
+### Mengambil pembaruan dari repo asli (Sync fork)
+
+- **Lewat GitHub**: buka fork Anda > **Sync fork** > **Update branch**. Bila ada tombol **Compare**/konflik, selesaikan dulu.
+  Vercel akan deploy ulang otomatis. Jangan mengubah file di `public/index.html` langsung di fork, karena itu file hasil build
+  dan akan konflik saat sinkron. Ubah lewat `src/` lalu jalankan `node build.js`.
+- **Lewat terminal**:
+
+```
+git remote add upstream https://github.com/ruswanhidayat/issues.git   # sekali saja
+git fetch upstream
+git merge upstream/main
+git push origin main
+```
+
+Sebelum sinkron, ekspor cadangan dari Master data > Umum bila perlu. Sinkron hanya mengubah kode, bukan data di Neon.
+
+## Setelan awal setelah deploy
+
+- Master data > Aturan pemantauan > **Tautan tiket**: isi pola tautan tiket aplikasi utama Anda
+  (alamat internal tidak disimpan di repo ini, jadi tiap pemasang mengisinya sendiri).
+- Ganti kata sandi dengan mengubah `ADMIN_PASSWORD` / `USER_PASSWORD` di Vercel lalu Redeploy.
+
 ## Pengembangan
 
 Sumber ada di `src/`. Setelah mengubahnya jalankan `node build.js` untuk membuat `public/index.html`
