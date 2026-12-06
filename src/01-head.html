@@ -252,13 +252,14 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .sumg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;align-items:stretch}
 .sg-l{grid-column:span 3;display:flex;flex-direction:column;gap:18px;min-width:0;min-height:0}
 .sg-m,.sg-r{display:flex;flex-direction:column;gap:18px;min-width:0;min-height:0}
-.sg-m>.card{flex:1;min-height:180px;margin:0}
+.sg-m>.card,.sg-r>.card{margin:0}.sg-m>.dk{flex:none}.sg-m>.beban{flex:1;min-height:180px}.sg-r>.att2{flex:1;min-height:180px}.beban .bh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 10px}
+.fitpg .beban{overflow:hidden}
 .att2{display:flex;flex-direction:column}.att2 .ah{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
 .att2 .ib{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#F0F6FA;border-radius:12px;padding:10px 12px 12px;margin-top:8px}
 .att2 .ih{display:flex;justify-content:space-between;align-items:center;gap:8px}.att2 .ih b{font-size:13px;font-weight:500}
 .att2 .bdgs{gap:5px;margin-top:8px;min-height:0;align-content:flex-start}
 .att2 .bdg{height:24px;gap:6px;padding:0 4px 0 9px;font-size:11px}.att2 .bdg b{min-width:17px;height:17px;padding:0 5px;font-size:10.5px}
-.fitpg .att2 .bdgs{flex:1;overflow:hidden}.sg-r>.dk{flex:1}.sg-r>.dueb{flex:none;margin:0}
+.fitpg .att2 .bdgs{flex:1;overflow:hidden}
 @media (max-width:1100px){.sumg{grid-template-columns:1fr}.sg-l{grid-column:auto}}
 .fitpg .sumg{flex:1;min-height:0;gap:14px}.fitpg .sg-l,.fitpg .sg-m,.fitpg .sg-r{gap:14px}
 .fitpg .sg-l>.card:first-child{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -275,7 +276,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .fitpg .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .fitpg .right{width:360px;gap:14px;min-height:0}
 .fitpg .dk{padding:16px 20px}
-.fitpg .rg svg{width:120px;height:120px}
+.fitpg .rg svg{width:104px;height:104px}
 .fitpg .attw{min-height:0}
 .fitpg>.ckg{flex:1;min-height:0;align-items:stretch}
 .fitpg .ckl,.fitpg .ckr{min-height:0}

@@ -69,10 +69,16 @@ function fitAtt(){
   c.querySelectorAll('.more').forEach(m=>m.remove());c.querySelectorAll('.bdg').forEach(b=>b.style.display='');
   if(!FIT())return;
   const all=[...c.querySelectorAll('.bdg')];if(c.scrollHeight<=c.clientHeight+1)return;
-  const m=document.createElement('button');m.className='bdg more';m.dataset.a='attbp';m.dataset.k=c.dataset.k;m.dataset.bp='';m.style.setProperty('--bg','#D2E3EE');m.style.setProperty('--fg','#03045E');
+  const m=document.createElement('button');m.className='bdg more';if(c.dataset.k==='due'){m.dataset.a='card';m.dataset.k='week'}else{m.dataset.a='attbp';m.dataset.k=c.dataset.k;m.dataset.bp=''}m.style.setProperty('--bg','#D2E3EE');m.style.setProperty('--fg','#03045E');
   c.appendChild(m);let n=all.length,g=0;
   while(n>0&&g++<60){all[n-1].style.display='none';n--;m.innerHTML='<span>Lainnya</span><b>+'+(all.length-n)+'</b>';if(c.scrollHeight<=c.clientHeight+1)break}
  });
+}
+function fitBeban(){
+ if(S.page!=='ringkasan')return;const c=$('.card.beban');if(!c)return;
+ c.querySelectorAll('.hrow').forEach(r=>r.style.display='flex');
+ if(!FIT())return;const rows=[...c.querySelectorAll('.hrow')];let n=rows.length,g=0;
+ while(n>1&&c.scrollHeight>c.clientHeight+1&&g++<20){rows[--n].style.display='none'}
 }
 function fitCk(){
  if(S.page!=='cek'||!FIT())return;const col=$('.ckr');if(!col)return;const cs=col.querySelectorAll(':scope>.card');if(cs.length<2)return;
@@ -91,7 +97,7 @@ function render(){
  document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
 
  document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
- fitCk();fitAtt();if(typeof fitTk==='function')fitTk();
+ fitCk();fitAtt();fitBeban();if(typeof fitTk==='function')fitTk();
  if(S.pen&&S.pen.msg){toast(S.pen.msg,S.pen.merr?'err':'');S.pen.msg='';S.pen.merr=false}
  if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
@@ -139,11 +145,11 @@ PAGES.ringkasan=()=>{
  const ringCard=`<section class="dk"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 style="color:#fff">Capaian unit</h2><div class="sub" style="margin:0">Akumulatif sampai TW ${['I','II','III','IV'][q-1]} ${y}</div></div><button class="btn" data-a="nav" data-p="capaian" style="border-color:#CAF0F8;color:#CAF0F8;min-height:34px;padding:0 14px">Buka</button></div>
 <div class="rg" style="margin-top:12px">${ringSvg(U.unit,tg)}<div style="display:flex;flex-direction:column;gap:8px;font-size:13px"><span style="color:#9CC3DC">Target TW ${['I','II','III','IV'][q-1]}</span><span class="nm">${tg}%</span>${U.N?`<span class="tag ${gap>0?'bad':'ok'}">${gap>0?'Selisih '+gap.toFixed(1).replace('.',',')+' poin':'Tercapai'}</span>`:'<span class="tag">Belum ada data</span>'}</div></div></section>`;
  /* beban kerja 2 minggu */
- const days=workDays(td,addDays(td,13)).slice(0,10);
+ const days=workDays(td,addDays(td,9)).slice(0,5);
  const ppl=DB.people.filter(p=>p.level!=='Manager');
- const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a)/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,5);
+ const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a)/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,10);
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
- const heat=hl.length?`<div style="display:flex;gap:4px;margin:12px 0 6px;padding-left:128px">${days.map(d=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)">${d.slice(8)}</span>`).join('')}</div>${hl.map(h=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="width:120px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map(n=>`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Master data.</p>';
+ const heat=hl.length?`<div style="display:flex;gap:8px;margin:10px 0 6px;align-items:flex-end"><span style="width:90px;flex:none;font-size:11px;color:var(--mute);line-height:1.2">5 hari ke depan</span><span style="flex:1;display:flex;gap:4px">${days.map(d=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)">${d.slice(8)}</span>`).join('')}</span></div>${hl.map(h=>`<div class="hrow" style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="width:90px;flex:none;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map(n=>`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Master data.</p>';
  const dueL=units.filter(t=>cardTest(t,'week')).sort((a,b)=>a.end<b.end?-1:1);
  const dm=new Map();for(const t of dueL)dm.set(t.end,(dm.get(t.end)||0)+1);const dmx=Math.max(1,...dm.values());
  const DUEC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];
@@ -159,15 +165,13 @@ PAGES.ringkasan=()=>{
 <div class="sumg">
 <div class="sg-l">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Kartu Jatuh tempo menghitung Senin sampai Jumat pada minggu berjalan. Pada hari Sabtu dan Minggu, kartu ketiga menghitung Senin sampai Jumat minggu depan.">i</span></div><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
-${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}
-</div>
-<div class="botrow" style="display:flex;gap:18px"><div class="card" style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div></div></div>
-<div class="sg-m">
-<div class="card att2"><div class="ah"><h2>Perlu perhatian</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Data tiket per business process.">i</span></div>
+${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}</div></div>
+<div class="sg-m">${ringCard}
+<div class="card beban"><div class="bh"><h2>Beban kerja</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div></div>
+<div class="sg-r"><div class="card att2"><div class="ah"><h2>Perlu perhatian</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Data tiket per business process atau per tanggal.">i</span></div>
 <div class="ib"><div class="ih"><b>Lewat end date, belum selesai</b><span class="lt" style="margin:0">${od.length} terlambat</span></div><div class="bdgs" data-k="late">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
-<div class="ib"><div class="ih"><b>Tahun KPI belum ditentukan</b><span class="tag">${ny.length} tiket</span></div><div class="bdgs" data-k="nokpi">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div>
-<div class="sg-r">${ringCard}
-<div class="card dueb"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div><div class="bdgs">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div>
+<div class="ib"><div class="ih"><b>Tahun KPI belum ditentukan</b><span class="tag">${ny.length} tiket</span></div><div class="bdgs" data-k="nokpi">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div>
+<div class="ib"><div class="ih"><b>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</b><span class="tag">${dueL.length} tiket</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>
 ${qbarHtml(y)}</div>`;
 };
 ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
