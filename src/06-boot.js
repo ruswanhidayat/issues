@@ -100,7 +100,7 @@ function ddOpen(sel){
 document.addEventListener('mousedown',e=>{
  const s=e.target.closest&&e.target.closest('select');
  if(s){e.preventDefault();if(DD&&DD.sel===s){ddClose()}else{try{s.focus()}catch(x){}ddOpen(s)}return}
- if(DD&&!e.target.closest('.dd,.cpop')&&!e.target.closest('[data-a=csvmenu],[data-a=calmore]'))ddClose();
+ if(DD&&!e.target.closest('.dd,.cpop,.msheet')&&!e.target.closest('[data-a=csvmenu],[data-a=calmore],[data-a=mmenu]'))ddClose();
 },true);
 document.addEventListener('keydown',e=>{
  if(DD){if(e.key==='Escape'||e.key==='Tab'){ddClose();return}
