@@ -92,7 +92,7 @@ PAGES.tiket=()=>{
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
 <span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun KPI"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun KPI</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun KPI-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Penandaan tiket.">i</span></span>
-<button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'':'<button class="btn" data-a="openimp">Impor CSV</button>'}<button class="btn" data-a="expcsv">Ekspor CSV</button></div>
+<button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'<button class="btn" data-a="expcsv">Ekspor CSV</button>':'<button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button>'}</div>
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Jatuh tempo '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
 ${panel?`<aside class="card" style="width:340px;flex:none">${panel}</aside>`:''}</div></div>`;
@@ -102,6 +102,13 @@ CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
 ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.page=1;render()};
 ACT.newtiket=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
+ACT.csvmenu=b=>{if(DD&&DD.sel===b){ddClose();return}ddClose();
+ const el=document.createElement('div');el.className='dd';el.setAttribute('role','menu');
+ [['openimp','Impor CSV'],['expcsv','Ekspor CSV']].forEach(x=>{const d=document.createElement('div');d.textContent=x[1];d.dataset.m=x[0];el.appendChild(d)});
+ document.body.appendChild(el);const r=b.getBoundingClientRect();el.style.minWidth=r.width+'px';el.style.top=(r.bottom+6)+'px';el.style.left=Math.max(8,r.right-el.offsetWidth)+'px';
+ b.setAttribute('aria-expanded','true');DD={el,sel:b};
+ el.addEventListener('mousedown',e=>e.preventDefault());
+ el.addEventListener('click',e=>{const d=e.target.closest('[data-m]');if(!d)return;ddClose();ACT[d.dataset.m]()})};
 ACT.openimp=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.edit=a=>{Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
