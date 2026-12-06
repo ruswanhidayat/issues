@@ -15,10 +15,24 @@ function tiketFiltered(){
  const cmp=(a,b)=>{const x=g(a),y=g(b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true})};
  return L.slice().sort((a,b)=>s.d*cmp(a,b)||b.id.localeCompare(a.id,'id',{numeric:true}));
 }
+
+function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)}
+function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
+ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
+ bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tiket"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
+<label class="f">Status<select id="fs_status">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select></label>
+<label class="f">Business process<select id="fs_bp">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select></label>
+<label class="f">Tipe tiket<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select></label>
+<label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'Semua PIC')}</select></label>
+<label class="sw" style="margin:12px 0 4px"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label>
+<div class="fsb"><button class="btn" data-a="fsreset">Reset</button><button class="btn pri" data-a="fsapply">Terapkan</button></div></div>`;
+ document.body.appendChild(bd);bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()})};
+ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,page:1});fsClose();render()};
+ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:false,page:1});fsClose();render()};
 ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
- const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}"><td title="${esc(t.id)}">${tkLink(t.id)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${esc(t.bp)}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent):'–'}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
+ const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" data-mo="edit" data-id="${esc(t.id)}"><td title="${esc(t.id)}">${tkLink(t.id)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${esc(t.bp)}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent):'–'}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
  const th=TCOLS.map(([k,l])=>`<th aria-sort="${s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${s.k===k?' on':''}" data-a="tsort" data-k="${k}">${l}<i class="ar ${s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('')+'<th></th>';
  return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:5%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
 }
@@ -48,7 +62,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <div class="r2"><label class="f">Tanggal rekam di aplikasi utama<input id="a_rec" type="date" value="${f.rec}" data-c="afield"></label></div>
 <div class="r2"><label class="f">Mulai<input id="a_start" type="date" value="${f.start}"></label><label class="f">End date<input id="a_end" type="date" value="${f.end}" data-c="afield"></label></div>
 ${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">Tahun IKU (pratinjau): ${kp||'isi tanggal rekam dan end date dulu.'}</p>`:''}
-<div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Simpan tiket</button><label class="sw" title="Tambah lagi setelah simpan"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Tambah lagi setelah simpan"${getAgain()?' checked':''}><i></i></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tambah lagi setelah simpan: form dikosongkan dan tetap terbuka untuk tiket berikutnya. Kalau mati, panel ditutup setelah simpan. Pilihan diingat di browser ini.">i</span><button class="btn" data-a="closepanel">Batal</button></div>`;
+<div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Simpan tiket</button><label class="sw" title="Tambah lagi setelah simpan"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Tambah lagi setelah simpan"${getAgain()?' checked':''}><i></i><span class="mo-only">Tambah lagi setelah simpan</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tambah lagi setelah simpan: form dikosongkan dan tetap terbuka untuk tiket berikutnya. Kalau mati, panel ditutup setelah simpan. Pilihan diingat di browser ini.">i</span><button class="btn" data-a="closepanel">Batal</button></div>`;
 }
 function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={bpTouched:!!S.tiket.form.bpTouched,idp:g('a_idp'),idn:g('a_idn').replace(/\D/g,''),id:g('a_idn').replace(/\D/g,'')?g('a_idp')+g('a_idn').replace(/\D/g,''):'',title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
 function editPanel(){
@@ -84,7 +98,7 @@ PAGES.tiket=()=>{
  const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'<button class="btn" data-a="expcsv">Ekspor CSV</button>':'<button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button>'}</div>
+<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${Remote.on&&Remote.role!=='admin'?'<button class="btn" data-a="expcsv">Ekspor CSV</button>':'<button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button>'}</div>
 <div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:136px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
@@ -92,7 +106,7 @@ PAGES.tiket=()=>{
 <span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span></div></div>
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Jatuh tempo '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
-${panel?`<aside class="card" style="width:340px;flex:none">${panel}</aside>`:''}</div></div>`;
+${panel?`<aside class="card pnl" style="width:340px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};

@@ -4,6 +4,10 @@ document.addEventListener('click',e=>{
  if(el.tagName==='INPUT'||el.tagName==='SELECT')return;
  const f=ACT[el.dataset.a];if(f){try{f(el,e)}catch(x){console.error(x);toast('Terjadi kesalahan: '+x.message)}}
 });
+document.addEventListener('click',e=>{
+ if(innerWidth>1320)return;const r=e.target.closest&&e.target.closest('tr[data-mo]');if(!r||e.target.closest('a,button,input,select,label'))return;
+ if(r.dataset.mo==='edit')ACT.edit({dataset:{id:r.dataset.id}});
+});
 document.addEventListener('change',e=>{
  const el=e.target.closest('[data-c]');if(!el)return;
  const f=CHG[el.dataset.c];if(f){try{f(el,e)}catch(x){console.error(x);toast('Terjadi kesalahan: '+x.message)}}
