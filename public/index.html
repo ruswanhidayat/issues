@@ -713,6 +713,7 @@ function render(){
 
  document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
  fitCk();if(typeof fitTk==='function')fitTk();
+ if(S.pen&&S.pen.msg){toast(S.pen.msg,S.pen.merr?'err':'');S.pen.msg='';S.pen.merr=false}
  if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
 }
@@ -1352,12 +1353,12 @@ function stageCell(s){if(!s||!s.date)return '<span class="no">Belum</span>';retu
 function yearSelectHtml(t){const v=t.kpiYear===''||t.kpiYear==null?'':String(t.kpiYear);return `<select aria-label="Tahun KPI ${esc(t.id)}" data-c="kyear" data-id="${esc(t.id)}" style="min-height:34px">${opts([{v:'',l:'Belum ditentukan'}].concat(yearOpts().map(o=>({v:o.v,l:String(o.v)}))).concat([{v:'none',l:'Tidak diukur'}]),v)}</select>`}
 PAGES.penandaan=()=>{
  const P=S.pen;if(!P.year)P.year=defYear();const y=P.year;
- const base=t=>P.ys==='blank'?(t.kpiYear===''||t.kpiYear==null):String(t.kpiYear)===String(y);
+ const base=t=>P.ys==='blank'?(t.kpiYear===''||t.kpiYear==null):P.ys==='none'?t.kpiYear==='none':String(t.kpiYear)===String(y);
  const ysT=t=>P.ys==='auto'?(typeof t.kpiYear==='number'&&autoYear(t)===t.kpiYear):P.ys==='manual'?(typeof t.kpiYear==='number'&&autoYear(t)!==t.kpiYear):true;
  const pass=t=>base(t)&&ysT(t)&&(!P.bp||t.bp===P.bp);
  const wps=DB.tickets.filter(t=>T(t.type).kpi==='wp'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
  const tix=DB.tickets.filter(t=>T(t.type).kpi==='ticket'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
- const tops=DB.tickets.filter(t=>(t.type==='AD Request'||t.type==='RFC Request')&&kids(t.id).some(k=>T(k.type).kpi==='wp'&&(P.ys==='blank'||String(k.kpiYear)===String(y)||k.kpiYear===''||k.kpiYear==null)&&(!P.bp||k.bp===P.bp)));
+ const tops=DB.tickets.filter(t=>(t.type==='AD Request'||t.type==='RFC Request')&&kids(t.id).some(k=>T(k.type).kpi==='wp'&&(P.ys==='blank'||(P.ys==='none'?k.kpiYear==='none':(String(k.kpiYear)===String(y)||k.kpiYear===''||k.kpiYear==null)))&&(!P.bp||k.bp===P.bp)));
  const pg=(n,k)=>{const pages=Math.max(1,Math.ceil(n/PP));if(P[k]>pages)P[k]=pages};
  pg(tops.length,'p1');pg(wps.length,'p2');pg(tix.length,'p3');
  const topsH=slice(tops,P.p1,PP).map(t=>{const w=kids(t.id).filter(k=>T(k.type).kpi==='wp');return `<tr><td><b>${esc(t.id)}</b> ${esc(t.title)}</td><td>${esc(t.type)}</td><td>${w.slice(0,3).map(k=>esc(k.id)).join(', ')}${w.length>3?' dan '+(w.length-3)+' lainnya':''}</td><td><label class="chk"><input type="checkbox" aria-label="Target organisasi ${esc(t.id)}" data-c="orgt" data-id="${esc(t.id)}"${t.orgTarget?' checked':''}>Organisasi</label></td></tr>`}).join('');
@@ -1365,8 +1366,7 @@ PAGES.penandaan=()=>{
   return `<tr class="clk ${P.sel===t.id?'sel':''}" data-a="pensel" data-id="${esc(t.id)}"><td><b>${esc(t.id)}</b> ${esc(t.title)}<small>${esc(nm(t.pic))}. ${dshow(t.start)}–${dshow(t.end,1)}</small></td><td>${isOrg(t)?'<span class="tag org">Organisasi</span>':'<span class="tag">Unit</span>'}</td><td>${t.kpiYear===''||t.kpiYear==null?'':t.kpiYear==='none'?'–':t.kpiYear}<small>${yearTag(t)}</small></td><td>${u.length?`${n} dari ${u.length} UReq<small><span class="tag ${n===u.length?'ok':'warn'}">Nilai ${num1(n/u.length)}</span></small>`:'<span class="no">Belum ada UReq</span>'}</td><td>${stageCell(t.kpi&&t.kpi.handover)}</td><td>${stageCell(t.kpi&&t.kpi.test)}</td><td>${sv&&sv.ok&&sv.score!==''?'Nilai '+esc(sv.score):'<span class="no">Belum</span>'}</td></tr>`}).join('');
  const tixH=slice(tix,P.p3,PP).map(t=>`<tr><td><b>${esc(t.id)}</b> ${esc(t.title)}<small>${esc(nm(t.pic))}</small></td><td>${esc(t.type)}</td><td>${yearSelectHtml(t)}<small>${yearTag(t)}</small></td><td>${dshow(t.end,1)}</td><td>${t.done?dshow(t.done,1):'<span class="no">Belum selesai</span>'}</td><td class="${ticketScore(t)?'one':'zero'}">${t.done?ticketScore(t):'–'}</td></tr>`).join('');
  return `<h1>Penandaan tiket KPI</h1><div class="sep">Halaman ini terpisah dari administrasi. Penandaan di sini tidak mengubah status, workload, atau pemantauan jatuh tempo. Penandaan tahap hanya untuk Work Package, tiket anak dan terkait ikut induknya. Hotfix, Infra Change Request, dan tiket mandiri dinilai per tiket.</div>
-<div class="bar"><select aria-label="Tahun KPI" data-c="pyear" style="width:150px">${opts(yearOpts(),y)}</select><select aria-label="Business process" data-c="pbp" style="width:190px">${opts(DB.bps.map(b=>b.name),P.bp,'Semua business process')}</select><select aria-label="Status Tahun KPI" data-c="pys" style="width:220px">${opts([{v:'auto',l:'Otomatis'},{v:'manual',l:'Diisi manual'},{v:'blank',l:'Belum ditentukan'}],P.ys,'Semua status tahun')}</select></div>
-${P.msg?`<div class="okm">${esc(P.msg)}</div>`:''}
+<div class="bar"><select aria-label="Tahun KPI" data-c="pyear" style="width:150px">${opts(yearOpts(),y)}</select><select aria-label="Business process" data-c="pbp" style="width:190px">${opts(DB.bps.map(b=>b.name),P.bp,'Semua business process')}</select><select aria-label="Status Tahun KPI" data-c="pys" style="width:220px">${opts([{v:'auto',l:'Otomatis'},{v:'manual',l:'Diisi manual'},{v:'blank',l:'Belum ditentukan'},{v:'none',l:'Tidak diukur'}],P.ys,'Semua status tahun')}</select></div>
 <div class="card" style="margin-bottom:16px"><h2>Target organisasi</h2><p class="sub">Flag ini hanya ada di induk teratas, yaitu AD Request atau RFC Request, dan berlaku untuk seluruh kegiatan di bawahnya. Tidak dicentang berarti target unit. Hotfix, Infra Change Request, dan tiket mandiri selalu target unit.</p>
 <table><tr><th>Induk teratas</th><th>Tipe</th><th>Work Package di bawahnya</th><th>Target organisasi</th></tr>${topsH||'<tr><td colspan="4" class="mut">Belum ada AD atau RFC Request dengan Work Package pada filter ini.</td></tr>'}</table>${pager(tops.length,P.p1,PP,'pen.p1')}</div>
 <div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="card" style="margin-bottom:16px"><h2>Kegiatan Work Package</h2><p class="sub">Tiket diinput di Data tiket, di sini hanya ditandai. Kegiatan adalah Work Package beserta tiket di bawah dan terkaitnya. Klik baris untuk menandai.</p>
@@ -1399,7 +1399,7 @@ CHG.pyear=a=>{S.pen.year=+a.value;S.pen.p1=S.pen.p2=S.pen.p3=1;render()};CHG.pbp
 ACT.pensel=a=>{S.pen.sel=a.dataset.id;S.pen.draft=null;S.pen.msg='';render()};
 ACT.pencancel=()=>{S.pen.sel=null;S.pen.draft=null;render()};
 CHG.orgt=a=>{const t=byId(a.dataset.id);t.orgTarget=a.checked;saveTicket(t);S.pen.msg=t.id+(a.checked?' ditandai target organisasi. Work Package di bawahnya ikut.':' kembali ke target unit.');render()};
-CHG.kyear=a=>{const t=byId(a.dataset.id);t.kpiYear=a.value===''?'':a.value==='none'?'none':+a.value;saveTicket(t);S.pen.msg='Tahun KPI '+t.id+' diubah.';render()};
+CHG.kyear=a=>{const t=byId(a.dataset.id);t.kpiYear=a.value===''?'':a.value==='none'?'none':+a.value;saveTicket(t);S.pen.msg=a.value==='none'?t.id+' ditandai tidak diukur. Lihat lewat filter Status tahun: Tidak diukur.':'Tahun KPI '+t.id+' diubah.';render()};
 CHG.pdyear=a=>{S.pen.draft.year=a.value===''?'':a.value==='none'?'none':+a.value};
 CHG.pd=a=>{const d=S.pen.draft[a.dataset.k];d.date=a.value;if(!a.value)d.ok=false;render()};
 CHG.pdok=a=>{S.pen.draft[a.dataset.k].ok=a.checked};
@@ -1407,7 +1407,7 @@ CHG.pdplan=a=>{const d=S.pen.draft.plan[a.dataset.u];d.date=a.value;if(!a.value)
 CHG.pdplanok=a=>{S.pen.draft.plan[a.dataset.u].ok=a.checked;render()};
 CHG.pdsv=a=>{S.pen.draft.survey.score=a.value};CHG.pdsvok=a=>{S.pen.draft.survey.ok=a.checked};
 ACT.pensave=()=>{const d=S.pen.draft;const wp=byId(d.id);const ch=[wp];
- const sv=d.survey;if(sv.score!==''&&(+sv.score<0||+sv.score>100)){S.pen.msg='Nilai survei harus 0 sampai 100.';render();return}
+ const sv=d.survey;if(sv.score!==''&&(+sv.score<0||+sv.score>100)){S.pen.msg='Nilai survei harus 0 sampai 100.';S.pen.merr=true;render();return}
  wp.kpi=wp.kpi||{};wp.kpi.handover={date:d.handover.date,ok:!!(d.handover.date&&d.handover.ok)};wp.kpi.test={date:d.test.date,ok:!!(d.test.date&&d.test.ok)};wp.kpi.survey={score:sv.score,ok:!!sv.ok};wp.kpiYear=d.year;
  for(const id in d.plan){const u=byId(id);u.kpi=u.kpi||{};u.kpi.plan={date:d.plan[id].date,ok:!!(d.plan[id].date&&d.plan[id].ok)};ch.push(u)}
  Store.many('tickets',ch);S.pen.msg='Penandaan '+wp.id+' disimpan.';S.pen.draft=null;render()};
