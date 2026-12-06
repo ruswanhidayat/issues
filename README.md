@@ -26,7 +26,7 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 | Settings (business process, personil, tipe, tautan tiket, IKU), Assignment, hapus atau pulihkan data | ya | tidak |
 
 User hanya bisa melihat. Semua perubahan data (tiket, master data, penandaan, hapus/pulihkan) hanya untuk Admin:
-tombol ubahnya disembunyikan dari User, dan server menolak permintaan simpan dari akun User (403).
+tombol dan isian ubahnya dinonaktifkan untuk User (detail tiket tetap bisa dibuka untuk dilihat), dan server menolak permintaan simpan dari akun User (403).
 Menu Settings dan Assignment juga tidak tampil untuk User.
 
 ## Pasang di Vercel dan Neon
