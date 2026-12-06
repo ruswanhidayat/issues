@@ -84,13 +84,12 @@ PAGES.tiket=()=>{
  const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Data tiket</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="bar"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px">
-<select aria-label="Status" data-c="tf" data-f="status" style="width:136px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
+<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'<button class="btn" data-a="expcsv">Ekspor CSV</button>':'<button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button>'}</div>
+<div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:136px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
-<span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun KPI"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun KPI</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun KPI-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Penandaan tiket.">i</span></span>
-<button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>${Remote.on&&Remote.role!=='admin'?'<button class="btn" data-a="expcsv">Ekspor CSV</button>':'<button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button>'}</div>
+<span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun KPI"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun KPI</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun KPI-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Penandaan tiket.">i</span></span></div></div>
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Jatuh tempo '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
 ${panel?`<aside class="card" style="width:340px;flex:none">${panel}</aside>`:''}</div></div>`;
