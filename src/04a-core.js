@@ -202,7 +202,9 @@ ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
 function workDays(from,to){const out=[];for(let d=from,g=0;d<=to&&g<62;d=addDays(d,1),g++){const w=dow(d);if(DB.rules.weekend||(w!==0&&w!==6))out.push(d)}return out}
 PAGES.cek=()=>{
  const c=S.cek;if(!c.from)c.from=today();if(!c.to)c.to=addDays(c.from,13);
+ const MB=innerWidth<=1320;
  if(c.to<c.from)c.to=c.from;if(diffDays(c.from,c.to)>30)c.to=addDays(c.from,30);
+ if(MB){const w5=workDays(c.from,addDays(c.from,14)).slice(0,5);if(w5.length)c.to=w5[w5.length-1]}
  const days=workDays(c.from,c.to);
  const ppl=DB.people.filter(p=>c.lv[p.level]&&(!c.bp||!(p.teams&&p.teams.length)||p.teams.includes(c.bp)));
  const load=new Map();
@@ -217,8 +219,8 @@ PAGES.cek=()=>{
  const over=days.map((d,i)=>({d,n:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1).map(p=>nm(p.name))})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length||(a.d<b.d?-1:1));
  const filt=`<div class="card"><div class="ckf">
 <label class="f" style="margin:0">Dari<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
-<label class="f" style="margin:0">Sampai<input id="ck_to" type="date" value="${c.to}" data-c="ck"></label>
-<label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="30" value="${c.dur}" data-c="ck"></label>
+<label class="f" style="margin:0">Sampai${MB?' (maks. 5 hari kerja)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
+<label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
 <label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label>
 <div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Settings.</p></div>`:`${filt}
