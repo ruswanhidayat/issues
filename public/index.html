@@ -56,9 +56,10 @@ a.tl{color:var(--ac);text-decoration:none}a.tl:hover{text-decoration:underline}
 table:not(.hm) tr:nth-child(odd):not(:first-child){background:#F0F6FA}
 td small:has(>.tag){display:inline-block;margin:0 0 0 6px;vertical-align:middle}
 td:has(>small>.tag){white-space:nowrap}
-table.tx td,table.tx th{padding-left:14px;padding-right:14px;white-space:nowrap}table.tx td:first-child,table.tx th:first-child{padding-left:8px}table.tx td.yr{white-space:normal}
+table.tx td,table.tx th{padding-left:18px;padding-right:18px;white-space:nowrap}table.tx td:first-child,table.tx th:first-child{padding-left:8px}table.tx td.yr{white-space:normal}
+@media (max-width:1699px){table.tx td,table.tx th{padding-left:10px;padding-right:10px}table.tx td:first-child{width:40%;min-width:200px}}
 @media (min-width:1700px){table.tx td.yr{white-space:nowrap}}
-table.tx td:first-child{width:100%;max-width:0;min-width:230px;overflow:hidden;text-overflow:ellipsis}table.tx td:first-child small{overflow:hidden;text-overflow:ellipsis}table.tx td.yr select{width:112px}
+table.tx td:first-child{width:46%;max-width:0;min-width:230px;overflow:hidden;text-overflow:ellipsis}table.tx td:first-child small{overflow:hidden;text-overflow:ellipsis}table.tx td.yr select{width:112px}
 tr.sel td{background:#EAF6FA}
 tr.t td{font-weight:600;border-top:1.5px solid var(--ink);border-bottom:0;background:#F4F8FA}
 tr.cur td{background:#EAF6FA}
