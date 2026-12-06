@@ -111,4 +111,9 @@ document.addEventListener('keydown',e=>{
 },true);
 let rzT=0;window.addEventListener('resize',()=>{ddClose();if(S.page!=='ringkasan'&&S.page!=='cek'&&S.page!=='tiket'&&S.page!=='riwayat')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek'||S.page==='tiket'||S.page==='riwayat')&&!(Remote.on&&!Remote.authed))render()},250)});
 window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd')))sgClose();if(DD&&!(e.target.classList&&e.target.classList.contains('dd')))ddClose()},true);
+
+const BTT=document.createElement('button');BTT.type='button';BTT.id='btt';BTT.setAttribute('aria-label','Kembali ke atas');BTT.title='Kembali ke atas';BTT.hidden=true;BTT.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';document.body.appendChild(BTT);
+function bttUpd(){const d=document.documentElement,y=window.scrollY||d.scrollTop||0;BTT.hidden=!(d.scrollHeight>innerHeight*1.2&&y>300)}
+BTT.addEventListener('click',()=>{const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});
+window.addEventListener('scroll',bttUpd,{passive:true});window.addEventListener('resize',bttUpd);new MutationObserver(()=>bttUpd()).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
 </script></body></html>
