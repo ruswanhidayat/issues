@@ -115,7 +115,14 @@ function ringSvg(p,t){
  const x1=85+(r-9)*Math.cos(ang),y1=85+(r-9)*Math.sin(ang),x2=85+(r+9)*Math.cos(ang),y2=85+(r+9)*Math.sin(ang);
  return `<svg width="150" height="150" viewBox="0 0 170 170" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen"><circle cx="85" cy="85" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle cx="85" cy="85" r="${r}" fill="none" stroke="#00B4D8" stroke-width="12" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 85 85)"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="85" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="32" font-weight="300" fill="#fff">${(p*100).toFixed(1).replace('.',',')}<tspan font-size="16">%</tspan></text><text x="85" y="110" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#9CC3DC">akumulatif</text></svg>`;
 }
-const FIT=()=>innerWidth>=1100&&innerHeight>=800;
+const FIT=()=>innerWidth>=1321&&innerHeight>=800;
+/* paging bersama: mode satu layar = baris mengikuti tinggi area (5 sampai 40), mode scroll = 25 baris */
+const PERS={tiket:12,riwayat:10,bp:12};
+const perOf=k=>FIT()?PERS[k]:25;
+function fitRows(k,box,head,row){
+ if(!FIT()||!box||!head||!row)return false;const rh=row.offsetHeight;if(!rh)return false;
+ const n=Math.min(40,Math.max(5,Math.floor((box.clientHeight-head.offsetHeight-2)/rh)));
+ if(n===PERS[k])return false;PERS[k]=n;return true}
 function qbarHtml(y){
  const Q=['I','II','III','IV'],cq=defQ(y);
  const cells=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const v=st?pct(unitCapaian(y,'akum',i).unit):'Belum berjalan';return `<a href="#capaian" data-a="qgo" data-y="${y}" data-q="${i}" class="${i===cq?'on':''}"><b>TW ${Q[i-1]}</b><span>${v}</span></a>`}).join('');

@@ -2,7 +2,7 @@
 const PER=50;
 const SORTV={id:t=>t.id,title:t=>t.title.toLowerCase(),bp:t=>t.bp.toLowerCase(),type:t=>t.type.toLowerCase(),parent:t=>t.parent||'',pic:t=>nm(t.pic).toLowerCase(),rec:t=>t.rec,per:t=>t.start+t.end,st:t=>({late:0,run:1,soon:2,done:3})[status(t).k]};
 const TCOLS=[['id','ID',9],['title','Judul',16],['bp','Business process',14],['type','Tipe',12],['parent','Induk',9],['pic','PIC',7],['rec','Rekam',7],['per','Periode',11],['st','Status',11]];
-let TPER=12;const tper=()=>FIT()?TPER:25;
+const tper=()=>perOf('tiket');
 function tiketFiltered(){
  const f=S.tiket,q=f.q.toLowerCase();let L=DB.tickets;
  if(f.card)L=L.filter(t=>!t.done&&T(t.type).dash&&cardTest(t,f.card));
@@ -25,9 +25,7 @@ function tiketTable(){
 function fitTk(){
  const isT=S.page==='tiket',isR=S.page==='riwayat';if(!(isT||isR)||!FIT())return;const w=$('.tkw');if(!w)return;
  const h0=w.querySelector('th'),r0=w.querySelector('tr:nth-child(2) td');if(!h0||!r0||r0.colSpan>1)return;
- const n=Math.max(3,Math.floor((w.clientHeight-h0.offsetHeight-2)/r0.parentNode.offsetHeight));
- if(isT&&n!==TPER){TPER=n;const el=$('#tlist');if(el)el.innerHTML=tiketTable()}
- if(isR&&n!==RPER){RPER=n;const el=$('#rlist');if(el)el.innerHTML=rwTable()}
+ if(fitRows(isT?'tiket':'riwayat',w,h0,r0.parentNode)){const el=$(isT?'#tlist':'#rlist');if(el)el.innerHTML=isT?tiketTable():rwTable()}
 }
 const IDP=['AKSI-','PMS-','RKTIK-'];
 function getAgain(){if(S.tiket.again==null){try{S.tiket.again=localStorage.getItem('tops_again')==='1'}catch(e){S.tiket.again=false}}return S.tiket.again}
@@ -143,7 +141,7 @@ ACT.impgo=()=>{const m=S.imp.map;const miss=['id','title','type','bp','pic','rec
  S.imp.res=importRows(S.imp.rows,m,{auto:S.imp.auto,update:S.imp.update});S.tiket.q='';render()};
 
 /* ============ Riwayat perubahan ============ */
-let RPER=10;const rper=()=>FIT()?RPER:25;
+const rper=()=>perOf('riwayat');
 const RCOLS=[['ts','Waktu',11],['id','Tiket',22],['field','Isian',14],['from','Sebelum',17],['to','Sesudah',17],['reason','Alasan',19]];
 function rwList(){
  const f=S.rw;const q=f.q.toLowerCase();let L=DB.history.map((h,i)=>({h,i}));
@@ -209,14 +207,14 @@ PAGES.bp=()=>{
  }
  const span=+b.span||28;const to=addDays(b.from,span-1);
  L=L.filter(t=>t.end>=b.from&&t.start<=to).sort((x,y)=>x.start<y.start?-1:x.start>y.start?1:0);
- const per=FIT()?Math.max(5,Math.floor((innerHeight-440)/30)+(b.adj||0)):40;const pages=Math.max(1,Math.ceil(L.length/per));if(b.page>pages)b.page=pages;const part=slice(L,b.page,per);
+ const per=perOf('bp');const pages=Math.max(1,Math.ceil(L.length/per));if(b.page>pages)b.page=pages;const part=slice(L,b.page,per);
  const ticks=[];for(let i=0;i<span;i+=7)ticks.push(i);
  const pos=d=>Math.max(0,Math.min(100,diffDays(b.from,d)/span*100));
  const bars=part.map(t=>{const l=pos(t.start),r=pos(addDays(t.end,1));return `<div class="gt"><div class="gb ${t.end<td?'late':''}" style="left:${l}%;width:${Math.max(r-l,.8)}%" title="${esc(t.id)} ${esc(dshow(t.start))} sampai ${esc(dshow(t.end))}"></div></div>`}).join('');
  const todayX=td>=b.from&&td<=to?pos(td):null;
- return head+`<div class="card" id="bpg" data-n="${L.length}" data-per="${per}"><div class="bar"><label class="chk">Mulai<input type="date" value="${b.from}" data-c="bpfrom"></label><label class="chk">Rentang<select data-c="bpspan" style="width:110px">${opts([{v:14,l:'2 minggu'},{v:28,l:'4 minggu'},{v:56,l:'8 minggu'},{v:91,l:'3 bulan'}],span)}</select></label><span class="sub" style="margin:0">${L.length} tiket di rentang ini.</span></div>
-${L.length?`<div style="display:flex"><div style="width:${allBp?460:380}px;flex:none"><div class="gl" style="font-weight:500;color:var(--mute)">Tiket</div>${part.map(t=>`<div class="gl" title="${esc(t.title)}"><b>${tkLink(t.id)}</b>&nbsp;${esc(t.title)}&nbsp;<span class="mut">${esc(nm(t.pic))} · ${esc(t.type)}${allBp?' · '+esc(t.bp):''}</span></div>`).join('')}</div>
-<div style="flex:1;min-width:300px;position:relative"><div class="gl" style="position:relative;color:var(--mute)">${ticks.map(i=>`<span style="position:absolute;left:${i/span*100}%">${dshow(addDays(b.from,i))}</span>`).join('')}</div>${bars}${todayX!=null?`<div style="position:absolute;top:0;bottom:0;left:${todayX}%;border-left:2px solid #E8604C;pointer-events:none"></div>`:''}</div></div>${pager(L.length,b.page,per,'bp.page')}`:'<p class="sub">Tidak ada tiket di rentang dan filter ini.</p>'}</div>`;
+ const gfit=FIT();return (gfit?'<div class="fitpg bpg">':'')+head+`<div class="card" id="bpg"><div class="bar"><label class="chk">Mulai<input type="date" value="${b.from}" data-c="bpfrom"></label><label class="chk">Rentang<select data-c="bpspan" style="width:110px">${opts([{v:14,l:'2 minggu'},{v:28,l:'4 minggu'},{v:56,l:'8 minggu'},{v:91,l:'3 bulan'}],span)}</select></label><span class="sub" style="margin:0">${L.length} tiket di rentang ini.</span></div>
+${L.length?`<div class="gwrap" style="display:flex"><div style="width:${allBp?460:380}px;flex:none"><div class="gl" style="font-weight:500;color:var(--mute)">Tiket</div>${part.map(t=>`<div class="gl" title="${esc(t.title)}"><b>${tkLink(t.id)}</b>&nbsp;${esc(t.title)}&nbsp;<span class="mut">${esc(nm(t.pic))} · ${esc(t.type)}${allBp?' · '+esc(t.bp):''}</span></div>`).join('')}</div>
+<div style="flex:1;min-width:300px;position:relative"><div class="gl" style="position:relative;color:var(--mute)">${ticks.map(i=>`<span style="position:absolute;left:${i/span*100}%">${dshow(addDays(b.from,i))}</span>`).join('')}</div>${bars}${todayX!=null?`<div style="position:absolute;top:0;bottom:0;left:${todayX}%;border-left:2px solid #E8604C;pointer-events:none"></div>`:''}</div></div>${pager(L.length,b.page,per,'bp.page')}`:'<p class="sub">Tidak ada tiket di rentang dan filter ini.</p>'}</div>`+(gfit?'</div>':'');
 };
 CHG.bpsel=a=>{S.bp.name=a.value;S.bp.page=1;render()};
 ACT.bpview=a=>{S.bp.view=a.dataset.v;render()};
@@ -225,8 +223,7 @@ CHG.bpfrom=a=>{if(isDate(a.value)){S.bp.from=a.value;S.bp.page=1;render()}};CHG.
 ACT.bpmonth=a=>{const [y,m]=S.bp.month.split('-').map(Number);const d=new Date(y,m-1+(+a.dataset.d),1);S.bp.month=d.getFullYear()+'-'+pad(d.getMonth()+1);render()};
 
 function fitBp(){
- if(S.page!=='bp'||!FIT()||S.bp.view==='kal')return;const c=$('#bpg');if(!c)return;
- if(+c.dataset.n<=+c.dataset.per){S.bp._g=0;return}
- const d=Math.floor((innerHeight-40-c.getBoundingClientRect().bottom)/30);
- if(d!==0&&(S.bp._g||0)<3){S.bp._g=(S.bp._g||0)+1;S.bp.adj=(S.bp.adj||0)+d;render()}else S.bp._g=0;
+ if(S.page!=='bp'||!FIT()||S.bp.view==='kal')return;const w=$('.gwrap');if(!w)return;
+ const gl=w.querySelectorAll('.gl');if(gl.length<2)return;
+ if(fitRows('bp',w,gl[0],gl[1])){const m=$('#app .fitpg');render()}
 }
