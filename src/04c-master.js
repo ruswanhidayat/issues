@@ -31,15 +31,17 @@ function masterUmum(){
 <table class="mt tt"><tr><th>Tipe tiket</th><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Ringkasan</th><th>Dinilai di KPI</th><th></th></tr>${tRows}</table>
 <div class="bar" style="margin-top:12px"><input id="new_tn" placeholder="Nama tipe baru" style="width:200px"><button class="btn pri" data-a="tadd">Tambah tipe tiket</button></div></div>
 <div class="row"><div class="card"><h2>Aturan pemantauan</h2><label class="chk" style="margin-top:8px">Mendekati due date<input type="number" min="0" value="${DB.rules.soon}" data-c="rsoon" style="width:64px">hari sebelum tanggal selesai</label><label class="chk" style="margin-top:8px"><input type="checkbox" data-c="rweek"${DB.rules.weekend?' checked':''}>Akhir pekan dihitung sebagai hari kerja (Cek kepadatan)</label>
-<h3>Tanggal simulasi</h3><p class="sub">Untuk uji. Kosongkan untuk memakai tanggal hari ini.</p><div class="bar"><input id="now_in" type="date" value="${DB.now}" style="width:160px"><button class="btn" data-a="nowset">Terapkan</button></div></div>
+<hr class="dv"><h3>Tanggal simulasi</h3><p class="sub">Untuk uji. Kosongkan untuk memakai tanggal hari ini.</p><div class="bar"><input id="now_in" type="date" value="${DB.now}" style="width:160px"><button class="btn" data-a="nowset">Terapkan</button></div></div>
 <div class="card"><h2>Referensi nama petugas</h2><p class="sub">Tiket, riwayat, dan cadangan hanya menyimpan kode petugas (P01, P02, dan seterusnya). Nama asli ada di tabel referensi yang hanya tersimpan di browser ini. Kalau referensi belum dimuat, layar menampilkan kode.</p>
 <p class="sub"><b>${DB.people.filter(p=>REF[p.name]).length} dari ${DB.people.length}</b> kode sudah punya nama.</p>
 <div class="bar"><button class="btn pri" data-a="refdl">Unduh referensi (CSV)</button></div>
+<hr class="dv"><h3>Muat referensi</h3>
 ${fileBtn('ref_file','reffile','.csv,.txt,text/csv','Unggah referensi (kolom: kode, nama; level dan kapasitas opsional)')}
 ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 <p class="rule">File referensi berisi nama asli. Simpan di tempat yang aman dan jangan dikirim ke repo atau server. Cadangan data tidak memuat nama, jadi referensi harus dimuat ulang setelah pulihkan atau hapus cache.</p></div>
 <div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala. ${Store.ok?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
-<div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>
+<h3>Cadangan</h3><div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>
+<hr class="dv"><h3>Pulihkan</h3>
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data (mengganti semua data)</button></div></div>
