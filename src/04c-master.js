@@ -42,10 +42,10 @@ ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 <p class="rule">File referensi berisi nama asli. Simpan di tempat yang aman dan jangan dikirim ke repo atau server. Cadangan data tidak memuat nama, jadi referensi harus dimuat ulang setelah pulihkan atau hapus cache.</p></div>
 <div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala. ${Store.ok?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
 <h3>Cadangan</h3><div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>
-<hr class="dv"><h3>Pulihkan</h3>
+<hr class="dv"><h3 class="h3i">Pulihkan<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></h3>
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
-${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></div></div>
+${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button></div></div>
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
 </div>
 <div class="card"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}
