@@ -196,7 +196,6 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .bdg{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 5px 0 12px;border-radius:999px;border:0;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;transition:filter .15s}
 .bdg:hover{filter:brightness(.95)}.bdg:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .bdg b{background:rgba(255,255,255,.75);color:var(--ink);border-radius:999px;min-width:24px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px;font-size:12px;font-weight:600}
-.inf.dn:hover:after,.inf.dn:focus:after{bottom:auto;top:26px}
 .fb{margin-top:10px;font-size:12px;color:var(--mute)}.fp{display:flex;align-items:center;gap:10px;margin-top:6px;min-width:0}
 .fp input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.fp .btn{flex:none}
 .fn{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -207,8 +206,8 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(3,4,94,.3)}
 .sw input:checked+i{background:var(--ac)}.sw input:checked+i:after{left:19px}.sw input:focus-visible+i{outline:3px solid var(--cy);outline-offset:2px}
 .inf{position:relative;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mute);color:var(--mute);font:italic 600 11px/15px Georgia,serif;text-align:center;cursor:help;flex:none}
+.tip{position:fixed;z-index:80;max-width:240px;background:var(--ink);color:#fff;font:400 12px/1.4 Inter,system-ui,sans-serif;padding:8px 10px;border-radius:10px;text-align:left;box-shadow:0 8px 20px rgba(3,4,94,.25);pointer-events:none}
 .inf:hover,.inf:focus{color:var(--ink);border-color:var(--ink);outline:none}
-.inf:hover:after,.inf:focus:after{content:attr(data-tip);position:absolute;left:50%;transform:translateX(-50%);bottom:26px;width:230px;background:var(--ink);color:#fff;font:400 12px/1.4 Inter,system-ui,sans-serif;padding:8px 10px;border-radius:10px;text-align:left;z-index:5;box-shadow:0 8px 20px rgba(3,4,94,.25)}
 .dd.sg div{display:flex;gap:10px;align-items:baseline}.dd.sg b{font-weight:600;flex:none}.dd.sg span{color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .tkl{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}.tkl>.bar{margin:0;gap:8px}.tkl>.bar>.btn{padding:0 14px}.tkl>.bar>.clr{flex:1 1 110px;min-width:100px;max-width:240px;width:auto!important}.tkl>.sub,.tkl>.okm{margin:0}
 .tkpg table.tk{table-layout:fixed}.tkpg table.tk td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:44px;padding:0 8px;vertical-align:middle}.tkpg table.tk th{height:40px}
@@ -1467,6 +1466,18 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.d
 
 /* dropdown kustom: daftar nilai tampil sebagai kartu bulat terpisah */
 var DD=null,SGV=null;
+var TIPE=null;
+function tipHide(){if(TIPE){TIPE.remove();TIPE=null}}
+function tipShow(t){tipHide();const s=t.getAttribute('data-tip');if(!s)return;const e=document.createElement('div');e.className='tip';e.setAttribute('role','tooltip');e.textContent=s;e.style.visibility='hidden';document.body.appendChild(e);
+ const r=t.getBoundingClientRect(),w=e.offsetWidth,hh=e.offsetHeight,M=8;
+ let x=r.left+r.width/2-w/2;x=Math.max(M,Math.min(x,innerWidth-w-M));
+ let y=r.bottom+8;if(y+hh>innerHeight-M)y=Math.max(M,r.top-hh-8);
+ e.style.left=x+'px';e.style.top=y+'px';e.style.visibility='';TIPE=e}
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t)});
+document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t&&!t.contains(e.relatedTarget))tipHide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t)});
+document.addEventListener('focusout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipHide()});
+window.addEventListener('scroll',tipHide,true);window.addEventListener('resize',tipHide);
 function sgClose(){if(SGV){SGV.el.remove();SGV=null}}
 function sgCands(inp){const q=inp.value.trim().toLowerCase();let L=DB.tickets;
  if(inp.dataset.sg==='parent'){const ty=T(val('a_type'));L=L.filter(p=>ty.parents.includes(p.type))}
@@ -1498,7 +1509,7 @@ document.addEventListener('keydown',e=>{if(!SGV)return;const n=SGV.el.children.l
  if(e.key==='Enter'&&SGV.i>=0){e.preventDefault();sgPick(SGV.el.children[SGV.i].dataset.id)}
 },true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file'){FN[t.id]=t.files&&t.files[0]?t.files[0].name:''}},true);
-function ddClose(){sgClose();if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
+function ddClose(){tipHide();sgClose();if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
 function ddOpen(sel){
  ddClose();if(sel.disabled)return;
  const el=document.createElement('div');el.className='dd';el.setAttribute('role','listbox');

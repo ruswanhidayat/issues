@@ -30,6 +30,18 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.d
 
 /* dropdown kustom: daftar nilai tampil sebagai kartu bulat terpisah */
 var DD=null,SGV=null;
+var TIPE=null;
+function tipHide(){if(TIPE){TIPE.remove();TIPE=null}}
+function tipShow(t){tipHide();const s=t.getAttribute('data-tip');if(!s)return;const e=document.createElement('div');e.className='tip';e.setAttribute('role','tooltip');e.textContent=s;e.style.visibility='hidden';document.body.appendChild(e);
+ const r=t.getBoundingClientRect(),w=e.offsetWidth,hh=e.offsetHeight,M=8;
+ let x=r.left+r.width/2-w/2;x=Math.max(M,Math.min(x,innerWidth-w-M));
+ let y=r.bottom+8;if(y+hh>innerHeight-M)y=Math.max(M,r.top-hh-8);
+ e.style.left=x+'px';e.style.top=y+'px';e.style.visibility='';TIPE=e}
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t)});
+document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t&&!t.contains(e.relatedTarget))tipHide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t)});
+document.addEventListener('focusout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipHide()});
+window.addEventListener('scroll',tipHide,true);window.addEventListener('resize',tipHide);
 function sgClose(){if(SGV){SGV.el.remove();SGV=null}}
 function sgCands(inp){const q=inp.value.trim().toLowerCase();let L=DB.tickets;
  if(inp.dataset.sg==='parent'){const ty=T(val('a_type'));L=L.filter(p=>ty.parents.includes(p.type))}
@@ -61,7 +73,7 @@ document.addEventListener('keydown',e=>{if(!SGV)return;const n=SGV.el.children.l
  if(e.key==='Enter'&&SGV.i>=0){e.preventDefault();sgPick(SGV.el.children[SGV.i].dataset.id)}
 },true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file'){FN[t.id]=t.files&&t.files[0]?t.files[0].name:''}},true);
-function ddClose(){sgClose();if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
+function ddClose(){tipHide();sgClose();if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
 function ddOpen(sel){
  ddClose();if(sel.disabled)return;
  const el=document.createElement('div');el.className='dd';el.setAttribute('role','listbox');
