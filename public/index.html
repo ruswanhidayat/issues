@@ -218,7 +218,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .chips .chin:focus-visible{box-shadow:none;border:0}
 .dd.sg i.dot{width:10px;height:10px;border-radius:50%;flex:none;align-self:center}
 .toast.err{background:#9B2C1F}
-.pg.cpt{justify-content:center;gap:8px;flex-wrap:nowrap}.pg.cpt .btn{padding:0 12px;min-height:34px;font-size:13px}
+.pg.cpt{justify-content:center;gap:6px;flex-wrap:nowrap}.pg .pgb{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
 .fb{margin-top:10px;font-size:12px;color:var(--mute)}.fp{display:flex;align-items:center;gap:10px;margin-top:6px;min-width:0}
 .fp input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.fp .btn{flex:none}
 .fn{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -666,9 +666,13 @@ function defYear(){let ys=Object.keys(DB.kpi).map(Number).sort();const ac=ys.fil
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
 const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'Tahun KPI '+y+(yActive(y)?'':' (arsip)'),a:!yActive(y)}));
 function pager(total,page,per,key,compact){
- const pages=Math.max(1,Math.ceil(total/per));const a=(page-1)*per+1,b=Math.min(total,page*per);
+ const pages=Math.max(1,Math.ceil(total/per));const a=(page-1)*per+1,b0=Math.min(total,page*per);
  const sel=`<select class="pgsel" aria-label="Pilih halaman" data-c="pgsel" data-k="${key}">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>${i+1}</option>`).join('')}</select>`;
- return `<div class="pg${compact?' cpt':''}">${compact?'':`<span>${total?`Menampilkan ${a}–${b} dari ${total}`:'Tidak ada data'}</span>`}<button class="btn" data-a="pg" data-k="${key}" data-d="-1"${page<=1?' disabled':''}>Sebelumnya</button><span class="pgn">Halaman ${sel} dari ${pages}</span><button class="btn" data-a="pg" data-k="${key}" data-d="1"${page>=pages?' disabled':''}>Berikutnya</button></div>`;
+ const ic=n=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${n}</svg>`;
+ const L1='<path d="M15 6l-6 6 6 6"/>',L2='<path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/>',R1='<path d="M9 6l6 6-6 6"/>',R2='<path d="M13 6l6 6-6 6M5 6l6 6-6 6"/>';
+ const b=(lab,svg,go,off)=>`<button class="btn pgb" aria-label="${lab}" title="${lab}" data-a="pg" data-k="${key}" data-go="${go}" data-pages="${pages}"${off?' disabled':''}>${ic(svg)}</button>`;
+ const first=page<=1,last=page>=pages;
+ return `<div class="pg${compact?' cpt':''}">${compact?'':`<span class="pgi">${total?`Menampilkan ${a}–${b0} dari ${total}`:'Tidak ada data'}</span>`}${b('Halaman pertama',L2,'first',first)}${b('Sebelumnya',L1,'prev',first)}<span class="pgn">${compact?'':'Halaman '}${sel} dari ${pages}</span>${b('Berikutnya',R1,'next',last)}${b('Halaman terakhir',R2,'last',last)}</div>`;
 }
 var FN={};
 function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</span><div class="fp"><input id="${id}" type="file" accept="${accept}" data-c="${dc}" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="${id}">Pilih file</button><span class="fn">${FN[id]?esc(FN[id]):'Belum ada file'}</span></div></div>`}
@@ -731,7 +735,7 @@ function render(){
 }
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
 ACT.nav=a=>go(a.dataset.p);
-ACT.pg=a=>{const [o,k]=a.dataset.k.split('.');S[o][k]=Math.max(1,S[o][k]+(+a.dataset.d));render()};
+ACT.pg=a=>{const [o,k]=a.dataset.k.split('.');const go=a.dataset.go,pg=+a.dataset.pages||1;S[o][k]=go==='first'?1:go==='last'?pg:Math.max(1,Math.min(pg,S[o][k]+(go==='prev'?-1:1)));render()};
 const cardNames={late:'Terlambat',today:'Jatuh tempo hari ini',week:'Jatuh tempo minggu ini',run:'Berjalan',soon:'Akan datang'};
 function weekRange(){const td=today();const dw=dow(td);if(dw===6||dw===0){const ws=addDays(td,dw===6?2:1);return {ws,we:addDays(ws,4),next:true}}return {ws:td,we:addDays(td,5-dw),next:false}}
 function cardTest(t,k){const td=today();if(k==='late')return t.end<td;if(k==='today')return t.end===td;if(k==='week'){const w=weekRange();return t.end>=w.ws&&t.end<=w.we}if(k==='run')return t.start<=td&&t.end>=td;if(k==='soon')return t.start>td;return true}
