@@ -1,13 +1,13 @@
 # Ticket Ops
 
-Pemantauan beban kerja tiket (jatuh tempo, Cek kepadatan) dan KPI (Penandaan tiket, Capaian).
+Pemantauan beban kerja tiket (jatuh tempo, Workload) dan IKU (Assignment, Performance).
 Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual atau lewat impor CSV.
 
 ## Privasi data petugas
 
 - Di server (Neon) petugas hanya berupa **kode** (P01, P02, ...). Tidak ada nama asli di database.
 - Nama asli hanya ada di **tabel referensi** yang disimpan di browser (IndexedDB) dan dimuat lewat
-  Master data > Umum > Referensi nama petugas (CSV: `kode,nama,level`).
+  Settings > Umum > Referensi nama petugas (CSV: `kode,nama,level`).
 - Jangan pernah commit file referensi atau file cadangan ke repo ini (sudah ada di `.gitignore`).
 - Judul tiket dan alasan perubahan adalah teks bebas dan ikut tersimpan di server. Jangan menulis nama orang di sana.
 
@@ -21,12 +21,13 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 
 | | Admin | User |
 |---|---|---|
-| Ringkasan, Cek kepadatan, Riwayat, Capaian, Gantt/Kalender | ya | ya |
-| Tambah dan edit tiket, tandai selesai | ya | ya |
-| Impor CSV, Master data (personil, tipe, aturan, target, rumus), Penandaan tiket KPI, hapus atau pulihkan data | ya | tidak |
+| Melihat Dashboard, Workload, Issues, History, Performance, Detail BP, dan ekspor CSV | ya | ya |
+| Tambah dan edit tiket, tandai selesai, impor CSV | ya | tidak |
+| Settings (business process, personil, tipe, tautan tiket, IKU), Assignment, hapus atau pulihkan data | ya | tidak |
 
-Server menolak perubahan master data dan penghapusan dari akun User. Penandaan KPI disembunyikan dari menu User,
-tetapi tidak dibatasi per bidang di server, jadi pakai akun User hanya untuk orang yang dipercaya.
+User hanya bisa melihat. Semua perubahan data (tiket, master data, penandaan, hapus/pulihkan) hanya untuk Admin:
+tombol ubahnya disembunyikan dari User, dan server menolak permintaan simpan dari akun User (403).
+Menu Settings dan Assignment juga tidak tampil untuk User.
 
 ## Pasang di Vercel dan Neon
 
@@ -38,7 +39,7 @@ tetapi tidak dibatasi per bidang di server, jadi pakai akun User hanya untuk ora
    - `USER_PASSWORD`
    - `SESSION_SECRET` (acak, minimal 24 karakter, mis. `openssl rand -base64 36`)
 4. Deploy. Buka situsnya, masuk sebagai Admin.
-5. Muat data awal: Master data > Umum > Referensi nama petugas > unggah referensi, lalu impor tiket (Data tiket > Impor CSV)
+5. Muat data awal: Settings > Umum > Referensi nama petugas > unggah referensi, lalu impor tiket (Issues > CSV > Impor)
    atau Pulihkan dari file cadangan yang dibuat di mode browser.
 
 Kata sandi gagal 5 kali dari satu alamat dikunci 15 menit. Sesi berlaku 12 jam. Cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
@@ -64,11 +65,11 @@ git merge upstream/main
 git push origin main
 ```
 
-Sebelum sinkron, ekspor cadangan dari Master data > Umum bila perlu. Sinkron hanya mengubah kode, bukan data di Neon.
+Sebelum sinkron, ekspor cadangan dari Settings > Umum bila perlu. Sinkron hanya mengubah kode, bukan data di Neon.
 
 ## Setelan awal setelah deploy
 
-- Master data > Aturan pemantauan > **Tautan tiket**: isi pola tautan tiket aplikasi utama Anda
+- Settings > Umum > **Tautan tiket**: isi pola tautan tiket aplikasi utama Anda
   (alamat internal tidak disimpan di repo ini, jadi tiap pemasang mengisinya sendiri).
 - Ganti kata sandi dengan mengubah `ADMIN_PASSWORD` / `USER_PASSWORD` di Vercel lalu Redeploy.
 
@@ -87,4 +88,4 @@ api/save.js     POST simpan (upsert tiket, riwayat, meta; hapus semua hanya admi
 ```
 
 Sinkronisasi: perubahan dikirim ke server setelah jeda singkat dan diambil ulang tiap 45 detik atau saat tab aktif lagi.
-Bila dua orang mengubah tiket yang sama, versi terakhir yang tersimpan menang, dan Riwayat perubahan mencatat semuanya.
+Bila dua orang mengubah tiket yang sama, versi terakhir yang tersimpan menang, dan halaman History mencatat semuanya.

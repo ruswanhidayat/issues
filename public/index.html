@@ -1016,7 +1016,7 @@ ${qbarHtml(y)}</div>`;
 ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
 ACT.attbp=a=>{Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'late':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:''});go('tiket')};
 ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d});go('tiket')};
-ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,due:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'edit',sel:a.dataset.id,errs:[]});go('tiket')};
+ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,due:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:(Remote.on&&Remote.role!=='admin')?'':'edit',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
 
@@ -1212,7 +1212,7 @@ ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:fal
 ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
- const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" data-mo="edit" data-id="${esc(t.id)}"><td title="${esc(t.id)}">${tkLink(t.id)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${esc(t.bp)}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent):'–'}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
+ const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" ${Remote.on&&Remote.role!=='admin'?'':'data-mo="edit"'} data-id="${esc(t.id)}"><td title="${esc(t.id)}">${tkLink(t.id)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${esc(t.bp)}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent):'–'}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">Edit</button></td></tr>`).join('');
  const th=TCOLS.map(([k,l])=>`<th aria-sort="${s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${s.k===k?' on':''}" data-a="tsort" data-k="${k}">${l}<i class="ar ${s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('')+'<th></th>';
  return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:5%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
 }
@@ -1278,7 +1278,7 @@ PAGES.tiket=()=>{
  const panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${Remote.on&&Remote.role!=='admin'?'<button class="btn" data-a="expcsv">Ekspor CSV</button>':'<button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button>'}</div>
+<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px">${Remote.on&&Remote.role!=='admin'?'':'<button class="btn pri" data-a="newtiket" style="margin-left:auto">Tambah tiket</button>'}<button class="btn flt" data-a="tflt"${Remote.on&&Remote.role!=='admin'?' style="margin-left:auto"':''}>Filter${tfCount()?' ('+tfCount()+')':''}</button>${Remote.on&&Remote.role!=='admin'?'<button class="btn" data-a="expcsv">Ekspor CSV</button>':'<button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button>'}</div>
 <div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:136px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(DB.bps.map(b=>b.name),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
@@ -1292,7 +1292,7 @@ INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket
 CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
 ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.page=1;render()};
-ACT.newtiket=()=>{Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
+ACT.newtiket=()=>{if(Remote.on&&Remote.role!=='admin')return;Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
 ACT.csvmenu=b=>{if(DD&&DD.sel===b){ddClose();return}ddClose();
  const el=document.createElement('div');el.className='dd';el.setAttribute('role','menu');
  [['openimp','Impor CSV'],['expcsv','Ekspor CSV']].forEach(x=>{const d=document.createElement('div');d.textContent=x[1];d.dataset.m=x[0];el.appendChild(d)});
@@ -1300,9 +1300,9 @@ ACT.csvmenu=b=>{if(DD&&DD.sel===b){ddClose();return}ddClose();
  b.setAttribute('aria-expanded','true');DD={el,sel:b};
  el.addEventListener('mousedown',e=>e.preventDefault());
  el.addEventListener('click',e=>{const d=e.target.closest('[data-m]');if(!d)return;ddClose();ACT[d.dataset.m]()})};
-ACT.openimp=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
+ACT.openimp=()=>{if(Remote.on&&Remote.role!=='admin')return;FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
-ACT.edit=a=>{Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
+ACT.edit=a=>{if(Remote.on&&Remote.role!=='admin')return;Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
 function autoBp(){const f=S.tiket.form;if(f.bpTouched)return;
  if(f.type==='General Task'){ensureUmum();f.bp='Umum';return}
  const p=f.parent&&byId(String(f.parent).toUpperCase());if(p){f.bp=p.bp;return}

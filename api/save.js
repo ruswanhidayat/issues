@@ -15,8 +15,8 @@ function rows(v, name, keyField, maxKey) {
 }
 
 // POST /api/save  { clear?: ['tickets','history'], tickets?: [...], history?: [...], meta?: {...} }
-// Urutan: hapus dulu (admin), lalu upsert. Pengguna biasa tidak boleh clear atau menulis meta.
-module.exports = handler({ method: 'POST', role: 'any' }, async (req, send, role) => {
+// Urutan: hapus dulu (admin), lalu upsert. Hanya admin yang boleh menulis (User hanya melihat).
+module.exports = handler({ method: 'POST', role: 'admin' }, async (req, send, role) => {
   const b = req.body || {};
   const clear = Array.isArray(b.clear) ? b.clear.filter((x) => x === 'tickets' || x === 'history') : [];
   const tickets = rows(b.tickets, 'tiket', 'id', 64);
