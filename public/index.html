@@ -73,6 +73,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
 input[type=checkbox]:focus-visible{outline:2px solid var(--cy);outline-offset:2px;box-shadow:none}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .pri{background:var(--navy);border-color:var(--navy);color:#fff}.pri:hover{background:var(--navy);filter:brightness(1.25)}
+.lnk.dng{color:#9E2A16;font-weight:500}
 .lnk{background:none;border:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer;padding:4px 2px}
 input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #7A93A8;border-radius:12px;padding:0 12px;min-height:40px}
 select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2303045E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}
@@ -1226,19 +1227,22 @@ ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div cl
 const flash=(ok,err)=>{S.master.ok=ok||'';S.master.err=err||'';render()};
 async function renameAll(field,from,to){const ch=[];for(const t of DB.tickets)if(t[field]===from){t[field]=to;ch.push(t)}reindex();await Store.many('tickets',ch)}
 CHG.bpname=async a=>{const i=+a.dataset.i2,old=DB.bps[i].name,n=a.value.trim();if(!n||DB.bps.some((b,j)=>j!==i&&b.name===n)){flash('','Nama business process kosong atau sudah dipakai.');return}DB.bps[i].name=n;DB.people.forEach(p=>{p.teams=(p.teams||[]).map(x=>x===old?n:x)});await renameAll('bp',old,n);saveMeta();flash('Business process diubah.')};
-ACT.bpdel=a=>{const i=+a.dataset.i2,n=DB.bps[i].name;if(DB.tickets.some(t=>t.bp===n)){flash('','Business process '+n+' masih dipakai tiket, tidak bisa dihapus.');return}DB.bps.splice(i,1);saveMeta();flash('Business process dihapus.')};
+function delGuard(a,key,label){if(S.master.cdel===key){S.master.cdel='';return true}
+ S.master.cdel=key;const old=a.textContent;a.textContent='Yakin hapus?';a.classList.add('dng');toast('Klik Hapus sekali lagi untuk menghapus '+label+'. Tindakan ini tidak bisa dibatalkan.');
+ setTimeout(()=>{if(S.master.cdel===key){S.master.cdel='';if(a.isConnected){a.textContent=old;a.classList.remove('dng')}}},5000);return false}
+ACT.bpdel=a=>{const i=+a.dataset.i2,n=DB.bps[i].name;const u=DB.tickets.filter(t=>t.bp===n).length;if(u){S.master.cdel='';flash('','Business process '+n+' masih dipakai '+u+' tiket, tidak bisa dihapus.');return}if(!delGuard(a,'bp:'+n,n))return;DB.people.forEach(p=>{p.teams=(p.teams||[]).filter(x=>x!==n)});DB.bps.splice(i,1);saveMeta();flash('Business process dihapus.')};
 ACT.bpadd=()=>{const n=val('new_bp');if(!n||DB.bps.some(b=>b.name===n)){flash('','Isi nama yang belum dipakai.');return}DB.bps.push({name:n});S.master.bpage=1e9;saveMeta();flash('Business process ditambahkan.')};
 CHG.pname=async a=>{const i=+a.dataset.i2,old=DB.people[i].name,n=a.value.trim();if(!n||DB.people.some((p,j)=>j!==i&&p.name===n)){flash('','Kode kosong atau sudah dipakai.');return}DB.people[i].name=n;if(REF[old]!=null){REF[n]=REF[old];delete REF[old];saveRef()}await renameAll('pic',old,n);saveMeta();flash('Kode personil diubah dan ikut diterapkan ke tiketnya.')};
 CHG.pnm=a=>{const c=DB.people[+a.dataset.i2].name,v=a.value.trim();if(v)REF[c]=v;else delete REF[c];saveRef();flash('Nama disimpan di browser ini saja.')};
 CHG.plevel=a=>{DB.people[+a.dataset.i2].level=a.value;saveMeta();flash('Level diubah.')};
 CHG.pcap=a=>{DB.people[+a.dataset.i2].cap=Math.max(1,+a.value||1);saveMeta();flash('Kapasitas diubah.')};
-ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;if(DB.tickets.some(t=>t.pic===n)){flash('','Personil '+n+' masih memegang tiket, tidak bisa dihapus. Pindahkan tiketnya dulu.');return}DB.people.splice(i,1);delete REF[n];saveRef();saveMeta();flash('Personil dihapus.')};
+ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;const u=DB.tickets.filter(t=>t.pic===n).length;if(u){S.master.cdel='';flash('','Personil '+n+' masih memegang '+u+' tiket, tidak bisa dihapus. Pindahkan tiketnya dulu.');return}if(!delGuard(a,'p:'+n,n))return;DB.people.splice(i,1);delete REF[n];saveRef();saveMeta();flash('Personil dihapus.')};
 ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Isi nama yang belum dipakai.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:defCap(val('new_pl')||'Staff'),teams:[]});S.master.ppage=1e9;REF[c]=n;saveRef();saveMeta();flash('Personil ditambahkan.')};
 CHG.tpar=a=>{const i=+a.dataset.i2;const L=a.value.split(',').map(s=>s.trim()).filter(Boolean);const bad=L.filter(x=>!DB.types.some(t=>t.name===x));if(bad.length){flash('','Tipe tidak dikenal: '+bad.join(', '));return}DB.types[i].parents=L;if(!L.length)DB.types[i].req=false;reindex();saveMeta();flash('Aturan induk diubah.')};
 CHG.treq=a=>{const t=DB.types[+a.dataset.i2];if(a.checked&&!t.parents.length){flash('','Isi induk yang diizinkan dulu sebelum mewajibkan induk.');return}t.req=a.checked;saveMeta();flash('Aturan induk diubah.')};
 CHG.tdash=a=>{DB.types[+a.dataset.i2].dash=a.checked;saveMeta();flash('Satuan hitung diubah.')};
 CHG.tkpi=a=>{DB.types[+a.dataset.i2].kpi=a.value;reindex();saveMeta();flash('Cara penilaian diubah.')};
-ACT.tdel=a=>{const i=+a.dataset.i2,n=DB.types[i].name;if(DB.tickets.some(t=>t.type===n)){flash('','Tipe '+n+' masih dipakai tiket, tidak bisa dihapus.');return}DB.types.splice(i,1);DB.types.forEach(t=>{t.parents=t.parents.filter(p=>p!==n)});reindex();saveMeta();flash('Tipe dihapus.')};
+ACT.tdel=a=>{const i=+a.dataset.i2,n=DB.types[i].name;const u=DB.tickets.filter(t=>t.type===n).length;if(u){S.master.cdel='';flash('','Tipe '+n+' masih dipakai '+u+' tiket, tidak bisa dihapus.');return}if(!delGuard(a,'t:'+n,n))return;DB.types.splice(i,1);DB.types.forEach(t=>{t.parents=t.parents.filter(p=>p!==n)});reindex();saveMeta();flash('Tipe dihapus.')};
 ACT.tadd=()=>{const n=val('new_tn');if(!n||DB.types.some(t=>t.name===n)){flash('','Isi nama tipe yang belum dipakai.');return}DB.types.push({name:n,parents:[],req:false,dash:false,kpi:''});reindex();saveMeta();flash('Tipe ditambahkan.')};
 CHG.rlink=a=>{const v=a.value.trim();if(v&&(!/^https?:\/\//i.test(v)||!v.includes('{nomor_tiket}'))){flash('','Pola tautan harus diawali http:// atau https:// dan memuat {nomor_tiket}.');return}DB.rules.link=v;saveMeta();flash(v?'Tautan tiket disimpan.':'Tautan tiket dimatikan.')};
 CHG.rsoon=a=>{DB.rules.soon=Math.max(0,+a.value||0);saveMeta();toast('Disimpan.')};
