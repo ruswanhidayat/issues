@@ -1354,7 +1354,7 @@ const PP=15;
 function yearTag(t){const v=t.kpiYear;if(v===''||v==null)return '<span class="tag warn">Belum ditentukan</span>';if(v==='none')return '<span class="tag">Tidak diukur</span>';return autoYear(t)===v?'<span class="tag">Otomatis</span>':'<span class="tag warn">Diisi manual</span>'}
 function yearWarn(t){const v=t.kpiYear;if(typeof v!=='number'||!t.end)return '';const e=+String(t.end).slice(0,4);if(e===v)return '';
  const tip=e>v?'End date di '+e+' melewati Tahun KPI '+v+'.':'End date di '+e+' lebih awal dari Tahun KPI '+v+'.';
- return ` <span class="tag warn" title="${tip}">Berpotensi terlambat</span>`}
+ return ` <span class="tag bad" title="${tip}">Berpotensi terlambat</span>`}
 function stageCell(s){if(!s||!s.date)return '<span class="no">Belum</span>';return dshow(s.date)+`<small><span class="tag ${s.ok?'ok':'warn'}">${s.ok?'Tepat waktu':'Tidak tepat'}</span></small>`}
 function yearSelectHtml(t){const v=t.kpiYear===''||t.kpiYear==null?'':String(t.kpiYear);return `<select aria-label="Tahun KPI ${esc(t.id)}" data-c="kyear" data-id="${esc(t.id)}" style="min-height:34px">${opts([{v:'',l:'Belum ditentukan'}].concat(yearOpts().map(o=>({v:o.v,l:String(o.v)}))).concat([{v:'none',l:'Tidak diukur'}]),v)}</select>`}
 PAGES.penandaan=()=>{
