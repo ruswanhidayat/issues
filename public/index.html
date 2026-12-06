@@ -198,6 +198,15 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .bdg b{background:rgba(255,255,255,.75);color:var(--ink);border-radius:999px;min-width:24px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px;font-size:12px;font-weight:600}
 .mt td{vertical-align:middle}.mt .cc{text-align:center}
 .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 9px;border-radius:999px;background:var(--tint);color:var(--ink);font-size:13px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;padding:4px 8px;background:#fff;border:1px solid #7A93A8;border-radius:12px;cursor:text}
+.chips:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,180,216,.2)}
+.chip2,.chp{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 11px;border-radius:999px;background:var(--bg);color:var(--fg);font-size:13px;white-space:nowrap}
+.chp button{border:0;background:rgba(255,255,255,.7);color:inherit;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.chp button:hover{background:#fff}
+.chips .chin{flex:1 1 56px;min-width:56px;border:0;box-shadow:none;background:transparent;min-height:30px;padding:0 4px;outline:none}
+.chips .chin:focus-visible{box-shadow:none;border:0}
+.dd.sg i.dot{width:10px;height:10px;border-radius:50%;flex:none;align-self:center}
+.toast.err{background:#9B2C1F}
 .fb{margin-top:10px;font-size:12px;color:var(--mute)}.fp{display:flex;align-items:center;gap:10px;margin-top:6px;min-width:0}
 .fp input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.fp .btn{flex:none}
 .fn{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -654,7 +663,9 @@ ACT.pickfile=a=>{const e=document.getElementById(a.dataset.for);if(e)e.click()};
 CHG.pgsel=a=>{const [o,kk]=a.dataset.k.split('.');S[o][kk]=Math.max(1,+a.value||1);render()};
 const slice=(L,page,per)=>L.slice((page-1)*per,page*per);
 function stTag(t){const s=status(t);const c={run:'ok',late:'bad',done:'done',soon:''}[s.k];return `<span class="tag ${c}">${esc(s.label)}</span>`}
-function toast(m){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},3200)}
+const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
+const bpColor=n=>{let ix=DB.bps.findIndex(b=>b.name===n);if(ix<0)ix=0;return BDGP[ix%BDGP.length]};
+function toast(m,kind){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast'+(kind==='err'?' err':'');d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},3200)}
 function saveFile(name,text,mime){
  return (async()=>{
   try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data:new Blob([text],{type:mime||'text/plain'})});return true}}}catch(e){}
@@ -701,6 +712,7 @@ function render(){
 
  document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
  fitCk();if(typeof fitTk==='function')fitTk();
+ if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
 }
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
@@ -737,9 +749,8 @@ PAGES.ringkasan=()=>{
  const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${esc(n)}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
  const od=DB.tickets.filter(t=>!t.done&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
- const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
-  return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{let ix=DB.bps.findIndex(b=>b.name===n);if(ix<0)ix=0;const p=BDGP[ix%BDGP.length];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('')};
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('')};
  const odH=bpBadges(od,'late'),nyH=bpBadges(ny,'nokpi');
  /* capaian unit (ring) */
  const y=+td.slice(0,4);if(!DB.kpi[y])DB.kpi[y]=defKpi(y);const q=defQ(y),tg=kcfg(y).targets.unit[q-1];const U=unitCapaian(y,'akum',q);
@@ -1144,16 +1155,20 @@ function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done?1:0),0)
 function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">KPI</button></div></div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
+function chipsHtml(i){const p=DB.people[i];const cs=(p.teams||[]).map(n=>{const c=bpColor(n);return `<span class="chp" style="--bg:${c[0]};--fg:${c[1]}">${esc(n)}<button type="button" aria-label="Hapus ${esc(n)}" data-a="chipdel" data-i2="${i}" data-bp="${esc(n)}">×</button></span>`}).join('');
+ return `<div class="chips" data-i2="${i}">${cs}<input class="chin" data-sg="team" data-i2="${i}" aria-label="Tambah tim business process" autocomplete="off" placeholder="${cs?'':'Tidak terikat'}"></div>`}
+function chipsRefresh(i,focus){const el=document.querySelector('.chips[data-i2="'+i+'"]');if(!el)return;const w=document.createElement('div');w.innerHTML=chipsHtml(i);el.replaceWith(w.firstChild);if(focus){const n=document.querySelector('.chips[data-i2="'+i+'"] .chin');if(n){n.focus();sgOpen(n)}}}
+function teamAdd(i,name){const p=DB.people[i];if(!p||!DB.bps.some(b=>b.name===name))return;p.teams=p.teams||[];if(p.teams.includes(name)){chipsRefresh(i,true);return}p.teams.push(name);saveMeta();chipsRefresh(i,true);toast('Tim diubah.')}
+ACT.chipdel=a=>{const i=+a.dataset.i2,p=DB.people[i];if(!p)return;p.teams=(p.teams||[]).filter(n=>n!==a.dataset.bp);saveMeta();chipsRefresh(i,false);toast('Tim diubah.')};
 function masterUmum(){
  const M=S.master;
  const bpRows=DB.bps.map((b,i)=>`<tr><td><input aria-label="Nama business process" value="${esc(b.name)}" data-c="bpname" data-i2="${i}" style="width:100%"></td><td class="cc"><span class="cnt">${bpCount(b.name)}</span></td><td><button class="lnk" data-a="bpdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
- const pRows=DB.people.map((p,i)=>`<tr><td><input aria-label="Kode personil" value="${esc(p.name)}" data-c="pname" data-i2="${i}" style="width:70px"></td><td><input aria-label="Nama asli (lokal)" value="${esc(REF[p.name]||'')}" placeholder="Belum ada nama" data-c="pnm" data-i2="${i}" style="width:140px"></td><td><select aria-label="Level" data-c="plevel" data-i2="${i}">${opts(LEVELS,p.level)}</select></td><td><input aria-label="Kapasitas per hari" type="number" min="1" value="${p.cap}" data-c="pcap" data-i2="${i}" style="width:70px"></td><td><input aria-label="Tim (business process)" value="${esc((p.teams||[]).join(', '))}" data-c="pteam" data-i2="${i}" placeholder="Tidak terikat" style="width:100%"></td><td><button class="lnk" data-a="pdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
+ const pRows=DB.people.map((p,i)=>`<tr><td><input aria-label="Kode personil" value="${esc(p.name)}" data-c="pname" data-i2="${i}" style="width:70px"></td><td><input aria-label="Nama asli (lokal)" value="${esc(REF[p.name]||'')}" placeholder="Belum ada nama" data-c="pnm" data-i2="${i}" style="width:100%"></td><td><select aria-label="Level" data-c="plevel" data-i2="${i}">${opts(LEVELS,p.level)}</select></td><td><input aria-label="Kapasitas per hari" type="number" min="1" value="${p.cap}" data-c="pcap" data-i2="${i}" style="width:70px"></td><td>${chipsHtml(i)}</td><td><button class="lnk" data-a="pdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
  const kpiSel=v=>opts([{v:'',l:'Tidak dinilai sendiri'},{v:'wp',l:'Kegiatan (rumus 2)'},{v:'ticket',l:'Per tiket (rumus 1)'}],v);
  const tRows=DB.types.map((t,i)=>`<tr><td>${esc(t.name)}</td><td><input aria-label="Induk yang diizinkan untuk ${esc(t.name)}" value="${esc(t.parents.join(', '))}" data-c="tpar" data-i2="${i}" placeholder="Tidak ada" style="width:100%"></td><td style="text-align:center"><input type="checkbox" aria-label="Induk wajib ${esc(t.name)}" data-c="treq" data-i2="${i}"${t.req?' checked':''}></td><td style="text-align:center"><input type="checkbox" aria-label="Satuan hitung Ringkasan ${esc(t.name)}" data-c="tdash" data-i2="${i}"${t.dash?' checked':''}></td><td><select aria-label="Dinilai di KPI ${esc(t.name)}" data-c="tkpi" data-i2="${i}">${kpiSel(t.kpi)}</select></td><td><button class="lnk" data-a="tdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
  return `<h1>Master data</h1><p class="sub">Daftar business process, personil, dan tipe tiket yang dipakai di semua menu. Perubahan tersimpan otomatis.</p>${masterTabs()}
-${M.err?`<div class="err">${esc(M.err)}</div>`:''}${M.ok?`<div class="okm">${esc(M.ok)}</div>`:''}
 <div class="row"><div class="card" style="max-width:360px"><h2>Business process</h2><p class="sub">Dipilih saat mengisi tiket. Mengubah nama ikut mengubah tiketnya.</p><table class="mt"><tr><th>Nama</th><th class="cc">Tiket aktif</th><th></th></tr>${bpRows}</table><div class="bar" style="margin-top:12px"><input id="new_bp" placeholder="Nama baru" style="width:170px"><button class="btn pri" data-a="bpadd">Tambah</button></div></div>
-<div class="card" style="flex:2"><h2>Personil</h2><p class="sub">Level menentukan cara penilaian KPI: Staff per tiket, Specialist per kegiatan, Lead Specialist hanya informasi, Manager mengikuti capaian unit. Tim bersifat opsional dan hanya dipakai sebagai filter di Cek kepadatan. Pisahkan beberapa tim dengan koma.</p><table class="mt"><tr><th>Kode</th><th>Nama (hanya di browser ini)</th><th>Level</th><th>Kapasitas per hari</th><th>Tim (business process)</th><th></th></tr>${pRows}</table>
+<div class="card" style="flex:2"><h2>Personil</h2><p class="sub">Level menentukan cara penilaian KPI: Staff per tiket, Specialist per kegiatan, Lead Specialist hanya informasi, Manager mengikuti capaian unit. Tim bersifat opsional dan hanya dipakai sebagai filter di Cek kepadatan. Ketik untuk memilih business process yang sudah ada.</p><table class="mt pt"><colgroup><col style="width:84px"><col style="width:15%"><col style="width:150px"><col style="width:90px"><col><col style="width:60px"></colgroup><tr><th>Kode</th><th>Nama (hanya di browser ini)</th><th>Level</th><th>Kapasitas</th><th>Tim (business process)</th><th></th></tr>${pRows}</table>
 <div class="bar" style="margin-top:12px"><input id="new_pn" placeholder="Nama baru (kode dibuat otomatis)" style="width:230px"><select id="new_pl" aria-label="Level baru" style="width:150px">${opts(LEVELS,'Staff')}</select><button class="btn pri" data-a="padd">Tambah personil</button></div></div></div>
 <div class="card" style="margin-bottom:16px"><h2>Tipe tiket dan aturan induk</h2><p class="sub">Samakan dengan aturan di aplikasi utama. Saat tiket disimpan, tipe anak ditolak kalau tidak punya induk dengan tipe yang diizinkan. Relasi boleh melompati level. Kolom Ringkasan menentukan satuan hitung di dashboard, kolom KPI menentukan cara penilaiannya.</p>
 <table class="mt"><tr><th>Tipe tiket</th><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Ringkasan</th><th>Dinilai di KPI</th><th></th></tr>${tRows}</table>
@@ -1187,7 +1202,6 @@ CHG.pname=async a=>{const i=+a.dataset.i2,old=DB.people[i].name,n=a.value.trim()
 CHG.pnm=a=>{const c=DB.people[+a.dataset.i2].name,v=a.value.trim();if(v)REF[c]=v;else delete REF[c];saveRef();flash('Nama disimpan di browser ini saja.')};
 CHG.plevel=a=>{DB.people[+a.dataset.i2].level=a.value;saveMeta();flash('Level diubah.')};
 CHG.pcap=a=>{DB.people[+a.dataset.i2].cap=Math.max(1,+a.value||1);saveMeta();flash('Kapasitas diubah.')};
-CHG.pteam=a=>{DB.people[+a.dataset.i2].teams=a.value.split(',').map(s=>s.trim()).filter(Boolean);saveMeta();flash('Tim diubah.')};
 ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;if(DB.tickets.some(t=>t.pic===n)){flash('','Personil '+n+' masih memegang tiket, tidak bisa dihapus. Pindahkan tiketnya dulu.');return}DB.people.splice(i,1);delete REF[n];saveRef();saveMeta();flash('Personil dihapus.')};
 ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Isi nama yang belum dipakai.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:defCap(val('new_pl')||'Staff'),teams:[]});REF[c]=n;saveRef();saveMeta();flash('Personil ditambahkan.')};
 CHG.tpar=a=>{const i=+a.dataset.i2;const L=a.value.split(',').map(s=>s.trim()).filter(Boolean);const bad=L.filter(x=>!DB.types.some(t=>t.name===x));if(bad.length){flash('','Tipe tidak dikenal: '+bad.join(', '));return}DB.types[i].parents=L;if(!L.length)DB.types[i].req=false;reindex();saveMeta();flash('Aturan induk diubah.')};
@@ -1281,7 +1295,6 @@ PAGES.masterKpi=()=>{
  const sample={plan:.8,handover:1,test:1,survey:.85};const flat=formulaFlat(fb);const total=evalNode(fb,sample);
  const tq=(g,i)=>`<td${defQ(y)===i+1&&+today().slice(0,4)===y?' style="background:#EAF6FA"':''}><input class="ti" type="number" aria-label="Target ${g==='unit'?'Unit':'Organisasi'} triwulan ${i+1}" min="0" max="100" value="${c.targets[g][i]}" data-c="ktg" data-g="${g}" data-q="${i}" style="width:72px"> %</td>`;
  return `<h1>Master data</h1><p class="sub">Aturan, target, dan rumus KPI. Semua pengaturan di tab ini berlaku per Tahun KPI.</p>${masterTabs()}
-${M.err?`<div class="err">${esc(M.err)}</div>`:''}${M.ok?`<div class="okm">${esc(M.ok)}</div>`:''}
 <div class="bar"><select id="ky" aria-label="Tahun KPI" data-c="kyear2" style="width:160px">${opts(yearOpts(),y)}</select><input id="ny" type="number" placeholder="Tahun baru" style="width:120px"><button class="btn" data-a="addyear">Tambah tahun KPI (salin dari tahun sebelumnya)</button></div>
 <div class="row"><div class="card"><h2>Aturan Tahun KPI otomatis</h2><p class="sub">Tiket masuk hitungan Tahun KPI ${y} kalau memenuhi dua aturan ini. Kalau tidak memenuhi, Tahun KPI kosong dan kamu yang mengisi, misalnya sebagai pengecualian.</p>
 <div class="bar" style="align-items:flex-end"><label class="f" style="margin:0;width:170px">Tanggal rekam tiket dari<input id="kr_from" type="date" value="${c.recFrom}" data-c="krule"></label><label class="f" style="margin:0;width:170px">sampai<input id="kr_to" type="date" value="${c.recTo}" data-c="krule"></label><label class="f" style="margin:0;width:170px">End date harus di tahun<input id="kr_end" type="number" value="${c.endYear}" data-c="krule"></label></div>
@@ -1481,14 +1494,16 @@ document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.close
 document.addEventListener('focusout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipHide()});
 window.addEventListener('scroll',tipHide,true);window.addEventListener('resize',tipHide);
 function sgClose(){if(SGV){SGV.el.remove();SGV=null}}
-function sgCands(inp){const q=inp.value.trim().toLowerCase();let L=DB.tickets;
+function sgCands(inp){const q=inp.value.trim().toLowerCase();
+ if(inp.dataset.sg==='team'){const p=DB.people[+inp.dataset.i2];const have=(p&&p.teams)||[];return DB.bps.map(x=>x.name).filter(n=>!have.includes(n)&&(!q||n.toLowerCase().includes(q))).map(n=>({id:n,label:n,sub:'',dot:bpColor(n)[0]}))}
+ let L=DB.tickets;
  if(inp.dataset.sg==='parent'){const ty=T(val('a_type'));L=L.filter(p=>ty.parents.includes(p.type))}
  if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q));
- return L.slice().sort((a,b)=>b.id.localeCompare(a.id,'id',{numeric:true})).slice(0,8)}
+ return L.slice().sort((a,b)=>b.id.localeCompare(a.id,'id',{numeric:true})).slice(0,8).map(t=>({id:t.id,label:t.id,sub:t.title+' · '+t.type}))}
 function sgOpen(inp){
  sgClose();if(inp.disabled)return;const L=sgCands(inp);if(!L.length)return;
  const el=document.createElement('div');el.className='dd sg';el.setAttribute('role','listbox');
- L.forEach((t,i)=>{const d=document.createElement('div');d.dataset.id=t.id;d.innerHTML='<b>'+esc(t.id)+'</b><span>'+esc(t.title)+' · '+esc(t.type)+'</span>';el.appendChild(d)});
+ L.forEach((t,i)=>{const d=document.createElement('div');d.dataset.id=t.id;d.innerHTML=(t.dot?'<i class="dot" style="background:'+t.dot+'"></i>':'')+'<b>'+esc(t.label)+'</b>'+(t.sub?'<span>'+esc(t.sub)+'</span>':'');el.appendChild(d)});
  document.body.appendChild(el);const r=inp.getBoundingClientRect();el.style.width=r.width+'px';el.style.left=r.left+'px';
  const below=innerHeight-r.bottom-12,above=r.top-12,h=Math.min(300,el.scrollHeight+12);
  if(below<h&&above>below){el.style.maxHeight=Math.min(300,above)+'px';el.style.bottom=(innerHeight-r.top+6)+'px'}else{el.style.maxHeight=Math.min(300,below)+'px';el.style.top=(r.bottom+6)+'px'}
@@ -1496,7 +1511,7 @@ function sgOpen(inp){
  el.addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;sgPick(d.dataset.id)});
  SGV={el,inp,i:-1};
 }
-function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();inp.value=id;try{inp.focus()}catch(x){}inp.dispatchEvent(new Event('change',{bubbles:true}))}
+function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();if(inp.dataset.sg==='team'){teamAdd(+inp.dataset.i2,id);return}inp.value=id;try{inp.focus()}catch(x){}inp.dispatchEvent(new Event('change',{bubbles:true}))}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.clx');if(!x)return;const i=x.parentNode.querySelector('input');if(!i)return;i.value='';x.hidden=true;i.dispatchEvent(new Event('input',{bubbles:true}));try{i.focus()}catch(z){}});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;
  if(t.matches('[data-num]')){const v=t.value.replace(/\D/g,'');if(v!==t.value)t.value=v}
@@ -1508,8 +1523,11 @@ document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dat
 document.addEventListener('keydown',e=>{if(!SGV)return;const n=SGV.el.children.length;
  if(e.key==='Escape'||e.key==='Tab'){sgClose();return}
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();SGV.i=Math.max(0,Math.min(n-1,SGV.i+(e.key==='ArrowDown'?1:-1)));[...SGV.el.children].forEach((d,k)=>d.classList.toggle('hv',k===SGV.i));SGV.el.children[SGV.i].scrollIntoView({block:'nearest'});return}
+ if(e.key==='Enter'&&SGV.i<0&&SGV.inp.dataset.sg==='team'){e.preventDefault();const v=SGV.inp.value.trim().toLowerCase();const m=[...SGV.el.children].find(d=>d.dataset.id.toLowerCase()===v);if(m)sgPick(m.dataset.id);return}
  if(e.key==='Enter'&&SGV.i>=0){e.preventDefault();sgPick(SGV.el.children[SGV.i].dataset.id)}
 },true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Backspace'&&t&&t.classList&&t.classList.contains('chin')&&!t.value){const i=+t.dataset.i2,p=DB.people[i];if(p&&p.teams&&p.teams.length){p.teams.pop();saveMeta();chipsRefresh(i,true);toast('Tim diubah.')}}});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chips');if(c&&!e.target.closest('button')){const n=c.querySelector('.chin');if(n)n.focus()}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file'){FN[t.id]=t.files&&t.files[0]?t.files[0].name:''}},true);
 function ddClose(){tipHide();sgClose();if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
 function ddOpen(sel){
