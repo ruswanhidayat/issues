@@ -63,6 +63,17 @@ function placeTab(){
  if(NAVPOS&&(NAVPOS.l!==l||NAVPOS.w!==w)){t.style.transition='none';t.style.left=NAVPOS.l+'px';t.style.width=NAVPOS.w+'px';void t.offsetWidth}
  t.style.transition='';t.style.left=l+'px';t.style.width=w+'px';NAVPOS={l,w};
 }
+function fitAtt(){
+ if(S.page!=='ringkasan')return;
+ document.querySelectorAll('.att2 .bdgs').forEach(c=>{
+  c.querySelectorAll('.more').forEach(m=>m.remove());c.querySelectorAll('.bdg').forEach(b=>b.style.display='');
+  if(!FIT())return;
+  const all=[...c.querySelectorAll('.bdg')];if(c.scrollHeight<=c.clientHeight+1)return;
+  const m=document.createElement('button');m.className='bdg more';m.dataset.a='attbp';m.dataset.k=c.dataset.k;m.dataset.bp='';m.style.setProperty('--bg','#D2E3EE');m.style.setProperty('--fg','#03045E');
+  c.appendChild(m);let n=all.length,g=0;
+  while(n>0&&g++<60){all[n-1].style.display='none';n--;m.innerHTML='<span>Lainnya</span><b>+'+(all.length-n)+'</b>';if(c.scrollHeight<=c.clientHeight+1)break}
+ });
+}
 function fitCk(){
  if(S.page!=='cek'||!FIT())return;const col=$('.ckr');if(!col)return;const cs=col.querySelectorAll(':scope>.card');if(cs.length<2)return;
  const rows=c=>[...c.querySelectorAll(':scope>.rrow')];
@@ -80,7 +91,7 @@ function render(){
  document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
 
  document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
- fitCk();if(typeof fitTk==='function')fitTk();
+ fitCk();fitAtt();if(typeof fitTk==='function')fitTk();
  if(S.pen&&S.pen.msg){toast(S.pen.msg,S.pen.merr?'err':'');S.pen.msg='';S.pen.merr=false}
  if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
@@ -152,8 +163,9 @@ ${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada peker
 </div>
 <div class="botrow" style="display:flex;gap:18px"><div class="card" style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div></div></div>
 <div class="sg-m">
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Lewat end date, belum selesai</h2><span style="margin:0;flex:none;display:inline-flex;align-items:center;gap:6px"><span class="lt" style="margin:0">${od.length} terlambat</span><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Data tiket per business process.">i</span></span></div><div class="bdgs">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Tahun KPI belum ditentukan</h2><span class="tag">${ny.length} tiket</span></div><div class="bdgs">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div></div>
+<div class="card att2"><div class="ah"><h2>Perlu perhatian</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Data tiket per business process.">i</span></div>
+<div class="ib"><div class="ih"><b>Lewat end date, belum selesai</b><span class="lt" style="margin:0">${od.length} terlambat</span></div><div class="bdgs" data-k="late">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
+<div class="ib"><div class="ih"><b>Tahun KPI belum ditentukan</b><span class="tag">${ny.length} tiket</span></div><div class="bdgs" data-k="nokpi">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div>
 <div class="sg-r">${ringCard}
 <div class="card dueb"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div><div class="bdgs">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div>
 ${qbarHtml(y)}</div>`;
