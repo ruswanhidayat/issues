@@ -24,7 +24,7 @@ function pager(total,page,per,key,compact){
  const L1='<path d="M15 6l-6 6 6 6"/>',L2='<path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/>',R1='<path d="M9 6l6 6-6 6"/>',R2='<path d="M13 6l6 6-6 6M5 6l6 6-6 6"/>';
  const b=(lab,svg,go,off)=>`<button class="btn pgb" aria-label="${lab}" title="${lab}" data-a="pg" data-k="${key}" data-go="${go}" data-pages="${pages}"${off?' disabled':''}>${ic(svg)}</button>`;
  const first=page<=1,last=page>=pages;
- return `<div class="pg${compact?' cpt':''}">${compact?'':`<span class="pgi">${total?`Menampilkan ${a}–${b0} dari ${total}`:'Tidak ada data'}</span>`}${b('Halaman pertama',L2,'first',first)}${b('Sebelumnya',L1,'prev',first)}<span class="pgn">${compact?'':'Halaman '}${sel} dari ${pages}</span>${b('Berikutnya',R1,'next',last)}${b('Halaman terakhir',R2,'last',last)}</div>`;
+ return `<div class="pg${compact?' cpt':''}">${compact?'':`<span class="pgi">${total?`Menampilkan ${a}–${b0} dari ${total}`:'Tidak ada data'}</span>`}${b('Halaman pertama',L2,'first',first)}${b('Sebelumnya',L1,'prev',first)}<span class="pgn">${compact?'':'<span class="pgl">Halaman </span>'}${sel} dari ${pages}</span>${b('Berikutnya',R1,'next',last)}${b('Halaman terakhir',R2,'last',last)}</div>`;
 }
 var FN={};
 function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</span><div class="fp"><input id="${id}" type="file" accept="${accept}" data-c="${dc}" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="${id}">Pilih file</button><span class="fn">${FN[id]?esc(FN[id]):'Belum ada file'}</span></div></div>`}
