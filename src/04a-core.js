@@ -16,10 +16,10 @@ const opts=(list,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</optio
 function defYear(){const ys=Object.keys(DB.kpi).map(Number).sort();const td=today();for(const y of ys)if(td<=DB.kpi[y].recTo)return y;return ys[ys.length-1]||+td.slice(0,4)}
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
 const yearOpts=()=>Object.keys(DB.kpi).map(Number).sort().map(y=>({v:y,l:'Tahun KPI '+y}));
-function pager(total,page,per,key){
+function pager(total,page,per,key,compact){
  const pages=Math.max(1,Math.ceil(total/per));const a=(page-1)*per+1,b=Math.min(total,page*per);
  const sel=`<select class="pgsel" aria-label="Pilih halaman" data-c="pgsel" data-k="${key}">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>${i+1}</option>`).join('')}</select>`;
- return `<div class="pg"><span>${total?`Menampilkan ${a}–${b} dari ${total}`:'Tidak ada data'}</span><button class="btn" data-a="pg" data-k="${key}" data-d="-1"${page<=1?' disabled':''}>Sebelumnya</button><span class="pgn">Halaman ${sel} dari ${pages}</span><button class="btn" data-a="pg" data-k="${key}" data-d="1"${page>=pages?' disabled':''}>Berikutnya</button></div>`;
+ return `<div class="pg${compact?' cpt':''}">${compact?'':`<span>${total?`Menampilkan ${a}–${b} dari ${total}`:'Tidak ada data'}</span>`}<button class="btn" data-a="pg" data-k="${key}" data-d="-1"${page<=1?' disabled':''}>Sebelumnya</button><span class="pgn">Halaman ${sel} dari ${pages}</span><button class="btn" data-a="pg" data-k="${key}" data-d="1"${page>=pages?' disabled':''}>Berikutnya</button></div>`;
 }
 var FN={};
 function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</span><div class="fp"><input id="${id}" type="file" accept="${accept}" data-c="${dc}" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="${id}">Pilih file</button><span class="fn">${FN[id]?esc(FN[id]):'Belum ada file'}</span></div></div>`}
