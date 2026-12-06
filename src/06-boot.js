@@ -44,6 +44,7 @@ document.addEventListener('focusout',e=>{const t=e.target.closest&&e.target.clos
 window.addEventListener('scroll',tipHide,true);window.addEventListener('resize',tipHide);
 function sgClose(){if(SGV){SGV.el.remove();SGV=null}}
 function sgCands(inp){const q=inp.value.trim().toLowerCase();
+ if(inp.dataset.sg==='ptype'){const t=DB.types[+inp.dataset.i2];const have=(t&&t.parents)||[];return DB.types.map(x=>x.name).filter(n=>n!==(t&&t.name)&&!have.includes(n)&&(!q||n.toLowerCase().includes(q))).map(n=>({id:n,label:n,sub:'',dot:tColor(n)[0]}))}
  if(inp.dataset.sg==='team'){const p=DB.people[+inp.dataset.i2];const have=(p&&p.teams)||[];return DB.bps.map(x=>x.name).filter(n=>!have.includes(n)&&(!q||n.toLowerCase().includes(q))).map(n=>({id:n,label:n,sub:'',dot:bpColor(n)[0]}))}
  let L=DB.tickets;
  if(inp.dataset.sg==='parent'){const ty=T(val('a_type'));L=L.filter(p=>ty.parents.includes(p.type))}
@@ -60,7 +61,7 @@ function sgOpen(inp){
  el.addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;sgPick(d.dataset.id)});
  SGV={el,inp,i:-1};
 }
-function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();if(inp.dataset.sg==='team'){teamAdd(+inp.dataset.i2,id);return}inp.value=id;try{inp.focus()}catch(x){}inp.dispatchEvent(new Event('change',{bubbles:true}))}
+function sgPick(id){if(!SGV)return;const inp=SGV.inp;sgClose();if(inp.dataset.sg==='team'){teamAdd(+inp.dataset.i2,id);return}if(inp.dataset.sg==='ptype'){parAdd(+inp.dataset.i2,id);return}inp.value=id;try{inp.focus()}catch(x){}inp.dispatchEvent(new Event('change',{bubbles:true}))}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.clx');if(!x)return;const i=x.parentNode.querySelector('input');if(!i)return;i.value='';x.hidden=true;i.dispatchEvent(new Event('input',{bubbles:true}));try{i.focus()}catch(z){}});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches)return;
  if(t.matches('[data-num]')){const v=t.value.replace(/\D/g,'');if(v!==t.value)t.value=v}
@@ -75,7 +76,7 @@ document.addEventListener('keydown',e=>{if(!SGV)return;const n=SGV.el.children.l
  if(e.key==='Enter'&&SGV.i<0&&SGV.inp.dataset.sg==='team'){e.preventDefault();const v=SGV.inp.value.trim().toLowerCase();const m=[...SGV.el.children].find(d=>d.dataset.id.toLowerCase()===v);if(m)sgPick(m.dataset.id);return}
  if(e.key==='Enter'&&SGV.i>=0){e.preventDefault();sgPick(SGV.el.children[SGV.i].dataset.id)}
 },true);
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Backspace'&&t&&t.classList&&t.classList.contains('chin')&&!t.value){const i=+t.dataset.i2,p=DB.people[i];if(p&&p.teams&&p.teams.length){p.teams.pop();saveMeta();chipsRefresh(i,true);toast('Tim diubah.')}}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Backspace'&&t&&t.classList&&t.classList.contains('chin')&&!t.value&&t.dataset.sg==='ptype'){const i=+t.dataset.i2,ty=DB.types[i];if(ty&&ty.parents.length)parSet(i,ty.parents.slice(0,-1),true);return}if(e.key==='Backspace'&&t&&t.classList&&t.classList.contains('chin')&&!t.value){const i=+t.dataset.i2,p=DB.people[i];if(p&&p.teams&&p.teams.length){p.teams.pop();saveMeta();chipsRefresh(i,true);toast('Tim diubah.')}}});
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chips');if(c&&!e.target.closest('button')){const n=c.querySelector('.chin');if(n)n.focus()}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='file'){FN[t.id]=t.files&&t.files[0]?t.files[0].name:''}},true);
 function ddClose(){tipHide();sgClose();if(DD){DD.el.remove();DD.sel.removeAttribute('aria-expanded');DD=null}}
