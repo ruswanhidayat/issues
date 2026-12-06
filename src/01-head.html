@@ -146,7 +146,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .cal>div.td{background:#FFF4DC;border-color:#F0D79A}
 .cal .dh{display:flex;justify-content:space-between;align-items:center;min-height:0;background:none;border:0;padding:0;overflow:visible}
 .cal .h{min-height:0;background:none;border:0;color:var(--mute);font-weight:500;padding:0}
-.cal .x{background:var(--page)}.smx,.dots{display:none}.flt,.mo-only,.pnh{display:none}
+.cal .x{background:var(--page)}.smx,.dots{display:none}.flt,.mo-only,.pnh,.fnote,.tws{display:none}
 .ch{display:flex;align-items:center;gap:6px;margin-top:2px;padding:1px 8px;border-radius:999px;background:var(--tint);white-space:nowrap;color:inherit;text-decoration:none}
 .ch>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.ch .ex{flex:none}
 a.ch:hover{filter:brightness(.95)}
@@ -306,6 +306,26 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 }
 @media (max-width:1650px){.nv a{padding:0 11px;font-size:13px}.nv{gap:4px}.tab{padding:0 22px;margin-right:22px}.tab b{font-size:23px}.me span small,.chip .cl{display:none}}
 @media (max-width:1320px){
+.mst>.row{display:flex;flex-direction:column;gap:10px}.mst .row>.card{min-width:0;max-width:none!important;width:100%;flex:none}.mst>.card{margin-bottom:10px!important}
+.mst .bar{display:grid;grid-template-columns:1fr;gap:8px}.mst .bar input:not([type=checkbox]),.mst .bar select,.mst .bar .btn,.mst .bar .f{width:100%!important}
+.mst .bar:has(#ky){grid-template-columns:1fr auto auto}.mst .bar:has(#ky) select,.mst .bar:has(#ky) .sw{width:auto!important}.mst .bar:has(#ky) select{width:100%!important}.mst .bar:has(#ky) #ny,.mst .bar:has(#ky) .btn{grid-column:1/-1}
+.mst .bar:has(.btn.pri):has(#new_bp){grid-template-columns:1fr auto}.mst .bar:has(#new_bp) .btn{width:auto!important}
+.mst table.bpt,.mst table.bpt tbody,.mst table.pt,.mst table.pt tbody,.mst table.tt,.mst table.tt tbody{display:block;width:100%}.mst table.bpt colgroup,.mst table.pt colgroup,.mst table.bpt tr:has(th),.mst table.pt tr:has(th),.mst table.tt tr:has(th){display:none}
+.mst table.mt tr{background:none!important;border-top:1px solid var(--line2);padding:10px 0}.mst table.mt td{display:block;padding:0;border:0;min-width:0}.mst table.mt td.cc{text-align:center}
+.mst table.bpt tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.mst table.pt tr{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"kd nm nm" "lv lv cp" "tm tm tm" "hp hp hp";gap:8px 8px}
+.mst table.pt td:nth-child(1){grid-area:kd}.mst table.pt td:nth-child(2){grid-area:nm}.mst table.pt td:nth-child(3){grid-area:lv}.mst table.pt td:nth-child(4){grid-area:cp}.mst table.pt td:nth-child(5){grid-area:tm}.mst table.pt td:nth-child(6){grid-area:hp;text-align:right}
+.mst table.pt td:nth-child(n+1):nth-child(-n+5)::before{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}
+.mst table.pt td:nth-child(1)::before{content:"Kode"}.mst table.pt td:nth-child(2)::before{content:"Nama (hanya di browser ini)"}.mst table.pt td:nth-child(3)::before{content:"Level"}.mst table.pt td:nth-child(4)::before{content:"Kapasitas per hari"}.mst table.pt td:nth-child(5)::before{content:"Tim (business process)"}
+.mst table.pt input,.mst table.pt select{width:100%!important}
+.mst table.tt tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"nm hp" "ind ind" "rq ds" "kp kp";gap:8px 10px;align-items:center}
+.mst table.tt td:nth-child(1){grid-area:nm;font-weight:500;font-size:15px}.mst table.tt td:nth-child(6){grid-area:hp;text-align:right}.mst table.tt td:nth-child(2){grid-area:ind}.mst table.tt td:nth-child(3){grid-area:rq;text-align:left!important}.mst table.tt td:nth-child(4){grid-area:ds;text-align:left!important}.mst table.tt td:nth-child(5){grid-area:kp}
+.mst table.tt td:nth-child(2)::before{content:"Induk yang diizinkan";display:block;font-size:11px;color:var(--mute);margin-bottom:2px}.mst table.tt td:nth-child(3)::after{content:" Induk wajib"}.mst table.tt td:nth-child(4)::after{content:" Hitung di Dashboard"}.mst table.tt td:nth-child(3),.mst table.tt td:nth-child(4){display:flex;align-items:center;gap:6px;font-size:13px}.mst table.tt td:nth-child(5)::before{content:"Dinilai di IKU";display:block;font-size:11px;color:var(--mute);margin-bottom:2px}.mst table.tt select{width:100%!important}
+.mst .bar .f{margin:0!important}.twl{display:none}.tws{display:inline}.mst table.tt td{text-align:left}.mst table.tt td:nth-child(2)::before,.mst table.tt td:nth-child(5)::before{text-align:left}
+.mst table.tgt td,.mst table.tgt th{white-space:nowrap;word-break:normal!important}.mst table.tgt td:first-child,.mst table.tgt th:first-child{width:25%}.mst table.tgt td{font-size:0!important}.mst table.tgt td:first-child{font-size:12px!important}.mst table.tgt input.ti{display:block;width:100%!important;font-size:13px!important}.mst table.prv th{white-space:normal}.mst table.prv td,.mst table.prv th{word-break:normal!important;overflow-wrap:normal}.mst table.prv td:first-child,.mst table.prv th:first-child{width:30%}
+.mst table:not(.mt){width:100%;table-layout:fixed}.mst table:not(.mt) th,.mst table:not(.mt) td{padding:6px 3px;font-size:12px;word-break:break-word}.mst table:not(.mt) th{font-size:11px;line-height:1.15}.mst table:not(.mt) input.ti{width:100%!important;min-width:0;padding:0 4px;text-align:center}
+.mst .fsub,.mst .pal,.mst .fcol>*:not(.formula):not(.fnote){display:none}.mst .fnote{display:block;margin:0 0 10px}.mst .fcol{min-width:0!important;width:100%}
+
 .tkpg .tb>.bar.b1{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}.tkpg .tb>.bar.b1 .clr,.tkpg .tb>.bar.b1>input{grid-column:1/4;grid-row:1;display:block;width:100%}.tkpg .tb>.bar.b1 .flt{grid-column:4;grid-row:1;padding:0 4px!important}.tkpg .tb>.bar.b1 [data-a=newtiket]{grid-column:1/3;grid-row:2}.tkpg .tb>.bar.b1 [data-a=csvmenu],.tkpg .tb>.bar.b1 [data-a=expcsv]{grid-column:3/5;grid-row:2}.tkpg .tb>.bar.b1 .btn{margin:0!important;width:100%;padding:0 8px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;font-size:13px}.tkpg .tb>.bar.b1 .flt{display:inline-flex}.tkpg .tb>.bar:not(.b1){display:none}
 .tkpg table.tk:not(.rw),.tkpg table.tk:not(.rw) tbody{display:block;width:100%}.tkpg table.tk:not(.rw) colgroup,.tkpg table.tk:not(.rw) tr:has(th){display:none}
 .tkpg table.tk:not(.rw) tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"id id st" "ti ti ti" "bp ty ty" "pc pr pr";gap:3px 8px;padding:12px 2px;border-top:1px solid var(--line2);background:none!important;cursor:pointer}.tkpg table.tk:not(.rw) tr.sel{background:var(--tint)!important}
