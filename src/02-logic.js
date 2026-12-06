@@ -30,7 +30,7 @@ const DEFAULT_TYPES=[
  {name:'Task',parents:['User Requirement'],req:true,dash:false,kpi:''},
  {name:'Non Code Task',parents:['User Requirement','Hotfix'],req:true,dash:false,kpi:''},
  {name:'Infra Task',parents:['User Requirement','Infra Change Request'],req:true,dash:false,kpi:''},
- {name:'Bugfix',parents:[],req:false,dash:false,kpi:''},
+ {name:'Bugfix',parents:['Work Package'],req:false,dash:false,kpi:''},
  {name:'Deploy Task',parents:[],req:false,dash:false,kpi:''},
  {name:'Hotfix',parents:[],req:false,dash:true,kpi:'ticket'},
  {name:'Hotfix Task',parents:['Hotfix'],req:true,dash:false,kpi:''},

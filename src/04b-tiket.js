@@ -57,7 +57,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <div class="r2"><label class="f">Tipe tiket<select id="a_type" data-c="atype">${opts(DB.types.map(t=>t.name),f.type)}</select></label>
 <label class="f">Induk${ty.req?' (wajib)':''}<input id="a_parent" data-c="aparent" data-sg="parent" data-up autocomplete="off" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label></div>
 <p class="sub" style="font-size:12px;margin:4px 0 0">${ty.parents.length?'Induk yang diizinkan: '+esc(ty.parents.join(' atau '))+'.':'Tipe ini tidak punya induk.'}</p>
-<label class="f">Tiket terkait (opsional, satu tiket, untuk Bugfix dan Deploy Task)<input id="a_related" data-sg="related" data-up autocomplete="off" placeholder="Ketik ID atau judul tiket" value="${esc(f.related)}"></label>
+<label class="f">Tiket terkait (opsional, satu tiket, untuk Deploy Task)<input id="a_related" data-sg="related" data-up autocomplete="off" placeholder="Ketik ID atau judul tiket" value="${esc(f.related)}"></label>
 <div class="r2"><label class="f">Business process<select id="a_bp" data-c="abp">${opts(DB.bps.map(b=>b.name),f.bp)}</select></label><label class="f">PIC<select id="a_pic">${opts(picOpts(),f.pic)}</select></label></div>
 <div class="r2"><label class="f">Tanggal rekam di aplikasi utama<input id="a_rec" type="date" value="${f.rec}" data-c="afield"></label></div>
 <div class="r2"><label class="f">Mulai<input id="a_start" type="date" value="${f.start}"></label><label class="f">End date<input id="a_end" type="date" value="${f.end}" data-c="afield"></label></div>

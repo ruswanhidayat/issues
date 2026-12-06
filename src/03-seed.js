@@ -52,7 +52,7 @@ function seedData(nChains){
     const tk=mk(ty,{bp,pic:rnd()<.7?pick(stafs):pick(specs),parent:par,rec:wp.rec,start:ts,end:te>ur.end?ur.end:te});
     if(tk)doneFor(tk);
    }
-   if(rnd()<.25){const b=mk('Bugfix',{bp,pic:pick(specs),related:ur.id,rec:wp.rec,start:addDays(ue,1),end:addDays(ue,ri(3,8))});if(b)doneFor(b)}
+   if(rnd()<.25){const b=mk('Bugfix',{bp,pic:pick(specs),parent:wp.id,rec:wp.rec,start:addDays(ue,1),end:addDays(ue,ri(3,8))});if(b)doneFor(b)}
   }
   if(rnd()<.4){const d=mk('Deploy Task',{bp,pic:pick(stafs),related:wp.id,rec:wp.rec,start:addDays(eWP,-12),end:addDays(eWP,-8)});if(d)doneFor(d)}
   // penandaan tahap WP
