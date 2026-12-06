@@ -107,7 +107,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .big{font-size:44px;font-weight:300;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .hd{display:flex;gap:14px;align-items:center;margin:4px 0 8px;flex-wrap:wrap}
 .ttl{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}.ttl p{margin:6px 0 0;max-width:820px}.ttl>div:first-child{flex:1;min-width:300px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 390px;gap:18px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-bottom:18px}
 @media (max-width:1100px){.cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
 .cd{flex:1;min-width:170px;height:112px;text-align:left;background:#fff;border:0;border-radius:var(--r);padding:18px 24px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
 .cd b{order:2;display:block;font-size:44px;font-weight:300;letter-spacing:-.02em;line-height:1}.cd span{order:1;color:var(--mute);font-size:13px}
@@ -249,6 +249,15 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .fitpg .ttl{margin-bottom:10px;flex:none;flex-wrap:nowrap}.fitpg h1{font-size:34px}
 .fitpg .ttl p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
 .fitpg .cards{flex:none;margin-bottom:12px}.fitpg .cd{height:84px;padding:12px 20px}.fitpg .cd b{font-size:34px}
+.sumg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;align-items:stretch}
+.sg-l{grid-column:span 3;display:flex;flex-direction:column;gap:18px;min-width:0;min-height:0}
+.sg-m,.sg-r{display:flex;flex-direction:column;gap:18px;min-width:0;min-height:0}
+.sg-m>.card{flex:1;min-height:180px;overflow-y:auto;margin:0}.sg-r>.dk{flex:1}.sg-r>.dueb{flex:none;margin:0}
+@media (max-width:1100px){.sumg{grid-template-columns:1fr}.sg-l{grid-column:auto}}
+.fitpg .sumg{flex:1;min-height:0;gap:14px}.fitpg .sg-l,.fitpg .sg-m,.fitpg .sg-r{gap:14px}
+.fitpg .sg-l>.card:first-child{flex:1;min-height:0;display:flex;flex-direction:column}
+.fitpg .sg-m>.card{min-height:0}
+.fitpg .botrow>.card{overflow:hidden}
 .fitpg>.row{flex:1;min-height:0;margin:0!important;gap:14px}
 .fitpg>.row>div:first-child{gap:14px!important;min-height:0}
 .fitpg .card{padding:16px 20px}
@@ -257,7 +266,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .fitpg .botrow{flex:none;height:min(240px,34vh);flex-wrap:nowrap!important;gap:14px!important}
 .fitpg .botrow>.card{min-height:0;overflow:hidden;display:flex;flex-direction:column;margin:0}
 .fitpg .dueb .sc{overflow:auto;flex:1;min-height:0}
-.fitpg .cards{grid-template-columns:repeat(4,minmax(0,1fr)) 360px;gap:14px}
+.fitpg .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .fitpg .right{width:360px;gap:14px;min-height:0}
 .fitpg .dk{padding:16px 20px}
 .fitpg .rg svg{width:120px;height:120px}

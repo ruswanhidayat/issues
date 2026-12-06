@@ -145,16 +145,17 @@ PAGES.ringkasan=()=>{
 <button class="cd" data-a="card" data-k="run"><b>${c.run}</b><span>Berjalan</span></button>
 <button class="cd" data-a="card" data-k="soon"><b>${c.soon}</b><span>Akan datang</span></button>
 </div>
-<div class="row" style="align-items:stretch;flex-wrap:nowrap">
-<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px">
+<div class="sumg">
+<div class="sg-l">
 <div class="card"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
 ${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}
 ${w.next?'<p class="sub" style="margin:12px 0 0">Sabtu dan Minggu: kartu ketiga menghitung Senin sampai Jumat minggu depan.</p>':''}</div>
-<div class="botrow" style="display:flex;gap:18px;flex-wrap:wrap"><div class="card" style="flex:1.35;min-width:320px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div>
-<div class="card dueb" style="flex:1;min-width:280px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div><div class="sc"><div class="bdgs">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>
-<div class="right">${ringCard}<div class="attw"><div class="card att"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Perlu perhatian</h2><span class="lt" style="margin:0">${od.length} terlambat</span></div><span class="sub">Klik badge untuk membuka Data tiket per business process.</span>
-<h3>Lewat end date, belum selesai (${od.length})</h3><div class="bdgs">${odH||'<p class="sub">Tidak ada.</p>'}</div>
-<h3 style="margin-top:18px">Tahun KPI belum ditentukan (${ny.length})</h3><div class="bdgs">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>
+<div class="botrow" style="display:flex;gap:18px"><div class="card" style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Beban kerja, 2 minggu ke depan</h2><button class="lnk" data-a="nav" data-p="cek">Cek kepadatan</button></div>${heat}</div></div></div>
+<div class="sg-m">
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Lewat end date, belum selesai</h2><span style="margin:0;flex:none;display:inline-flex;align-items:center;gap:6px"><span class="lt" style="margin:0">${od.length} terlambat</span><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Data tiket per business process.">i</span></span></div><div class="bdgs">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Tahun KPI belum ditentukan</h2><span class="tag">${ny.length} tiket</span></div><div class="bdgs">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div></div>
+<div class="sg-r">${ringCard}
+<div class="card dueb"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</h2><span class="tag">${dueL.length} tiket</span></div><div class="bdgs">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div>
 ${qbarHtml(y)}</div>`;
 };
 ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
