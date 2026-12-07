@@ -73,7 +73,15 @@ Sebelum sinkron, ekspor cadangan dari Settings > Umum bila perlu. Sinkron hanya 
   (alamat internal tidak disimpan di repo ini, jadi tiap pemasang mengisinya sendiri).
 - Ganti kata sandi dengan mengubah `ADMIN_PASSWORD` / `USER_PASSWORD` di Vercel lalu Redeploy.
 
-## Pengembangan
+## Catatan impor CSV
+
+- Pemisah kolom dikenali otomatis: koma, titik koma, tab, atau `|`.
+- Judul yang mengandung koma (tanpa tanda kutip) otomatis digabung kembali ke kolom Judul.
+- Saat impor, BP (untuk AD Request, RFC Request, Work Package), Induk, dan Tiket terkait boleh kosong. Nilai `None`, `-`, `null` dianggap kosong.
+  Induk atau tiket terkait yang tidak ditemukan dikosongkan dan dilaporkan, lalu dilengkapi lewat Edit tiket.
+- Input manual (Tambah tiket) tetap mewajibkan isian itu.
+- Tanggal dibaca sebagai `YYYY-MM-DD` atau `hari/bulan/tahun`.
+
 
 Sumber ada di `src/`. Setelah mengubahnya jalankan `node build.js` untuk membuat `public/index.html`
 (file hasil build ikut di-commit supaya Vercel tidak perlu build).

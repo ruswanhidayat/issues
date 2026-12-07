@@ -52,7 +52,8 @@ function sgCands(inp){const q=inp.value.trim().toLowerCase();
  if(inp.dataset.sg==='ptype'){const t=DB.types[+inp.dataset.i2];const have=(t&&t.parents)||[];return DB.types.map(x=>x.name).filter(n=>n!==(t&&t.name)&&!have.includes(n)&&(!q||n.toLowerCase().includes(q))).map(n=>({id:n,label:n,sub:'',dot:tColor(n)[0]}))}
  if(inp.dataset.sg==='team'){const p=DB.people[+inp.dataset.i2];const have=(p&&p.teams)||[];return DB.bps.map(x=>x.name).filter(n=>!have.includes(n)&&(!q||n.toLowerCase().includes(q))).map(n=>({id:n,label:n,sub:'',dot:bpColor(n)[0]}))}
  let L=DB.tickets;
- if(inp.dataset.sg==='parent'){const ty=T(val('a_type'));L=L.filter(p=>ty.parents.includes(p.type))}
+ if(inp.dataset.sg==='parent'){const ty=T(inp.dataset.type||val('a_type'));L=L.filter(p=>ty.parents.includes(p.type))}
+  if(inp.dataset.self)L=L.filter(p=>p.id!==inp.dataset.self)
  if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q));
  return L.slice().sort((a,b)=>b.id.localeCompare(a.id,'id',{numeric:true})).slice(0,8).map(t=>({id:t.id,label:t.id,sub:t.title+' · '+t.type}))}
 function sgOpen(inp){

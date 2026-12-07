@@ -104,13 +104,13 @@ function status(t){
  if(td>t.end){const n=diffDays(t.end,td);return {k:'late',label:'Terlambat '+n+' hari',n}}
  return {k:'run',label:'Berjalan'};
 }
-function validateTicket(t,isNew){
+function validateTicket(t,isNew,len){
  const e=[];
  if(!t.id)e.push('ID tiket wajib diisi.');
  else if(isNew&&byId(t.id))e.push('ID '+t.id+' sudah ada. Pakai Edit untuk mengubahnya.');
  if(!t.title)e.push('Judul wajib diisi.');
  if(!TYPEMAP.has(t.type))e.push('Tipe tiket tidak dikenal.');
- if(!(bpOpt(t.type)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
+ if(!(len&&bpOpt(t.type)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
  if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" belum ada di Settings.');
  ['rec','start','end'].forEach(k=>{if(!isDate(t[k]))e.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' wajib diisi dengan tanggal yang valid.')});
  if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date tidak boleh sebelum tanggal mulai.');
@@ -121,10 +121,10 @@ function validateTicket(t,isNew){
     if(!p)e.push('Induk '+t.parent+' belum ada. Tambahkan induknya dulu.');
     else if(!ty.parents.includes(p.type))e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+', bukan '+p.type+'.');
     else if(t.parent===t.id)e.push('Tiket tidak boleh menjadi induk dirinya sendiri.');
-   }else if(ty.req)e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+'.');
+   }else if(ty.req&&!len)e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+'.');
   }else if(t.parent)e.push('Tipe '+t.type+' tidak memakai induk. Kosongkan kolom induk.');
  }
- if(t.related&&!byId(t.related)&&isNew)e.push('Tiket terkait '+t.related+' belum ada.');
+ if(t.related&&!byId(t.related)&&isNew&&!len)e.push('Tiket terkait '+t.related+' belum ada.');
  return e;
 }
 
@@ -149,14 +149,28 @@ function applyEdit(id,patch,reason){
  const n=Object.assign({},t,patch);const e=[];
  if(!isDate(n.start)||!isDate(n.end))e.push('Tanggal mulai dan end date wajib diisi.');
  else if(n.end<n.start)e.push('End date tidak boleh sebelum tanggal mulai.');
- if(!(bpOpt(t.type)&&!n.bp)&&!DB.bps.some(b=>b.name===n.bp))e.push('Business process tidak valid.');
+ if(!(bpOpt(t.type)&&!n.bp&&!t.bp)&&!DB.bps.some(b=>b.name===n.bp))e.push('Business process tidak valid.');
+ n.parent=String(n.parent||'').trim().toUpperCase();n.related=String(n.related||'').trim().toUpperCase();
+ const ty0=T(t.type);
+ if(n.parent!==(t.parent||'')){
+  if(n.parent){const p=byId(n.parent);
+   if(!ty0.parents.length)e.push('Tipe '+t.type+' tidak memakai induk.');
+   else if(!p)e.push('Induk '+n.parent+' belum ada.');
+   else if(!ty0.parents.includes(p.type))e.push('Induk wajib bertipe '+ty0.parents.join(' atau ')+', bukan '+p.type+'.');
+   else if(n.parent===id)e.push('Tiket tidak boleh menjadi induk dirinya sendiri.');
+   else{let q=p,g=0;while(q&&g++<20){if(q.id===id){e.push('Induk tidak boleh membuat lingkaran.');break}q=q.parent?byId(q.parent):null}}
+  }else if(ty0.req&&ty0.parents.length&&t.parent)e.push('Induk wajib diisi untuk tipe '+t.type+'.');
+ }
+ if(n.related!==(t.related||'')&&n.related){if(n.related===id)e.push('Tiket terkait tidak boleh dirinya sendiri.');else if(!byId(n.related))e.push('Tiket terkait '+n.related+' belum ada.')}
  if(!personOf(n.pic))e.push('PIC tidak valid.');
  if(e.length)return e;
- const labels={bp:'Business process',pic:'PIC',start:'Tanggal mulai',end:'End date'};
- for(const k of ['bp','pic','start','end']){if(n[k]!==t[k]){logChange(id,labels[k],t[k],n[k],reason,false)}}
+ const labels={bp:'Business process',pic:'PIC',start:'Tanggal mulai',end:'End date',parent:'Induk',related:'Tiket terkait'};
+ for(const k of ['bp','pic','start','end','parent','related']){if((n[k]||'')!==(t[k]||'')){logChange(id,labels[k],t[k],n[k],reason,false)}}
+ const parChanged=(n.parent||'')!==(t.parent||'');
  const endChanged=n.end!==t.end;
  if(n.pic!==t.pic){const a=BYPIC.get(t.pic);if(a){const i=a.indexOf(t);if(i>=0)a.splice(i,1)}if(!BYPIC.has(n.pic))BYPIC.set(n.pic,[]);BYPIC.get(n.pic).push(t)}
- Object.assign(t,{bp:n.bp,pic:n.pic,start:n.start,end:n.end});
+ Object.assign(t,{bp:n.bp,pic:n.pic,start:n.start,end:n.end,parent:n.parent,related:n.related});
+ if(parChanged&&!BATCH)reindex();
  if(endChanged&&T(t.type).kpi){const old=t.kpiYear;const ay=autoYear(t);const nw=ay===''?'':ay;
   if(String(old==null?'':old)!==String(nw)){t.kpiYear=nw;logChange(id,'Tahun KPI',old===''||old==null?'kosong':old,nw===''?'kosong':nw,'Dihitung ulang karena end date berubah',true)}}
  if(BATCH)BATCH.push(t);else saveTicket(t);return [];
@@ -168,9 +182,9 @@ const BPOPT=new Set(['AD Request','RFC Request','Work Package']);
 function bpOpt(ty){return BPOPT.has(ty)}
 const bpNorm=v=>/^(none|null|nil|n\/a|na|-|–|—)$/i.test(String(v||'').trim())?'':v;
 function fillBp(t){if(t.bp)return;if(t.type==='General Task'){ensureUmum();t.bp='Umum';return}if(t.parent){const p=byId(t.parent);if(p)t.bp=p.bp}}
-function addTicket(t){
+function addTicket(t,len){
  fillBp(t);
- const e=validateTicket(t,true);if(e.length)return e;
+ const e=validateTicket(t,true,len);if(e.length)return e;
  t.done=t.done||'';t.kpi=t.kpi||{};
  if(T(t.type).kpi){const ay=autoYear(t);t.kpiYear=ay===''?'':ay}
  if(T(t.type).name==='AD Request'||T(t.type).name==='RFC Request')t.orgTarget=false;
@@ -225,11 +239,12 @@ function orgCapaian(year,mode,q){
 function quarterStarted(year,q){return qRange(year,q)[0]<=today()}
 
 /* ============ CSV ============ */
+let CSVSEP=',';
 function parseCSV(text){
  text=text.replace(/^﻿/,'');
  const first=text.split(/\r?\n/)[0]||'';
- const sep=[',',';','\t'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
- const rows=[];let row=[],cur='',q=false;
+ const sep=[',',';','\t','|'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ CSVSEP=sep;const rows=[];let row=[],cur='',q=false;
  for(let i=0;i<text.length;i++){const c=text[i];
   if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
   else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}
@@ -247,7 +262,7 @@ function guessMap(headers){const m={};const low=headers.map(h=>h.trim().toLowerC
  for(const f of Object.keys(FIELD_ALIAS)){let i=low.findIndex(h=>FIELD_ALIAS[f].includes(h));m[f]=i}
  return m}
 function importRows(rows,map,opts){
- const res={added:0,updated:0,skipped:0,errors:[],newBps:0,newPeople:0};
+ const res={added:0,updated:0,skipped:0,errors:[],warns:[],newBps:0,newPeople:0};
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
  const recs=rows.map((r,i)=>({line:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
@@ -269,20 +284,22 @@ function importRows(rows,map,opts){
    const ex=byId(x.t.id);
    if(ex){
     if(!opts.update){res.skipped++;progress=true;continue}
-    const patch={};['bp','pic','start','end'].forEach(k=>{if(x.t[k]&&x.t[k]!==ex[k])patch[k]=x.t[k]});
+    const patch={};['bp','pic','start','end'].forEach(k=>{if(x.t[k]&&x.t[k]!==ex[k])patch[k]=x.t[k]});['parent','related'].forEach(k=>{if(x.t[k]&&!ex[k]&&byId(x.t[k]))patch[k]=x.t[k]});
     if(Object.keys(patch).length){const er=applyEdit(ex.id,patch,'Impor CSV');if(er.length)res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]);else res.updated++}
     else res.skipped++;
     if(x.t.done&&x.t.done!==ex.done){markDone(ex.id,x.t.done)}
     progress=true;continue;
    }
-   fillBp(x.t);const e=validateTicket(x.t,true);
+   if(x.t.parent&&!byId(x.t.parent)&&!recs.some(y=>y.t.id===x.t.parent)){res.warns.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ada di data, dikosongkan.');x.t.parent=''}
+   fillBp(x.t);const e=validateTicket(x.t,true,true);
    const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
    if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}
-   addTicket(x.t);res.added++;progress=true;
+   addTicket(x.t,true);res.added++;progress=true;
   }
   pending=next;
  }
  for(const x of pending){res.errors.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ditemukan.');res.skipped++}
- const b=BATCH;BATCH=null;Store.many('tickets',b);saveMeta();return res;
+ for(const t of BATCH)if(t.related&&!byId(t.related)){res.warns.push(t.id+': tiket terkait '+t.related+' tidak ada di data, dikosongkan.');t.related=''}
+ const b=BATCH;BATCH=null;if(res.updated)reindex();Store.many('tickets',b);saveMeta();return res;
 }
