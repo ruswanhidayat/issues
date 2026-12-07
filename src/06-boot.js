@@ -60,7 +60,10 @@ function sgOpen(inp){
  sgClose();if(inp.disabled)return;const L=sgCands(inp);if(!L.length)return;
  const el=document.createElement('div');el.className='dd sg';el.setAttribute('role','listbox');
  L.forEach((t,i)=>{const d=document.createElement('div');d.dataset.id=t.id;d.innerHTML=(t.dot?'<i class="dot" style="background:'+t.dot+'"></i>':'')+'<b>'+esc(t.label)+'</b>'+(t.sub?'<span>'+esc(t.sub)+'</span>':'');el.appendChild(d)});
- document.body.appendChild(el);const r=(inp.closest('.chips')||inp).getBoundingClientRect();el.style.width=r.width+'px';el.style.left=r.left+'px';
+ document.body.appendChild(el);const r=(inp.closest('.chips')||inp).getBoundingClientRect();
+ const wide=(inp.dataset.sg==='parent'||inp.dataset.sg==='related')&&inp.closest('aside.card,.card');
+ if(wide){const c=wide.getBoundingClientRect(),m=12;el.style.left=Math.max(8,c.left+m)+'px';el.style.width=Math.min(innerWidth-16,c.width-2*m)+'px'}
+ else{el.style.width=r.width+'px';el.style.left=r.left+'px'}
  const below=innerHeight-r.bottom-12,above=r.top-12,h=Math.min(300,el.scrollHeight+12);
  if(below<h&&above>below){el.style.maxHeight=Math.min(300,above)+'px';el.style.bottom=(innerHeight-r.top+6)+'px'}else{el.style.maxHeight=Math.min(300,below)+'px';el.style.top=(r.bottom+6)+'px'}
  el.addEventListener('mousedown',e=>e.preventDefault());
