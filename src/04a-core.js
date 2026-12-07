@@ -17,6 +17,15 @@ const yActive=y=>!!DB.kpi[y]&&DB.kpi[y].active!==false;
 function defYear(){let ys=Object.keys(DB.kpi).map(Number).sort();const ac=ys.filter(yActive);if(ac.length)ys=ac;const td=today();for(const y of ys)if(td<=DB.kpi[y].recTo)return y;return ys[ys.length-1]||+td.slice(0,4)}
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
 const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'Tahun IKU '+y+(yActive(y)?'':' (arsip)'),a:!yActive(y)}));
+function sqTree(wts,W,H){const n=wts.length,tot=wts.reduce((a,b)=>a+b,0),k=W*H/tot,a=wts.map(x=>x*k),R=[];
+ const worst=(row,side)=>{const s=row.reduce((p,q)=>p+q,0);return Math.max(side*side*Math.max(...row)/(s*s),s*s/(side*side*Math.min(...row)))};
+ let x=0,y=0,w=W,h=H,i=0;
+ while(i<n){const side=Math.min(w,h);let row=[a[i]],j=i+1;while(j<n&&worst(row.concat(a[j]),side)<=worst(row,side)){row.push(a[j]);j++}
+  const sm=row.reduce((p,q)=>p+q,0);
+  if(w>=h){const cw=sm/h;let yy=y;for(const ar of row){const rh=ar/cw;R.push([x,yy,cw,rh]);yy+=rh}x+=cw;w-=cw}
+  else{const rh=sm/w;let xx=x;for(const ar of row){const cw=ar/rh;R.push([xx,y,cw,rh]);xx+=cw}y+=rh;h-=rh}
+  i=j}
+ return R}
 function pager(total,page,per,key,compact){
  const pages=Math.max(1,Math.ceil(total/per));const a=(page-1)*per+1,b0=Math.min(total,page*per);
  const sel=`<select class="pgsel" aria-label="Pilih halaman" data-c="pgsel" data-k="${key}">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>${i+1}</option>`).join('')}</select>`;
@@ -163,6 +172,13 @@ PAGES.ringkasan=()=>{
  const NC=innerWidth<=1320?2:3,cols=Array.from({length:NC},()=>[]),tot=Array(NC).fill(0);
  for(const e of arr){let i=tot.indexOf(Math.min(...tot));cols[i].push(e);tot[i]+=e[1].n}
  const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${n?esc(n):'(BP belum diisi)'}</span>${o.late?`<span class="ltd" role="img" aria-label="${o.late} terlambat" title="${o.late} terlambat">${o.late}</span>`:''}</button>`).join('')}</div>`:'').join('');
+
+ const SQ=innerWidth<=1320;let sqH=0;
+ const treeSq=(()=>{if(!SQ||!arr.length)return '';const W=Math.max(240,innerWidth-103),N=arr.length;sqH=Math.round((W<500?W*1.17:430)+Math.max(0,N-6)*18);
+  const totN=arr.reduce((a,e)=>a+e[1].n,0),fl=Math.max(1,Math.round(totN*.07));
+  const R=sqTree(arr.map(e=>Math.max(e[1].n,fl)),W,sqH);
+  return arr.map(([n,o],i)=>{const r=R[i],c=TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)],fs=Math.max(16,Math.min(30,Math.round(Math.min(r[2],r[3])*.26)));
+   return `<button class="bx${Math.min(r[2],r[3])<95?' sm':''}" style="left:${(r[0]/W*100).toFixed(3)}%;top:${(r[1]/sqH*100).toFixed(3)}%;width:${(r[2]/W*100).toFixed(3)}%;height:${(r[3]/sqH*100).toFixed(3)}%;background:${c[0]};color:${c[1]}" data-a="openbp" data-bp="${esc(n)}"><b style="font-size:${fs}px">${o.n}</b><span>${n?esc(n):'(BP belum diisi)'}</span>${o.late?`<span class="ltd" role="img" aria-label="${o.late} terlambat" title="${o.late} terlambat">${o.late}</span>`:''}</button>`}).join('')})();
  const od=DB.tickets.filter(t=>!t.done&&!t.cx&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
@@ -196,7 +212,7 @@ PAGES.ringkasan=()=>{
 <div class="sumg">
 <div class="sg-l">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Kartu Jatuh tempo menghitung Senin sampai Jumat pada minggu berjalan. Pada hari Sabtu dan Minggu, kartu ketiga menghitung Senin sampai Jumat minggu depan. Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai.">i</span></div><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
-${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}</div></div>
+${units.length?`<div class="tree${SQ?' sq':''}"${SQ?` style="height:${sqH}px"`:''}>${SQ?treeSq:tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}</div></div>
 <div class="sg-m">${ringCard}
 <div class="card beban"><div class="bh"><h2>Beban kerja</h2><button class="lnk" data-a="nav" data-p="cek">Workload</button></div>${heat}</div></div>
 <div class="sg-r"><div class="card att2"><div class="ah"><h2>Perlu perhatian</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Issues per business process atau per tanggal.">i</span></div>
