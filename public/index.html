@@ -683,18 +683,26 @@ function quarterStarted(year,q){return qRange(year,q)[0]<=today()}
 
 /* ============ CSV ============ */
 let CSVSEP=',';
-function parseCSV(text){
- text=text.replace(/^﻿/,'');
- const first=text.split(/\r?\n/)[0]||'';
- const sep=[',',';','\t','|'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
- CSVSEP=sep;const rows=[];let row=[],cur='',q=false;
+function csvRaw(text,sep){
+ const rows=[];let row=[],cur='',q=false;
  for(let i=0;i<text.length;i++){const c=text[i];
   if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
   else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}
   else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[]}
   else cur+=c}
  row.push(cur);if(row.some(x=>x.trim()!==''))rows.push(row);
- return rows;
+ return rows}
+function parseCSV(text){
+ text=text.replace(/^\ufeff/,'');
+ const SEPS=[',',';','\t','|'];
+ const nl=text.search(/\r?\n/);const head=nl<0?text:text.slice(0,nl),rest=nl<0?'':text.slice(nl).replace(/^\r?\n/,'');
+ const sepH=SEPS.map(c=>[c,head.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const hdr=csvRaw(head,sepH)[0]||[];const H=hdr.length;
+ // baris data boleh memakai pemisah lain dari header: pilih yang jumlah kolomnya paling dekat dengan header
+ const l1=(rest.split(/\r?\n/).find(x=>x.trim())||'');
+ let sepD=sepH;if(l1){let best=Math.abs(l1.split(sepH).length-H);for(const c of SEPS){if(c===sepH)continue;const d=Math.abs(l1.split(c).length-H);if(d<best&&l1.split(c).length>1){best=d;sepD=c}}}
+ CSVSEP=sepD;
+ return [hdr].concat(csvRaw(rest,sepD));
 }
 function normDate(s){s=(s||'').trim();if(!s)return '';
  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
