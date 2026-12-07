@@ -65,6 +65,7 @@ function placeTab(){
 }
 function fitAtt(){
  if(S.page!=='ringkasan')return;
+ document.querySelectorAll('.att2 .ib').forEach(ib=>{const c=ib.querySelector('.bdgs');ib.style.flex=(FIT()&&c&&c.dataset.k!=='due')?Math.min(6,Math.max(1,c.querySelectorAll('.bdg').length))+' 1 0':''});
  document.querySelectorAll('.att2 .bdgs').forEach(c=>{
   c.querySelectorAll('.more').forEach(m=>m.remove());c.querySelectorAll('.bdg').forEach(b=>b.style.display='');
   if(!FIT())return;
@@ -165,7 +166,7 @@ PAGES.ringkasan=()=>{
  const od=DB.tickets.filter(t=>!t.done&&!t.cx&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
-  return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('')};
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${n?esc(n):'__none'}"><span>${n?esc(n):'(BP kosong)'}</span><b>${v}</b></button>`}).join('')};
  const odH=bpBadges(od,'late'),nyH=bpBadges(ny,'nokpi');
  const nb=DB.tickets.filter(incomplete),nbm=new Map();for(const t of nb)nbm.set(t.type,(nbm.get(t.type)||0)+1);
  const nbH=[...nbm.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const p=BDGP[0];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attnobp" data-t="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('');
