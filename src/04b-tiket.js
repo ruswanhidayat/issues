@@ -79,6 +79,9 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px">Tandai selesai</h3>
 <div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Tanggal selesai<input id="e_done" type="date" value="${t.done||''}"></label><button class="btn" data-a="markdone">${t.done?'Ubah tanggal':'Tandai selesai'}</button></div>
 ${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button class="lnk" data-a="undone">Batalkan tanda selesai</button></p>':''}
+<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px">Hapus tiket</h3>
+<p class="sub" style="font-size:12px;margin:0 0 8px">Menghapus tiket ini dari data. Tidak bisa dibatalkan, tapi tercatat di History. Tiket yang masih punya anak atau tiket terkait tidak bisa dihapus.</p>
+<button class="btn" data-a="deltiket">Hapus tiket</button>
 <p class="sub" style="font-size:12px;margin:8px 0 0">Selesai hanya jika kamu tandai. Tanggalnya dipakai untuk penilaian IKU. Setiap perubahan dicatat di History. Kalau end date berubah, Tahun IKU dihitung ulang otomatis.</p>`;
 }
 function importPanel(){
@@ -95,7 +98,7 @@ ${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"
 }
 PAGES.tiket=()=>{
  const f=S.tiket;
- let panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';if(f.mode==='edit'&&Remote.on&&Remote.role!=='admin')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled').replace(/data-a="(editsave|markdone|undone)"/g,'disabled $&');
+ let panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';if(f.mode==='edit'&&Remote.on&&Remote.role!=='admin')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled').replace(/data-a="(editsave|markdone|undone|deltiket)"/g,'disabled $&');
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
 <div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button><button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button></div>
@@ -121,6 +124,13 @@ ACT.csvmenu=b=>{if(DD&&DD.sel===b){ddClose();return}ddClose();
  el.addEventListener('mousedown',e=>e.preventDefault());
  el.addEventListener('click',e=>{const d=e.target.closest('[data-m]');if(!d)return;ddClose();ACT[d.dataset.m]()})};
 ACT.openimp=()=>{if(Remote.on&&Remote.role!=='admin')return;FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
+ACT.deltiket=async a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
+ const ch=kids(t.id).length,rl=DB.tickets.filter(x=>x.related===t.id).length;
+ if(ch||rl){S.master.cdel='';toast('Tiket '+t.id+' tidak bisa dihapus: masih ada '+(ch?ch+' tiket anak':'')+(ch&&rl?' dan ':'')+(rl?rl+' tiket yang terkait ke tiket ini':'')+'. Hapus atau ubah dulu tiket tersebut.');return}
+ if(!delGuard(a,'tk:'+t.id,t.id))return;
+ logChange(t.id,'Tiket','Ada','Dihapus','Tiket dihapus oleh admin');
+ DB.tickets=DB.tickets.filter(x=>x.id!==t.id);reindex();await Store.del('tickets',t.id);
+ toast('Tiket '+t.id+' dihapus dan dicatat di History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.edit=a=>{Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
 function autoBp(){const f=S.tiket.form;if(f.bpTouched)return;

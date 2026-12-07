@@ -59,12 +59,12 @@ const Remote={
   if(r.status!==200||!r.j)return false;
   const j=r.j;this.cursor=j.at;let changed=false;const pt=this.pend.t;
   if(j.full){
-   DB.tickets=j.tickets.filter(t=>!pt.has(t.id)).concat([...pt.values()]);
+   DB.tickets=j.tickets.filter(t=>!pt.has(t.id)&&!t.del).concat([...pt.values()].filter(t=>!t.del));
    DB.history=j.history.sort((a,b)=>a.ts<b.ts?1:-1);
    if(j.meta&&!this.pend.m)applyMeta(j.meta);else if(!j.meta){fixLv();ensureYears()}
    changed=true;
   }else{
-   if(j.tickets.length){const m=new Map(DB.tickets.map(t=>[t.id,t]));for(const t of j.tickets)if(!pt.has(t.id))m.set(t.id,t);DB.tickets=[...m.values()];changed=true}
+   if(j.tickets.length){const m=new Map(DB.tickets.map(t=>[t.id,t]));for(const t of j.tickets)if(!pt.has(t.id)){if(t.del)m.delete(t.id);else m.set(t.id,t)}DB.tickets=[...m.values()];changed=true}
    if(j.history.length){const have=new Set(DB.history.map(h=>h.ts));const add=j.history.filter(h=>!have.has(h.ts));if(add.length){DB.history=add.concat(DB.history).sort((a,b)=>a.ts<b.ts?1:-1);changed=true}}
    if(j.meta&&!this.pend.m){applyMeta(j.meta);changed=true}
   }
