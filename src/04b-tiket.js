@@ -90,7 +90,7 @@ ${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button
 }
 function importPanel(){
  const m=S.imp;const fields=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
- return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang.</p>
+ return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang.<br>Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Pemisah di baris header dan baris data harus sama.</p>
 ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
 <label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="ID;Judul;Tipe;Induk;Business Process;PIC;Rekam;Mulai;End">${esc(m.text)}</textarea></label>
 <div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca kolom</button><button class="btn" data-a="closepanel">Tutup</button></div>

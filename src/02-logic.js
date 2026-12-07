@@ -255,9 +255,7 @@ function parseCSV(text){
  const nl=text.search(/\r?\n/);const head=nl<0?text:text.slice(0,nl),rest=nl<0?'':text.slice(nl).replace(/^\r?\n/,'');
  const sepH=SEPS.map(c=>[c,head.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
  const hdr=csvRaw(head,sepH)[0]||[];const H=hdr.length;
- // baris data boleh memakai pemisah lain dari header: pilih yang jumlah kolomnya paling dekat dengan header
- const l1=(rest.split(/\r?\n/).find(x=>x.trim())||'');
- let sepD=sepH;if(l1){let best=Math.abs(l1.split(sepH).length-H);for(const c of SEPS){if(c===sepH)continue;const d=Math.abs(l1.split(c).length-H);if(d<best&&l1.split(c).length>1){best=d;sepD=c}}}
+ const sepD=sepH;
  CSVSEP=sepD;
  return [hdr].concat(csvRaw(rest,sepD));
 }

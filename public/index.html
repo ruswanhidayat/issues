@@ -698,9 +698,7 @@ function parseCSV(text){
  const nl=text.search(/\r?\n/);const head=nl<0?text:text.slice(0,nl),rest=nl<0?'':text.slice(nl).replace(/^\r?\n/,'');
  const sepH=SEPS.map(c=>[c,head.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
  const hdr=csvRaw(head,sepH)[0]||[];const H=hdr.length;
- // baris data boleh memakai pemisah lain dari header: pilih yang jumlah kolomnya paling dekat dengan header
- const l1=(rest.split(/\r?\n/).find(x=>x.trim())||'');
- let sepD=sepH;if(l1){let best=Math.abs(l1.split(sepH).length-H);for(const c of SEPS){if(c===sepH)continue;const d=Math.abs(l1.split(c).length-H);if(d<best&&l1.split(c).length>1){best=d;sepD=c}}}
+ const sepD=sepH;
  CSVSEP=sepD;
  return [hdr].concat(csvRaw(rest,sepD));
 }
@@ -1303,7 +1301,7 @@ ${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button
 }
 function importPanel(){
  const m=S.imp;const fields=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
- return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang.</p>
+ return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang.<br>Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Pemisah di baris header dan baris data harus sama.</p>
 ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
 <label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="ID;Judul;Tipe;Induk;Business Process;PIC;Rekam;Mulai;End">${esc(m.text)}</textarea></label>
 <div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca kolom</button><button class="btn" data-a="closepanel">Tutup</button></div>
