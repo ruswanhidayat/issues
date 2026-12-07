@@ -14,7 +14,7 @@ PAGES.penandaan=()=>{
  const P=S.pen;if(!P.year)P.year=defYear();const y=P.year;
  const base=t=>P.ys==='blank'?(t.kpiYear===''||t.kpiYear==null):P.ys==='none'?t.kpiYear==='none':String(t.kpiYear)===String(y);
  const ysT=t=>P.ys==='auto'?(typeof t.kpiYear==='number'&&autoYear(t)===t.kpiYear):P.ys==='manual'?(typeof t.kpiYear==='number'&&autoYear(t)!==t.kpiYear):true;
- const pass=t=>base(t)&&ysT(t)&&(!P.bp||t.bp===P.bp);
+ const pass=t=>!t.cx&&base(t)&&ysT(t)&&(!P.bp||t.bp===P.bp);
  const wps=DB.tickets.filter(t=>T(t.type).kpi==='wp'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
  const tix=DB.tickets.filter(t=>T(t.type).kpi==='ticket'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
  const tops=DB.tickets.filter(t=>(t.type==='AD Request'||t.type==='RFC Request')&&kids(t.id).some(k=>T(k.type).kpi==='wp'&&pass(k)));

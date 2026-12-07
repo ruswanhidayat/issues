@@ -98,6 +98,7 @@ async function loadAll(){
 
 /* ============ status & validation ============ */
 function status(t){
+ if(t.cx)return {k:'cx',label:'Batal/Ditolak'};
  if(t.done)return {k:'done',label:'Selesai '+dshow(t.done)};
  const td=today();
  if(td<t.start)return {k:'soon',label:'Belum mulai'};
@@ -190,12 +191,23 @@ function addTicket(t,len){
  if(T(t.type).name==='AD Request'||T(t.type).name==='RFC Request')t.orgTarget=false;
  DB.tickets.push(t);indexAdd(t);if(BATCH)BATCH.push(t);else saveTicket(t);return [];
 }
+function descOf(id,acc){acc=acc||[];for(const k of kids(id)){if(acc.includes(k))continue;acc.push(k);descOf(k.id,acc)}return acc}
+function cancelTicket(id,reason){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+ if(t.cx)return ['Tiket sudah berstatus Batal/Ditolak.'];
+ if(t.done)return ['Tiket sudah ditandai selesai. Batalkan tanda selesainya dulu.'];
+ const d=today();const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
+ for(const x of list){x.cx=d;if(x!==t)x.cxBy=id;else delete x.cxBy;logChange(x.id,'Status','Aktif','Batal/Ditolak',x===t?reason:('Ikut induk '+id+(reason?': '+reason:'')),false)}
+ if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
+function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Batal/Ditolak.'];
+ const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
+ for(const x of list){x.cx='';delete x.cxBy;logChange(x.id,'Status','Batal/Ditolak','Aktif',x===t?reason:('Ikut induk '+id),false)}
+ list.forEach(saveTicket);return [];}
 function markDone(id,date){const t=byId(id);if(!t)return;t.done=date||'';saveTicket(t)}
 
 /* ============ IKU math ============ */
 function ticketScore(t,asOf){return t.done&&t.done<=t.end&&(!asOf||t.done<=asOf)?1:0}
 function stageVal(o,k,asOf){const s=o.kpi&&o.kpi[k];if(!s||!s.date)return 0;if(asOf&&s.date>asOf)return 0;return s.ok?1:0}
-function planVal(wp,asOf){const u=kids(wp.id).filter(c=>c.type==='User Requirement');if(!u.length)return 0;let n=0;for(const x of u){const s=x.kpi&&x.kpi.plan;if(s&&s.date&&(!asOf||s.date<=asOf)&&s.ok)n++}return n/u.length}
+function planVal(wp,asOf){const u=kids(wp.id).filter(c=>c.type==='User Requirement'&&!c.cx);if(!u.length)return 0;let n=0;for(const x of u){const s=x.kpi&&x.kpi.plan;if(s&&s.date&&(!asOf||s.date<=asOf)&&s.ok)n++}return n/u.length}
 function surveyVal(wp){const s=wp.kpi&&wp.kpi.survey;if(s&&s.ok&&s.score!==''&&s.score!=null)return Math.max(0,Math.min(100,+s.score))/100;return 0}
 function evalNode(n,v){if(n.el)return v[n.el]||0;return n.children.reduce((a,c)=>a+(c.w/100)*evalNode(c,v),0)}
 function wpVals(wp,asOf){return {plan:planVal(wp,asOf),handover:stageVal(wp,'handover',asOf),test:stageVal(wp,'test',asOf),survey:surveyVal(wp)}}
@@ -210,7 +222,7 @@ function itemsFor(year,mode,q){ // rows per person
   if(!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
   const list=[];
   for(const t of (BYPIC.get(p.name)||[])){
-   const o=owner(t);if(!o||+o.kpiYear!==+year)continue;
+   if(t.cx)continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
    let s0,e0,score,subject=o;
    if(p.level==='Staff'){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
    else{s0=o.start;e0=o.end;score=T(o.type).kpi==='wp'?wpScore(o,year,qe):ticketScore(o,qe)}
@@ -231,7 +243,7 @@ function unitCapaian(year,mode,q){
 }
 function orgCapaian(year,mode,q){
  const [qs,qe]=qRange(year,q);const items=[];
- for(const t of DB.tickets){if(T(t.type).kpi!=='wp'||+t.kpiYear!==+year||!isOrg(t))continue;
+ for(const t of DB.tickets){if(t.cx||T(t.type).kpi!=='wp'||+t.kpiYear!==+year||!isOrg(t))continue;
   const inc=mode==='saja'?(t.end>=qs&&t.end<=qe):(t.start<=qe);
   if(inc)items.push({t,score:wpScore(t,year,qe),vals:wpVals(t,qe)})}
  return {items,avg:items.length?mean(items.map(x=>x.score)):0,n:items.length};

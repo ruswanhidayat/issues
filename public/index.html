@@ -541,6 +541,7 @@ async function loadAll(){
 
 /* ============ status & validation ============ */
 function status(t){
+ if(t.cx)return {k:'cx',label:'Batal/Ditolak'};
  if(t.done)return {k:'done',label:'Selesai '+dshow(t.done)};
  const td=today();
  if(td<t.start)return {k:'soon',label:'Belum mulai'};
@@ -633,12 +634,23 @@ function addTicket(t,len){
  if(T(t.type).name==='AD Request'||T(t.type).name==='RFC Request')t.orgTarget=false;
  DB.tickets.push(t);indexAdd(t);if(BATCH)BATCH.push(t);else saveTicket(t);return [];
 }
+function descOf(id,acc){acc=acc||[];for(const k of kids(id)){if(acc.includes(k))continue;acc.push(k);descOf(k.id,acc)}return acc}
+function cancelTicket(id,reason){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+ if(t.cx)return ['Tiket sudah berstatus Batal/Ditolak.'];
+ if(t.done)return ['Tiket sudah ditandai selesai. Batalkan tanda selesainya dulu.'];
+ const d=today();const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
+ for(const x of list){x.cx=d;if(x!==t)x.cxBy=id;else delete x.cxBy;logChange(x.id,'Status','Aktif','Batal/Ditolak',x===t?reason:('Ikut induk '+id+(reason?': '+reason:'')),false)}
+ if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
+function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Batal/Ditolak.'];
+ const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
+ for(const x of list){x.cx='';delete x.cxBy;logChange(x.id,'Status','Batal/Ditolak','Aktif',x===t?reason:('Ikut induk '+id),false)}
+ list.forEach(saveTicket);return [];}
 function markDone(id,date){const t=byId(id);if(!t)return;t.done=date||'';saveTicket(t)}
 
 /* ============ IKU math ============ */
 function ticketScore(t,asOf){return t.done&&t.done<=t.end&&(!asOf||t.done<=asOf)?1:0}
 function stageVal(o,k,asOf){const s=o.kpi&&o.kpi[k];if(!s||!s.date)return 0;if(asOf&&s.date>asOf)return 0;return s.ok?1:0}
-function planVal(wp,asOf){const u=kids(wp.id).filter(c=>c.type==='User Requirement');if(!u.length)return 0;let n=0;for(const x of u){const s=x.kpi&&x.kpi.plan;if(s&&s.date&&(!asOf||s.date<=asOf)&&s.ok)n++}return n/u.length}
+function planVal(wp,asOf){const u=kids(wp.id).filter(c=>c.type==='User Requirement'&&!c.cx);if(!u.length)return 0;let n=0;for(const x of u){const s=x.kpi&&x.kpi.plan;if(s&&s.date&&(!asOf||s.date<=asOf)&&s.ok)n++}return n/u.length}
 function surveyVal(wp){const s=wp.kpi&&wp.kpi.survey;if(s&&s.ok&&s.score!==''&&s.score!=null)return Math.max(0,Math.min(100,+s.score))/100;return 0}
 function evalNode(n,v){if(n.el)return v[n.el]||0;return n.children.reduce((a,c)=>a+(c.w/100)*evalNode(c,v),0)}
 function wpVals(wp,asOf){return {plan:planVal(wp,asOf),handover:stageVal(wp,'handover',asOf),test:stageVal(wp,'test',asOf),survey:surveyVal(wp)}}
@@ -653,7 +665,7 @@ function itemsFor(year,mode,q){ // rows per person
   if(!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
   const list=[];
   for(const t of (BYPIC.get(p.name)||[])){
-   const o=owner(t);if(!o||+o.kpiYear!==+year)continue;
+   if(t.cx)continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
    let s0,e0,score,subject=o;
    if(p.level==='Staff'){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
    else{s0=o.start;e0=o.end;score=T(o.type).kpi==='wp'?wpScore(o,year,qe):ticketScore(o,qe)}
@@ -674,7 +686,7 @@ function unitCapaian(year,mode,q){
 }
 function orgCapaian(year,mode,q){
  const [qs,qe]=qRange(year,q);const items=[];
- for(const t of DB.tickets){if(T(t.type).kpi!=='wp'||+t.kpiYear!==+year||!isOrg(t))continue;
+ for(const t of DB.tickets){if(t.cx||T(t.type).kpi!=='wp'||+t.kpiYear!==+year||!isOrg(t))continue;
   const inc=mode==='saja'?(t.end>=qs&&t.end<=qe):(t.start<=qe);
   if(inc)items.push({t,score:wpScore(t,year,qe),vals:wpVals(t,qe)})}
  return {items,avg:items.length?mean(items.map(x=>x.score)):0,n:items.length};
@@ -869,7 +881,7 @@ function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</spa
 ACT.pickfile=a=>{const e=document.getElementById(a.dataset.for);if(e)e.click()};
 CHG.pgsel=a=>{const [o,kk]=a.dataset.k.split('.');S[o][kk]=Math.max(1,+a.value||1);render()};
 const slice=(L,page,per)=>L.slice((page-1)*per,page*per);
-function stTag(t){const s=status(t);const c={run:'ok',late:'bad',done:'done',soon:''}[s.k];return `<span class="tag ${c}">${esc(s.label)}</span>`}
+function stTag(t){const s=status(t);const c={run:'ok',late:'bad',done:'done',soon:'',cx:''}[s.k];return `<span class="tag ${c}">${esc(s.label)}</span>`}
 const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
 const bpColor=n=>{let ix=DB.bps.findIndex(b=>b.name===n);if(ix<0)ix=0;return BDGP[ix%BDGP.length]};
 function toast(m,kind){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast'+(kind==='err'?' err':'');d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},3200)}
@@ -991,7 +1003,7 @@ ACT.ckcopy=async a=>{const t=a.dataset.t;let ok=await copyText(t);if(!ok){try{co
 ACT.qgo=a=>{Object.assign(S.cap,{tab:'unit',year:+a.dataset.y,q:+a.dataset.q,mode:'akum'});go('capaian')};
 PAGES.ringkasan=()=>{
  const td=today(),w=weekRange();
- const units=DB.tickets.filter(t=>!t.done&&T(t.type).dash);
+ const units=DB.tickets.filter(t=>!t.done&&!t.cx&&T(t.type).dash);
  const c={late:0,today:0,week:0,run:0,soon:0};
  for(const t of units)for(const k in c)if(cardTest(t,k))c[k]++;
  const bpc=new Map();for(const t of units){const o=bpc.get(t.bp)||{n:0,late:0};o.n++;if(t.end<td)o.late++;bpc.set(t.bp,o)}
@@ -1000,8 +1012,8 @@ PAGES.ringkasan=()=>{
  const NC=innerWidth<=1320?2:3,cols=Array.from({length:NC},()=>[]),tot=Array(NC).fill(0);
  for(const e of arr){let i=tot.indexOf(Math.min(...tot));cols[i].push(e);tot[i]+=e[1].n}
  const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${n?esc(n):'(BP belum diisi)'}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
- const od=DB.tickets.filter(t=>!t.done&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
- const ny=DB.tickets.filter(t=>T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
+ const od=DB.tickets.filter(t=>!t.done&&!t.cx&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
+ const ny=DB.tickets.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
   return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('')};
  const odH=bpBadges(od,'late'),nyH=bpBadges(ny,'nokpi');
@@ -1015,7 +1027,7 @@ PAGES.ringkasan=()=>{
  /* beban kerja 2 minggu */
  const days=workDays(td,addDays(td,9)).slice(0,5);
  const ppl=DB.people.filter(p=>p.level!=='Manager');
- const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a)/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,10);
+ const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a)/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,10);
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
  const heat=hl.length?`<div style="display:flex;gap:8px;margin:10px 0 6px;align-items:flex-end"><span style="width:90px;flex:none;font-size:11px;color:var(--mute);line-height:1.2">5 hari ke depan</span><span style="flex:1;display:flex;gap:4px">${days.map(d=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)">${d.slice(8)}</span>`).join('')}</span></div>${hl.map(h=>`<div class="hrow" style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="width:90px;flex:none;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map(n=>`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Settings.</p>';
  const dueL=units.filter(t=>cardTest(t,'week')).sort((a,b)=>a.end<b.end?-1:1);
@@ -1061,7 +1073,7 @@ PAGES.cek=()=>{
  const days=workDays(c.from,c.to);
  const ppl=DB.people.filter(p=>c.lv[p.level]&&(!c.bp||!(p.teams&&p.teams.length)||p.teams.includes(c.bp)));
  const load=new Map();
- for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.type==='AD Request'||t.type==='RFC Request')continue;if(t.end<c.from||t.start>c.to)continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)arr[i]++}load.set(p.name,arr)}
+ for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;if(t.end<c.from||t.start>c.to)continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)arr[i]++}load.set(p.name,arr)}
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
  const head=days.map(d=>`<th class="c" style="text-align:center;padding:8px 2px">${d.slice(8)}<small>${MON[+d.slice(5,7)-1]}</small></th>`).join('');
  const rowsH=ppl.map(p=>{const a=load.get(p.name);const cap=p.cap||1;const avg=a.length?mean(a)/cap:0;return `<tr><td><b>${esc(nm(p.name))}</b><small>${esc(p.level)}</small></td>${a.map(x=>`<td class="c ${cls(x/cap)}" title="${x} tiket dari kapasitas ${cap}">${x}</td>`).join('')}<td style="white-space:nowrap">${Math.round(avg*100)}%</td></tr>`}).join('');
@@ -1216,25 +1228,25 @@ const TCOLS=[['id','ID',9],['title','Judul',16],['bp','Business process',14],['t
 const tper=()=>perOf('tiket');
 function tiketFiltered(){
  const f=S.tiket,q=f.q.toLowerCase();let L=DB.tickets;
- if(f.card)L=L.filter(t=>!t.done&&T(t.type).dash&&cardTest(t,f.card));
+ if(f.card)L=L.filter(t=>!t.done&&!t.cx&&T(t.type).dash&&cardTest(t,f.card));
  if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q)||t.pic.toLowerCase().includes(q)||nm(t.pic).toLowerCase().includes(q));
  if(f.bp)L=L.filter(t=>f.bp==='__none'?!t.bp:f.bp==='__inc'?incomplete(t):t.bp===f.bp);if(f.type)L=L.filter(t=>t.type===f.type);if(f.pic)L=L.filter(t=>t.pic===f.pic);
  if(f.status)L=L.filter(t=>status(t).k===f.status);
- if(f.nokpi)L=L.filter(t=>T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
- if(f.due)L=L.filter(t=>!t.done&&T(t.type).dash&&t.end===f.due);
+ if(f.nokpi)L=L.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
+ if(f.due)L=L.filter(t=>!t.done&&!t.cx&&T(t.type).dash&&t.end===f.due);
  const s=f.sort||{k:'id',d:-1},g=SORTV[s.k]||SORTV.id;
  const cmp=(a,b)=>{const x=g(a),y=g(b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true})};
  return L.slice().sort((a,b)=>s.d*cmp(a,b)||b.id.localeCompare(a.id,'id',{numeric:true}));
 }
 
-const incomplete=t=>!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!t.parent);
+const incomplete=t=>!t.cx&&(!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!t.parent));
 const BPF=()=>[{v:'__inc',l:'(data belum lengkap)'},{v:'__none',l:'(BP belum diisi)'}].concat(DB.bps.map(b=>b.name));
 const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(belum diisi)'}]:[]).concat(DB.bps.map(b=>b.name));
 function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)}
 function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
 ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
  bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tiket"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
-<label class="f">Status<select id="fs_status">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select></label>
+<label class="f">Status<select id="fs_status">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'},{v:'cx',l:'Batal/Ditolak'}],f.status,'Semua status')}</select></label>
 <label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'Semua process')}</select></label>
 <label class="f">Tipe tiket<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select></label>
 <label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'Semua PIC')}</select></label>
@@ -1295,6 +1307,8 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Tandai selesai<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Selesai hanya jika kamu tandai. Tanggalnya dipakai untuk penilaian IKU. Setiap perubahan dicatat di History. Kalau end date berubah, Tahun IKU dihitung ulang otomatis.">i</span></h3>
 <div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Tanggal selesai<input id="e_done" type="date" value="${t.done||''}"></label><button class="btn" data-a="markdone">${t.done?'Ubah tanggal':'Tandai selesai'}</button></div>
 ${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button class="lnk" data-a="undone">Batalkan tanda selesai</button></p>':''}
+<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">${t.cx?'Status: Batal/Ditolak':'Batal / ditolak'}<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tiket batal atau ditolak tidak dihitung di beban kerja, keterlambatan, dan IKU, tapi datanya tetap tersimpan. Anak-anak tiketnya ikut dibatalkan. Bisa diaktifkan kembali.">i</span></h3>
+${t.cx?`<p class="sub" style="font-size:12px;margin:0 0 8px">Sejak ${dshow(t.cx,1)}${t.cxBy?', ikut induk '+esc(t.cxBy):''}.</p><button class="btn" data-a="cxundo">Aktifkan kembali</button>`:`<label class="f" style="margin:0 0 8px">Alasan (opsional)<input id="e_cxr" placeholder="Misalnya ditolak pemilik proses"></label><button class="btn" data-a="cxrun">Batalkan tiket</button>`}
 <hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Hapus tiket<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Menghapus tiket ini dari data. Tidak bisa dibatalkan, tapi tercatat di History. Tiket yang masih punya anak atau tiket terkait tidak bisa dihapus.">i</span></h3>
 <button class="btn" data-a="deltiket">Hapus tiket</button>
 `;
@@ -1313,11 +1327,11 @@ ${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"
 }
 PAGES.tiket=()=>{
  const f=S.tiket;
- let panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';if(f.mode==='edit'&&Remote.on&&Remote.role!=='admin')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled').replace(/data-a="(editsave|markdone|undone|deltiket)"/g,'disabled $&');
+ let panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';if(f.mode==='edit'&&Remote.on&&Remote.role!=='admin')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled').replace(/data-a="(editsave|markdone|undone|deltiket|cxrun|cxundo)"/g,'disabled $&');
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
 <div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button><button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button></div>
-<div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:136px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'}],f.status,'Semua status')}</select>
+<div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:136px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'},{v:'cx',l:'Batal/Ditolak'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
@@ -1339,6 +1353,12 @@ ACT.csvmenu=b=>{if(DD&&DD.sel===b){ddClose();return}ddClose();
  el.addEventListener('mousedown',e=>e.preventDefault());
  el.addEventListener('click',e=>{const d=e.target.closest('[data-m]');if(!d)return;ddClose();ACT[d.dataset.m]()})};
 ACT.openimp=()=>{if(Remote.on&&Remote.role!=='admin')return;FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
+ACT.cxrun=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
+ const n=descOf(t.id).filter(x=>!x.cx&&!x.done).length;
+ if(!delGuard(a,'cx:'+t.id,n?t.id+' dan '+n+' anaknya':t.id))return;
+ const e=cancelTicket(t.id,val('e_cxr'));if(e.length){toast(e[0]);return}
+ toast('Tiket '+t.id+(n?' dan '+n+' anaknya':'')+' dibatalkan, tercatat di History.');render()};
+ACT.cxundo=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;const e=restoreTicket(t.id,'');if(e.length){toast(e[0]);return}toast('Tiket '+t.id+' diaktifkan kembali.');render()};
 ACT.deltiket=async a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const ch=kids(t.id).length,rl=DB.tickets.filter(x=>x.related===t.id).length;
  if(ch||rl){S.master.cdel='';toast('Tiket '+t.id+' tidak bisa dihapus: masih ada '+(ch?ch+' tiket anak':'')+(ch&&rl?' dan ':'')+(rl?rl+' tiket yang terkait ke tiket ini':'')+'. Hapus atau ubah dulu tiket tersebut.');return}
@@ -1362,7 +1382,7 @@ ACT.addsave=()=>{if(Remote.on&&Remote.role!=='admin')return;captureAdd();const f
  if(again){render();setTimeout(()=>{const x=document.getElementById('a_idn');if(x)x.focus()},0)}else{S.tiket.mode=null;S.tiket.q=t.id;render()}};
 ACT.editsave=()=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);const e=applyEdit(t.id,{parent:val('e_parent'),related:val('e_related'),bp:val('e_bp'),pic:val('e_pic'),start:val('e_start'),end:val('e_end')},val('e_reason'));
  if(e.length){S.tiket.errs=e;render();return}S.tiket.errs=[];toast('Perubahan '+t.id+' disimpan dan dicatat di History.');render()};
-ACT.markdone=()=>{if(Remote.on&&Remote.role!=='admin')return;const d=val('e_done')||today();if(!isDate(d)){S.tiket.errs=['Tanggal selesai tidak valid.'];render();return}markDone(S.tiket.sel,d);S.tiket.errs=[];toast('Tiket '+S.tiket.sel+' ditandai selesai '+dshow(d,1)+'.');render()};
+ACT.markdone=()=>{if(Remote.on&&Remote.role!=='admin')return;if(byId(S.tiket.sel)&&byId(S.tiket.sel).cx){toast('Tiket Batal/Ditolak tidak bisa ditandai selesai. Aktifkan kembali dulu.');return}const d=val('e_done')||today();if(!isDate(d)){S.tiket.errs=['Tanggal selesai tidak valid.'];render();return}markDone(S.tiket.sel,d);S.tiket.errs=[];toast('Tiket '+S.tiket.sel+' ditandai selesai '+dshow(d,1)+'.');render()};
 ACT.undone=()=>{if(Remote.on&&Remote.role!=='admin')return;markDone(S.tiket.sel,'');toast('Tanda selesai dibatalkan.');render()};
 ACT.expcsv=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business Process','PIC','Rekam','Mulai','End','Selesai'];const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
  const L=tiketFiltered().map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
@@ -1419,7 +1439,7 @@ function calChip(t,td,col){const late=t.end<td?' late':'',st=col&&!late?` style=
 const MONF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const ds=btn.dataset.d,td=today(),b=S.bp,allBp=b.name==='*';
- let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done&&t.end===ds);
+ let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done&&!t.cx&&t.end===ds);
  if(b.f==='late')L=L.filter(t=>t.end<td);else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const el=document.createElement('div');el.className='cpop';el.setAttribute('role','dialog');
@@ -1433,7 +1453,7 @@ ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
 PAGES.bp=()=>{
  const b=S.bp;if(!b.name||(b.name!=='*'&&!DB.bps.some(x=>x.name===b.name)))b.name='*';
  if(!b.from)b.from=addDays(today(),-7);
- const td=today();const allBp=b.name==='*';let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done);
+ const td=today();const allBp=b.name==='*';let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done&&!t.cx);
  if(b.f==='late')L=L.filter(t=>t.end<td);else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const MB=innerWidth<=1320;if(MB)b.view='kal';
@@ -1476,7 +1496,7 @@ function fitBp(){
  if(fitRows('bp',w,gl[0],gl[1])){const m=$('#app .fitpg');render()}
 }
 /* ============ Master data (umum) ============ */
-function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done?1:0),0)}
+function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done&&!t.cx?1:0),0)}
 function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">IKU</button></div></div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
@@ -1691,7 +1711,7 @@ PAGES.penandaan=()=>{
  const P=S.pen;if(!P.year)P.year=defYear();const y=P.year;
  const base=t=>P.ys==='blank'?(t.kpiYear===''||t.kpiYear==null):P.ys==='none'?t.kpiYear==='none':String(t.kpiYear)===String(y);
  const ysT=t=>P.ys==='auto'?(typeof t.kpiYear==='number'&&autoYear(t)===t.kpiYear):P.ys==='manual'?(typeof t.kpiYear==='number'&&autoYear(t)!==t.kpiYear):true;
- const pass=t=>base(t)&&ysT(t)&&(!P.bp||t.bp===P.bp);
+ const pass=t=>!t.cx&&base(t)&&ysT(t)&&(!P.bp||t.bp===P.bp);
  const wps=DB.tickets.filter(t=>T(t.type).kpi==='wp'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
  const tix=DB.tickets.filter(t=>T(t.type).kpi==='ticket'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
  const tops=DB.tickets.filter(t=>(t.type==='AD Request'||t.type==='RFC Request')&&kids(t.id).some(k=>T(k.type).kpi==='wp'&&pass(k)));

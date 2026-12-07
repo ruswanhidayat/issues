@@ -1,5 +1,5 @@
 /* ============ Master data (umum) ============ */
-function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done?1:0),0)}
+function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done&&!t.cx?1:0),0)}
 function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">IKU</button></div></div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();

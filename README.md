@@ -22,7 +22,7 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 | | Admin | User |
 |---|---|---|
 | Melihat Dashboard, Workload, Issues, History, Performance, Detail BP, dan ekspor CSV | ya | ya |
-| Tambah, edit, hapus tiket, tandai selesai, impor CSV | ya | tidak |
+| Tambah, edit, batalkan/tolak, hapus tiket, tandai selesai, impor CSV | ya | tidak |
 | Settings (business process, personil, tipe, tautan tiket, IKU), Assignment, hapus atau pulihkan data | ya | tidak |
 
 User hanya bisa melihat. Semua perubahan data (tiket, master data, penandaan, hapus/pulihkan) hanya untuk Admin:
