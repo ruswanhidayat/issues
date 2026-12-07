@@ -161,12 +161,14 @@ PAGES.ringkasan=()=>{
  const mxl=Math.max(1,...arr.map(e=>e[1].n)),TRC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];
  const NC=innerWidth<=1320?2:3,cols=Array.from({length:NC},()=>[]),tot=Array(NC).fill(0);
  for(const e of arr){let i=tot.indexOf(Math.min(...tot));cols[i].push(e);tot[i]+=e[1].n}
- const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${esc(n)}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
+ const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${n?esc(n):'(BP belum diisi)'}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
  const od=DB.tickets.filter(t=>!t.done&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
   return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('')};
  const odH=bpBadges(od,'late'),nyH=bpBadges(ny,'nokpi');
+ const nb=DB.tickets.filter(t=>!t.bp),nbm=new Map();for(const t of nb)nbm.set(t.type,(nbm.get(t.type)||0)+1);
+ const nbH=[...nbm.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const p=BDGP[0];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attnobp" data-t="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('');
  /* capaian unit (ring) */
  const y=+td.slice(0,4);if(!DB.kpi[y])DB.kpi[y]=defKpi(y);const q=defQ(y),tg=kcfg(y).targets.unit[q-1];const U=unitCapaian(y,'akum',q);
  const gap=tg-U.unit*100;
@@ -199,11 +201,13 @@ ${units.length?`<div class="tree">${tree}</div>`:'<p class="sub">Belum ada peker
 <div class="sg-r"><div class="card att2"><div class="ah"><h2>Perlu perhatian</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Issues per business process atau per tanggal.">i</span></div>
 <div class="ib"><div class="ih"><b>Lewat end date, belum selesai</b><span class="lt" style="margin:0">${od.length} terlambat</span></div><div class="bdgs" data-k="late">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
 <div class="ib"><div class="ih"><b>Tahun IKU belum ditentukan</b><span class="tag">${ny.length} tiket</span></div><div class="bdgs" data-k="nokpi">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div>
+${nb.length?`<div class="ib"><div class="ih"><b>Business process belum diisi</b><span class="tag warn">${nb.length} tiket</span></div><div class="bdgs" data-k="nobp">${nbH}</div></div>`:''}
 <div class="ib"><div class="ih"><b>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</b><span class="tag">${dueL.length} tiket</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>
 ${qbarHtml(y)}</div>`;
 };
 ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
-ACT.attbp=a=>{Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'late':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:''});go('tiket')};
+ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__none',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
+ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'late':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:''});go('tiket')};
 ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d});go('tiket')};
 ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,due:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'edit',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};

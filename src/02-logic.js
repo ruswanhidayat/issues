@@ -110,7 +110,7 @@ function validateTicket(t,isNew){
  else if(isNew&&byId(t.id))e.push('ID '+t.id+' sudah ada. Pakai Edit untuk mengubahnya.');
  if(!t.title)e.push('Judul wajib diisi.');
  if(!TYPEMAP.has(t.type))e.push('Tipe tiket tidak dikenal.');
- if(!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
+ if(!(bpOpt(t.type)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
  if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" belum ada di Settings.');
  ['rec','start','end'].forEach(k=>{if(!isDate(t[k]))e.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' wajib diisi dengan tanggal yang valid.')});
  if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date tidak boleh sebelum tanggal mulai.');
@@ -149,7 +149,7 @@ function applyEdit(id,patch,reason){
  const n=Object.assign({},t,patch);const e=[];
  if(!isDate(n.start)||!isDate(n.end))e.push('Tanggal mulai dan end date wajib diisi.');
  else if(n.end<n.start)e.push('End date tidak boleh sebelum tanggal mulai.');
- if(!DB.bps.some(b=>b.name===n.bp))e.push('Business process tidak valid.');
+ if(!(bpOpt(t.type)&&!n.bp)&&!DB.bps.some(b=>b.name===n.bp))e.push('Business process tidak valid.');
  if(!personOf(n.pic))e.push('PIC tidak valid.');
  if(e.length)return e;
  const labels={bp:'Business process',pic:'PIC',start:'Tanggal mulai',end:'End date'};
@@ -164,6 +164,9 @@ function applyEdit(id,patch,reason){
 let BATCH=null;
 function indexAdd(t){IDX.set(t.id,t);if(t.parent){if(!KIDS.has(t.parent))KIDS.set(t.parent,[]);KIDS.get(t.parent).push(t)}if(t.pic){if(!BYPIC.has(t.pic))BYPIC.set(t.pic,[]);BYPIC.get(t.pic).push(t)}}
 function ensureUmum(){if(!DB.bps.some(b=>b.name==='Umum')){DB.bps.push({name:'Umum'});if(!BATCH)saveMeta()}}
+const BPOPT=new Set(['AD Request','RFC Request','Work Package']);
+function bpOpt(ty){return BPOPT.has(ty)}
+const bpNorm=v=>/^(none|null|nil|n\/a|na|-|–|—)$/i.test(String(v||'').trim())?'':v;
 function fillBp(t){if(t.bp)return;if(t.type==='General Task'){ensureUmum();t.bp='Umum';return}if(t.parent){const p=byId(t.parent);if(p)t.bp=p.bp}}
 function addTicket(t){
  fillBp(t);
@@ -247,7 +250,7 @@ function importRows(rows,map,opts){
  const res={added:0,updated:0,skipped:0,errors:[],newBps:0,newPeople:0};
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
- const recs=rows.map((r,i)=>({line:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:get(r,'parent'),related:get(r,'related'),bp:get(r,'bp'),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
+ const recs=rows.map((r,i)=>({line:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:get(r,'parent'),related:get(r,'related'),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
  if(opts.auto){
   for(const x of recs){
    if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++}
