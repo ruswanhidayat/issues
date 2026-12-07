@@ -116,6 +116,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .tree{display:flex;gap:8px;height:290px;margin-top:12px}
 .cl{display:flex;flex-direction:column;gap:8px;min-width:0}
 .bx{align-items:flex-start;min-height:108px;background:#0077B6;color:#fff;border-radius:12px;padding:14px 16px;overflow:hidden;border:0;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.bx{position:relative}.bx:has(.ltd),.fitpg .bx:has(.ltd){padding-right:40px}.bx .ltd{position:absolute;right:10px;bottom:10px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#D92D20;color:#fff;font-size:12px;font-weight:600;line-height:22px;text-align:center;box-shadow:0 0 0 0 rgba(217,45,32,.6);animation:ltdp 1.6s ease-in-out infinite}@keyframes ltdp{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(217,45,32,.55)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(217,45,32,0)}}@media (prefers-reduced-motion:reduce){.bx .ltd{animation:none}}
 .bx b{display:block;font-size:30px;font-weight:300;line-height:1}.bx span{font-size:13px}
 .bx.b2{background:#03045E}.bx.b3{background:#00B4D8;color:#03045E}.bx.b4{background:#CAF0F8;color:#03045E}.bx.b5{background:#90E0EF;color:#03045E}
 .lt{display:inline-block;align-self:flex-start;margin-top:2px;padding:2px 10px;border-radius:999px;font-size:12px;background:var(--badbg);color:var(--bad);font-weight:500;white-space:nowrap}
@@ -1012,7 +1013,7 @@ PAGES.ringkasan=()=>{
  const mxl=Math.max(1,...arr.map(e=>e[1].n)),TRC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];
  const NC=innerWidth<=1320?2:3,cols=Array.from({length:NC},()=>[]),tot=Array(NC).fill(0);
  for(const e of arr){let i=tot.indexOf(Math.min(...tot));cols[i].push(e);tot[i]+=e[1].n}
- const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${n?esc(n):'(BP belum diisi)'}</span>${o.late?`<span class="lt">${o.late} terlambat</span>`:''}</button>`).join('')}</div>`:'').join('');
+ const tree=cols.map((cl,i)=>cl.length?`<div class="cl" style="flex:${tot[i]}">${cl.map(([n,o],j)=>`<button class="bx" style="flex:${o.n};background:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][0]};color:${TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)][1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${n?esc(n):'(BP belum diisi)'}</span>${o.late?`<span class="ltd" role="img" aria-label="${o.late} terlambat" title="${o.late} terlambat">${o.late}</span>`:''}</button>`).join('')}</div>`:'').join('');
  const od=DB.tickets.filter(t=>!t.done&&!t.cx&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
