@@ -45,7 +45,8 @@ h1{margin:0 0 4px;font-size:40px;font-weight:300;letter-spacing:-.02em;line-heig
 .card{background:var(--card);border:0;border-radius:var(--r);padding:22px 24px;overflow-x:auto}
 .row{display:flex;gap:18px;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap}
 .row>.card{flex:1;min-width:300px}
-.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start;margin-bottom:18px}.g4>.card{margin:0;min-width:0;max-width:none}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start;margin-bottom:18px}.g4s,.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.g4s{margin-bottom:18px}.g4s>.card,.g2>.card{margin:0;min-width:0;max-width:none}
+.g4>.card{margin:0;min-width:0;max-width:none}
 .bar>select{width:auto!important}
 .bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -379,7 +380,7 @@ input[type=date]{position:relative;-webkit-appearance:none;appearance:none;paddi
 
 .toast{top:12px;bottom:auto;left:12px;right:12px;max-width:none;z-index:500;box-shadow:0 8px 24px rgba(3,4,94,.25)}
 
-.mst>.row{display:flex;flex-direction:column;gap:10px}.mst .g4{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}.mst .g4>.card{width:100%;grid-column:auto!important;flex:none}.mst .row>.card{min-width:0;max-width:none!important;width:100%;flex:none}.mst>.card{margin-bottom:10px!important}
+.mst>.row{display:flex;flex-direction:column;gap:10px}.mst .g4s,.mst .g2{display:flex;flex-direction:column;gap:10px}.mst .g4s{margin-bottom:10px}.mst .g4s>.card,.mst .g2>.card{width:100%;grid-column:auto!important;flex:none}.mst .g4{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}.mst .g4>.card{width:100%;grid-column:auto!important;flex:none}.mst .row>.card{min-width:0;max-width:none!important;width:100%;flex:none}.mst>.card{margin-bottom:10px!important}
 .mst .bar{display:grid;grid-template-columns:1fr;gap:8px;padding:0!important;background:none!important;border-radius:0!important}.mst .bar input:not([type=checkbox]),.mst .bar select,.mst .bar .btn,.mst .bar .f{width:100%!important}
 .mst .bar:has(#ky){grid-template-columns:1fr auto auto}.mst .bar:has(#ky) select,.mst .bar:has(#ky) .sw{width:auto!important}.mst .bar:has(#ky) select{width:100%!important}.mst .bar:has(#ky) #ny,.mst .bar:has(#ky) .btn{grid-column:1/-1}
 
@@ -474,7 +475,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.18';
+const APP_VERSION='rel.20261208.19';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1676,7 +1677,7 @@ function holCard(){
  const M=S.master,ys=holYears();if(!ys.includes(+M.hy))M.hy=ys[1];const y=+M.hy;
  const L=((DB.hol&&DB.hol[y])||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
  const rows=L.map(h=>`<tr><td style="white-space:nowrap">${esc(dshow(h.d,1))}</td><td class="mut" style="white-space:nowrap">${HARI[dow(h.d)]}</td><td>${esc(h.n)}</td><td class="cc"><button class="lnk" data-a="holdel" data-d="${esc(h.d)}">Hapus</button></td></tr>`).join('');
- return `<div class="card" style="grid-column:span 2"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Hari libur</h2><select aria-label="Tahun hari libur" data-c="holyear" style="width:110px">${opts(ys,y)}</select></div>
+ return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Hari libur</h2><select aria-label="Tahun hari libur" data-c="holyear" style="width:110px">${opts(ys,y)}</select></div>
 <p class="sub" style="margin:14px 0 18px">Dipakai untuk menghitung hari kerja pada keterlambatan dan waktu penyelesaian, dan untuk menandai kolom libur di Workload. Sabtu dan Minggu sudah otomatis bukan hari kerja. Tahun yang belum diisi dianggap tidak ada libur.</p>
 <table class="mt hlt"><colgroup><col style="width:112px"><col style="width:84px"><col><col style="width:62px"></colgroup><tr><th>Tanggal</th><th>Hari</th><th>Keterangan</th><th class="cc">Aksi</th></tr>${rows||'<tr><td colspan="4" class="mut">Belum ada hari libur di '+y+'.</td></tr>'}</table>
 <div class="bar" style="margin-top:16px;align-items:flex-end"><input id="hol_d" type="date" aria-label="Tanggal libur" min="${y}-01-01" max="${y}-12-31" style="width:160px"><input id="hol_n" aria-label="Keterangan libur" placeholder="Keterangan" style="flex:1;min-width:140px"><button class="btn pri" data-a="holadd">Tambah</button></div></div>`}
@@ -1695,7 +1696,9 @@ function masterUmum(){
 <div class="card" style="margin-bottom:16px"><h2>Tipe tiket dan aturan induk</h2><p class="sub">Samakan dengan aturan di aplikasi utama. Saat tiket disimpan, tipe anak ditolak kalau tidak punya induk dengan tipe yang diizinkan. Relasi boleh melompati level. Kolom Dashboard menentukan satuan hitungnya, kolom IKU menentukan cara penilaiannya.</p>
 <table class="mt tt"><tr><th>Tipe tiket</th><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Dashboard</th><th>Dinilai di IKU</th><th></th></tr>${tRows}</table>
 <div class="bar" style="margin-top:12px"><input id="new_tn" placeholder="Nama tipe baru" style="width:200px"><button class="btn pri" data-a="tadd">Tambah tipe tiket</button></div></div>
-<div class="g4"><div class="card"><h2>Aturan pemantauan</h2><label class="chk" style="margin-top:8px">Mendekati due date<input type="number" min="0" value="${DB.rules.soon}" data-c="rsoon" style="width:64px">hari sebelum tanggal selesai</label><label class="chk" style="margin-top:8px"><input type="checkbox" data-c="rweek"${DB.rules.weekend?' checked':''}>Akhir pekan dihitung sebagai hari kerja (Workload)</label>
+<div class="g4s">${holCard()}
+<div class="g2">${impLogCard()}
+<div class="card"><h2>Aturan pemantauan</h2><label class="chk" style="margin-top:8px">Mendekati due date<input type="number" min="0" value="${DB.rules.soon}" data-c="rsoon" style="width:64px">hari sebelum tanggal selesai</label><label class="chk" style="margin-top:8px"><input type="checkbox" data-c="rweek"${DB.rules.weekend?' checked':''}>Akhir pekan dihitung sebagai hari kerja (Workload)</label>
 <hr class="dv"><h3>Tautan tiket</h3><p class="sub">Nomor tiket di halaman Assignment jadi tautan ke aplikasi utama. Kosongkan untuk mematikan tautan.</p><div class="bar" style="align-items:center"><input aria-label="Pola tautan tiket" data-c="rlink" value="${esc(DB.rules.link||'')}" placeholder="https://aplikasi.contoh/browse/{nomor_tiket}" style="flex:1;min-width:0"><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tulis alamat lengkap dan pakai {nomor_tiket} di tempat nomor tiket, misalnya https://aplikasi.contoh/browse/{nomor_tiket}. Tautan terbuka di tab baru.">i</span></div>
 <hr class="dv"><h3>Tanggal simulasi</h3><p class="sub">Untuk uji. Kosongkan untuk memakai tanggal hari ini.</p><div class="bar"><input id="now_in" type="date" value="${DB.now}" style="width:160px"><button class="btn" data-a="nowset">Terapkan</button></div></div>
 <div class="card"><h2>Referensi nama petugas</h2><p class="sub">Tiket, riwayat, dan cadangan hanya menyimpan kode petugas (P01, P02, dan seterusnya). Nama asli ada di tabel referensi yang hanya tersimpan di browser ini. Kalau referensi belum dimuat, layar menampilkan kode.</p>
@@ -1713,14 +1716,13 @@ ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadang
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button><span class="inf ond" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></div></div>
 <div class="card"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}
 <div class="bar" style="margin-top:12px"><button class="btn${M.confirm==='del'?' pri':''}" data-a="delrun">${M.confirm==='del'?'Klik lagi untuk menghapus yang dicentang':'Hapus yang dicentang'}</button></div></div>
-${impLogCard()}
-${verCard()}
-<div class="card"><h2>Reset ke setelan awal</h2><p class="sub">Mengosongkan semua data dan mengembalikan semua pengaturan ke bawaan, seperti aplikasi baru. Dilakukan sekaligus untuk semua jenis data di atas.</p>
-<div class="bar"><button class="btn${M.confirm==='wipe'?' pri':''}" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk reset ke setelan awal':'Reset ke setelan awal'}</button></div></div>
-${holCard()}
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
 </div>
-</div></div>`;
+
+<div class="card"><h2>Reset ke setelan awal</h2><p class="sub">Mengosongkan semua data dan mengembalikan semua pengaturan ke bawaan, seperti aplikasi baru. Dilakukan sekaligus untuk semua jenis data di atas.</p>
+<div class="bar"><button class="btn${M.confirm==='wipe'?' pri':''}" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk reset ke setelan awal':'Reset ke setelan awal'}</button></div></div>
+${verCard()}
+</div></div></div>`;
 }
 const flash=(ok,err)=>{S.master.ok=ok||'';S.master.err=err||'';render()};
 async function renameAll(field,from,to){const ch=[];for(const t of DB.tickets)if(t[field]===from){t[field]=to;ch.push(t)}reindex();await Store.many('tickets',ch)}
