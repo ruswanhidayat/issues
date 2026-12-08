@@ -86,7 +86,7 @@ function rpPdfBuild(){
  const PW=841.89,PH=595.28,M=28,CW=PW-2*M,G=10,INK='#03045E',GR='#6B7A8C',LN='#D5DDE5';
  const P=new PdfDoc(PW,PH);P.addPage();let y=M;
  const D=rpData(),N=rpNotes(D),u=D.unit;
- const sel=rpDefault();const ch=sel?rpChain(sel):null;
+
  const bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.done,g.c.run,g.c.late,g.c.cx],tot:g.n}));
  const t1=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r1,b:x.a1}));
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
@@ -140,17 +140,6 @@ function rpPdfBuild(){
  // waktu penyelesaian
  y=y;P.addPage();y=M;
  row([card('Waktu penyelesaian: mulai sampai selesai',RPLEG.t1,svg.t1,N.t1),card('Waktu penyelesaian: rekam sampai selesai',RPLEG.t2,svg.t2,N.t2+(miss.length?' Belum ada tiket selesai untuk: '+miss.join(', ')+'.':''))]);
- // rantai
- const cnote=ch?`Rantai dari ${ch.root.id}: ${ch.nodes.length-ch.ext} tiket dalam ${ch.cols-(ch.ext?1:0)} level${ch.ext?`, ditambah ${ch.ext} tiket terkait di luar rantai`:''}.${ch.hidden?` ${ch.hidden} tiket lain tidak ditampilkan (batas 40 kartu).`:''}`:'';
- const chain=(dry,x,yy,w,lim)=>{P.dry=dry;const ix=x+12,iw=w-24;let cy=yy+12;
-  P.text('Rantai tiket',ix,cy+9,{size:10.5,bold:1,color:INK});cy+=19;
-  cy+=P.para('Hubungan induk, anak, dan tiket terkait, lengkap dengan tanggal mulai dan end.',ix,cy,iw,{size:7.4,color:GR})+2;
-  cy+=P.legend(RPLEG.ch,ix,cy,iw)+4;
-  if(ch){const maxH=lim||(PH-M-cy-40);const s=rpChainSvg(ch,sel);cy+=P.svg(s,ix,cy,iw,maxH,1)+6;cy+=P.para(cnote,ix,cy,iw,{size:7.4,color:GR})}
-  else cy+=P.para('Belum ada tiket yang punya induk atau anak.',ix,cy,iw,{size:8,color:GR});
-  return cy+10-yy};
- P.dry=true;const hNat=chain(true,M,y,CW,1e9);if(y+hNat>PH-M){P.addPage();y=M}
- P.dry=true;const hh=chain(true,M,y,CW);P.dry=false;P.rect(M,y,CW,hh,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:9});chain(false,M,y,CW);
  // nomor halaman
  P.pages.forEach((ops,i)=>{ops.push(`BT ${pdfCol(GR)} rg /F1 7 Tf ${pdfN(PW-M-40)} ${pdfN(14)} Td (Halaman ${i+1} dari ${P.pages.length}) Tj ET`)});
  return P.build('Report realisasi pekerjaan '+today());

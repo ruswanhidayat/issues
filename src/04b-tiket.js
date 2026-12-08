@@ -21,6 +21,7 @@ function tiketFiltered(){
 const incomplete=t=>!t.cx&&(!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!t.parent));
 const BPF=()=>[{v:'__inc',l:'(data belum lengkap)'},{v:'__none',l:'(BP belum diisi)'}].concat(DB.bps.map(b=>b.name));
 const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(belum diisi)'}]:[]).concat(DB.bps.map(b=>b.name));
+const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due};
 function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)}
 function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
 ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
@@ -33,6 +34,7 @@ ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');b
 <div class="fsb"><button class="btn" data-a="fsreset">Reset</button><button class="btn pri" data-a="fsapply">Terapkan</button></div></div>`;
  document.body.appendChild(bd);bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()})};
 ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,page:1});fsClose();render()};
+ACT.tfreset=()=>{Object.assign(S.tiket,{q:'',status:'',bp:'',type:'',pic:'',nokpi:false,card:'',due:'',page:1});render()};
 ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:false,page:1});fsClose();render()};
 ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
@@ -72,13 +74,12 @@ ${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">Tahun IKU (prati
 function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={bpTouched:!!S.tiket.form.bpTouched,idp:g('a_idp'),idn:g('a_idn').replace(/\D/g,''),id:g('a_idn').replace(/\D/g,'')?g('a_idp')+g('a_idn').replace(/\D/g,''):'',title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
 const EYE='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const PEN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
-const FLOW='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 12h3V6h3M12 12v6h3"/></svg>';
 const isUser=()=>Remote.on&&Remote.role!=='admin';
 function editPanel(){
  const vw=S.tiket.mode!=='edit';
  const t=byId(S.tiket.sel);if(!t)return '<p class="sub">Tiket tidak ditemukan.</p>';
  const ty=T(t.type);const ay=ty.kpi?(t.kpiYear===''||t.kpiYear==null?'<span class="tag warn">Tahun IKU kosong</span>':t.kpiYear==='none'?'<span class="tag">Tidak diukur</span>':`<span class="tag ok">Tahun IKU ${t.kpiYear}</span>`):'';
- return `<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><span>${vw?'Detail':'Edit'} tiket ${esc(t.id)}</span><span style="display:flex;gap:2px;flex:none"><button class="ib2 pb dkonly" data-a="repchain" data-id="${esc(t.id)}" aria-label="Lihat rantai tiket" title="Lihat rantai induk dan anak">${FLOW}</button>${isUser()?'':vw?`<button class="ib2 pb" data-a="editmode" aria-label="Edit tiket" title="Edit">${PEN}</button>`:`<button class="ib2 pb" data-a="viewmode" aria-label="Kembali ke tampilan lihat" title="Lihat">${EYE}</button>`}</span></h2>${vw?'':'<p class="sub" style="font-size:12px;margin:0 0 8px">Yang bisa diedit: induk, tiket terkait, business process, PIC, tanggal mulai, dan end date.</p>'}
+ return `<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><span>${vw?'Detail':'Edit'} tiket ${esc(t.id)}</span><span style="display:flex;gap:2px;flex:none">${isUser()?'':vw?`<button class="ib2 pb" data-a="editmode" aria-label="Edit tiket" title="Edit">${PEN}</button>`:`<button class="ib2 pb" data-a="viewmode" aria-label="Kembali ke tampilan lihat" title="Lihat">${EYE}</button>`}</span></h2>${vw?'':'<p class="sub" style="font-size:12px;margin:0 0 8px">Yang bisa diedit: induk, tiket terkait, business process, PIC, tanggal mulai, dan end date.</p>'}
 ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</div>`:''}
 <div class="rule" style="margin:0 0 4px"><div><b>Judul</b> ${esc(t.title)}</div><div><b>Tipe</b> ${esc(t.type)} ${ay}</div><div><b>Tanggal rekam</b> ${dshow(t.rec,1)}</div><div><b>Status</b> ${stTag(t)}</div></div>
 <div class="r2"><label class="f">Induk${ty.req&&ty.parents.length?' (wajib)':''}<input id="e_parent" data-sg="parent" data-up data-type="${esc(t.type)}" data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.parent||'')}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label>
@@ -122,7 +123,7 @@ PAGES.tiket=()=>{
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
-<span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span></div></div>
+<span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset filter</button>':''}</div></div>
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Jatuh tempo '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
 ${panel?`<aside class="card pnl" style="width:${f.mode==='import'?380:340}px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
