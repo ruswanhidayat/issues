@@ -4,6 +4,10 @@ const RPST={run:['Berjalan','#0077B6'],soon:['Belum mulai','#C98A00'],late:['Ter
 const rpTr=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s};
 const rpNice=m=>{const q=Math.max(1,m/4);const b=Math.pow(10,Math.floor(Math.log10(q)));const st=[1,2,5,10].map(x=>x*b).find(x=>x>=q);return st*4};
 const NOBP='(BP kosong)';
+const RPSEG=[{c:'#0077B6',name:'Selesai'},{c:'#90E0EF',name:'Berjalan'},{c:'#D92D20',name:'Terlambat'},{c:'#B8C0CC',name:'Batal/Ditolak'}];
+const RPLEG={mon:[['#90E0EF','Tiket masuk (rekam)'],['#0077B6','Selesai'],['#B8C0CC','Batal/Ditolak']],bp:RPSEG.map(x=>[x.c,x.name]),
+ t1:[['#BFD9EA','Rencana (start sampai end)'],['#0077B6','Nyata (start sampai selesai)']],t2:[['#BFD9EA','Rencana (rekam sampai end)'],['#0077B6','Nyata (rekam sampai selesai)']],
+ ch:[['#8FA3B5','Induk ke anak (garis)'],['#E08A00','Tiket terkait (garis putus-putus)'],['#2E9E5B','Selesai'],['#0077B6','Berjalan'],['#D92D20','Terlambat'],['#8794A3','Batal']]};
 
 function rpMonths(){
  const cur=today().slice(0,7);let start;const n=S.rep.m;
@@ -75,9 +79,10 @@ function rpHPair(rows,la,lb){
 const rpLeg=a=>`<div class="rlg">${a.map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
 
 /* ----- tabel performa ----- */
+function rpCells(r,nameFn){return {name:nameFn(r),n:r.n,done:r.done,ont:r.ont,ontTxt:r.ont==null?'–':pct(r.ont),late:r.lateAvg==null?'–':num1(r.lateAvg)+' hr',cx:r.cx?r.cx+' ('+pct(r.cxp)+')':'0'}}
 function rpTable(rows,nameFn,lim){
- const L=lim?rows.slice(0,lim):rows;
- return `<table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Selesai</th><th>Tepat waktu</th><th>Rata-rata terlambat</th><th>Batal</th></tr>${L.map(r=>`<tr><td title="${esc(nameFn(r))}">${esc(nameFn(r))}</td><td>${r.n}</td><td>${r.done}</td><td>${r.ont==null?'–':`<span class="rb"><i style="width:${Math.round(r.ont*100)}%"></i></span> ${pct(r.ont)}`}</td><td>${r.lateAvg==null?'–':num1(r.lateAvg)+' hr'}</td><td>${r.cx?r.cx+' ('+pct(r.cxp)+')':'0'}</td></tr>`).join('')}</table>`;
+ const L=(lim?rows.slice(0,lim):rows).map(r=>rpCells(r,nameFn));
+ return `<table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Selesai</th><th>Tepat waktu</th><th>Rata-rata terlambat</th><th>Batal</th></tr>${L.map(c=>`<tr><td title="${esc(c.name)}">${esc(c.name)}</td><td>${c.n}</td><td>${c.done}</td><td>${c.ont==null?'–':`<span class="rb"><i style="width:${Math.round(c.ont*100)}%"></i></span> ${c.ontTxt}`}</td><td>${c.late}</td><td>${c.cx}</td></tr>`).join('')}</table>`;
 }
 
 /* ----- rantai tiket ----- */
@@ -156,35 +161,33 @@ PAGES.report=()=>{
  const sel=rpDefault();const ch=sel?rpChain(sel):null;
  const tile=(l,v,s,c)=>`<div class="rpk"><small>${l}</small><b${c?` style="color:${c}"`:''}>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
  const bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.done,g.c.run,g.c.late,g.c.cx],tot:g.n}));
- const BPS=[{c:'#0077B6',name:'Selesai'},{c:'#90E0EF',name:'Berjalan'},{c:'#D92D20',name:'Terlambat'},{c:'#B8C0CC',name:'Batal/Ditolak'}];
+ const BPS=RPSEG;
  const t1=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r1,b:x.a1}));
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
  const lim=S.rep.all?0:10;
  return `<div class="rptpg"><h1>Report</h1>
-<div class="rpph">Report realisasi pekerjaan · ${dshow(today(),1)}</div>
 <p class="sub rpsub">Realisasi pekerjaan dari seluruh tiket, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU.</p>
-<div class="bar rpctl"><label class="f" style="margin:0;display:flex;align-items:center;gap:8px">Rentang grafik bulanan<select data-c="repm" style="width:130px">${opts([{v:6,l:'6 bulan'},{v:12,l:'12 bulan'},{v:24,l:'24 bulan'},{v:0,l:'Semua'}],S.rep.m)}</select></label><button class="btn pri" data-a="repprint" style="margin-left:auto">Ekspor PDF</button></div>
+<div class="bar rpctl"><label class="f" style="margin:0;display:flex;align-items:center;gap:8px">Rentang grafik bulanan<select data-c="repm" style="width:130px">${opts([{v:6,l:'6 bulan'},{v:12,l:'12 bulan'},{v:24,l:'24 bulan'},{v:0,l:'Semua'}],S.rep.m)}</select></label><button class="btn pri" data-a="reppdf" style="margin-left:auto">Unduh PDF</button></div>
 <div class="rpks">${tile('Total tiket',D.tot.n)}${tile('Selesai',D.tot.done,'',RPST.done[1])}${tile('Berjalan',D.tot.run,'',RPST.run[1])}${tile('Terlambat',D.tot.late,'',RPST.late[1])}${tile('Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1])}${tile('Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai')}${tile('Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' hr','pada tiket yang terlambat')}</div>
 <p class="rn" style="margin:10px 2px 14px">${esc(N.tot)}</p>
 <div class="rpg">
-<div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg([['#90E0EF','Tiket masuk (rekam)'],['#0077B6','Selesai'],['#B8C0CC','Batal/Ditolak']])}${rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel},{name:'Batal/Ditolak',c:'#B8C0CC',v:D.bat}])}<p class="rn">${esc(N.mon)}</p></div>
-<div class="card"><h2>Sebaran per business process</h2>${rpLeg(BPS.map(s=>[s.c,s.name]))}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Hanya 14 BP terbesar yang ditampilkan dari ${D.bp.length}.`:''}</p></div>
+<div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel},{name:'Batal/Ditolak',c:'#B8C0CC',v:D.bat}])}<p class="rn">${esc(N.mon)}</p></div>
+<div class="card"><h2>Sebaran per business process</h2>${rpLeg(RPLEG.bp)}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Hanya 14 BP terbesar yang ditampilkan dari ${D.bp.length}.`:''}</p></div>
 <div class="card"><h2>Performa per business process</h2>${rpTable(D.bp,r=>r.k,10)}<p class="rn">Tepat waktu dihitung dari tiket selesai (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.${D.bp.length>10?` Menampilkan 10 BP terbesar dari ${D.bp.length}.`:''}</p></div>
 <div class="card"><h2>Performa per personil</h2>${rpTable(D.pic,r=>nm(r.k),lim)}<p class="rn">${esc(N.pic)}${D.pic.length>10?` <button class="lnk rpctl" data-a="repall">${S.rep.all?'Tampilkan 10 teratas':'Tampilkan semua ('+D.pic.length+')'}</button>`:''}</p></div>
 </div>
 <div class="rpg" style="margin-top:16px">
-<div class="card"><h2>Waktu penyelesaian: mulai sampai selesai</h2>${rpLeg([['#BFD9EA','Rencana (start sampai end)'],['#0077B6','Nyata (start sampai selesai)']])}${t1.length?rpHPair(t1,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t1)}</p></div>
-<div class="card"><h2>Waktu penyelesaian: rekam sampai selesai</h2>${rpLeg([['#BFD9EA','Rencana (rekam sampai end)'],['#0077B6','Nyata (rekam sampai selesai)']])}${t2.length?rpHPair(t2,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t2)}${miss.length?' Belum ada tiket selesai untuk: '+esc(miss.join(', '))+'.':''}</p></div>
+<div class="card"><h2>Waktu penyelesaian: mulai sampai selesai</h2>${rpLeg(RPLEG.t1)}${t1.length?rpHPair(t1,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t1)}</p></div>
+<div class="card"><h2>Waktu penyelesaian: rekam sampai selesai</h2>${rpLeg(RPLEG.t2)}${t2.length?rpHPair(t2,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t2)}${miss.length?' Belum ada tiket selesai untuk: '+esc(miss.join(', '))+'.':''}</p></div>
 </div>
 <div class="card rpbrk" style="margin-top:16px"><h2>Rantai tiket</h2><p class="sub" style="margin:0 0 8px">Hubungan induk, anak, dan tiket terkait, lengkap dengan tanggal mulai dan end. Klik kartu untuk membuka tiketnya.</p>
 <div class="rpq"><input data-i="repq" aria-label="Cari tiket untuk melihat rantainya" placeholder="Cari ID atau judul tiket" autocomplete="off" value="${esc(S.rep.q)}" style="width:320px"><div id="rpres" class="rprs">${rpResults()}</div></div>
-${ch?`${rpLeg([['#8FA3B5','Induk ke anak (garis)'],['#E08A00','Tiket terkait (garis putus-putus)'],['#2E9E5B','Selesai'],['#0077B6','Berjalan'],['#D92D20','Terlambat'],['#8794A3','Batal']])}<div class="rpdg">${rpChainSvg(ch,sel)}</div><p class="rn">Rantai dari ${esc(ch.root.id)}: ${ch.nodes.length-ch.ext} tiket dalam ${ch.cols-(ch.ext?1:0)} level${ch.ext?`, ditambah ${ch.ext} tiket terkait di luar rantai`:''}.${ch.hidden?` ${ch.hidden} tiket lain tidak ditampilkan (batas 40 kartu).`:''}</p>`:'<p class="sub">Belum ada tiket yang punya induk atau anak. Cari tiket di atas.</p>'}</div>
+${ch?`${rpLeg(RPLEG.ch)}<div class="rpdg">${rpChainSvg(ch,sel)}</div><p class="rn">Rantai dari ${esc(ch.root.id)}: ${ch.nodes.length-ch.ext} tiket dalam ${ch.cols-(ch.ext?1:0)} level${ch.ext?`, ditambah ${ch.ext} tiket terkait di luar rantai`:''}.${ch.hidden?` ${ch.hidden} tiket lain tidak ditampilkan (batas 40 kartu).`:''}</p>`:'<p class="sub">Belum ada tiket yang punya induk atau anak. Cari tiket di atas.</p>'}</div>
 </div>`;
 };
 INP.repq=a=>{clearTimeout(INP._rq);INP._rq=setTimeout(()=>{S.rep.q=a.value;const el=$('#rpres');if(el)el.innerHTML=rpResults()},150)};
 ACT.reppick=a=>{S.rep.sel=a.dataset.id;S.rep.q='';render()};
 CHG.repm=a=>{S.rep.m=+a.value;render()};
 ACT.repall=()=>{S.rep.all=!S.rep.all;render()};
-ACT.repprint=()=>{window.print()};
 ACT.repchain=a=>{S.rep.sel=a.dataset.id;S.rep.q='';go('report')};

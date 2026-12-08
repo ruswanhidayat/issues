@@ -34,7 +34,7 @@ Menu Settings dan Assignment juga tidak tampil untuk User.
 Menu **Report** menampilkan realisasi pekerjaan dari seluruh tiket (bukan penilaian IKU; tiket yang dihapus tidak dihitung, tiket Batal/Ditolak ikut dihitung):
 tiket masuk dan selesai per bulan, sebaran per business process, performa per BP dan per personil (selesai, tepat waktu, rata-rata terlambat, batal),
 rata-rata waktu penyelesaian per jenis tiket (rencana dibanding nyata, dari mulai dan dari rekam), serta diagram rantai induk, anak, dan tiket terkait lengkap dengan tanggal mulai dan end.
-Tiap grafik punya ringkasan teks otomatis. Tombol **Ekspor PDF** membuka dialog cetak browser (pilih "Simpan sebagai PDF"). Menu ini tidak tampil di layar sempit atau mobile.
+Tiap grafik punya ringkasan teks otomatis. Tombol **Unduh PDF** langsung mengunduh file PDF (A4 landscape, nama `Report-realisasi-<tanggal>.pdf`) tanpa dialog cetak. PDF dibuat di browser oleh pembuat PDF kecil di `src/05d-pdf.js` (tanpa library) dari data dan grafik yang sama dengan halaman. Menu ini tidak tampil di layar sempit atau mobile.
 Diagram rantai bisa juga dibuka dari panel detail tiket (ikon diagram).
 
 ## Pasang di Vercel dan Neon
