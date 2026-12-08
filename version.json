@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261208.17",
+  "version": "rel.20261208.18",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -12,6 +12,6 @@
     "Perbaikan: posisi gulir panel samping tidak lagi kembali ke atas saat kotak centang atau pilihan diubah. Opsi Perbarui semua kolom diratakan dengan teks induknya.",
     "Header: nomor versi aplikasi ditampilkan di bawah status simpan, area user lebih tinggi.",
     "Workload: rekomendasi diurutkan berdasarkan level, tanggal mulai, lalu beban, dengan satu jendela terbaik per PIC.",
-    "Settings: urutan dan lebar kartu diatur ulang (baris 1 empat kartu, baris 2 dan 3 dengan kartu 2 kolom)."
+    "Settings: urutan dan lebar kartu diatur ulang (baris 1 empat kartu, baris 2 dan 3 dengan kartu 2 kolom). Jarak di kartu Hari libur dilonggarkan."
   ]
 }

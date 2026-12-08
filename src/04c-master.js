@@ -65,9 +65,9 @@ function holCard(){
  const L=((DB.hol&&DB.hol[y])||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
  const rows=L.map(h=>`<tr><td style="white-space:nowrap">${esc(dshow(h.d,1))}</td><td class="mut" style="white-space:nowrap">${HARI[dow(h.d)]}</td><td>${esc(h.n)}</td><td class="cc"><button class="lnk" data-a="holdel" data-d="${esc(h.d)}">Hapus</button></td></tr>`).join('');
  return `<div class="card" style="grid-column:span 2"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Hari libur</h2><select aria-label="Tahun hari libur" data-c="holyear" style="width:110px">${opts(ys,y)}</select></div>
-<p class="sub">Dipakai untuk menghitung hari kerja pada keterlambatan dan waktu penyelesaian, dan untuk menandai kolom libur di Workload. Sabtu dan Minggu sudah otomatis bukan hari kerja. Tahun yang belum diisi dianggap tidak ada libur.</p>
+<p class="sub" style="margin:14px 0 18px">Dipakai untuk menghitung hari kerja pada keterlambatan dan waktu penyelesaian, dan untuk menandai kolom libur di Workload. Sabtu dan Minggu sudah otomatis bukan hari kerja. Tahun yang belum diisi dianggap tidak ada libur.</p>
 <table class="mt hlt"><colgroup><col style="width:112px"><col style="width:84px"><col><col style="width:62px"></colgroup><tr><th>Tanggal</th><th>Hari</th><th>Keterangan</th><th class="cc">Aksi</th></tr>${rows||'<tr><td colspan="4" class="mut">Belum ada hari libur di '+y+'.</td></tr>'}</table>
-<div class="bar" style="margin-top:12px;align-items:flex-end"><input id="hol_d" type="date" aria-label="Tanggal libur" min="${y}-01-01" max="${y}-12-31" style="width:160px"><input id="hol_n" aria-label="Keterangan libur" placeholder="Keterangan" style="flex:1;min-width:140px"><button class="btn pri" data-a="holadd">Tambah</button></div></div>`}
+<div class="bar" style="margin-top:16px;align-items:flex-end"><input id="hol_d" type="date" aria-label="Tanggal libur" min="${y}-01-01" max="${y}-12-31" style="width:160px"><input id="hol_n" aria-label="Keterangan libur" placeholder="Keterangan" style="flex:1;min-width:140px"><button class="btn pri" data-a="holadd">Tambah</button></div></div>`}
 function masterUmum(){
  const M=S.master;
  const bPages=Math.max(1,Math.ceil(DB.bps.length/10));if(!(M.bpage>=1))M.bpage=1;if(M.bpage>bPages)M.bpage=bPages;
