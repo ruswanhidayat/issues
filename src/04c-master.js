@@ -36,7 +36,7 @@ function verCard(){
   if(updAvail()&&!u.synced&&!u.canSync&&!u.isUp)st+=`<p class="sub" style="font-size:12px;margin-top:8px">${u.hasToken?'Nama repo belum dikenali, isi SYNC_REPO (owner/repo) di Vercel.':'Sync dari aplikasi butuh GITHUB_TOKEN di Vercel (lihat README). Tanpa itu, buka repo fork lalu pilih Sync fork > Update branch.'}</p>`;
   if(u.isUp)st+='<p class="sub" style="font-size:12px;margin-top:8px">Ini repo utama, jadi tidak ada yang perlu disinkronkan.</p>';
  }
- return `<div class="card"><h2>Versi aplikasi</h2><p class="sub">Terpasang: <b>${esc(APP_VERSION)}</b></p>${st}${bt?`<div class="bar" style="margin-top:10px">${bt}</div>`:''}</div>`}
+ return `<div class="card vc"><div class="vl"><h2>Versi aplikasi</h2><p class="sub">Terpasang: <b>${esc(APP_VERSION)}</b></p></div><div class="vr">${st}${bt?`<div class="bar" style="margin-top:10px">${bt}</div>`:''}</div></div>`}
 function impLogCard(){
  const L=DB.impLog||[];const fm=ts=>{const d=new Date(ts);return isNaN(d)?ts:pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
  const rows=L.map(e=>`<details class="il"><summary><span class="ilt">${esc(fm(e.ts))}</span><span class="ilf" title="${esc(e.file)}">${esc(e.file)}</span><span class="ils"><span class="tag ok">${e.added} baru</span> <span class="tag">${e.updated} diperbarui</span> <span class="tag">${e.skipped} dilewati</span>${e.failed?` <span class="tag warn">${e.failed} gagal</span>`:''}</span></summary>
@@ -83,8 +83,9 @@ function masterUmum(){
 <div class="card" style="margin-bottom:16px"><h2>Tipe tiket dan aturan induk</h2><p class="sub">Samakan dengan aturan di aplikasi utama. Saat tiket disimpan, tipe anak ditolak kalau tidak punya induk dengan tipe yang diizinkan. Relasi boleh melompati level. Kolom Dashboard menentukan satuan hitungnya, kolom IKU menentukan cara penilaiannya.</p>
 <table class="mt tt"><tr><th>Tipe tiket</th><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Dashboard</th><th>Dinilai di IKU</th><th></th></tr>${tRows}</table>
 <div class="bar" style="margin-top:12px"><input id="new_tn" placeholder="Nama tipe baru" style="width:200px"><button class="btn pri" data-a="tadd">Tambah tipe tiket</button></div></div>
-<div class="g4s">${holCard()}
-<div class="g2">${impLogCard()}
+<div class="g4s"><div class="gcol">${holCard()}
+${verCard()}
+</div><div class="gsub">${impLogCard()}
 <div class="card"><h2>Aturan pemantauan</h2><label class="chk" style="margin-top:8px">Mendekati due date<input type="number" min="0" value="${DB.rules.soon}" data-c="rsoon" style="width:64px">hari sebelum tanggal selesai</label><label class="chk" style="margin-top:8px"><input type="checkbox" data-c="rweek"${DB.rules.weekend?' checked':''}>Akhir pekan dihitung sebagai hari kerja (Workload)</label>
 <hr class="dv"><h3>Tautan tiket</h3><p class="sub">Nomor tiket di halaman Assignment jadi tautan ke aplikasi utama. Kosongkan untuk mematikan tautan.</p><div class="bar" style="align-items:center"><input aria-label="Pola tautan tiket" data-c="rlink" value="${esc(DB.rules.link||'')}" placeholder="https://aplikasi.contoh/browse/{nomor_tiket}" style="flex:1;min-width:0"><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tulis alamat lengkap dan pakai {nomor_tiket} di tempat nomor tiket, misalnya https://aplikasi.contoh/browse/{nomor_tiket}. Tautan terbuka di tab baru.">i</span></div>
 <hr class="dv"><h3>Tanggal simulasi</h3><p class="sub">Untuk uji. Kosongkan untuk memakai tanggal hari ini.</p><div class="bar"><input id="now_in" type="date" value="${DB.now}" style="width:160px"><button class="btn" data-a="nowset">Terapkan</button></div></div>
@@ -108,7 +109,6 @@ ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div cl
 
 <div class="card"><h2>Reset ke setelan awal</h2><p class="sub">Mengosongkan semua data dan mengembalikan semua pengaturan ke bawaan, seperti aplikasi baru. Dilakukan sekaligus untuk semua jenis data di atas.</p>
 <div class="bar"><button class="btn${M.confirm==='wipe'?' pri':''}" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk reset ke setelan awal':'Reset ke setelan awal'}</button></div></div>
-${verCard()}
 </div></div></div>`;
 }
 const flash=(ok,err)=>{S.master.ok=ok||'';S.master.err=err||'';render()};

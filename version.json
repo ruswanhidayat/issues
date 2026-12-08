@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261208.19",
+  "version": "rel.20261208.20",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -13,6 +13,6 @@
     "Header: nomor versi aplikasi ditampilkan di bawah status simpan, area user lebih tinggi.",
     "Workload: rekomendasi diurutkan berdasarkan level, tanggal mulai, lalu beban, dengan satu jendela terbaik per PIC.",
     "Settings: urutan dan lebar kartu diatur ulang (baris 1 empat kartu, baris 2 dan 3 dengan kartu 2 kolom). Jarak di kartu Hari libur dilonggarkan.",
-    "Settings: Hari libur di kiri (2/4), kartu lain di kanan dalam dua kolom."
+    "Settings: Hari libur di kiri (2/4), kartu lain di kanan dalam dua kolom. Versi aplikasi dipindah ke bawah Hari libur dengan tata letak mendatar."
   ]
 }
