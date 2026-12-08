@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261208.13",
+  "version": "rel.20261208.14",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -9,6 +9,6 @@
     "Report: filter rentang/periode/tahun untuk seluruh data, grafik donat status tiket, completion rate per bulan dengan perbandingan tahun lalu, bar bulanan tanpa batal, dan bar yang seragam. Kartu sejajar, donat lebih besar, performa per BP bisa menampilkan semua. Filter Report dirapikan dengan switch.",
     "Settings: kartu disusun dalam grid 4 kolom yang konsisten.",
     "Impor CSV: label kolom tanpa centang rata kiri dan jarak antar baris dilonggarkan.",
-    "Perbaikan: posisi gulir panel samping tidak lagi kembali ke atas saat kotak centang atau pilihan diubah."
+    "Perbaikan: posisi gulir panel samping tidak lagi kembali ke atas saat kotak centang atau pilihan diubah. Opsi Perbarui semua kolom diratakan dengan teks induknya."
   ]
 }
