@@ -238,7 +238,7 @@ PAGES.cek=()=>{
  if(c.to<c.from)c.to=c.from;if(diffDays(c.from,c.to)>30)c.to=addDays(c.from,30);
  if(MB){const w5=workDays(c.from,addDays(c.from,14)).slice(0,5);if(w5.length)c.to=w5[w5.length-1]}
  const days=workDays(c.from,c.to);
- const ppl=DB.people.filter(p=>c.lv[p.level]&&(!c.bp||!(p.teams&&p.teams.length)||p.teams.includes(c.bp)));
+ const ppl=DB.people.filter(p=>c.lv[p.level]&&(!c.bp||(p.teams&&p.teams.includes(c.bp))));
  const load=new Map();
  for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;if(t.end<c.from||t.start>c.to)continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)arr[i]++}load.set(p.name,arr)}
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
@@ -254,7 +254,7 @@ PAGES.cek=()=>{
 <label class="f" style="margin:0">Sampai${MB?' (maks. 5 hari kerja)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
 <label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
 <label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label>
-<div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div></div></div>`;
+<div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filter</button></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Settings.</p></div>`:`${filt}
 <div class="card beban"><div class="bhd"><div><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span></div><div class="lgd"><span class="tag l0">di bawah 50%</span><span class="tag l1">50–79%</span><span class="tag l2">80–99%</span><span class="tag l3">100% atau lebih</span></div></div>
 <div class="sc"><table class="hm"><tr><th>PIC</th>${head}<th>Rata-rata</th></tr>${rowsH}</table></div>
@@ -275,6 +275,7 @@ PAGES.cek=()=>{
  return `<div class="fitpg"><div class="ttl"><div><h1>Workload</h1><p class="sub" title="Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).">Dipakai sebelum kamu menentukan mulai dan selesai di aplikasi utama. Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).</p></div></div>
 <div class="ckg"><div class="ckl">${left}</div><div class="ckr">${right}</div></div></div>`;
 };
+ACT.ckreset=()=>{S.cek={from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''};render()};
 CHG.ck=()=>{const c=S.cek;c.from=val('ck_from')||c.from;c.to=val('ck_to')||c.to;c.dur=+val('ck_dur')||1;c.bp=val('ck_bp');
  let msg='';
  if(c.to<c.from){c.from=today();c.to=addDays(c.from,13);msg='Tanggal "Sampai" tidak boleh lebih awal dari "Dari". Rentang dikembalikan ke 14 hari dari hari ini.'}
