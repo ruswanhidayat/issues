@@ -189,7 +189,7 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .blk select{min-height:30px;max-width:130px;font-size:12px;border-radius:8px}
 .formula{background:var(--page);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0 0}
 .chk{display:flex;gap:6px;align-items:center;font-size:13px}.chk input[type=checkbox]{flex:none}
-.lghd{display:none}.login .err{margin-top:10px}.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}.login .card{width:100%;max-width:400px}
+.lghd{display:none}.login .err{margin-top:10px}.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}.login .card{width:100%;max-width:400px}.lgv{text-align:center;font-size:12px;color:var(--mute);margin:14px 0 0}
 #sync.bad{color:var(--bad)}
 
 .ckg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -1256,7 +1256,7 @@ function loginView(){
 <label class="f">Masuk sebagai<select id="lg_user" name="username"><option value="user"${S.loginUser==='admin'?'':' selected'}>User</option><option value="admin"${S.loginUser==='admin'?' selected':''}>Admin</option></select></label>
 <label class="f">Kata sandi<input id="lg_pass" name="password" type="password" autocomplete="current-password" required></label>
 ${S.loginErr?`<div class="err" role="alert">${esc(S.loginErr)}</div>`:''}
-<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form><p class="sub" style="text-align:center;font-size:12px;margin:10px 0 0">Ticket Ops ${APP_VERSION}</p></div>`;
+<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button><p class="lgv">Ticket Ops ${APP_VERSION}</p></form></div>`;
 }
 ACT.login=async()=>{
  const u=document.getElementById('lg_user'),p=document.getElementById('lg_pass');if(!u||!p)return;
