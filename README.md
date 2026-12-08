@@ -17,23 +17,51 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 - **Mode browser**: buka `public/index.html` langsung dari file. Tanpa login, data hanya di browser itu.
   Aplikasi memilih mode otomatis: kalau `/api/me` menjawab, mode server dipakai.
 
+## Menu
+
+- **Dashboard**: ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Perlu perhatian.
+- **Workload**: beban per personil per hari, dengan kolom Libur, plus **Rekomendasi** PIC untuk pekerjaan baru (lihat bagian Workload).
+- **Issues**: daftar tiket dengan filter, 7 status, impor/ekspor CSV, dan diagram rantai tiket.
+- **History**: riwayat perubahan tiket.
+- **Report** (desktop saja): realisasi pekerjaan dan PDF.
+- **Performance**: capaian IKU per triwulan (unit, BP, personil).
+- **Assignment** (Admin): penandaan tiket ke IKU dan penilaian.
+- **Settings** (Admin): business process, personil, tipe tiket, hari libur, aturan pemantauan (Due Soon), IKU, tautan tiket, referensi petugas, cadangan, log impor, hapus atau reset data, dan versi aplikasi.
+
+Detail BP dibuka dari Dashboard dan Performance.
+
 ## Peran
 
 | | Admin | User |
 |---|---|---|
-| Melihat Dashboard, Workload, Issues, History, Performance, Detail BP, dan ekspor CSV | ya | ya |
-| Tambah, edit, batalkan/tolak, hapus tiket, tandai selesai, impor CSV | ya | tidak |
-| Settings (business process, personil, tipe, tautan tiket, IKU), Assignment, hapus atau pulihkan data | ya | tidak |
+| Melihat Dashboard, Workload, Issues, History, Report, Performance, Detail BP, dan ekspor CSV | ya | ya |
+| Tambah, edit, batalkan/tolak (Not Proceeded), hapus tiket, tandai selesai, impor CSV | ya | tidak |
+| Settings (business process, personil, tipe, hari libur, aturan, tautan tiket, IKU, cadangan, versi), Assignment, hapus atau pulihkan data | ya | tidak |
+| Cek pembaruan dan Sync fork | ya | tidak |
 
 User hanya bisa melihat. Semua perubahan data (tiket, master data, penandaan, hapus/pulihkan) hanya untuk Admin:
 tombol dan isian ubahnya dinonaktifkan untuk User (detail tiket tetap bisa dibuka untuk dilihat), dan server menolak permintaan simpan dari akun User (403).
 Menu Settings dan Assignment juga tidak tampil untuk User.
 
+## Workload dan rekomendasi
+
+Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC. Tiap PIC diambil satu jendela dengan rata-rata beban terendah (kalau sama, yang paling awal). Urutan daftar: level (Lead Specialist, Specialist, Staff), lalu tanggal mulai, lalu beban. PIC yang jendelanya mulai lebih dari satu durasi setelah yang paling awal ditaruh di bawah. Hari libur tidak dihitung, dan personil Eksternal tidak ikut.
+
 ## Report (desktop saja)
 
-Menu **Report** menampilkan realisasi pekerjaan dari seluruh tiket (bukan penilaian IKU; tiket yang dihapus tidak dihitung, tiket Batal/Ditolak ikut dihitung):
-tiket masuk dan selesai per bulan, sebaran per business process, performa per BP dan per personil (selesai, tepat waktu, rata-rata terlambat, batal),
-rata-rata waktu penyelesaian per jenis tiket (rencana dibanding nyata, dari mulai dan dari rekam), 
+Menu **Report** menampilkan realisasi pekerjaan dari seluruh tiket (bukan penilaian IKU; tiket yang dihapus tidak dihitung, tiket Not Proceeded ikut dihitung di status tetapi tidak di penyelesaian dan completion rate).
+
+**Filter** (semua isi halaman, termasuk PDF, mengikuti pilihan ini): rentang 3, 6, atau 12 bulan atau semua data, periode di dalam rentang itu, tahun, dan sakelar **Bandingkan dengan tahun sebelumnya**.
+
+Isi halaman:
+
+- Kartu angka: Total tiket, Completed On Time, Completed Late, Active, Overdue, Not Proceeded, **On-Time Rate**, dan **Average Delay** (Hari Kerja).
+- **Penyelesaian per bulan**: tiket masuk (tanggal rekam) dan Completed (tanggal selesai).
+- **Completion rate per bulan** (garis, bisa dibandingkan dengan tahun sebelumnya): dari tiket yang end date-nya jatuh di bulan itu, berapa persen selesai tidak melewati end date.
+- **Sebaran per business process** dan **Status tiket** (donat). Keduanya memakai lima kelompok: Completed On Time, Completed Late, Active (Not Started, In Progress, Due Soon), Overdue, Not Proceeded.
+- Performa per BP dan per personil (Completed, On-Time Rate, Average Delay, Not Proceeded), 10 teratas atau semua.
+- Rata-rata waktu penyelesaian per jenis tiket (rencana dibanding nyata, dari mulai dan dari rekam).
+
 Tiap grafik punya ringkasan teks otomatis. Tombol **Unduh PDF** langsung mengunduh file PDF (A4 landscape, nama `Report-realisasi-<tanggal>.pdf`) tanpa dialog cetak. PDF dibuat di browser oleh pembuat PDF kecil di `src/05d-pdf.js` (tanpa library) dari data dan grafik yang sama dengan halaman. Menu ini tidak tampil di layar sempit atau mobile.
 
 ## Rantai tiket (desktop saja)
@@ -57,7 +85,7 @@ Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (I
 
 Di Settings ada kartu **Hari libur**: daftar tanggal dan keterangan, dipisah per tahun (dropdown tahun berisi tahun depan, tahun ini, dan tahun lalu). Tahun yang belum diisi dianggap tidak ada libur. Sabtu dan Minggu otomatis bukan hari kerja, kecuali opsi "Akhir pekan dihitung sebagai hari kerja" dinyalakan.
 
-- **Keterlambatan dan waktu penyelesaian** dihitung dalam Hari Kerja: jumlah hari kerja setelah tanggal awal sampai tanggal akhir (tanggal awal tidak dihitung, tanggal akhir dihitung). Contoh: end date Jumat dan hari ini Senin berarti "Terlambat 1 Hari Kerja". Berlaku untuk label status, rata-rata terlambat dan waktu penyelesaian di Report, termasuk PDF.
+- **Keterlambatan dan waktu penyelesaian** dihitung dalam Hari Kerja: jumlah hari kerja setelah tanggal awal sampai tanggal akhir (tanggal awal tidak dihitung, tanggal akhir dihitung). Contoh: end date Jumat dan hari ini Senin berarti "Overdue 1 Hari Kerja". Berlaku untuk label status, Average Delay dan waktu penyelesaian di Report, termasuk PDF.
 - **Workload dan Dashboard** menandai hari libur sebagai kolom abu-abu bertulisan "Libur". Kolom libur tidak ikut rata-rata beban dan tidak ikut hitungan rekomendasi (durasi dihitung dalam hari kerja biasa). Sabtu dan Minggu tetap tidak muncul sebagai kolom.
 - **Penilaian IKU tidak berubah.** Skor hanya membandingkan tanggal selesai dengan end date, tanpa menghitung hari.
 - Daftar libur ikut tersimpan di data meta (sinkron di mode server) dan di cadangan.
@@ -65,6 +93,8 @@ Di Settings ada kartu **Hari libur**: daftar tanggal dan keterangan, dipisah per
 ## Status tiket
 
 Tujuh status yang sama di semua halaman: Not Started, In Progress, Due Soon (N Hari Kerja sebelum end date, diatur di Settings), Overdue, Completed On Time, Completed Late, dan Not Proceeded. Badge diberi warna per status. Report dan PDF mengelompokkan Not Started, In Progress, dan Due Soon sebagai Active.
+
+Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue** dan In Progress di Dashboard hanya menghitung tipe tiket yang dicentang tampil di Dashboard (bawaan: User Requirement), sedangkan panel Perlu perhatian dan filter Issues menghitung semua tipe, jadi angkanya bisa berbeda. Kartu In Progress juga masih mencakup tiket Due Soon.
 
 ## Pasang di Vercel dan Neon
 
