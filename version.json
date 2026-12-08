@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261208.11",
+  "version": "rel.20261208.12",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -7,6 +7,7 @@
     "Tiket dan personil unit lain: level Eksternal untuk personil, centang Eksternal untuk BP, badge ex, dan sakelar Sembunyikan eksternal di Issues.",
     "Hari libur: kartu di Settings, keterlambatan dan waktu penyelesaian dalam HK, kolom libur ditandai di Workload dan Dashboard.",
     "Report: filter rentang/periode/tahun untuk seluruh data, grafik donat status tiket, completion rate per bulan dengan perbandingan tahun lalu, bar bulanan tanpa batal, dan bar yang seragam. Kartu sejajar, donat lebih besar, performa per BP bisa menampilkan semua. Filter Report dirapikan dengan switch.",
-    "Settings: kartu disusun dalam grid 4 kolom yang konsisten."
+    "Settings: kartu disusun dalam grid 4 kolom yang konsisten.",
+    "Impor CSV: label kolom tanpa centang rata kiri dan jarak antar baris dilonggarkan."
   ]
 }
