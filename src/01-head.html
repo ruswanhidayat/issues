@@ -212,10 +212,10 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .hav{display:flex;margin-top:4px}.hav span{width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;border:2px solid #fff;margin-left:-6px}
 .hav span:first-child{margin-left:0}.hav span.mo{background:var(--line2);color:var(--ink)}
 .ckl,.ckr{display:flex;flex-direction:column;gap:14px;min-width:0}
-.ckf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,2.4fr) auto;gap:20px;align-items:end}.ckf input:not([type=checkbox]),.ckf select{width:100%}
+.ckf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr) auto auto;gap:20px;align-items:end}.ckf .lvg>div{flex-wrap:nowrap}.ckf input:not([type=checkbox]),.ckf select{width:100%}
 .lvg .chk{flex:none;justify-content:flex-start;white-space:nowrap}
 .lvg{display:flex;flex-direction:column;gap:4px}.lvg>div{display:flex;gap:6px 20px;align-items:center;min-height:42px;flex-wrap:wrap}
-@media (max-width:1100px){.ckf{grid-template-columns:repeat(2,minmax(0,1fr))}.lvg{grid-column:1/-1}.ckf>.btn{justify-self:start}}
+@media (max-width:1100px){.ckf{grid-template-columns:repeat(2,minmax(0,1fr))}.ckf .lvg>div{flex-wrap:wrap}.lvg{grid-column:1/-1}.ckf>.btn{justify-self:start}}
 .hm th{position:sticky;top:0;background:#fff;z-index:1;box-shadow:0 1px 0 var(--line)}
 @media (max-width:1100px){.ckg{grid-template-columns:1fr}}
 .srt{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
