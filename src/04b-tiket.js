@@ -27,7 +27,7 @@ function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Bo
 function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
 ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
  bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tiket"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
-<label class="f">Status<select id="fs_status">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'},{v:'cx',l:'Batal/Ditolak'}],f.status,'Semua status')}</select></label>
+<label class="f">Status<select id="fs_status">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'}],f.status,'Semua status')}</select></label>
 <label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'Semua process')}</select></label>
 <label class="f">Tipe tiket<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select></label>
 <label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'Semua PIC')}</select></label>
@@ -122,7 +122,7 @@ PAGES.tiket=()=>{
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
 <div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button><button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button></div>
-<div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:136px">${opts([{v:'run',l:'Berjalan'},{v:'soon',l:'Belum mulai'},{v:'late',l:'Terlambat'},{v:'done',l:'Selesai'},{v:'cx',l:'Batal/Ditolak'}],f.status,'Semua status')}</select>
+<div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
@@ -207,14 +207,14 @@ function rwList(){
  const f=S.rw;const q=f.q.toLowerCase();let L=DB.history.map((h,i)=>({h,i}));
  if(q)L=L.filter(x=>x.h.id.toLowerCase().includes(q));if(f.field)L=L.filter(x=>x.h.field===f.field);
  const s=f.sort||{k:'ts',d:-1};
- const shown=h=>{const v=k=>/^\d{4}-\d\d-\d\d$/.test(h[k])?h[k]:(h.field==='PIC'?nm(h[k]):String(h[k]||''));return {ts:String(h.ts||''),id:h.id,field:FLB(h.field),from:v('from'),to:v('to'),reason:h.reason||''}};
+ const shown=h=>{const v=k=>/^\d{4}-\d\d-\d\d$/.test(h[k])?h[k]:(h.field==='PIC'?nm(h[k]):h.field==='Status'?stLog(h[k]):String(h[k]||''));return {ts:String(h.ts||''),id:h.id,field:FLB(h.field),from:v('from'),to:v('to'),reason:h.reason||''}};
  if(f.sort){const g=x=>shown(x.h)[s.k];L.sort((a,b)=>s.d*String(g(a)).localeCompare(String(g(b)),'id',{numeric:true})||a.i-b.i)}
  return L.map(x=>x.h);
 }
 function rwTable(){
  const f=S.rw;const L=rwList();const per=rper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'ts',d:-1};
  const fmtTs=ts=>{const s=ts.split('#')[0];const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+' '+MON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
- const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshow(h[k],1):(h.field==='PIC'?nm(h[k]):h[k]);
+ const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshow(h[k],1):(h.field==='PIC'?nm(h[k]):h.field==='Status'?stLog(h[k]):h[k]);
  const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id);return `<tr><td>${fmtTs(h.ts)}</td><td><button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small></td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">Sistem</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${h.reason?'':' class="nor"'} title="${esc(h.reason||'')}">${esc(h.reason||'–')}</td></tr>`}).join('');
  const th=RCOLS.map(([k,l])=>`<th aria-sort="${f.sort&&s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${f.sort&&s.k===k?' on':''}" data-a="rsort" data-k="${k}">${l}<i class="ar ${f.sort&&s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('');
  return `<div class="tkw"><table class="nw tk rw"><colgroup>${RCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}</colgroup><tr>${th}</tr>${rows||'<tr><td colspan="6" class="mut">Belum ada perubahan.</td></tr>'}</table></div>${pager(L.length,f.page,per,'rw.page')}`;
@@ -257,7 +257,7 @@ PAGES.bp=()=>{
  const MB=innerWidth<=1320;if(MB)b.view='kal';
  const head=`<h1>Detail BP</h1><p class="sub">Tiket yang belum selesai di satu business process.</p>
 <div class="bar bpbar"><select aria-label="Business process" data-c="bpsel" style="width:220px">${opts([{v:'*',l:'Semua business process'},...bpList()],b.name)}</select><div class="seg bpseg"><button class="${b.view==='gantt'?'on':''}" data-a="bpview" data-v="gantt">Gantt</button><button class="${b.view==='kal'?'on':''}" data-a="bpview" data-v="kal">Kalender</button></div>
-<select aria-label="Filter" data-c="bpf" style="width:200px">${opts([{v:'all',l:'Semua'},{v:'late',l:'Terlambat'},{v:'week',l:'Jatuh tempo minggu ini'}],b.f)}</select><select aria-label="PIC" data-c="bppic" style="width:130px">${opts(picOpts(),b.pic,'Semua PIC')}</select><button class="btn rst" data-a="bpreset">Reset filter</button></div>`;
+<select aria-label="Filter" data-c="bpf" style="width:200px">${opts([{v:'all',l:'Semua'},{v:'late',l:'Overdue'},{v:'week',l:'Due This Week'}],b.f)}</select><select aria-label="PIC" data-c="bppic" style="width:130px">${opts(picOpts(),b.pic,'Semua PIC')}</select><button class="btn rst" data-a="bpreset">Reset filter</button></div>`;
  if(b.view==='kal'){
   if(!b.month)b.month=td.slice(0,7);const [y,m]=b.month.split('-').map(Number);const first=new Date(y,m-1,1);const nd=new Date(y,m,0).getDate();const lead=(first.getDay()+6)%7;
   const byDay=new Map();for(const t of L){if(t.end.slice(0,7)===b.month){const k=+t.end.slice(8);if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(t)}}

@@ -120,13 +120,17 @@ async function loadAll(){
 }
 
 /* ============ status & validation ============ */
+const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'}};
+const STK=['ns','ip','ds','od','cot','cl','np'];
+const stLog=v=>({'Batal/Ditolak':'Not Proceeded','Aktif':'Active'}[v]||v);
 function status(t){
- if(t.cx)return {k:'cx',label:'Batal/Ditolak'};
- if(t.done)return {k:'done',label:'Selesai '+dshow(t.done)};
+ if(t.cx)return {k:'np',label:ST.np.n};
+ if(t.done){const k=t.end&&t.done>t.end?'cl':'cot';return {k,label:ST[k].n,date:t.done}}
  const td=today();
- if(td<t.start)return {k:'soon',label:'Belum mulai'};
- if(td>t.end){const n=workBetween(t.end,td);return {k:'late',label:n>0?'Terlambat '+n+' Hari Kerja':'Terlambat',n}}
- return {k:'run',label:'Berjalan'};
+ if(td<t.start)return {k:'ns',label:ST.ns.n};
+ if(td>t.end){const n=workBetween(t.end,td);return {k:'od',label:n>0?'Overdue '+n+' Hari Kerja':'Overdue',n}}
+ if(workBetween(td,t.end)<=(+DB.rules.soon||0))return {k:'ds',label:ST.ds.n};
+ return {k:'ip',label:ST.ip.n};
 }
 function validateTicket(t,isNew,len){
  const e=[];
@@ -216,14 +220,14 @@ function addTicket(t,len){
 }
 function descOf(id,acc){acc=acc||[];for(const k of kids(id)){if(acc.includes(k))continue;acc.push(k);descOf(k.id,acc)}return acc}
 function cancelTicket(id,reason){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
- if(t.cx)return ['Tiket sudah berstatus Batal/Ditolak.'];
+ if(t.cx)return ['Tiket sudah berstatus Not Proceeded.'];
  if(t.done)return ['Tiket sudah ditandai selesai. Batalkan tanda selesainya dulu.'];
  const d=today();const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
- for(const x of list){x.cx=d;if(x!==t)x.cxBy=id;else delete x.cxBy;logChange(x.id,'Status','Aktif','Batal/Ditolak',x===t?reason:('Ikut induk '+id+(reason?': '+reason:'')),false)}
+ for(const x of list){x.cx=d;if(x!==t)x.cxBy=id;else delete x.cxBy;logChange(x.id,'Status','Active','Not Proceeded',x===t?reason:('Ikut induk '+id+(reason?': '+reason:'')),false)}
  if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
-function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Batal/Ditolak.'];
+function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];
  const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
- for(const x of list){x.cx='';delete x.cxBy;logChange(x.id,'Status','Batal/Ditolak','Aktif',x===t?reason:('Ikut induk '+id),false)}
+ for(const x of list){x.cx='';delete x.cxBy;logChange(x.id,'Status','Not Proceeded','Active',x===t?reason:('Ikut induk '+id),false)}
  list.forEach(saveTicket);return [];}
 function markDone(id,date){const t=byId(id);if(!t)return;t.done=date||'';saveTicket(t)}
 
@@ -332,7 +336,7 @@ function importRows(rows,map,opts){
      if(!v){if(ex[k])bad.push(IMPLB[k]+' dicentang tapi kosong di file, akan menimpa data menjadi kosong');continue}
      if(v!==(ex[k]||''))patch[k]=v}
     if(patch.parent&&!byId(patch.parent)&&recs.some(y=>y.t.id===patch.parent&&!byId(y.t.id))){next.push(x);continue}
-    if(patch.done&&ex.cx)bad.push('Tiket Batal/Ditolak tidak bisa ditandai selesai');
+    if(patch.done&&ex.cx)bad.push('Tiket Not Proceeded tidak bisa ditandai selesai');
     if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+bad[0]+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
     const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0;
     if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]+'. Baris ini tidak diubah.');res.failed++;ok=false}}

@@ -40,7 +40,7 @@ function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</spa
 ACT.pickfile=a=>{const e=document.getElementById(a.dataset.for);if(e)e.click()};
 CHG.pgsel=a=>{const [o,kk]=a.dataset.k.split('.');S[o][kk]=Math.max(1,+a.value||1);render()};
 const slice=(L,page,per)=>L.slice((page-1)*per,page*per);
-function stTag(t){const s=status(t);const c={run:'ok',late:'bad',done:'done',soon:'',cx:''}[s.k];return `<span class="tag ${c}">${esc(s.label)}</span>`}
+function stTag(t){const s=status(t);return `<span class="tag st-${s.k}"${s.date?` title="Selesai ${esc(dshow(s.date,1))}"`:''}>${esc(s.label)}</span>`}
 const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
 const bpColor=n=>{let ix=DB.bps.findIndex(b=>b.name===n);if(ix<0)ix=0;return BDGP[ix%BDGP.length]};
 function toast(m,kind){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast'+(kind==='err'?' err':'');d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},3200)}
@@ -137,7 +137,7 @@ ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
 ACT.nav=a=>go(a.dataset.p);
 ACT.pg=a=>{const [o,k]=a.dataset.k.split('.');const go=a.dataset.go,pg=+a.dataset.pages||1;S[o][k]=go==='first'?1:go==='last'?pg:Math.max(1,Math.min(pg,S[o][k]+(go==='prev'?-1:1)));render()};
-const cardNames={late:'Terlambat',today:'Jatuh tempo hari ini',week:'Jatuh tempo minggu ini',run:'Berjalan',soon:'Akan datang'};
+const cardNames={late:'Overdue',today:'Due Today',week:'Due This Week',run:'In Progress',soon:'Upcoming'};
 function weekRange(){const td=today();const dw=dow(td);if(dw===6||dw===0){const ws=addDays(td,dw===6?2:1);return {ws,we:addDays(ws,4),next:true}}return {ws:td,we:addDays(td,5-dw),next:false}}
 function cardTest(t,k){const td=today();if(k==='late')return t.end<td;if(k==='today')return t.end===td;if(k==='week'){const w=weekRange();return t.end>=w.ws&&t.end<=w.we}if(k==='run')return t.start<=td&&t.end>=td;if(k==='soon')return t.start>td;return true}
 
@@ -205,20 +205,20 @@ PAGES.ringkasan=()=>{
  const dueH=[...dm.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([d,n])=>{const p=DUEC[Math.max(0,Math.ceil(4*n/dmx)-1)];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attdue" data-d="${d}"><span>${dshow(d)}</span><b>${n}</b></button>`}).join('');
  return `<div class="fitpg"><div class="ttl"><div><h1>Dashboard</h1><p class="sub" title="Pekerjaan yang ditandai selesai tidak dihitung. Tiket anak ikut induknya.">Pekerjaan yang kamu tandai selesai tidak dihitung. Satuan hitung: ${DB.types.filter(t=>t.dash).map(t=>esc(t.name)).join(', ')||'belum ada tipe yang dipilih'}. Tiket anak ikut induknya. ${DB.tickets.length?'':'Belum ada data: tambahkan tiket di Issues, atau muat data contoh di Settings.'}</p></div></div>
 <div class="cards">
-<button class="cd r" data-a="card" data-k="late"><b>${c.late}</b><span>Terlambat</span></button>
-<button class="cd" data-a="card" data-k="today"><b>${c.today}</b><span>Jatuh tempo hari ini</span></button>
-<button class="cd" data-a="card" data-k="week"><b>${c.week}</b><span>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</span></button>
-<button class="cd" data-a="card" data-k="run"><b>${c.run}</b><span>Berjalan</span></button>
-<button class="cd" data-a="card" data-k="soon"><b>${c.soon}</b><span>Akan datang</span></button>
+<button class="cd r" data-a="card" data-k="late"><b>${c.late}</b><span>Overdue</span></button>
+<button class="cd" data-a="card" data-k="today"><b>${c.today}</b><span>Due Today</span></button>
+<button class="cd" data-a="card" data-k="week"><b>${c.week}</b><span>${w.next?'Due Next Week':'Due This Week'}</span></button>
+<button class="cd" data-a="card" data-k="run"><b>${c.run}</b><span>In Progress</span></button>
+<button class="cd" data-a="card" data-k="soon"><b>${c.soon}</b><span>Upcoming</span></button>
 </div>
 <div class="sumg">
 <div class="sg-l">
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2>${unitsB.length} pekerjaan belum selesai per business process</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Kartu Jatuh tempo menghitung Senin sampai Jumat pada minggu berjalan. Pada hari Sabtu dan Minggu, kartu ketiga menghitung Senin sampai Jumat minggu depan. Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai.">i</span></div><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2>${unitsB.length} pekerjaan belum selesai per business process</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Kartu Due This Week menghitung Senin sampai Jumat pada minggu berjalan. Pada hari Sabtu dan Minggu, kartu ketiga (Due Next Week) menghitung Senin sampai Jumat minggu depan. Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai.">i</span></div><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
 ${unitsB.length?`<div class="tree${SQ?' sq':''}"${SQ?` style="height:${sqH}px"`:''}>${SQ?treeSq:tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}</div></div>
 <div class="sg-m">${ringCard}
 <div class="card beban"><div class="bh"><h2>Beban kerja</h2><button class="lnk" data-a="nav" data-p="cek">Workload</button></div>${heat}</div></div>
 <div class="sg-r"><div class="card att2"><div class="ah"><h2>Perlu perhatian</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Issues per business process atau per tanggal.">i</span></div>
-<div class="ib"><div class="ih"><b>Lewat end date, belum selesai</b><span class="lt" style="margin:0">${od.length} terlambat</span></div><div class="bdgs" data-k="late">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
+<div class="ib"><div class="ih"><b>Overdue</b><span class="lt" style="margin:0">${od.length} tiket</span></div><div class="bdgs" data-k="late">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
 <div class="ib"><div class="ih"><b>Tahun IKU belum ditentukan</b><span class="tag">${ny.length} tiket</span></div><div class="bdgs" data-k="nokpi">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div>
 ${nb.length?`<div class="ib"><div class="ih"><b>Data belum lengkap (BP atau induk)</b><span class="tag warn">${nb.length} tiket</span></div><div class="bdgs" data-k="nobp">${nbH}</div></div>`:''}
 <div class="ib"><div class="ih"><b>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</b><span class="tag">${dueL.length} tiket</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>

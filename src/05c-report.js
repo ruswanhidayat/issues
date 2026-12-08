@@ -1,11 +1,13 @@
 /* ============ Report: realisasi pekerjaan (desktop saja) ============ */
 S.rep={q:'',sel:'',m:12,p:0,y:0,cmp:false,all:false,allbp:false};
-const RPST={run:['Berjalan','#0077B6'],soon:['Belum mulai','#C98A00'],late:['Terlambat','#D92D20'],done:['Selesai','#2E9E5B'],cx:['Batal','#8794A3']};
+const RPST=Object.fromEntries(STK.map(k=>[k,[ST[k].n,ST[k].c]]));
+const rpDonParts=D=>[{name:'Completed On Time',v:D.tot.cot,c:ST.cot.c,t:'#FFFFFF'},{name:'Completed Late',v:D.tot.cl,c:ST.cl.c,t:'#FFFFFF'},{name:'Active',v:D.tot.act,c:'#90E0EF',t:'#1B2A41'},{name:'Overdue',v:D.tot.od,c:ST.od.c,t:'#FFFFFF'},{name:'Not Proceeded',v:D.tot.np,c:ST.np.c,t:'#1B2A41'}];
+const rpTileList=(D,u)=>[['Total tiket',D.tot.n,'',null],['Completed On Time',D.tot.cot,'',ST.cot.c],['Completed Late',D.tot.cl,'',ST.cl.c],['Active',D.tot.act,'',ST.ip.c],['Overdue',D.tot.od,'',ST.od.c],['Not Proceeded',D.tot.np,u.n?pct(u.cxp):'',ST.np.c],['Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket Completed',null],['Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' Hari Kerja','pada tiket Completed Late',null]];
 const rpTr=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s};
 const rpNice=m=>{const q=Math.max(1,m/4);const b=Math.pow(10,Math.floor(Math.log10(q)));const st=[1,2,5,10].map(x=>x*b).find(x=>x>=q);return st*4};
 const NOBP='(BP kosong)';
-const RPSEG=[{c:'#0077B6',name:'Selesai'},{c:'#90E0EF',name:'Berjalan'},{c:'#D92D20',name:'Terlambat'},{c:'#B8C0CC',name:'Batal/Ditolak'}];
-const RPLEG={mon:[['#90E0EF','Tiket masuk (rekam)'],['#0077B6','Selesai']],bp:RPSEG.map(x=>[x.c,x.name]),
+const RPSEG=[{c:ST.cot.c,name:'Completed On Time'},{c:ST.cl.c,name:'Completed Late'},{c:'#90E0EF',name:'Active'},{c:ST.od.c,name:'Overdue'},{c:ST.np.c,name:'Not Proceeded'}];
+const RPLEG={mon:[['#90E0EF','Tiket masuk (rekam)'],['#0077B6','Completed']],bp:RPSEG.map(x=>[x.c,x.name]),
  t1:[['#BFD9EA','Rencana (start sampai end)'],['#0077B6','Nyata (start sampai selesai)']],t2:[['#BFD9EA','Rencana (rekam sampai end)'],['#0077B6','Nyata (rekam sampai selesai)']]};
 
 function rpAllMonths(){
@@ -33,12 +35,12 @@ function rpData(){
  const A=W.all?AA:AA.filter(t=>{const r=String(t.rec||'').slice(0,7);return r>=W.first&&r<=W.last});
  const norec=W.all?0:AA.filter(t=>!isDate(t.rec)).length;
  const masuk=mons.map(()=>0),sel=mons.map(()=>0);
- const tot={n:A.length,done:0,run:0,late:0,cx:0};
+ const tot={n:A.length,cot:0,cl:0,act:0,od:0,np:0,done:0,run:0,late:0,cx:0};
  const grp=(f,S0)=>{const m=new Map();for(const t of (S0||A)){const k=f(t);if(!m.has(k))m.set(k,[]);m.get(k).push(t)}return [...m].map(([k,l])=>Object.assign({k,l},rpPerf(l))).sort((a,b)=>b.n-a.n)};
  for(const t of AA){if(t.done&&!t.cx){const i=ix.get(String(t.done).slice(0,7));if(i!=null)sel[i]++}}
  for(const t of A){
   let i=ix.get((t.rec||'').slice(0,7));if(i!=null)masuk[i]++;
-  const k=status(t).k;if(k==='done')tot.done++;else if(k==='cx')tot.cx++;else if(k==='late')tot.late++;else tot.run++;
+  const k=status(t).k;if(k==='cot')tot.cot++;else if(k==='cl')tot.cl++;else if(k==='np')tot.np++;else if(k==='od')tot.od++;else tot.act++;
  }
  const ty=DB.types.map(T1=>{
   const L=A.filter(t=>t.type===T1.name);
@@ -47,7 +49,7 @@ function rpData(){
    r1:mean(d.map(t=>workBetween(t.start,t.end))),a1:mean(d.map(t=>workBetween(t.start,t.done))),
    r2:mean(d.map(t=>workBetween(t.rec,t.end))),a2:mean(d.map(t=>workBetween(t.rec,t.done)))};
  }).filter(x=>x.total>0);
- const bp=grp(t=>t.bp||NOBP,A.filter(bpOk)).map(g=>{const c={done:0,run:0,late:0,cx:0};for(const t of g.l){const k=status(t).k;c[k==='soon'?'run':k]++}return Object.assign(g,{c})});
+ const bp=grp(t=>t.bp||NOBP,A.filter(bpOk)).map(g=>{const c={cot:0,cl:0,act:0,od:0,np:0};for(const t of g.l){const k=status(t).k;c[k==='ns'||k==='ip'||k==='ds'?'act':k]++}return Object.assign(g,{c})});
  const dn=new Map();for(const t of AA){if(t.cx||!isDate(t.end))continue;const k=t.end.slice(0,7);let c=dn.get(k);if(!c){c={d:0,o:0};dn.set(k,c)}c.d++;if(t.done&&t.done<=t.end)c.o++}
  const curM=today().slice(0,7),rate=m=>{const c=dn.get(m);return c&&m<=curM?{v:c.o/c.d,o:c.o,d:c.d}:null};
  const rc=mons.map(rate),rp=(!W.all&&S.rep.cmp)?mons.map(m=>rate((W.yr-1)+m.slice(4))):null;
@@ -107,7 +109,7 @@ function rpDonut(parts,total){
   g+=`<path d="M${_f(cx+R*Math.cos(a))} ${_f(cy+R*Math.sin(a))} ${rpArc(cx,cy,R,a,a1)}L${_f(cx+r*Math.cos(a1))} ${_f(cy+r*Math.sin(a1))} ${rpArc(cx,cy,r,a1,a)}" fill="${p.c}" stroke="#FFFFFF" stroke-width="3"><title>${esc(p.name+': '+p.v)}</title></path>`;
   if(a1-a>0.3)g+=`<text x="${_f(cx+(R+r)/2*Math.cos(mid))}" y="${_f(cy+(R+r)/2*Math.sin(mid)+5)}" font-size="15" font-weight="700" text-anchor="middle" fill="${p.t}">${p.v}</text>`;a=a1}
  g+=`<text x="${cx}" y="${cy+11}" font-size="40" font-weight="700" text-anchor="middle" fill="#03045E">${total}</text><text x="${cx}" y="${cy+32}" font-size="13" text-anchor="middle" fill="#6B7A8C">tiket</text>`;
- parts.forEach((p,i)=>{const yy=88+i*44;g+=`<rect x="300" y="${yy}" width="11" height="11" rx="3" fill="${p.c}"/><text x="318" y="${yy+10}" font-size="12.5" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="318" y="${yy+26}" font-size="11" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`});
+ parts.forEach((p,i)=>{const yy=56+i*38;g+=`<rect x="300" y="${yy}" width="11" height="11" rx="3" fill="${p.c}"/><text x="318" y="${yy+10}" font-size="12.5" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="318" y="${yy+26}" font-size="11" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`});
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block;margin:0 auto" font-family="inherit" role="img" aria-label="Status tiket">${g}</svg>`;
 }
 function rpLine(mons,series,labels){
@@ -127,23 +129,23 @@ const rpLeg=a=>`<div class="rlg">${a.map(([c,l])=>`<span><i style="background:${
 function rpCells(r,nameFn){return {name:nameFn(r),n:r.n,done:r.done,ont:r.ont,ontTxt:r.ont==null?'–':pct(r.ont),late:r.lateAvg==null?'–':num1(r.lateAvg)+' Hari Kerja',cx:r.cx?r.cx+' ('+pct(r.cxp)+')':'0'}}
 function rpTable(rows,nameFn,lim){
  const L=(lim?rows.slice(0,lim):rows).map(r=>rpCells(r,nameFn));
- return `<table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Selesai</th><th>Tepat waktu</th><th>Rata-rata terlambat</th><th>Batal</th></tr>${L.map(c=>`<tr><td title="${esc(c.name)}">${esc(c.name)}</td><td>${c.n}</td><td>${c.done}</td><td>${c.ont==null?'–':`<span class="rb"><i style="width:${Math.round(c.ont*100)}%"></i></span> ${c.ontTxt}`}</td><td>${c.late}</td><td>${c.cx}</td></tr>`).join('')}</table>`;
+ return `<table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Completed</th><th>Tepat waktu</th><th>Rata-rata terlambat</th><th>Not Proceeded</th></tr>${L.map(c=>`<tr><td title="${esc(c.name)}">${esc(c.name)}</td><td>${c.n}</td><td>${c.done}</td><td>${c.ont==null?'–':`<span class="rb"><i style="width:${Math.round(c.ont*100)}%"></i></span> ${c.ontTxt}`}</td><td>${c.late}</td><td>${c.cx}</td></tr>`).join('')}</table>`;
 }
 
 /* ----- ringkasan teks otomatis ----- */
 function rpNotes(D){
  const N={},u=D.unit,ti=D.mons.indexOf(today().slice(0,7));
- N.tot=`${D.W.all?'Per '+dshow(today(),1):'Periode '+D.W.label+', dari tiket yang direkam pada periode ini'} ada ${D.tot.n} tiket: ${D.tot.done} selesai, ${D.tot.run} berjalan atau belum mulai, ${D.tot.late} terlambat, dan ${D.tot.cx} batal/ditolak. ${u.ont==null?'':`Dari tiket yang selesai, ${pct(u.ont)} selesai tepat waktu`}${u.lateAvg==null?'.':`, dan yang terlambat rata-rata lewat ${num1(u.lateAvg)} Hari Kerja.`}${D.norec?` ${D.norec} tiket tanpa tanggal rekam tidak ikut dihitung.`:''}`;
+ N.tot=`${D.W.all?'Per '+dshow(today(),1):'Periode '+D.W.label+', dari tiket yang direkam pada periode ini'} ada ${D.tot.n} tiket: ${D.tot.cot} Completed On Time, ${D.tot.cl} Completed Late, ${D.tot.act} Active, ${D.tot.od} Overdue, dan ${D.tot.np} Not Proceeded. ${u.ont==null?'':`Dari tiket Completed, ${pct(u.ont)} selesai tepat waktu`}${u.lateAvg==null?'.':`, dan yang terlambat rata-rata lewat ${num1(u.lateAvg)} Hari Kerja.`}${D.norec?` ${D.norec} tiket tanpa tanggal rekam tidak ikut dihitung.`:''}`;
  const sm=a=>a.reduce((x,y)=>x+y,0);
  if(ti>=1){const a=D.sel[ti],b=D.sel[ti-1];const ch=b?Math.round((a-b)/b*100):null;
-  N.mon=`Bulan ${rpMonLbl(D.mons[ti])} (berjalan) sudah ${a} tiket selesai dan ${D.masuk[ti]} tiket masuk. Bulan sebelumnya ${b} selesai${ch==null?'':ch===0?', sama dengan bulan ini':`, jadi bulan ini ${ch>0?'naik':'turun'} ${Math.abs(ch)}%`}. Tiket selesai dihitung dari tanggal selesai, tiket masuk dari tanggal rekam. Bulan berjalan belum lengkap.`}
- else N.mon=`Selama ${D.W.label} ada ${sm(D.masuk)} tiket masuk (tanggal rekam) dan ${sm(D.sel)} tiket selesai (tanggal selesai). Tiket batal/ditolak tidak dihitung di sini.`;
- const dn=D.tot.done,cx=D.tot.cx,db=D.tot.run+D.tot.late,tn=Math.max(1,D.tot.n);
- N.don=D.tot.n?`Dari ${D.tot.n} tiket, ${dn} selesai (${pct(dn/tn)}), ${cx} batal/ditolak (${pct(cx/tn)}), dan ${db} masih menunggak (${pct(db/tn)}). Sisa tunggakan adalah tiket yang belum selesai dan tidak batal, baik yang berjalan, belum mulai, maupun terlambat.`:'Belum ada tiket pada periode ini.';
+  N.mon=`Bulan ${rpMonLbl(D.mons[ti])} (berjalan) sudah ${a} tiket Completed dan ${D.masuk[ti]} tiket masuk. Bulan sebelumnya ${b} selesai${ch==null?'':ch===0?', sama dengan bulan ini':`, jadi bulan ini ${ch>0?'naik':'turun'} ${Math.abs(ch)}%`}. Tiket Completed dihitung dari tanggal selesai, tiket masuk dari tanggal rekam. Bulan berjalan belum lengkap.`}
+ else N.mon=`Selama ${D.W.label} ada ${sm(D.masuk)} tiket masuk (tanggal rekam) dan ${sm(D.sel)} tiket Completed (tanggal selesai). Not Proceeded tidak dihitung di sini.`;
+ const tn=Math.max(1,D.tot.n),pc=x=>pct(x/tn);
+ N.don=D.tot.n?`Dari ${D.tot.n} tiket, ${D.tot.cot} Completed On Time (${pc(D.tot.cot)}), ${D.tot.cl} Completed Late (${pc(D.tot.cl)}), ${D.tot.act} Active (${pc(D.tot.act)}), ${D.tot.od} Overdue (${pc(D.tot.od)}), dan ${D.tot.np} Not Proceeded (${pc(D.tot.np)}). Active mencakup Not Started, In Progress, dan Due Soon.`:'Belum ada tiket pada periode ini.';
  N.rate=D.rAvg==null?'Belum ada tiket dengan end date pada periode ini.':`Rata-rata completion rate ${D.W.all?'seluruh periode':D.W.label} adalah ${pct(D.rAvg)}${D.rp?(D.rpAvg==null?', tahun sebelumnya belum punya data pembanding':`, dibanding ${pct(D.rpAvg)} pada ${D.W.yr-1}`):''}. Dihitung dari tiket yang end date-nya jatuh di bulan itu (tidak termasuk batal), dianggap berhasil bila selesai tidak melewati end date. Bulan tanpa tiket jatuh tempo dibiarkan kosong. Bulan berjalan belum lengkap.`;
  const bp=D.bp[0];
  if(bp){
-  N.bp=`${bp.k} memegang tiket terbanyak: ${bp.n} (${pct(bp.n/Math.max(1,D.tot.n))} dari seluruh tiket).${D.bp.find(g=>g.k===NOBP)?` Ada ${D.bp.find(g=>g.k===NOBP).n} tiket tanpa BP yang perlu dilengkapi.`:''} Tiket batal/ditolak tampil sebagai bagian abu-abu agar terlihat mana yang benar-benar dikerjakan.`}
+  N.bp=`${bp.k} memegang tiket terbanyak: ${bp.n} (${pct(bp.n/Math.max(1,D.tot.n))} dari seluruh tiket).${D.bp.find(g=>g.k===NOBP)?` Ada ${D.bp.find(g=>g.k===NOBP).n} tiket tanpa BP yang perlu dilengkapi.`:''} Not Proceeded tampil sebagai bagian abu-abu agar terlihat mana yang benar-benar dikerjakan.`}
  const ok=D.ty.filter(x=>x.n>0);
  if(ok.length){const dl=mean(ok.flatMap(x=>Array(x.n).fill(x.a1-x.r1)));const big=ok.slice().sort((a,b)=>Math.abs(b.a1-b.r1)-Math.abs(a.a1-a.r1))[0];
   N.t1=`Rata-rata tiket selesai ${Math.abs(dl)<0.05?'sesuai rencana':num1(Math.abs(dl))+' Hari Kerja '+(dl>0?'lebih lama':'lebih cepat')+' dari rencana'} (start sampai end). Selisih terbesar ada di ${big.name}: ${big.a1-big.r1>0?'+':'−'}${num1(Math.abs(big.a1-big.r1))} Hari Kerja (${big.n} tiket). Hanya tiket yang sudah punya tanggal selesai yang dihitung.`;
@@ -160,22 +162,22 @@ PAGES.report=()=>{
  const D=rpData(),N=rpNotes(D),u=D.unit;
 
  const tile=(l,v,s,c)=>`<div class="rpk"><small>${l}</small><b${c?` style="color:${c}"`:''}>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
- const bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.done,g.c.run,g.c.late,g.c.cx],tot:g.n}));
+ const bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.cot,g.c.cl,g.c.act,g.c.od,g.c.np],tot:g.n}));
  const BPS=RPSEG;
  const t1=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r1,b:x.a1}));
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
  const lim=S.rep.all?0:10;const W=D.W,cy=+today().slice(0,4);
- const donut=rpDonut([{name:'Selesai',v:D.tot.done,c:'#0077B6',t:'#FFFFFF'},{name:'Sisa tunggakan',v:D.tot.run+D.tot.late,c:'#F2A65A',t:'#1B2A41'},{name:'Batal/Ditolak',v:D.tot.cx,c:'#B8C0CC',t:'#1B2A41'}],D.tot.n);
+ const donut=rpDonut(rpDonParts(D),D.tot.n);
  const rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
  const rateLeg=rateSer.map(x=>[x.c,x.name]);
  return `<div class="rptpg"><h1>Report</h1>
 <p class="sub rpsub">Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU.${(()=>{const x=DB.tickets.filter(t=>!counted(t)).length;return DB.tickets.some(isExt)?` Tiket yang PIC dan BP-nya sama-sama eksternal${x?' ('+x+')':''} tidak dihitung. Sebaran per BP hanya memuat BP milik unit dan performa personil hanya memuat personil unit.`:''})()}</p>
 <div class="bar rpctl rpflt"><label class="f">Rentang<select data-c="repm">${opts([{v:3,l:'3 bulan'},{v:6,l:'6 bulan'},{v:12,l:'12 bulan'},{v:0,l:'Semua'}],S.rep.m)}</select></label><label class="f">Periode<select data-c="repp"${W.all?' disabled':''}>${W.all?'<option>Semua</option>':opts(rpPeriods(W.m),W.p)}</select></label><label class="f">Tahun<select data-c="repy"${W.all?' disabled':''}>${W.all?'<option>Semua</option>':opts([{v:0,l:String(cy)},{v:1,l:String(cy-1)}],S.rep.y?1:0)}</select></label><label class="sw${W.all?' off':''}" title="${W.all?'Tidak tersedia untuk rentang Semua':'Tampilkan garis tahun sebelumnya di grafik completion rate'}"><input type="checkbox" data-c="repcmp"${S.rep.cmp&&!W.all?' checked':''}${W.all?' disabled':''}><i></i>Bandingkan dengan tahun sebelumnya</label><button class="btn pri" data-a="reppdf">Unduh PDF</button></div>
-<div class="rpks">${tile('Total tiket',D.tot.n)}${tile('Selesai',D.tot.done,'',RPST.done[1])}${tile('Berjalan',D.tot.run,'',RPST.run[1])}${tile('Terlambat',D.tot.late,'',RPST.late[1])}${tile('Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1])}${tile('Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai')}${tile('Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' Hari Kerja','pada tiket yang terlambat')}</div>
+<div class="rpks">${rpTileList(D,u).map(x=>tile(x[0],x[1],x[2],x[3])).join('')}</div>
 <p class="rn" style="margin:10px 2px 14px">${esc(N.tot)}</p>
 <div class="rpg rpst">
-<div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel}])}<p class="rn">${esc(N.mon)}</p></div>
+<div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Completed',c:'#0077B6',v:D.sel}])}<p class="rn">${esc(N.mon)}</p></div>
 <div class="card"><h2>Completion rate per bulan</h2>${rpLeg(rateLeg)}${rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12)}<p class="rn">${esc(N.rate)}</p></div>
 </div>
 <div class="rpg" style="margin-top:16px">

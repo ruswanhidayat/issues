@@ -87,14 +87,14 @@ function rpPdfBuild(){
  const P=new PdfDoc(PW,PH);P.addPage();let y=M;
  const D=rpData(),N=rpNotes(D),u=D.unit;
 
- const bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.done,g.c.run,g.c.late,g.c.cx],tot:g.n}));
+ const bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.cot,g.c.cl,g.c.act,g.c.od,g.c.np],tot:g.n}));
  const t1=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r1,b:x.a1}));
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
  const W=D.W,rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
  const svg={
   mon:rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel}]),
-  don:rpDonut([{name:'Selesai',v:D.tot.done,c:'#0077B6',t:'#FFFFFF'},{name:'Sisa tunggakan',v:D.tot.run+D.tot.late,c:'#F2A65A',t:'#1B2A41'},{name:'Batal/Ditolak',v:D.tot.cx,c:'#B8C0CC',t:'#1B2A41'}],D.tot.n),
+  don:rpDonut(rpDonParts(D),D.tot.n),
   rate:rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),
   bp:rpHStack(bpRows,RPSEG),t1:t1.length?rpHPair(t1,'Rencana','Nyata'):'',t2:t2.length?rpHPair(t2,'Rencana','Nyata'):''};
  const need=h=>{if(y+h>PH-M){P.addPage();y=M}};
@@ -116,15 +116,15 @@ function rpPdfBuild(){
  P.text('Report realisasi pekerjaan',M,y+13,{size:15,bold:1,color:INK});P.text(dshow(today(),1),PW-M,y+13,{size:9,color:GR,anchor:'end'});y+=22;
  y+=P.para('Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU. '+(W.all?'Rentang: seluruh tiket.':'Periode: '+W.label+' (tiket yang direkam pada periode ini).'),M,y,CW,{size:7.6,color:GR})+6;
  // tiles
- const tiles=[['Total tiket',D.tot.n,'',INK],['Selesai',D.tot.done,'',RPST.done[1]],['Berjalan',D.tot.run,'',RPST.run[1]],['Terlambat',D.tot.late,'',RPST.late[1]],['Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1]],['Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai',INK],['Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' Hari Kerja','pada tiket yang terlambat',INK]];
- const tw=(CW-6*6)/7;tiles.forEach((t,i)=>{const x=M+i*(tw+6);P.rect(x,y,tw,46,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:8});P.text(t[0],x+9,y+13,{size:7.2,color:GR});P.text(String(t[1]),x+9,y+31,{size:15,bold:1,color:t[3]});if(t[2])P.text(t[2],x+9,y+41,{size:6.2,color:GR})});
+ const tiles=rpTileList(D,u).map(x=>[x[0],x[1],x[2],x[3]||INK]);
+ const tw=(CW-7*6)/8;tiles.forEach((t,i)=>{const x=M+i*(tw+6);P.rect(x,y,tw,46,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:8});P.text(t[0],x+9,y+13,{size:7.2,color:GR});P.text(String(t[1]),x+9,y+31,{size:t[0]==='Rata-rata terlambat'?11:15,bold:1,color:t[3]});if(t[2])P.text(t[2],x+9,y+41,{size:6.2,color:GR})});
  y+=52;
  y+=P.para(N.tot,M,y,CW,{size:7.6,color:GR})+6;
  // tabel performa
  const tbl=(rows,nameFn,lim)=>(ix,cy,iw)=>{
   const cols=[0.25,0.09,0.10,0.25,0.17,0.14].map(v=>v*iw);const xs=[];let a=ix;for(const c of cols){xs.push(a);a+=c}
-  const hd=['Nama','Total','Selesai','Tepat waktu','Rata-rata terlambat','Batal'];
-  hd.forEach((h,i)=>{if(i===4){P.text('Rata-rata',xs[i],cy+6,{size:6.6,color:GR});P.text('terlambat',xs[i],cy+13,{size:6.6,color:GR})}else P.text(h,xs[i],cy+13,{size:6.8,color:GR})});
+  const hd=['Nama','Total','Completed','Tepat waktu','Rata-rata terlambat','Not Proceeded'];
+  hd.forEach((h,i)=>{if(i===4){P.text('Rata-rata',xs[i],cy+6,{size:6.6,color:GR});P.text('terlambat',xs[i],cy+13,{size:6.6,color:GR})}else if(i===5){P.text('Not',xs[i],cy+6,{size:6.6,color:GR});P.text('Proceeded',xs[i],cy+13,{size:6.6,color:GR})}else P.text(h,xs[i],cy+13,{size:6.8,color:GR})});
   let ry=cy+17;P.line(ix,ry,ix+iw,ry,{stroke:'#E3EAF1',lw:0.6});
   for(const r of (lim?rows.slice(0,lim):rows)){const c=rpCells(r,nameFn);
    P.text(rpTr(c.name,22),xs[0],ry+10,{size:7.2,color:INK});P.text(String(c.n),xs[1],ry+10,{size:7.2,color:INK});P.text(String(c.done),xs[2],ry+10,{size:7.2,color:INK});

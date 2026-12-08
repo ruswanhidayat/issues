@@ -62,6 +62,10 @@ Di Settings ada kartu **Hari libur**: daftar tanggal dan keterangan, dipisah per
 - **Penilaian IKU tidak berubah.** Skor hanya membandingkan tanggal selesai dengan end date, tanpa menghitung hari.
 - Daftar libur ikut tersimpan di data meta (sinkron di mode server) dan di cadangan.
 
+## Status tiket
+
+Tujuh status yang sama di semua halaman: Not Started, In Progress, Due Soon (N Hari Kerja sebelum end date, diatur di Settings), Overdue, Completed On Time, Completed Late, dan Not Proceeded. Badge diberi warna per status. Report dan PDF mengelompokkan Not Started, In Progress, dan Due Soon sebagai Active.
+
 ## Pasang di Vercel dan Neon
 
 1. **Neon**: buat project dan salin connection string (`postgresql://...?sslmode=require`). Tabel dibuat otomatis saat pertama dipakai.
