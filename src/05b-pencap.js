@@ -16,7 +16,8 @@ PAGES.penandaan=()=>{
  const ysT=t=>P.ys==='auto'?(typeof t.kpiYear==='number'&&autoYear(t)===t.kpiYear):P.ys==='manual'?(typeof t.kpiYear==='number'&&autoYear(t)!==t.kpiYear):true;
  const pass=t=>!t.cx&&base(t)&&ysT(t)&&(!P.bp||t.bp===P.bp);
  const wps=DB.tickets.filter(t=>T(t.type).kpi==='wp'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
- const tix=DB.tickets.filter(t=>T(t.type).kpi==='ticket'&&pass(t)).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
+ const tq=(P.tq||'').trim().toLowerCase();
+ const tix=DB.tickets.filter(t=>T(t.type).kpi==='ticket'&&pass(t)&&(!tq||t.id.toLowerCase().includes(tq))).sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0);
  const tops=DB.tickets.filter(t=>(t.type==='AD Request'||t.type==='RFC Request')&&kids(t.id).some(k=>T(k.type).kpi==='wp'&&pass(k)));
  const pg=(n,k)=>{const pages=Math.max(1,Math.ceil(n/PP));if(P[k]>pages)P[k]=pages};
  pg(tops.length,'p1');pg(wps.length,'p2');pg(tix.length,'p3');
@@ -31,7 +32,7 @@ PAGES.penandaan=()=>{
 <div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="card" style="margin-bottom:16px"><h2>Kegiatan Work Package</h2><p class="sub">Tiket diinput di Issues, di sini hanya ditandai. Kegiatan adalah Work Package beserta tiket di bawah dan terkaitnya. Klik baris untuk menandai.</p>
 <table class="pwp"><tr><th>Kegiatan</th><th>Target</th><th>Tahun IKU</th><th>Perencanaan</th><th>Penyerahan</th><th>Pengujian</th><th>Survei</th></tr>${wpH||'<tr><td colspan="7" class="mut">Tidak ada Work Package pada filter ini.</td></tr>'}</table>${pager(wps.length,P.p2,PP,'pen.p2')}</div>
 <div class="card" style="margin-bottom:16px"><h2>Hotfix, Infra Change Request, dan tiket mandiri</h2><p class="sub">Tidak punya User Requirement, jadi tidak ada penandaan tahap. Yang dilihat hanya tiket induknya: tanggal selesai dibanding end date, tepat waktu 1 dan tidak 0. Tiket anaknya tidak dinilai sebagai kegiatan.</p>
-<table class="tx"><tr><th>Tiket</th><th>Tipe</th><th>Tahun IKU</th><th>End date</th><th>Tanggal selesai</th><th>Skor</th></tr>${tixH||'<tr><td colspan="6" class="mut">Tidak ada tiket pada filter ini.</td></tr>'}</table>${pager(tix.length,P.p3,PP,'pen.p3')}
+<table class="tx"><tr><th><span class="thq">Tiket<input id="pen_tq" class="tq" data-i="ptq" type="search" autocomplete="off" placeholder="Cari nomor" aria-label="Cari nomor tiket" value="${esc(P.tq||'')}"></span></th><th>Tipe</th><th>Tahun IKU</th><th>End date</th><th>Tanggal selesai</th><th>Skor</th></tr>${tixH||'<tr><td colspan="6" class="mut">Tidak ada tiket pada filter ini.</td></tr>'}</table>${pager(tix.length,P.p3,PP,'pen.p3')}
 <p class="rule">Penilaian personil: staf per tiketnya sendiri, specialist mengikuti skor tiket induk di atas untuk semua tiket yang dia pegang di dalamnya. Tanggal selesai diisi di Issues.</p></div>
 <div class="card"><h2>Tiket staf</h2><p class="sub" style="margin:0">Tiket staf tidak ditandai di sini. Skornya diambil dari tanggal selesai yang diisi di Issues, dibandingkan dengan end date tiket. Tahun IKU-nya mengikuti tiket induk teratas.</p></div></div>
 <aside class="card pnl${P.sel?'':' idle'}" style="width:400px;flex:none;align-self:flex-start"><div class="pnh"><button class="btn" data-a="pencancel">‹ Kembali</button></div>${penPanel()}</aside></div></div>`;
@@ -54,7 +55,8 @@ ${stage('handover','Penyerahan ke pengujian')}${stage('test','Pengujian')}
 <p class="rule">Tanggal kosong: belum ada realisasi. Tanggal terisi, tidak dicentang: terealisasi tetapi tidak tepat waktu. Dicentang: terealisasi tepat waktu. Centang hanya aktif setelah tanggal terisi. Bobot tiap elemen mengikuti rumus Tahun IKU di Settings tab IKU.</p>
 <div class="bar" style="margin-top:14px"><button class="btn pri" data-a="pensave">Simpan penandaan</button><button class="btn" data-a="pencancel">Batal</button></div>`;
 }
-ACT.penreset=()=>{const P=S.pen;P.year=defYear();P.bp='';P.ys='';P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;render()};
+INP.ptq=a=>{clearTimeout(INP._pt);INP._pt=setTimeout(()=>{let s=null;try{s=a.selectionStart}catch(x){}S.pen.tq=a.value;S.pen.p3=1;render();const e=$('#pen_tq');if(e){e.focus();try{e.setSelectionRange(s==null?e.value.length:s,s==null?e.value.length:s)}catch(x){}}},200)};
+ACT.penreset=()=>{const P=S.pen;P.year=defYear();P.bp='';P.ys='';P.tq='';P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;render()};
 CHG.pyear=a=>{S.pen.year=+a.value;S.pen.p1=S.pen.p2=S.pen.p3=1;render()};CHG.pbp=a=>{S.pen.bp=a.value;S.pen.p1=S.pen.p2=S.pen.p3=1;render()};CHG.pys=a=>{S.pen.ys=a.value;S.pen.p1=S.pen.p2=S.pen.p3=1;render()};
 ACT.pensel=a=>{S.pen.sel=a.dataset.id;S.pen.draft=null;S.pen.msg='';render()};
 ACT.pencancel=()=>{S.pen.sel=null;S.pen.draft=null;render()};
