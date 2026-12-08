@@ -20,9 +20,9 @@ module.exports = handler({ method: 'GET', role: 'admin' }, async (req, send) => 
     if (!r.ok) return send(200, Object.assign(info, { error: 'Repo asli tidak bisa dibaca (' + r.status + '). Pastikan repo asli public.' }));
     const j = await r.json();
     const v = String(j.version || '');
-    if (!/^\d+(\.\d+){0,2}$/.test(v)) return send(200, Object.assign(info, { error: 'Format version.json repo asli tidak valid.' }));
+    if (!/^rel\.\d{8}(\.\d+)?$/.test(v)) return send(200, Object.assign(info, { error: 'Format version.json repo asli tidak valid.' }));
     const notes = Array.isArray(j.notes) ? j.notes.slice(0, 10).map((x) => String(x).slice(0, 200)) : [];
-    return send(200, Object.assign(info, { version: v, date: String(j.date || '').slice(0, 10), notes }));
+    return send(200, Object.assign(info, { version: v, notes }));
   } catch (e) {
     return send(200, Object.assign(info, { error: 'Tidak bisa menghubungi GitHub.' }));
   }

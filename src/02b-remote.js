@@ -89,7 +89,7 @@ function loginView(){
 <label class="f">Masuk sebagai<select id="lg_user" name="username"><option value="user"${S.loginUser==='admin'?'':' selected'}>User</option><option value="admin"${S.loginUser==='admin'?' selected':''}>Admin</option></select></label>
 <label class="f">Kata sandi<input id="lg_pass" name="password" type="password" autocomplete="current-password" required></label>
 ${S.loginErr?`<div class="err" role="alert">${esc(S.loginErr)}</div>`:''}
-<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form><p class="sub" style="text-align:center;font-size:12px;margin:10px 0 0">Ticket Ops v${APP_VERSION}</p></div>`;
+<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form><p class="sub" style="text-align:center;font-size:12px;margin:10px 0 0">Ticket Ops ${APP_VERSION}</p></div>`;
 }
 ACT.login=async()=>{
  const u=document.getElementById('lg_user'),p=document.getElementById('lg_pass');if(!u||!p)return;

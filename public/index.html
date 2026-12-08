@@ -449,7 +449,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='1.1.0';
+const APP_VERSION='rel.20261208';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1242,7 +1242,7 @@ function loginView(){
 <label class="f">Masuk sebagai<select id="lg_user" name="username"><option value="user"${S.loginUser==='admin'?'':' selected'}>User</option><option value="admin"${S.loginUser==='admin'?' selected':''}>Admin</option></select></label>
 <label class="f">Kata sandi<input id="lg_pass" name="password" type="password" autocomplete="current-password" required></label>
 ${S.loginErr?`<div class="err" role="alert">${esc(S.loginErr)}</div>`:''}
-<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form><p class="sub" style="text-align:center;font-size:12px;margin:10px 0 0">Ticket Ops v${APP_VERSION}</p></div>`;
+<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form><p class="sub" style="text-align:center;font-size:12px;margin:10px 0 0">Ticket Ops ${APP_VERSION}</p></div>`;
 }
 ACT.login=async()=>{
  const u=document.getElementById('lg_user'),p=document.getElementById('lg_pass');if(!u||!p)return;
@@ -1549,10 +1549,10 @@ function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done&&!t.cx?
 function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">IKU</button></div></div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
-function vcmp(a,b){const x=String(a).split('.').map(n=>+n||0),y=String(b).split('.').map(n=>+n||0);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
+function vcmp(a,b){const k=v=>{const m=/^rel\.(\d{8})(?:\.(\d+))?$/.exec(String(v));return m?[+m[1],+m[2]||1]:[0,0]};const x=k(a),y=k(b);for(let i=0;i<2;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1}return 0}
 const updAvail=()=>!!(Remote.on&&Remote.role==='admin'&&S.upd&&S.upd.v&&vcmp(S.upd.v,APP_VERSION)>0);
 async function checkUpd(){if(!(Remote.on&&Remote.role==='admin')||S.upd.busy)return;S.upd.busy='cek';S.upd.msg='';if(S.page==='master')render();
- try{const r=await Remote.api('update');if(r.status===200&&r.j){const j=r.j;Object.assign(S.upd,{v:j.version||'',date:j.date||'',notes:j.notes||[],repo:j.repo||'',canSync:!!j.canSync,hasToken:!!j.hasToken,isUp:!!j.isUpstream,err:j.error||'',at:Date.now()})}
+ try{const r=await Remote.api('update');if(r.status===200&&r.j){const j=r.j;Object.assign(S.upd,{v:j.version||'',notes:j.notes||[],repo:j.repo||'',canSync:!!j.canSync,hasToken:!!j.hasToken,isUp:!!j.isUpstream,err:j.error||'',at:Date.now()})}
   else S.upd.err=(r.j&&r.j.error)||'Tidak bisa memeriksa update.'}catch(e){S.upd.err='Tidak bisa menghubungi server.'}
  S.upd.busy='';if(S.page==='master'||updAvail())render()}
 ACT.updcheck=()=>{S.upd.confirm=false;checkUpd()};
@@ -1568,8 +1568,8 @@ function verCard(){
  else if(u.busy==='sync')st='<p class="sub">Menyinkronkan dari repo asli...</p>';
  else if(u.synced)st='<div class="okm">Sinkron berhasil. Vercel sedang membangun ulang, biasanya 1 sampai 2 menit. Muat ulang halaman setelah itu.</div>';
  else if(u.err&&!u.v)st=`<div class="err">${esc(u.err)}</div>`;
- else if(u.v&&vcmp(u.v,APP_VERSION)>0)st=`<p class="sub" style="color:var(--ink)"><span class="tag warn">Update tersedia</span> <b>v${esc(u.v)}</b>${u.date?' ('+esc(u.date)+')':''}</p>${u.notes&&u.notes.length?`<ul style="margin:6px 0 0 18px;padding:0;font-size:13px">${u.notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>`:''}`;
- else if(u.v)st=`<p class="sub"><span class="tag ok">Sudah terbaru</span> Repo asli ada di v${esc(u.v)}.</p>`;
+ else if(u.v&&vcmp(u.v,APP_VERSION)>0)st=`<p class="sub" style="color:var(--ink)"><span class="tag warn">Update tersedia</span> <b>${esc(u.v)}</b></p>${u.notes&&u.notes.length?`<ul style="margin:6px 0 0 18px;padding:0;font-size:13px">${u.notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>`:''}`;
+ else if(u.v)st=`<p class="sub"><span class="tag ok">Sudah terbaru</span> Repo asli ada di ${esc(u.v)}.</p>`;
  else st='<p class="sub">Belum diperiksa.</p>';
  if(u.err&&u.v&&!u.synced)st+=`<div class="err" style="margin-top:8px">${esc(u.err)}</div>`;
  if(Remote.on&&adm){
@@ -1582,7 +1582,7 @@ function verCard(){
   if(updAvail()&&!u.synced&&!u.canSync&&!u.isUp)st+=`<p class="sub" style="font-size:12px;margin-top:8px">${u.hasToken?'Nama repo belum dikenali, isi SYNC_REPO (owner/repo) di Vercel.':'Sync dari aplikasi butuh GITHUB_TOKEN di Vercel (lihat README). Tanpa itu, buka repo fork lalu pilih Sync fork > Update branch.'}</p>`;
   if(u.isUp)st+='<p class="sub" style="font-size:12px;margin-top:8px">Ini repo utama, jadi tidak ada yang perlu disinkronkan.</p>';
  }
- return `<div class="card"><h2>Versi aplikasi</h2><p class="sub">Terpasang: <b>v${esc(APP_VERSION)}</b></p>${st}${bt?`<div class="bar" style="margin-top:10px">${bt}</div>`:''}</div>`}
+ return `<div class="card"><h2>Versi aplikasi</h2><p class="sub">Terpasang: <b>${esc(APP_VERSION)}</b></p>${st}${bt?`<div class="bar" style="margin-top:10px">${bt}</div>`:''}</div>`}
 function impLogCard(){
  const L=DB.impLog||[];const fm=ts=>{const d=new Date(ts);return isNaN(d)?ts:pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
  const rows=L.map(e=>`<details class="il"><summary><span class="ilt">${esc(fm(e.ts))}</span><span class="ilf" title="${esc(e.file)}">${esc(e.file)}</span><span class="ils"><span class="tag ok">${e.added} baru</span> <span class="tag">${e.updated} diperbarui</span> <span class="tag">${e.skipped} dilewati</span>${e.failed?` <span class="tag warn">${e.failed} gagal</span>`:''}</span></summary>

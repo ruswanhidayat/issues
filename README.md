@@ -69,7 +69,7 @@ Sebelum sinkron, ekspor cadangan dari Settings > Umum bila perlu. Sinkron hanya 
 
 ### Versi dan sync dari dalam aplikasi
 
-Versi aplikasi tertulis di `version.json` (diubah manual tiap rilis, dengan catatan singkat) dan tampil di halaman masuk
+Versi aplikasi berbentuk tanggal rilis, `rel.YYYYMMDD` (mis. `rel.20261208`, rilis kedua di hari yang sama `rel.20261208.2`), tertulis di `version.json` bersama catatan singkat. Untuk rilis baru jalankan `node build.js --release` (mengisi versi dengan tanggal hari ini lalu membangun ulang), lalu perbarui `notes` bila perlu dan tampil di halaman masuk
 serta di Settings > Umum > **Versi aplikasi**. Admin otomatis mengecek `version.json` di repo asli saat masuk. Kalau ada versi
 yang lebih baru, muncul titik merah di menu Settings dan kartu Versi menampilkan catatan pembaruannya.
 Pengecekan dilakukan server (bukan browser), jadi repo asli harus **public**.

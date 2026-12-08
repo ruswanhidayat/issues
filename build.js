@@ -2,7 +2,17 @@
 const fs = require('fs');
 const path = require('path');
 const parts = ['01-head.html', '02-logic.js', '03-seed.js', '04a-core.js', '02b-remote.js', '04b-tiket.js', '04c-master.js', '05a-masterkpi.js', '05b-pencap.js', '06-boot.js'];
-const ver = JSON.parse(fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8')).version;
+const vf = path.join(__dirname, 'version.json');
+const vj = JSON.parse(fs.readFileSync(vf, 'utf8'));
+// node build.js --release : set versi ke rel.<tanggal hari ini> (rel.YYYYMMDD, atau rel.YYYYMMDD.2 untuk rilis kedua di hari yang sama)
+if (process.argv.includes('--release')) {
+  const d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }).replace(/-/g, '');
+  const m = /^rel\.(\d{8})(?:\.(\d+))?$/.exec(vj.version || '');
+  vj.version = m && m[1] === d ? 'rel.' + d + '.' + ((+m[2] || 1) + 1) : 'rel.' + d;
+  fs.writeFileSync(vf, JSON.stringify(vj, null, 2) + '\n');
+  console.log('versi:', vj.version);
+}
+const ver = vj.version;
 const out = parts.map((f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8')).join('').replace('__APP_VERSION__', ver);
 fs.mkdirSync(path.join(__dirname, 'public'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'public', 'index.html'), out);
