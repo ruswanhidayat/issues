@@ -35,7 +35,7 @@ ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:fal
 ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
- const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" data-mo="edit" data-id="${esc(t.id)}"><td title="${esc(t.id)}">${tkLink(t.id)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${t.bp?esc(t.bp):'<span class="tag warn">Belum diisi</span>'}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent):(T(t.type).req&&T(t.type).parents.length?'<span class="tag warn">Belum diisi</span>':'–')}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="lnk" data-a="edit" data-id="${esc(t.id)}">${Remote.on&&Remote.role!=='admin'?'Lihat':'Edit'}</button></td></tr>`).join('');
+ const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" data-mo="edit" data-id="${esc(t.id)}"><td title="${esc(t.id)}">${tkLink(t.id)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${t.bp?esc(t.bp):'<span class="tag warn">Belum diisi</span>'}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent):(T(t.type).req&&T(t.type).parents.length?'<span class="tag warn">Belum diisi</span>':'–')}</td><td>${esc(nm(t.pic))}</td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="ib2" data-a="edit" data-id="${esc(t.id)}" aria-label="Lihat tiket ${esc(t.id)}" title="Lihat">${EYE}</button></td></tr>`).join('');
  const th=TCOLS.map(([k,l])=>`<th aria-sort="${s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${s.k===k?' on':''}" data-a="tsort" data-k="${k}">${l}<i class="ar ${s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('')+'<th></th>';
  return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:5%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="10" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
 }
@@ -68,10 +68,14 @@ ${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">Tahun IKU (prati
 <div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Simpan tiket</button><label class="sw" title="Tambah lagi setelah simpan"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Tambah lagi setelah simpan"${getAgain()?' checked':''}><i></i><span class="mo-only">Tambah lagi setelah simpan</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tambah lagi setelah simpan: form dikosongkan dan tetap terbuka untuk tiket berikutnya. Kalau mati, panel ditutup setelah simpan. Pilihan diingat di browser ini.">i</span><button class="btn" data-a="closepanel">Batal</button></div>`;
 }
 function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={bpTouched:!!S.tiket.form.bpTouched,idp:g('a_idp'),idn:g('a_idn').replace(/\D/g,''),id:g('a_idn').replace(/\D/g,'')?g('a_idp')+g('a_idn').replace(/\D/g,''):'',title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
+const EYE='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const PEN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+const isUser=()=>Remote.on&&Remote.role!=='admin';
 function editPanel(){
+ const vw=S.tiket.mode!=='edit';
  const t=byId(S.tiket.sel);if(!t)return '<p class="sub">Tiket tidak ditemukan.</p>';
  const ty=T(t.type);const ay=ty.kpi?(t.kpiYear===''||t.kpiYear==null?'<span class="tag warn">Tahun IKU kosong</span>':t.kpiYear==='none'?'<span class="tag">Tidak diukur</span>':`<span class="tag ok">Tahun IKU ${t.kpiYear}</span>`):'';
- return `<h2>${Remote.on&&Remote.role!=='admin'?'Detail':'Edit'} tiket ${esc(t.id)}</h2><p class="sub" style="font-size:12px;margin:0 0 8px">Yang bisa diedit: induk, tiket terkait, business process, PIC, tanggal mulai, dan end date.</p>
+ return `<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><span>${vw?'Detail':'Edit'} tiket ${esc(t.id)}</span>${isUser()?'':vw?`<button class="btn ibtn" data-a="editmode" aria-label="Edit tiket" title="Edit">${PEN}</button>`:`<button class="btn ibtn" data-a="viewmode" aria-label="Kembali ke tampilan lihat" title="Lihat">${EYE}</button>`}</h2>${vw?'':'<p class="sub" style="font-size:12px;margin:0 0 8px">Yang bisa diedit: induk, tiket terkait, business process, PIC, tanggal mulai, dan end date.</p>'}
 ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</div>`:''}
 <div class="rule" style="margin:0 0 4px"><div><b>Judul</b> ${esc(t.title)}</div><div><b>Tipe</b> ${esc(t.type)} ${ay}</div><div><b>Tanggal rekam</b> ${dshow(t.rec,1)}</div><div><b>Status</b> ${stTag(t)}</div></div>
 <div class="r2"><label class="f">Induk${ty.req&&ty.parents.length?' (wajib)':''}<input id="e_parent" data-sg="parent" data-up data-type="${esc(t.type)}" data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.parent||'')}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label>
@@ -79,8 +83,8 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <label class="f">Business process<select id="e_bp">${opts(bpOpt(t.type)&&!t.bp?BPE(t.type):DB.bps.map(b=>b.name),t.bp)}</select></label>
 <label class="f">PIC<select id="e_pic">${opts(picOpts(),t.pic)}</select></label>
 <div class="r2"><label class="f">Mulai<input id="e_start" type="date" value="${t.start}"></label><label class="f">End date<input id="e_end" type="date" value="${t.end}"></label></div>
-<label class="f">Alasan perubahan (opsional)<input id="e_reason" placeholder="Misalnya menunggu review"></label>
-<div class="bar" style="margin:12px 0 0"><button class="btn pri" data-a="editsave">Simpan perubahan</button><button class="btn" data-a="closepanel">Tutup</button></div>
+${vw?'':`<label class="f">Alasan perubahan (opsional)<input id="e_reason" placeholder="Misalnya menunggu review"></label>`}
+${vw?'<div class="bar" style="margin:12px 0 0"><button class="btn" data-a="closepanel">Tutup</button></div>':`<div class="bar" style="margin:12px 0 0"><button class="btn pri" data-a="editsave">Simpan perubahan</button><button class="btn" data-a="closepanel">Tutup</button></div>
 <hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Tandai selesai<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Selesai hanya jika kamu tandai. Tanggalnya dipakai untuk penilaian IKU. Setiap perubahan dicatat di History. Kalau end date berubah, Tahun IKU dihitung ulang otomatis.">i</span></h3>
 <div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Tanggal selesai<input id="e_done" type="date" value="${t.done||''}"></label><button class="btn" data-a="markdone">${t.done?'Ubah tanggal':'Tandai selesai'}</button></div>
 ${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button class="lnk" data-a="undone">Batalkan tanda selesai</button></p>':''}
@@ -88,7 +92,7 @@ ${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button
 ${t.cx?`<p class="sub" style="font-size:12px;margin:0 0 8px">Sejak ${dshow(t.cx,1)}${t.cxBy?', ikut induk '+esc(t.cxBy):''}.</p><button class="btn" data-a="cxundo">Aktifkan kembali</button>`:`<label class="f" style="margin:0 0 8px">Alasan (opsional)<input id="e_cxr" placeholder="Misalnya ditolak pemilik proses"></label><button class="btn" data-a="cxrun">Batalkan tiket</button>`}
 <hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Hapus tiket<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Menghapus tiket ini dari data. Tidak bisa dibatalkan, tapi tercatat di History. Tiket yang masih punya anak atau tiket terkait tidak bisa dihapus.">i</span></h3>
 <button class="btn" data-a="deltiket">Hapus tiket</button>
-`;
+`}`;
 }
 function importPanel(){
  const m=S.imp;const fields=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
@@ -104,7 +108,7 @@ ${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"
 }
 PAGES.tiket=()=>{
  const f=S.tiket;
- let panel=f.mode==='add'?addPanel():f.mode==='edit'?editPanel():f.mode==='import'?importPanel():'';if(f.mode==='edit'&&Remote.on&&Remote.role!=='admin')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled').replace(/data-a="(editsave|markdone|undone|deltiket|cxrun|cxundo)"/g,'disabled $&');
+ let panel=f.mode==='add'?addPanel():(f.mode==='edit'||f.mode==='view')?editPanel():f.mode==='import'?importPanel():'';if(f.mode==='view')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled');
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
 <div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button><button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button></div>
@@ -144,7 +148,9 @@ ACT.deltiket=async a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S
  DB.tickets=DB.tickets.filter(x=>x.id!==t.id);reindex();await Store.del('tickets',t.id);
  toast('Tiket '+t.id+' dihapus dan dicatat di History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
-ACT.edit=a=>{Object.assign(S.tiket,{mode:'edit',sel:a.dataset.id,errs:[],msg:''});render()};
+ACT.edit=a=>{Object.assign(S.tiket,{mode:'view',sel:a.dataset.id,errs:[],msg:''});render()};
+ACT.editmode=()=>{if(isUser())return;S.tiket.mode='edit';S.tiket.errs=[];render()};
+ACT.viewmode=()=>{S.tiket.mode='view';S.tiket.errs=[];render()};
 function autoBp(){const f=S.tiket.form;if(f.bpTouched)return;
  if(f.type==='General Task'){ensureUmum();f.bp='Umum';return}
  const p=f.parent&&byId(String(f.parent).toUpperCase());if(p){f.bp=p.bp;return}
