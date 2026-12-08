@@ -476,7 +476,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.24';
+const APP_VERSION='rel.20261208.25';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2195,6 +2195,8 @@ PAGES.report=()=>{
 <div class="rpg rpst" style="margin-top:16px">
 <div class="card"><h2>Sebaran per business process</h2>${rpLeg(RPLEG.bp)}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Hanya 14 BP terbesar yang ditampilkan dari ${D.bp.length}.`:''}</p></div>
 <div class="card" style="display:flex;flex-direction:column"><h2>Status tiket</h2><div style="flex:1;display:flex;align-items:center">${donut}</div><p class="rn">${esc(N.don)}</p></div>
+</div>
+<div class="rpg" style="margin-top:16px">
 <div class="card"><h2>Performa per business process</h2>${rpTable(D.bp,r=>r.k,S.rep.allbp?0:10)}<p class="rn">On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.${D.bp.length>10?` <button class="lnk rpctl" data-a="repallbp">${S.rep.allbp?'Tampilkan 10 teratas':'Tampilkan semua ('+D.bp.length+')'}</button>`:''}</p></div>
 <div class="card"><h2>Performa per personil</h2>${rpTable(D.pic,r=>nm(r.k),lim)}<p class="rn">${esc(N.pic)}${D.pic.length>10?` <button class="lnk rpctl" data-a="repall">${S.rep.all?'Tampilkan 10 teratas':'Tampilkan semua ('+D.pic.length+')'}</button>`:''}</p></div>
 </div>
