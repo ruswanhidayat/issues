@@ -42,6 +42,17 @@ Di tabel Issues, tiket yang punya induk, anak, atau tiket terkait memiliki ikon 
 seluruh rantai dari tiket paling atas (induk ke anak dengan garis, tiket terkait dengan garis putus-putus), lengkap dengan tanggal mulai dan end serta warna status.
 Klik kartu untuk membuka tiketnya di tab baru (alamat `#tiket/NOMOR`, bisa juga di-bookmark). Tutup dengan tombol ×, klik di luar modal, atau Esc.
 
+## Tiket dan personil dari unit lain (Eksternal)
+
+Tiket induk, anak, atau tiket lain milik unit lain boleh ikut diimpor supaya rantainya utuh. Pemisahannya lewat dua penanda di Settings:
+
+- **Personil level Eksternal.** Tidak tampil di Workload, tidak ikut capaian dan rata-rata Staff, tidak ada di performa personil Report.
+- **Business process dengan centang Eksternal.** Tiketnya tidak masuk sebaran dan capaian per BP (Dashboard, Detail BP, Report).
+
+Kedua sumbu ini berdiri sendiri. Tiket dengan PIC milik unitmu tetap masuk capaian personil walaupun BP-nya eksternal, dan tiket dengan BP milikmu tetap masuk capaian BP walaupun PIC-nya eksternal. Tiket keluar dari angka keseluruhan hanya kalau PIC dan BP-nya sama-sama eksternal.
+
+Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (Issues, Assignment, diagram rantai), dan Issues punya sakelar "Sembunyikan eksternal". Specialist dan Lead Specialist yang tiketnya berinduk tiket milik personil eksternal dinilai dari tiket miliknya sendiri, bukan dari induk. Impor tidak menandai apa pun otomatis: personil dan BP baru dibuat seperti biasa dan namanya dicatat di log impor, lalu kamu yang menandai Eksternal.
+
 ## Pasang di Vercel dan Neon
 
 1. **Neon**: buat project dan salin connection string (`postgresql://...?sslmode=require`). Tabel dibuat otomatis saat pertama dipakai.

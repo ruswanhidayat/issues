@@ -12,6 +12,7 @@ function tiketFiltered(){
  if(f.bp)L=L.filter(t=>f.bp==='__none'?!t.bp:f.bp==='__inc'?incomplete(t):t.bp===f.bp);if(f.type)L=L.filter(t=>t.type===f.type);if(f.pic)L=L.filter(t=>t.pic===f.pic);
  if(f.status)L=L.filter(t=>status(t).k===f.status);
  if(f.nokpi)L=L.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
+ if(f.noext)L=L.filter(t=>!isExt(t));
  if(f.due)L=L.filter(t=>!t.done&&!t.cx&&T(t.type).dash&&t.end===f.due);
  const s=f.sort||{k:'id',d:-1},g=SORTV[s.k]||SORTV.id;
  const cmp=(a,b)=>{const x=g(a),y=g(b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true})};
@@ -22,7 +23,7 @@ const incomplete=t=>!t.cx&&(!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!
 const BPF=()=>[{v:'__inc',l:'(data belum lengkap)'},{v:'__none',l:'(BP belum diisi)'}].concat(DB.bps.map(b=>b.name));
 const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(belum diisi)'}]:[]).concat(DB.bps.map(b=>b.name));
 const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due};
-function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)}
+function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)+(f.noext?1:0)}
 function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
 ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
  bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tiket"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
@@ -31,11 +32,12 @@ ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');b
 <label class="f">Tipe tiket<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select></label>
 <label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'Semua PIC')}</select></label>
 <label class="sw" style="margin:12px 0 4px"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label>
+<label class="sw" style="margin:8px 0 4px"><input type="checkbox" id="fs_noext"${f.noext?' checked':''}><i></i><span>Sembunyikan eksternal</span></label>
 <div class="fsb"><button class="btn" data-a="fsreset">Reset</button><button class="btn pri" data-a="fsapply">Terapkan</button></div></div>`;
  document.body.appendChild(bd);bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()})};
-ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,page:1});fsClose();render()};
-ACT.tfreset=()=>{Object.assign(S.tiket,{q:'',status:'',bp:'',type:'',pic:'',nokpi:false,card:'',due:'',page:1});render()};
-ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:false,page:1});fsClose();render()};
+ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,noext:document.getElementById('fs_noext').checked,page:1});fsClose();render()};
+ACT.tfreset=()=>{Object.assign(S.tiket,{q:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,card:'',due:'',page:1});render()};
+ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,page:1});fsClose();render()};
 ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
@@ -124,13 +126,14 @@ PAGES.tiket=()=>{
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
-<span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset filter</button>':''}</div></div>
+<span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span><span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="noext" aria-label="Sembunyikan eksternal"${f.noext?' checked':''}><i></i><span>Sembunyikan eksternal</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Sembunyikan tiket yang PIC-nya atau BP-nya ditandai Eksternal (badge ex). Penandaan Eksternal diatur di Settings.">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset filter</button>':''}</div></div>
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Jatuh tempo '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
 ${panel?`<aside class="card pnl" style="width:${f.mode==='import'?380:340}px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
+CHG.noext=a=>{S.tiket.noext=a.checked;S.tiket.page=1;render()};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
 ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.page=1;render()};
 ACT.newtiket=()=>{if(Remote.on&&Remote.role!=='admin')return;Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
@@ -234,7 +237,7 @@ function calChip(t,td,col){const late=t.end<td?' late':'',st=col&&!late?` style=
 const MONF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const ds=btn.dataset.d,td=today(),b=S.bp,allBp=b.name==='*';
- let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done&&!t.cx&&t.end===ds);
+ let L=DB.tickets.filter(t=>(allBp?bpOk(t):t.bp===b.name)&&!t.done&&!t.cx&&t.end===ds);
  if(b.f==='late')L=L.filter(t=>t.end<td);else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const el=document.createElement('div');el.className='cpop';el.setAttribute('role','dialog');
@@ -246,14 +249,14 @@ ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  btn.setAttribute('aria-expanded','true');DD={el,sel:btn};
  el.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 PAGES.bp=()=>{
- const b=S.bp;if(!b.name||(b.name!=='*'&&!DB.bps.some(x=>x.name===b.name)))b.name='*';
+ const b=S.bp;if(!b.name||(b.name!=='*'&&!DB.bps.some(x=>x.name===b.name&&!x.ext)))b.name='*';
  if(!b.from)b.from=addDays(today(),-7);
- const td=today();const allBp=b.name==='*';let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done&&!t.cx);
+ const td=today();const allBp=b.name==='*';let L=DB.tickets.filter(t=>(allBp?bpOk(t):t.bp===b.name)&&!t.done&&!t.cx);
  if(b.f==='late')L=L.filter(t=>t.end<td);else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const MB=innerWidth<=1320;if(MB)b.view='kal';
  const head=`<h1>Detail BP</h1><p class="sub">Tiket yang belum selesai di satu business process.</p>
-<div class="bar bpbar"><select aria-label="Business process" data-c="bpsel" style="width:220px">${opts([{v:'*',l:'Semua business process'},...DB.bps.map(x=>x.name)],b.name)}</select><div class="seg bpseg"><button class="${b.view==='gantt'?'on':''}" data-a="bpview" data-v="gantt">Gantt</button><button class="${b.view==='kal'?'on':''}" data-a="bpview" data-v="kal">Kalender</button></div>
+<div class="bar bpbar"><select aria-label="Business process" data-c="bpsel" style="width:220px">${opts([{v:'*',l:'Semua business process'},...DB.bps.filter(x=>!x.ext).map(x=>x.name)],b.name)}</select><div class="seg bpseg"><button class="${b.view==='gantt'?'on':''}" data-a="bpview" data-v="gantt">Gantt</button><button class="${b.view==='kal'?'on':''}" data-a="bpview" data-v="kal">Kalender</button></div>
 <select aria-label="Filter" data-c="bpf" style="width:200px">${opts([{v:'all',l:'Semua'},{v:'late',l:'Terlambat'},{v:'week',l:'Jatuh tempo minggu ini'}],b.f)}</select><select aria-label="PIC" data-c="bppic" style="width:130px">${opts(picOpts(),b.pic,'Semua PIC')}</select></div>`;
  if(b.view==='kal'){
   if(!b.month)b.month=td.slice(0,7);const [y,m]=b.month.split('-').map(Number);const first=new Date(y,m-1,1);const nd=new Date(y,m,0).getDate();const lead=(first.getDay()+6)%7;

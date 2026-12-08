@@ -1,6 +1,6 @@
 /* ============ UI core ============ */
 const S={upd:{},page:'ringkasan',toast:'',
- tiket:{nokpi:false,due:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
+ tiket:{nokpi:false,noext:false,due:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
  imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''},
  cek:{from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''},
  rw:{q:'',field:'',page:1,sort:null},
@@ -163,10 +163,11 @@ ACT.ckcopy=async a=>{const t=a.dataset.t;let ok=await copyText(t);if(!ok){try{co
 ACT.qgo=a=>{Object.assign(S.cap,{tab:'unit',year:+a.dataset.y,q:+a.dataset.q,mode:'akum'});go('capaian')};
 PAGES.ringkasan=()=>{
  const td=today(),w=weekRange();
- const units=DB.tickets.filter(t=>!t.done&&!t.cx&&T(t.type).dash);
+ const units=DB.tickets.filter(t=>!t.done&&!t.cx&&T(t.type).dash&&counted(t));
+ const unitsB=units.filter(bpOk);
  const c={late:0,today:0,week:0,run:0,soon:0};
  for(const t of units)for(const k in c)if(cardTest(t,k))c[k]++;
- const bpc=new Map();for(const t of units){const o=bpc.get(t.bp)||{n:0,late:0};o.n++;if(t.end<td)o.late++;bpc.set(t.bp,o)}
+ const bpc=new Map();for(const t of unitsB){const o=bpc.get(t.bp)||{n:0,late:0};o.n++;if(t.end<td)o.late++;bpc.set(t.bp,o)}
  const arr=[...bpc.entries()].sort((a,b)=>b[1].n-a[1].n);
  const mxl=Math.max(1,...arr.map(e=>e[1].n)),TRC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];
  const NC=innerWidth<=1320?2:3,cols=Array.from({length:NC},()=>[]),tot=Array(NC).fill(0);
@@ -179,12 +180,12 @@ PAGES.ringkasan=()=>{
   const R=sqTree(arr.map(e=>Math.max(e[1].n,fl)),W,sqH);
   return arr.map(([n,o],i)=>{const r=R[i],c=TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)],fs=Math.max(16,Math.min(30,Math.round(Math.min(r[2],r[3])*.26)));
    return `<button class="bx${Math.min(r[2],r[3])<95?' sm':''}" style="left:${(r[0]/W*100).toFixed(3)}%;top:${(r[1]/sqH*100).toFixed(3)}%;width:${(r[2]/W*100).toFixed(3)}%;height:${(r[3]/sqH*100).toFixed(3)}%;background:${c[0]};color:${c[1]}" data-a="openbp" data-bp="${esc(n)}"><b style="font-size:${fs}px">${o.n}</b><span>${n?esc(n):'(BP belum diisi)'}</span>${o.late?`<span class="ltd" role="img" aria-label="${o.late} terlambat" title="${o.late} terlambat">${o.late}</span>`:''}</button>`}).join('')})();
- const od=DB.tickets.filter(t=>!t.done&&!t.cx&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
- const ny=DB.tickets.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
+ const od=DB.tickets.filter(t=>counted(t)&&!t.done&&!t.cx&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
+ const ny=DB.tickets.filter(t=>counted(t)&&!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
   return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${n?esc(n):'__none'}"><span>${n?esc(n):'(BP kosong)'}</span><b>${v}</b></button>`}).join('')};
  const odH=bpBadges(od,'late'),nyH=bpBadges(ny,'nokpi');
- const nb=DB.tickets.filter(incomplete),nbm=new Map();for(const t of nb)nbm.set(t.type,(nbm.get(t.type)||0)+1);
+ const nb=DB.tickets.filter(t=>counted(t)&&incomplete(t)),nbm=new Map();for(const t of nb)nbm.set(t.type,(nbm.get(t.type)||0)+1);
  const nbH=[...nbm.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const p=BDGP[0];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attnobp" data-t="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('');
  /* capaian unit (ring) */
  const y=+td.slice(0,4);if(!DB.kpi[y])DB.kpi[y]=defKpi(y);const q=defQ(y),tg=kcfg(y).targets.unit[q-1];const U=unitCapaian(y,'akum',q);
@@ -193,7 +194,7 @@ PAGES.ringkasan=()=>{
 <div class="rg" style="margin-top:12px">${ringSvg(U.unit,tg)}<div style="display:flex;flex-direction:column;gap:8px;font-size:13px"><span style="color:#9CC3DC">Target TW ${['I','II','III','IV'][q-1]}</span><span class="nm">${tg}%</span>${U.N?`<span class="tag ${gap>0?'bad':'ok'}">${gap>0?'Selisih '+gap.toFixed(1).replace('.',',')+' poin':'Tercapai'}</span>`:'<span class="tag">Belum ada data</span>'}</div></div></section>`;
  /* beban kerja 2 minggu */
  const days=workDays(td,addDays(td,9)).slice(0,5);
- const ppl=DB.people.filter(p=>p.level!=='Manager');
+ const ppl=DB.people.filter(p=>p.level!=='Manager'&&p.level!=='Eksternal');
  const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a)/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,10);
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
  const heat=hl.length?`<div style="display:flex;gap:8px;margin:10px 0 6px;align-items:flex-end"><span style="width:90px;flex:none;font-size:11px;color:var(--mute);line-height:1.2">5 hari ke depan</span><span style="flex:1;display:flex;gap:4px">${days.map(d=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)">${d.slice(8)}</span>`).join('')}</span></div>${hl.map(h=>`<div class="hrow" style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="width:90px;flex:none;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map(n=>`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Settings.</p>';
@@ -211,8 +212,8 @@ PAGES.ringkasan=()=>{
 </div>
 <div class="sumg">
 <div class="sg-l">
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2>${units.length} pekerjaan belum selesai per business process</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Kartu Jatuh tempo menghitung Senin sampai Jumat pada minggu berjalan. Pada hari Sabtu dan Minggu, kartu ketiga menghitung Senin sampai Jumat minggu depan. Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai.">i</span></div><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
-${units.length?`<div class="tree${SQ?' sq':''}"${SQ?` style="height:${sqH}px"`:''}>${SQ?treeSq:tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2>${unitsB.length} pekerjaan belum selesai per business process</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Kartu Jatuh tempo menghitung Senin sampai Jumat pada minggu berjalan. Pada hari Sabtu dan Minggu, kartu ketiga menghitung Senin sampai Jumat minggu depan. Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai.">i</span></div><span class="sub">Ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak yang belum selesai. Klik untuk membuka Gantt atau Kalender.</span>
+${unitsB.length?`<div class="tree${SQ?' sq':''}"${SQ?` style="height:${sqH}px"`:''}>${SQ?treeSq:tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}</div></div>
 <div class="sg-m">${ringCard}
 <div class="card beban"><div class="bh"><h2>Beban kerja</h2><button class="lnk" data-a="nav" data-p="cek">Workload</button></div>${heat}</div></div>
 <div class="sg-r"><div class="card att2"><div class="ah"><h2>Perlu perhatian</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Issues per business process atau per tanggal.">i</span></div>
@@ -226,7 +227,7 @@ ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'
 ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
 ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'late':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:''});go('tiket')};
 ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d});go('tiket')};
-ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,due:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:a.dataset.id,errs:[]});go('tiket')};
+ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,noext:false,due:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
 
@@ -254,7 +255,7 @@ PAGES.cek=()=>{
 <label class="f" style="margin:0">Sampai${MB?' (maks. 5 hari kerja)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
 <label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
 <label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label>
-<div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.filter(l=>l!=='Manager').map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filter</button></div></div>`;
+<div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.filter(l=>l!=='Manager'&&l!=='Eksternal').map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filter</button></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Settings.</p></div>`:`${filt}
 <div class="card beban"><div class="bhd"><div><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span></div><div class="lgd"><span class="tag l0">di bawah 50%</span><span class="tag l1">50–79%</span><span class="tag l2">80–99%</span><span class="tag l3">100% atau lebih</span></div></div>
 <div class="sc"><table class="hm"><tr><th>PIC</th>${head}<th>Rata-rata</th></tr>${rowsH}</table></div>

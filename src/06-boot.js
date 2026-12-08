@@ -24,7 +24,7 @@ document.addEventListener('dragend',()=>{dragPayload=null;document.querySelector
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z||dragPayload==null)return;e.preventDefault();const p=dragPayload;dragPayload=null;try{fbDrop(p,z.dataset.drop)}catch(x){console.error(x)}render()});
 function routeHash(){const [p,id]=location.hash.slice(1).split('/');if(!PAGES[p])return false;S.page=p;
  if(p==='tiket'&&id){let t=null;try{t=byId(decodeURIComponent(id))}catch(e){}
-  if(t)Object.assign(S.tiket,{nokpi:false,due:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
+  if(t)Object.assign(S.tiket,{nokpi:false,noext:false,due:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
  return true}
 window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){routeHash();render()}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});

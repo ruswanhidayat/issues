@@ -1,8 +1,9 @@
 {
-  "version": "rel.20261208",
+  "version": "rel.20261208.2",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
-    "Versi aplikasi, cek pembaruan, dan sync fork dari Settings."
+    "Versi aplikasi, cek pembaruan, dan sync fork dari Settings.",
+    "Tiket dan personil unit lain: level Eksternal untuk personil, centang Eksternal untuk BP, badge ex, dan sakelar Sembunyikan eksternal di Issues."
   ]
 }

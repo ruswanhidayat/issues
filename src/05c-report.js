@@ -22,10 +22,10 @@ function rpPerf(list){
  return {n:list.length,done:dn.length,ont:dn.length?ont/dn.length:null,lateAvg:late.length?mean(late):null,cx,cxp:list.length?cx/list.length:0};
 }
 function rpData(){
- const A=DB.tickets;const mons=rpMonths();const ix=new Map(mons.map((m,i)=>[m,i]));
+ const A=DB.tickets.filter(counted);const mons=rpMonths();const ix=new Map(mons.map((m,i)=>[m,i]));
  const masuk=mons.map(()=>0),sel=mons.map(()=>0),bat=mons.map(()=>0);
  const tot={n:A.length,done:0,run:0,late:0,cx:0};
- const grp=f=>{const m=new Map();for(const t of A){const k=f(t);if(!m.has(k))m.set(k,[]);m.get(k).push(t)}return [...m].map(([k,l])=>Object.assign({k,l},rpPerf(l))).sort((a,b)=>b.n-a.n)};
+ const grp=(f,S0)=>{const m=new Map();for(const t of (S0||A)){const k=f(t);if(!m.has(k))m.set(k,[]);m.get(k).push(t)}return [...m].map(([k,l])=>Object.assign({k,l},rpPerf(l))).sort((a,b)=>b.n-a.n)};
  for(const t of A){
   let i=ix.get((t.rec||'').slice(0,7));if(i!=null)masuk[i]++;
   if(t.done&&!t.cx){i=ix.get(t.done.slice(0,7));if(i!=null)sel[i]++}
@@ -39,8 +39,8 @@ function rpData(){
    r1:mean(d.map(t=>diffDays(t.start,t.end))),a1:mean(d.map(t=>diffDays(t.start,t.done))),
    r2:mean(d.map(t=>diffDays(t.rec,t.end))),a2:mean(d.map(t=>diffDays(t.rec,t.done)))};
  }).filter(x=>x.total>0);
- const bp=grp(t=>t.bp||NOBP).map(g=>{const c={done:0,run:0,late:0,cx:0};for(const t of g.l){const k=status(t).k;c[k==='soon'?'run':k]++}return Object.assign(g,{c})});
- return {mons,masuk,sel,bat,tot,ty,bp,pic:grp(t=>t.pic),unit:rpPerf(A)};
+ const bp=grp(t=>t.bp||NOBP,A.filter(bpOk)).map(g=>{const c={done:0,run:0,late:0,cx:0};for(const t of g.l){const k=status(t).k;c[k==='soon'?'run':k]++}return Object.assign(g,{c})});
+ return {mons,masuk,sel,bat,tot,ty,bp,pic:grp(t=>t.pic,A.filter(t=>!extP(t))),unit:rpPerf(A)};
 }
 
 /* ----- grafik SVG ----- */
