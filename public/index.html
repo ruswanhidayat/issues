@@ -473,7 +473,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.5';
+const APP_VERSION='rel.20261208.6';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2065,11 +2065,11 @@ function rpHStack(rows,segs){
  return `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Sebaran per business process">${g}</svg>`;
 }
 function rpHPair(rows,la,lb){
- const W=640,lw=150,rh=38,bwMax=W-lw-118;const mx=Math.max(1,...rows.flatMap(r=>[r.a,r.b]));let g='';
+ const W=640,lw=150,rh=38,bwMax=W-lw-132;const mx=Math.max(1,...rows.flatMap(r=>[r.a,r.b]));let g='';
  rows.forEach((r,i)=>{const y=i*rh+3,d=r.b-r.a;
   g+=`<text x="${lw-8}" y="${y+17}" font-size="11.5" text-anchor="end" fill="#1B2A41">${esc(rpTr(r.label,22))}<title>${esc(r.label)}</title></text>`;
-  g+=`<rect x="${lw}" y="${y}" width="${Math.max(1,bwMax*r.a/mx)}" height="13" rx="3" fill="#BFD9EA"><title>${esc(la+': '+num1(r.a)+' Hari Kerja')}</title></rect><text x="${lw+bwMax*r.a/mx+5}" y="${y+10.5}" font-size="10.5" fill="#3A4A5E">${num1(r.a)} Hari Kerja</text>`;
-  g+=`<rect x="${lw}" y="${y+16}" width="${Math.max(1,bwMax*r.b/mx)}" height="13" rx="3" fill="#0077B6"><title>${esc(lb+': '+num1(r.b)+' Hari Kerja')}</title></rect><text x="${lw+bwMax*r.b/mx+5}" y="${y+26.5}" font-size="10.5" fill="#3A4A5E">${num1(r.b)} Hari Kerja</text>`;
+  g+=`<rect x="${lw}" y="${y}" width="${Math.max(1,bwMax*r.a/mx)}" height="13" rx="3" fill="#BFD9EA"><title>${esc(la+': '+num1(r.a)+' Hari Kerja')}</title></rect><text x="${lw+bwMax*r.a/mx+5}" y="${y+10.5}" font-size="10.5" fill="#3A4A5E">${num1(r.a)}</text>`;
+  g+=`<rect x="${lw}" y="${y+16}" width="${Math.max(1,bwMax*r.b/mx)}" height="13" rx="3" fill="#0077B6"><title>${esc(lb+': '+num1(r.b)+' Hari Kerja')}</title></rect><text x="${lw+bwMax*r.b/mx+5}" y="${y+26.5}" font-size="10.5" fill="#3A4A5E">${num1(r.b)}</text>`;
   g+=`<text x="${W-4}" y="${y+21}" font-size="11.5" font-weight="700" text-anchor="end" fill="${d>0.05?'#D92D20':d<-0.05?'#2E9E5B':'#6B7A8C'}">${d>0.05?'+':d<-0.05?'−':''}${num1(Math.abs(d))} Hari Kerja</text>`});
  return `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Rencana dibanding nyata">${g}</svg>`;
 }

@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261208.5",
+  "version": "rel.20261208.6",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
