@@ -125,7 +125,7 @@ function status(t){
  if(t.done)return {k:'done',label:'Selesai '+dshow(t.done)};
  const td=today();
  if(td<t.start)return {k:'soon',label:'Belum mulai'};
- if(td>t.end){const n=workBetween(t.end,td);return {k:'late',label:n>0?'Terlambat '+n+' HK':'Terlambat',n}}
+ if(td>t.end){const n=workBetween(t.end,td);return {k:'late',label:n>0?'Terlambat '+n+' Hari Kerja':'Terlambat',n}}
  return {k:'run',label:'Berjalan'};
 }
 function validateTicket(t,isNew,len){

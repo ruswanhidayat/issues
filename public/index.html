@@ -473,7 +473,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.4';
+const APP_VERSION='rel.20261208.5';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -599,7 +599,7 @@ function status(t){
  if(t.done)return {k:'done',label:'Selesai '+dshow(t.done)};
  const td=today();
  if(td<t.start)return {k:'soon',label:'Belum mulai'};
- if(td>t.end){const n=workBetween(t.end,td);return {k:'late',label:n>0?'Terlambat '+n+' HK':'Terlambat',n}}
+ if(td>t.end){const n=workBetween(t.end,td);return {k:'late',label:n>0?'Terlambat '+n+' Hari Kerja':'Terlambat',n}}
  return {k:'run',label:'Berjalan'};
 }
 function validateTicket(t,isNew,len){
@@ -1671,7 +1671,7 @@ function holCard(){
  const L=((DB.hol&&DB.hol[y])||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
  const rows=L.map(h=>`<tr><td style="white-space:nowrap">${esc(dshow(h.d,1))}</td><td class="mut" style="white-space:nowrap">${HARI[dow(h.d)]}</td><td>${esc(h.n)}</td><td class="cc"><button class="lnk" data-a="holdel" data-d="${esc(h.d)}">Hapus</button></td></tr>`).join('');
  return `<div class="card" style="max-width:560px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Hari libur</h2><select aria-label="Tahun hari libur" data-c="holyear" style="width:110px">${opts(ys,y)}</select></div>
-<p class="sub">Dipakai untuk menghitung hari kerja (HK) pada keterlambatan dan waktu penyelesaian, dan untuk menandai kolom libur di Workload. Sabtu dan Minggu sudah otomatis bukan hari kerja. Tahun yang belum diisi dianggap tidak ada libur.</p>
+<p class="sub">Dipakai untuk menghitung hari kerja pada keterlambatan dan waktu penyelesaian, dan untuk menandai kolom libur di Workload. Sabtu dan Minggu sudah otomatis bukan hari kerja. Tahun yang belum diisi dianggap tidak ada libur.</p>
 <table class="mt hlt"><colgroup><col style="width:112px"><col style="width:84px"><col><col style="width:62px"></colgroup><tr><th>Tanggal</th><th>Hari</th><th>Keterangan</th><th class="cc">Aksi</th></tr>${rows||'<tr><td colspan="4" class="mut">Belum ada hari libur di '+y+'.</td></tr>'}</table>
 <div class="bar" style="margin-top:12px;align-items:flex-end"><input id="hol_d" type="date" aria-label="Tanggal libur" min="${y}-01-01" max="${y}-12-31" style="width:160px"><input id="hol_n" aria-label="Keterangan libur" placeholder="Keterangan" style="flex:1;min-width:140px"><button class="btn pri" data-a="holadd">Tambah</button></div></div>`}
 function masterUmum(){
@@ -2068,15 +2068,15 @@ function rpHPair(rows,la,lb){
  const W=640,lw=150,rh=38,bwMax=W-lw-118;const mx=Math.max(1,...rows.flatMap(r=>[r.a,r.b]));let g='';
  rows.forEach((r,i)=>{const y=i*rh+3,d=r.b-r.a;
   g+=`<text x="${lw-8}" y="${y+17}" font-size="11.5" text-anchor="end" fill="#1B2A41">${esc(rpTr(r.label,22))}<title>${esc(r.label)}</title></text>`;
-  g+=`<rect x="${lw}" y="${y}" width="${Math.max(1,bwMax*r.a/mx)}" height="13" rx="3" fill="#BFD9EA"><title>${esc(la+': '+num1(r.a)+' HK')}</title></rect><text x="${lw+bwMax*r.a/mx+5}" y="${y+10.5}" font-size="10.5" fill="#3A4A5E">${num1(r.a)} HK</text>`;
-  g+=`<rect x="${lw}" y="${y+16}" width="${Math.max(1,bwMax*r.b/mx)}" height="13" rx="3" fill="#0077B6"><title>${esc(lb+': '+num1(r.b)+' HK')}</title></rect><text x="${lw+bwMax*r.b/mx+5}" y="${y+26.5}" font-size="10.5" fill="#3A4A5E">${num1(r.b)} HK</text>`;
-  g+=`<text x="${W-4}" y="${y+21}" font-size="11.5" font-weight="700" text-anchor="end" fill="${d>0.05?'#D92D20':d<-0.05?'#2E9E5B':'#6B7A8C'}">${d>0.05?'+':d<-0.05?'−':''}${num1(Math.abs(d))} HK</text>`});
+  g+=`<rect x="${lw}" y="${y}" width="${Math.max(1,bwMax*r.a/mx)}" height="13" rx="3" fill="#BFD9EA"><title>${esc(la+': '+num1(r.a)+' Hari Kerja')}</title></rect><text x="${lw+bwMax*r.a/mx+5}" y="${y+10.5}" font-size="10.5" fill="#3A4A5E">${num1(r.a)} Hari Kerja</text>`;
+  g+=`<rect x="${lw}" y="${y+16}" width="${Math.max(1,bwMax*r.b/mx)}" height="13" rx="3" fill="#0077B6"><title>${esc(lb+': '+num1(r.b)+' Hari Kerja')}</title></rect><text x="${lw+bwMax*r.b/mx+5}" y="${y+26.5}" font-size="10.5" fill="#3A4A5E">${num1(r.b)} Hari Kerja</text>`;
+  g+=`<text x="${W-4}" y="${y+21}" font-size="11.5" font-weight="700" text-anchor="end" fill="${d>0.05?'#D92D20':d<-0.05?'#2E9E5B':'#6B7A8C'}">${d>0.05?'+':d<-0.05?'−':''}${num1(Math.abs(d))} Hari Kerja</text>`});
  return `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Rencana dibanding nyata">${g}</svg>`;
 }
 const rpLeg=a=>`<div class="rlg">${a.map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
 
 /* ----- tabel performa ----- */
-function rpCells(r,nameFn){return {name:nameFn(r),n:r.n,done:r.done,ont:r.ont,ontTxt:r.ont==null?'–':pct(r.ont),late:r.lateAvg==null?'–':num1(r.lateAvg)+' HK',cx:r.cx?r.cx+' ('+pct(r.cxp)+')':'0'}}
+function rpCells(r,nameFn){return {name:nameFn(r),n:r.n,done:r.done,ont:r.ont,ontTxt:r.ont==null?'–':pct(r.ont),late:r.lateAvg==null?'–':num1(r.lateAvg)+' Hari Kerja',cx:r.cx?r.cx+' ('+pct(r.cxp)+')':'0'}}
 function rpTable(rows,nameFn,lim){
  const L=(lim?rows.slice(0,lim):rows).map(r=>rpCells(r,nameFn));
  return `<table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Selesai</th><th>Tepat waktu</th><th>Rata-rata terlambat</th><th>Batal</th></tr>${L.map(c=>`<tr><td title="${esc(c.name)}">${esc(c.name)}</td><td>${c.n}</td><td>${c.done}</td><td>${c.ont==null?'–':`<span class="rb"><i style="width:${Math.round(c.ont*100)}%"></i></span> ${c.ontTxt}`}</td><td>${c.late}</td><td>${c.cx}</td></tr>`).join('')}</table>`;
@@ -2085,7 +2085,7 @@ function rpTable(rows,nameFn,lim){
 /* ----- ringkasan teks otomatis ----- */
 function rpNotes(D){
  const N={},u=D.unit,ti=D.mons.length-1;
- N.tot=`Per ${dshow(today(),1)} ada ${D.tot.n} tiket: ${D.tot.done} selesai, ${D.tot.run} berjalan atau belum mulai, ${D.tot.late} terlambat, dan ${D.tot.cx} batal/ditolak. ${u.ont==null?'':`Dari tiket yang selesai, ${pct(u.ont)} selesai tepat waktu`}${u.lateAvg==null?'.':`, dan yang terlambat rata-rata lewat ${num1(u.lateAvg)} HK.`}`;
+ N.tot=`Per ${dshow(today(),1)} ada ${D.tot.n} tiket: ${D.tot.done} selesai, ${D.tot.run} berjalan atau belum mulai, ${D.tot.late} terlambat, dan ${D.tot.cx} batal/ditolak. ${u.ont==null?'':`Dari tiket yang selesai, ${pct(u.ont)} selesai tepat waktu`}${u.lateAvg==null?'.':`, dan yang terlambat rata-rata lewat ${num1(u.lateAvg)} Hari Kerja.`}`;
  if(ti>=1){const a=D.sel[ti],b=D.sel[ti-1];const ch=b?Math.round((a-b)/b*100):null;
   N.mon=`Bulan ${rpMonLbl(D.mons[ti])} (berjalan) sudah ${a} tiket selesai dan ${D.masuk[ti]} tiket masuk, dengan ${D.bat[ti]} batal/ditolak. Bulan sebelumnya ${b} selesai${ch==null?'':ch===0?', sama dengan bulan ini':`, jadi bulan ini ${ch>0?'naik':'turun'} ${Math.abs(ch)}%`}. Tiket selesai dihitung dari tanggal selesai, tiket masuk dari tanggal rekam. Bulan berjalan belum lengkap.`}
  else N.mon='Data bulanan belum cukup.';
@@ -2094,9 +2094,9 @@ function rpNotes(D){
   N.bp=`${bp.k} memegang tiket terbanyak: ${bp.n} (${pct(bp.n/Math.max(1,D.tot.n))} dari seluruh tiket).${D.bp.find(g=>g.k===NOBP)?` Ada ${D.bp.find(g=>g.k===NOBP).n} tiket tanpa BP yang perlu dilengkapi.`:''} Tiket batal/ditolak tampil sebagai bagian abu-abu agar terlihat mana yang benar-benar dikerjakan.`}
  const ok=D.ty.filter(x=>x.n>0);
  if(ok.length){const dl=mean(ok.flatMap(x=>Array(x.n).fill(x.a1-x.r1)));const big=ok.slice().sort((a,b)=>Math.abs(b.a1-b.r1)-Math.abs(a.a1-a.r1))[0];
-  N.t1=`Rata-rata tiket selesai ${Math.abs(dl)<0.05?'sesuai rencana':num1(Math.abs(dl))+' HK '+(dl>0?'lebih lama':'lebih cepat')+' dari rencana'} (start sampai end). Selisih terbesar ada di ${big.name}: ${big.a1-big.r1>0?'+':'−'}${num1(Math.abs(big.a1-big.r1))} HK (${big.n} tiket). Hanya tiket yang sudah punya tanggal selesai yang dihitung.`;
+  N.t1=`Rata-rata tiket selesai ${Math.abs(dl)<0.05?'sesuai rencana':num1(Math.abs(dl))+' Hari Kerja '+(dl>0?'lebih lama':'lebih cepat')+' dari rencana'} (start sampai end). Selisih terbesar ada di ${big.name}: ${big.a1-big.r1>0?'+':'−'}${num1(Math.abs(big.a1-big.r1))} Hari Kerja (${big.n} tiket). Hanya tiket yang sudah punya tanggal selesai yang dihitung.`;
   const dl2=mean(ok.flatMap(x=>Array(x.n).fill(x.a2-x.r2)));
-  N.t2=`Diukur dari tanggal rekam, rata-rata tiket selesai ${Math.abs(dl2)<0.05?'sesuai rencana':num1(Math.abs(dl2))+' HK '+(dl2>0?'lebih lama':'lebih cepat')+' dari rekam sampai end'}. Tiket batal tidak dihitung karena tidak punya tanggal selesai.`}
+  N.t2=`Diukur dari tanggal rekam, rata-rata tiket selesai ${Math.abs(dl2)<0.05?'sesuai rencana':num1(Math.abs(dl2))+' Hari Kerja '+(dl2>0?'lebih lama':'lebih cepat')+' dari rekam sampai end'}. Tiket batal tidak dihitung karena tidak punya tanggal selesai.`}
  else N.t1=N.t2='Belum ada tiket selesai yang bisa dihitung.';
  const ps=D.pic.filter(g=>g.done>=3&&g.ont!=null).sort((a,b)=>b.ont-a.ont);
  N.pic=ps.length>=2?`Ketepatan waktu tertinggi: ${nm(ps[0].k)} (${pct(ps[0].ont)}), terendah: ${nm(ps[ps.length-1].k)} (${pct(ps[ps.length-1].ont)}). Hanya personil dengan minimal 3 tiket selesai yang dibandingkan.`:'Belum ada personil dengan minimal 3 tiket selesai untuk dibandingkan.';
@@ -2117,7 +2117,7 @@ PAGES.report=()=>{
  return `<div class="rptpg"><h1>Report</h1>
 <p class="sub rpsub">Realisasi pekerjaan dari seluruh tiket, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU.${(()=>{const x=DB.tickets.filter(t=>!counted(t)).length;return DB.tickets.some(isExt)?` Tiket yang PIC dan BP-nya sama-sama eksternal${x?' ('+x+')':''} tidak dihitung. Sebaran per BP hanya memuat BP milik unit dan performa personil hanya memuat personil unit.`:''})()}</p>
 <div class="bar rpctl"><label class="f" style="margin:0;display:flex;align-items:center;gap:8px">Rentang grafik bulanan<select data-c="repm" style="width:130px">${opts([{v:6,l:'6 bulan'},{v:12,l:'12 bulan'},{v:24,l:'24 bulan'},{v:0,l:'Semua'}],S.rep.m)}</select></label><button class="btn pri" data-a="reppdf">Unduh PDF</button></div>
-<div class="rpks">${tile('Total tiket',D.tot.n)}${tile('Selesai',D.tot.done,'',RPST.done[1])}${tile('Berjalan',D.tot.run,'',RPST.run[1])}${tile('Terlambat',D.tot.late,'',RPST.late[1])}${tile('Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1])}${tile('Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai')}${tile('Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' HK','pada tiket yang terlambat')}</div>
+<div class="rpks">${tile('Total tiket',D.tot.n)}${tile('Selesai',D.tot.done,'',RPST.done[1])}${tile('Berjalan',D.tot.run,'',RPST.run[1])}${tile('Terlambat',D.tot.late,'',RPST.late[1])}${tile('Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1])}${tile('Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai')}${tile('Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' Hari Kerja','pada tiket yang terlambat')}</div>
 <p class="rn" style="margin:10px 2px 14px">${esc(N.tot)}</p>
 <div class="rpg">
 <div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel},{name:'Batal/Ditolak',c:'#B8C0CC',v:D.bat}])}<p class="rn">${esc(N.mon)}</p></div>
@@ -2248,7 +2248,7 @@ function rpPdfBuild(){
  P.text('Report realisasi pekerjaan',M,y+13,{size:15,bold:1,color:INK});P.text(dshow(today(),1),PW-M,y+13,{size:9,color:GR,anchor:'end'});y+=22;
  y+=P.para('Realisasi pekerjaan dari seluruh tiket, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU.',M,y,CW,{size:7.6,color:GR})+6;
  // tiles
- const tiles=[['Total tiket',D.tot.n,'',INK],['Selesai',D.tot.done,'',RPST.done[1]],['Berjalan',D.tot.run,'',RPST.run[1]],['Terlambat',D.tot.late,'',RPST.late[1]],['Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1]],['Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai',INK],['Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' HK','pada tiket yang terlambat',INK]];
+ const tiles=[['Total tiket',D.tot.n,'',INK],['Selesai',D.tot.done,'',RPST.done[1]],['Berjalan',D.tot.run,'',RPST.run[1]],['Terlambat',D.tot.late,'',RPST.late[1]],['Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1]],['Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai',INK],['Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' Hari Kerja','pada tiket yang terlambat',INK]];
  const tw=(CW-6*6)/7;tiles.forEach((t,i)=>{const x=M+i*(tw+6);P.rect(x,y,tw,46,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:8});P.text(t[0],x+9,y+13,{size:7.2,color:GR});P.text(String(t[1]),x+9,y+31,{size:15,bold:1,color:t[3]});if(t[2])P.text(t[2],x+9,y+41,{size:6.2,color:GR})});
  y+=52;
  y+=P.para(N.tot,M,y,CW,{size:7.6,color:GR})+6;
