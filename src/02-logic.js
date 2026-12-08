@@ -236,7 +236,7 @@ function itemsFor(year,mode,q){ // rows per person
    if(p.level==='Staff'||extP(o)){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
    else{s0=o.start;e0=o.end;score=T(o.type).kpi==='wp'?wpScore(o,year,qe):ticketScore(o,qe)}
    const inc=mode==='saja'?(e0>=qs&&e0<=qe):(s0<=qe);
-   if(inc)list.push({t,o,score,s0,e0});
+   if(inc)list.push({t,o,score,s0,e0,own:p.level!=='Staff'&&extP(o)});
   }
   rows.set(p.name,list);
  }

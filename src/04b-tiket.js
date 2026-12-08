@@ -7,13 +7,13 @@ function yearBadge(t){const y=t.kpiYear;if(y==='none')return '<span class="yb" s
 const tper=()=>perOf('tiket');
 function tiketFiltered(){
  const f=S.tiket,q=f.q.toLowerCase();let L=DB.tickets;
- if(f.card)L=L.filter(t=>!t.done&&!t.cx&&T(t.type).dash&&cardTest(t,f.card));
+ if(f.card)L=L.filter(t=>counted(t)&&!t.done&&!t.cx&&T(t.type).dash&&cardTest(t,f.card));
  if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q)||t.pic.toLowerCase().includes(q)||nm(t.pic).toLowerCase().includes(q));
  if(f.bp)L=L.filter(t=>f.bp==='__none'?!t.bp:f.bp==='__inc'?incomplete(t):t.bp===f.bp);if(f.type)L=L.filter(t=>t.type===f.type);if(f.pic)L=L.filter(t=>t.pic===f.pic);
  if(f.status)L=L.filter(t=>status(t).k===f.status);
  if(f.nokpi)L=L.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  if(f.noext)L=L.filter(t=>!isExt(t));
- if(f.due)L=L.filter(t=>!t.done&&!t.cx&&T(t.type).dash&&t.end===f.due);
+ if(f.due)L=L.filter(t=>counted(t)&&!t.done&&!t.cx&&T(t.type).dash&&t.end===f.due);
  const s=f.sort||{k:'id',d:-1},g=SORTV[s.k]||SORTV.id;
  const cmp=(a,b)=>{const x=g(a),y=g(b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true})};
  return L.slice().sort((a,b)=>s.d*cmp(a,b)||b.id.localeCompare(a.id,'id',{numeric:true}));
