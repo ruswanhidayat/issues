@@ -3,7 +3,7 @@ const PP=15;
 function yearTag(t){const v=t.kpiYear;if(v===''||v==null)return '<span class="tag warn">Belum ditentukan</span>';if(v==='none')return '<span class="tag">Tidak diukur</span>';return autoYear(t)===v?'<span class="tag">Otomatis</span>':'<span class="tag warn">Diisi manual</span>'}
 const cut=(v,n)=>{v=String(v==null?'':v);return v.length>n?v.slice(0,n)+'...':v};
 function tkUrl(id){const u=(DB.rules.link||'').trim();if(!/^https?:\/\//i.test(u)||!u.includes('{nomor_tiket}'))return '';return u.split('{nomor_tiket}').join(encodeURIComponent(id))}
-function tkLink(id){const h=tkUrl(id),b=exBadge(byId(id));if(!h)return esc(id)+b;return `<a class="tl" href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="Buka ${esc(id)} di aplikasi utama">${esc(id)}</a>${b}`}
+function tkLink(id,nb){const h=tkUrl(id),b=nb?'':exBadge(byId(id));if(!h)return esc(id)+b;return `<a class="tl" href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="Buka ${esc(id)} di aplikasi utama">${esc(id)}</a>${b}`}
 function bpTag(n){if(!n)return '<span class="no">–</span>';const c=bpColor(n);return `<span class="tag" style="background:${c[0]};color:${c[1]}">${esc(n)}</span>`}
 function yearWarn(t){const v=t.kpiYear;if(typeof v!=='number'||!t.end)return '';const e=+String(t.end).slice(0,4);if(e===v)return '';
  const tip=e>v?'End date di '+e+' melewati Tahun IKU '+v+'.':'End date di '+e+' lebih awal dari Tahun IKU '+v+'.';

@@ -66,6 +66,9 @@ const isExt=t=>extP(t)||extB(t);
 const counted=t=>!(extP(t)&&extB(t));
 const bpOk=t=>!extB(t);
 const extWhy=t=>extP(t)&&extB(t)?'PIC dan BP eksternal, tidak dihitung di capaian unit':extP(t)?'PIC eksternal, tidak masuk capaian personil unit':extB(t)?'BP eksternal, tidak masuk capaian BP unit':'';
+const exMark=w=>`<sup class="exb" title="${esc(w)}">ex</sup>`;
+const exPic=t=>t&&extP(t)?exMark('PIC eksternal, tidak masuk capaian personil unit'):'';
+const exBp=n=>bpIsExt(n)?exMark('BP eksternal, tidak masuk capaian BP unit'):'';
 const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup>`:'';
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
 let REF={};
