@@ -474,7 +474,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.16';
+const APP_VERSION='rel.20261208.17';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1698,8 +1698,6 @@ function masterUmum(){
 <div class="g4"><div class="card"><h2>Aturan pemantauan</h2><label class="chk" style="margin-top:8px">Mendekati due date<input type="number" min="0" value="${DB.rules.soon}" data-c="rsoon" style="width:64px">hari sebelum tanggal selesai</label><label class="chk" style="margin-top:8px"><input type="checkbox" data-c="rweek"${DB.rules.weekend?' checked':''}>Akhir pekan dihitung sebagai hari kerja (Workload)</label>
 <hr class="dv"><h3>Tautan tiket</h3><p class="sub">Nomor tiket di halaman Assignment jadi tautan ke aplikasi utama. Kosongkan untuk mematikan tautan.</p><div class="bar" style="align-items:center"><input aria-label="Pola tautan tiket" data-c="rlink" value="${esc(DB.rules.link||'')}" placeholder="https://aplikasi.contoh/browse/{nomor_tiket}" style="flex:1;min-width:0"><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tulis alamat lengkap dan pakai {nomor_tiket} di tempat nomor tiket, misalnya https://aplikasi.contoh/browse/{nomor_tiket}. Tautan terbuka di tab baru.">i</span></div>
 <hr class="dv"><h3>Tanggal simulasi</h3><p class="sub">Untuk uji. Kosongkan untuk memakai tanggal hari ini.</p><div class="bar"><input id="now_in" type="date" value="${DB.now}" style="width:160px"><button class="btn" data-a="nowset">Terapkan</button></div></div>
-${holCard()}
-${verCard()}
 <div class="card"><h2>Referensi nama petugas</h2><p class="sub">Tiket, riwayat, dan cadangan hanya menyimpan kode petugas (P01, P02, dan seterusnya). Nama asli ada di tabel referensi yang hanya tersimpan di browser ini. Kalau referensi belum dimuat, layar menampilkan kode.</p>
 <p class="sub"><b>${DB.people.filter(p=>REF[p.name]).length} dari ${DB.people.length}</b> kode sudah punya nama.</p>
 <div class="bar"><button class="btn pri" data-a="refdl">Unduh referensi (CSV)</button></div>
@@ -1713,13 +1711,16 @@ ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button><span class="inf ond" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></div></div>
+<div class="card"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}
+<div class="bar" style="margin-top:12px"><button class="btn${M.confirm==='del'?' pri':''}" data-a="delrun">${M.confirm==='del'?'Klik lagi untuk menghapus yang dicentang':'Hapus yang dicentang'}</button></div></div>
 ${impLogCard()}
+${verCard()}
+<div class="card"><h2>Reset ke setelan awal</h2><p class="sub">Mengosongkan semua data dan mengembalikan semua pengaturan ke bawaan, seperti aplikasi baru. Dilakukan sekaligus untuk semua jenis data di atas.</p>
+<div class="bar"><button class="btn${M.confirm==='wipe'?' pri':''}" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk reset ke setelan awal':'Reset ke setelan awal'}</button></div></div>
+${holCard()}
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
 </div>
-<div class="card" style="grid-column:span 2"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}
-<div class="bar" style="margin-top:12px"><button class="btn${M.confirm==='del'?' pri':''}" data-a="delrun">${M.confirm==='del'?'Klik lagi untuk menghapus yang dicentang':'Hapus yang dicentang'}</button></div></div>
-<div class="card"><h2>Reset ke setelan awal</h2><p class="sub">Mengosongkan semua data dan mengembalikan semua pengaturan ke bawaan, seperti aplikasi baru. Dilakukan sekaligus untuk semua jenis data di atas.</p>
-<div class="bar"><button class="btn${M.confirm==='wipe'?' pri':''}" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk reset ke setelan awal':'Reset ke setelan awal'}</button></div></div></div></div>`;
+</div></div>`;
 }
 const flash=(ok,err)=>{S.master.ok=ok||'';S.master.err=err||'';render()};
 async function renameAll(field,from,to){const ch=[];for(const t of DB.tickets)if(t[field]===from){t[field]=to;ch.push(t)}reindex();await Store.many('tickets',ch)}
