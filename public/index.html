@@ -389,10 +389,11 @@ input[type=date]{position:relative;-webkit-appearance:none;appearance:none;paddi
 .mst table.bpt,.mst table.bpt tbody,.mst table.pt,.mst table.pt tbody,.mst table.tt,.mst table.tt tbody{display:block;width:100%}.mst table.bpt colgroup,.mst table.pt colgroup,.mst table.bpt tr:has(th),.mst table.pt tr:has(th),.mst table.tt tr:has(th){display:none}
 .mst table.mt tr{background:none!important;border-top:1px solid var(--line2);padding:10px 0}.mst table.mt td{display:block;padding:0;border:0;min-width:0}.mst table.mt td.cc{text-align:center}
 .mst table.bpt tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
-.mst table.pt tr{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"kd nm nm" "lv lv cp" "tm tm tm" "hp hp hp";gap:8px 8px}
-.mst table.pt td:nth-child(1){grid-area:kd}.mst table.pt td:nth-child(2){grid-area:nm}.mst table.pt td:nth-child(3){grid-area:lv}.mst table.pt td:nth-child(4){grid-area:cp}.mst table.pt td:nth-child(5){grid-area:tm}.mst table.pt td:nth-child(6){grid-area:hp;text-align:right}
-.mst table.pt td:nth-child(n+1):nth-child(-n+5)::before{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}
-.mst table.pt td:nth-child(1)::before{content:"Kode"}.mst table.pt td:nth-child(2)::before{content:"Nama (hanya di browser ini)"}.mst table.pt td:nth-child(3)::before{content:"Level"}.mst table.pt td:nth-child(4)::before{content:"Kapasitas per hari"}.mst table.pt td:nth-child(5)::before{content:"Tim (business process)"}
+.mst table.pt tr{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"kd nm nm" "lv lv cp" "ex ex ex" "tm tm tm" "hp hp hp";gap:8px 8px}
+.mst table.pt td:nth-child(1){grid-area:kd}.mst table.pt td:nth-child(2){grid-area:nm}.mst table.pt td:nth-child(3){grid-area:lv}.mst table.pt td:nth-child(4){grid-area:ex;text-align:left}.mst table.pt td:nth-child(5){grid-area:cp}.mst table.pt td:nth-child(6){grid-area:tm}.mst table.pt td:nth-child(7){grid-area:hp;text-align:right}
+.mst table.pt td:nth-child(n+1):nth-child(-n+6):not(:nth-child(4))::before{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}
+.mst table.pt td:nth-child(1)::before{content:"Kode"}.mst table.pt td:nth-child(2)::before{content:"Nama (hanya di browser ini)"}.mst table.pt td:nth-child(3)::before{content:"Level"}.mst table.pt td:nth-child(5)::before{content:"Kapasitas/hari"}.mst table.pt td:nth-child(6)::before{content:"Tim (business process)"}
+.mst table.pt td:nth-child(4) .chk{justify-content:flex-start!important;gap:8px}.mst table.pt td:nth-child(4) input{width:auto!important}.mst table.pt td:nth-child(5)::before{white-space:nowrap}
 .mst table.pt input,.mst table.pt select{width:100%!important}
 .mst table.tt tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"nm hp" "ind ind" "rq ds" "kp kp";gap:8px 10px;align-items:center}
 .mst table.tt td:nth-child(1){grid-area:nm;font-weight:500;font-size:15px}.mst table.tt td:nth-child(6){grid-area:hp;text-align:right}.mst table.tt td:nth-child(2){grid-area:ind}.mst table.tt td:nth-child(3){grid-area:rq;text-align:left!important}.mst table.tt td:nth-child(4){grid-area:ds;text-align:left!important}.mst table.tt td:nth-child(5){grid-area:kp}
@@ -476,7 +477,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.25';
+const APP_VERSION='rel.20261208.26';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
