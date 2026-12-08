@@ -16,11 +16,11 @@ module.exports = handler({ method: 'GET', role: 'admin' }, async (req, send) => 
   const isUpstream = !!repo && repo.toLowerCase() === UPSTREAM.toLowerCase();
   const info = { repo, upstream: UPSTREAM, isUpstream, canSync: !!process.env.GITHUB_TOKEN && !!repo && !isUpstream, hasToken: !!process.env.GITHUB_TOKEN };
   try {
-    const r = await fetch('https://raw.githubusercontent.com/' + UPSTREAM + '/main/version.json', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const r = await fetch('https://raw.githubusercontent.com/' + UPSTREAM + '/main/version.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!r.ok) return send(200, Object.assign(info, { error: 'Repo asli tidak bisa dibaca (' + r.status + '). Pastikan repo asli public.' }));
-    const j = await r.json();
+    const j = JSON.parse((await r.text()).replace(/^\uFEFF/, ''));
     const v = String(j.version || '');
-    if (!/^rel\.\d{8}(\.\d+)?$/.test(v)) return send(200, Object.assign(info, { error: 'Format version.json repo asli tidak valid.' }));
+    if (!/^rel\.\d{8}(\.\d+)?$/.test(v)) return send(200, Object.assign(info, { error: 'Format version.json repo asli tidak valid (terbaca: ' + v.slice(0, 30) + '). Harus berformat rel.YYYYMMDD.' }));
     const notes = Array.isArray(j.notes) ? j.notes.slice(0, 10).map((x) => String(x).slice(0, 200)) : [];
     return send(200, Object.assign(info, { version: v, notes }));
   } catch (e) {
