@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261208.15",
+  "version": "rel.20261208.16",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -10,6 +10,7 @@
     "Settings: kartu disusun dalam grid 4 kolom yang konsisten.",
     "Impor CSV: label kolom tanpa centang rata kiri dan jarak antar baris dilonggarkan.",
     "Perbaikan: posisi gulir panel samping tidak lagi kembali ke atas saat kotak centang atau pilihan diubah. Opsi Perbarui semua kolom diratakan dengan teks induknya.",
-    "Header: nomor versi aplikasi ditampilkan di bawah status simpan, area user lebih tinggi."
+    "Header: nomor versi aplikasi ditampilkan di bawah status simpan, area user lebih tinggi.",
+    "Workload: rekomendasi diurutkan berdasarkan level, tanggal mulai, lalu beban, dengan satu jendela terbaik per PIC."
   ]
 }

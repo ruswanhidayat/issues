@@ -474,7 +474,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.15';
+const APP_VERSION='rel.20261208.16';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1166,9 +1166,13 @@ PAGES.cek=()=>{
  const head=days.map((d,i)=>hol[i]?`<th class="c hol" style="text-align:center;padding:8px 2px" title="Libur: ${esc(hol[i])}">${d.slice(8)}<small>Libur</small></th>`:`<th class="c" style="text-align:center;padding:8px 2px">${d.slice(8)}<small>${MON[+d.slice(5,7)-1]}</small></th>`).join('');
  const rowsH=ppl.map(p=>{const a=load.get(p.name);const cap=p.cap||1;const aw=wl(a);const avg=aw.length?mean(aw)/cap:0;return `<tr><td><b>${esc(nm(p.name))}</b><small>${esc(p.level)}</small></td>${a.map((x,i)=>hol[i]?`<td class="c hol" title="Libur: ${esc(hol[i])}">–</td>`:`<td class="c ${cls(x/cap)}" title="${x} tiket dari kapasitas ${cap}">${x}</td>`).join('')}<td style="white-space:nowrap">${Math.round(avg*100)}%</td></tr>`}).join('');
  const dur=Math.max(1,Math.min(+c.dur||1,wd.length||1));
- const recs=[];for(const p of ppl){const a=wl(load.get(p.name)),cap=p.cap||1;for(let i=0;i+dur<=a.length;i++){const w=a.slice(i,i+dur);recs.push({p,from:wd[i],to:wd[i+dur-1],avg:mean(w)/cap,max:Math.max(...w)/cap,raw:mean(w)})}}
- recs.sort((x,y)=>x.avg-y.avg||x.max-y.max);
- const best=[];const used=new Set();for(const r of recs){const k=r.p.name;if(used.has(k))continue;used.add(k);best.push(r);if(best.length>=5)break}
+ const LR={'Lead Specialist':0,'Specialist':1,'Staff':2};
+ const cand=[];for(const p of ppl){const a=wl(load.get(p.name)),cap=p.cap||1;if(a.length<dur)continue;const ra=mean(a)/cap;let b=null;
+  for(let i=0;i+dur<=a.length;i++){const w=a.slice(i,i+dur),av=mean(w)/cap;if(!b||av<b.avg-1e-9)b={p,i,from:wd[i],to:wd[i+dur-1],avg:av,max:Math.max(...w)/cap,raw:mean(w),ra,lr:LR[p.level]!=null?LR[p.level]:3}}
+  if(b)cand.push(b)}
+ const e0=cand.length?Math.min(...cand.map(r=>r.i)):0;
+ cand.sort((x,y)=>((x.i-e0>dur)-(y.i-e0>dur))||x.lr-y.lr||x.i-y.i||x.avg-y.avg||x.max-y.max);
+ const best=cand.slice(0,5);
  const over=days.map((d,i)=>({d,n:hol[i]?[]:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1).map(p=>nm(p.name))})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length||(a.d<b.d?-1:1));
  const filt=`<div class="card"><div class="ckf">
 <label class="f" style="margin:0">Dari<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
@@ -1185,13 +1189,13 @@ PAGES.cek=()=>{
  const ini=n=>{const w=String(n).trim().split(/\s+/);if(w.length>1&&w[w.length-1].length<=2)return w[w.length-1].toUpperCase();if(/^P\d+$/i.test(n))return n.slice(1);return w.slice(0,2).map(x=>x[0]).join('').toUpperCase()};
  const pct=r=>Math.round(r.avg*100);
  const rbar=r=>`<div class="rbar"><i style="width:${Math.min(100,pct(r))}%${r.max>=1?';background:var(--coral)':''}"></i></div>`;
- const hero=best[0]?`<div class="rh"><div class="rhh"><span class="rpill">Paling longgar</span><button class="btn" data-a="ckcopy" data-t="${esc(nm(best[0].p.name)+', '+dshow(best[0].from)+' – '+dshow(best[0].to))}">Salin</button></div>
+ const hero=best[0]?`<div class="rh"><div class="rhh"><span class="rpill">Prioritas</span><button class="btn" data-a="ckcopy" data-t="${esc(nm(best[0].p.name)+', '+dshow(best[0].from)+' – '+dshow(best[0].to))}">Salin</button></div>
 <div class="rhn">${esc(nm(best[0].p.name))}</div><div class="rhd">${dshow(best[0].from)} – ${dshow(best[0].to)}</div>
-<div class="rhb">${rbar(best[0])}<b>${pct(best[0])}%</b></div><div class="rhs">${esc(best[0].p.level)}, rata-rata ${num1(best[0].raw)} tiket per hari${best[0].max>=1?' <span class="rwarn">Ada hari penuh</span>':''}</div></div>`:'<p class="sub">Rentang tanggal terlalu pendek untuk durasi ini.</p>';
- const rrows=best.slice(1,1+nR).map((r,i)=>`<div class="rrow"><span class="rrk">${i+2}</span><div class="rm"><b>${esc(nm(r.p.name))}</b><small>${dshow(r.from)} – ${dshow(r.to)}${r.max>=1?', ada hari penuh':''}</small></div>${rbar(r)}<b class="rpc">${pct(r)}%</b></div>`).join('');
+<div class="rhb">${rbar(best[0])}<b>${pct(best[0])}%</b></div><div class="rhs">${esc(best[0].p.level)}, rata-rata ${num1(best[0].raw)} tiket per hari di jendela ini, ${Math.round(best[0].ra*100)}% di seluruh rentang${best[0].max>=1?' <span class="rwarn">Ada hari penuh</span>':''}</div></div>`:'<p class="sub">Rentang tanggal terlalu pendek untuk durasi ini.</p>';
+ const rrows=best.slice(1,1+nR).map((r,i)=>`<div class="rrow"><span class="rrk">${i+2}</span><div class="rm"><b>${esc(nm(r.p.name))}</b><small>${esc(r.p.level)} · ${dshow(r.from)} – ${dshow(r.to)} · rentang ${Math.round(r.ra*100)}%${r.max>=1?', ada hari penuh':''}</small></div>${rbar(r)}<b class="rpc">${pct(r)}%</b></div>`).join('');
  const omax=over.length?over[0].n.length:0;
  const orows=over.slice(0,nH).map(o=>`<div class="rrow"><div class="hdt${o.n.length>=omax*.8?'':' w'}"><b>${o.d.slice(8)}</b><small>${MON[+o.d.slice(5,7)-1]}</small></div><div class="rm"><b>${o.n.length} PIC penuh</b><div class="hav">${o.n.slice(0,4).map(x=>`<span title="${esc(x)}">${esc(ini(x))}</span>`).join('')}${o.n.length>4?`<span class="mo" title="${esc(o.n.slice(4).join(', '))}">+${o.n.length-4}</span>`:''}</div></div></div>`).join('');
- const right=`<div class="card"><h2>Rekomendasi ${dur} hari kerja</h2><span class="sub">Periode paling longgar per PIC</span>${hero}${rrows}</div>
+ const right=`<div class="card"><h2>Rekomendasi ${dur} hari kerja</h2><span class="sub" title="Tiap PIC diambil satu jendela dengan rata-rata beban terendah (kalau sama, yang paling awal). Urutan: level (Lead Specialist, Specialist, Staff), lalu tanggal mulai, lalu beban. Yang mulainya lebih dari satu durasi setelah yang paling awal ditaruh di bawah.">Urut level, lalu tanggal mulai</span>${hero}${rrows}</div>
 <div class="card"><h2>Hindari</h2><span class="sub">Hari dengan PIC yang sudah penuh</span>${over.length?orows:'<p class="sub" style="margin-top:12px">Tidak ada hari yang penuh di rentang ini.</p>'}</div>`;
  return `<div class="fitpg"><div class="ttl"><div><h1>Workload</h1><p class="sub" title="Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).">Dipakai sebelum kamu menentukan mulai dan selesai di aplikasi utama. Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).</p></div></div>
 <div class="ckg"><div class="ckl">${left}</div><div class="ckr">${right}</div></div></div>`;
