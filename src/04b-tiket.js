@@ -249,14 +249,14 @@ ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  btn.setAttribute('aria-expanded','true');DD={el,sel:btn};
  el.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 PAGES.bp=()=>{
- const b=S.bp;if(!b.name||(b.name!=='*'&&!DB.bps.some(x=>x.name===b.name&&!x.ext)))b.name='*';
+ const b=S.bp;if(!b.name||(b.name!=='*'&&!DB.bps.some(x=>x.name===b.name)))b.name='*';
  if(!b.from)b.from=addDays(today(),-7);
  const td=today();const allBp=b.name==='*';let L=DB.tickets.filter(t=>(allBp?bpOk(t):t.bp===b.name)&&!t.done&&!t.cx);
  if(b.f==='late')L=L.filter(t=>t.end<td);else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const MB=innerWidth<=1320;if(MB)b.view='kal';
  const head=`<h1>Detail BP</h1><p class="sub">Tiket yang belum selesai di satu business process.</p>
-<div class="bar bpbar"><select aria-label="Business process" data-c="bpsel" style="width:220px">${opts([{v:'*',l:'Semua business process'},...DB.bps.filter(x=>!x.ext).map(x=>x.name)],b.name)}</select><div class="seg bpseg"><button class="${b.view==='gantt'?'on':''}" data-a="bpview" data-v="gantt">Gantt</button><button class="${b.view==='kal'?'on':''}" data-a="bpview" data-v="kal">Kalender</button></div>
+<div class="bar bpbar"><select aria-label="Business process" data-c="bpsel" style="width:220px">${opts([{v:'*',l:'Semua business process'},...bpList()],b.name)}</select><div class="seg bpseg"><button class="${b.view==='gantt'?'on':''}" data-a="bpview" data-v="gantt">Gantt</button><button class="${b.view==='kal'?'on':''}" data-a="bpview" data-v="kal">Kalender</button></div>
 <select aria-label="Filter" data-c="bpf" style="width:200px">${opts([{v:'all',l:'Semua'},{v:'late',l:'Terlambat'},{v:'week',l:'Jatuh tempo minggu ini'}],b.f)}</select><select aria-label="PIC" data-c="bppic" style="width:130px">${opts(picOpts(),b.pic,'Semua PIC')}</select></div>`;
  if(b.view==='kal'){
   if(!b.month)b.month=td.slice(0,7);const [y,m]=b.month.split('-').map(Number);const first=new Date(y,m-1,1);const nd=new Date(y,m,0).getDate();const lead=(first.getDay()+6)%7;
