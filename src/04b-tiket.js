@@ -237,7 +237,7 @@ function calChip(t,td,col){const late=t.end<td?' late':'',st=col&&!late?` style=
 const MONF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const ds=btn.dataset.d,td=today(),b=S.bp,allBp=b.name==='*';
- let L=DB.tickets.filter(t=>(allBp?bpOk(t):t.bp===b.name)&&!t.done&&!t.cx&&t.end===ds);
+ let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done&&!t.cx&&t.end===ds);
  if(b.f==='late')L=L.filter(t=>t.end<td);else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const el=document.createElement('div');el.className='cpop';el.setAttribute('role','dialog');
@@ -251,13 +251,13 @@ ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
 PAGES.bp=()=>{
  const b=S.bp;if(!b.name||(b.name!=='*'&&!DB.bps.some(x=>x.name===b.name)))b.name='*';
  if(!b.from)b.from=addDays(today(),-7);
- const td=today();const allBp=b.name==='*';let L=DB.tickets.filter(t=>(allBp?bpOk(t):t.bp===b.name)&&!t.done&&!t.cx);
+ const td=today();const allBp=b.name==='*';let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done&&!t.cx);
  if(b.f==='late')L=L.filter(t=>t.end<td);else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const MB=innerWidth<=1320;if(MB)b.view='kal';
  const head=`<h1>Detail BP</h1><p class="sub">Tiket yang belum selesai di satu business process.</p>
 <div class="bar bpbar"><select aria-label="Business process" data-c="bpsel" style="width:220px">${opts([{v:'*',l:'Semua business process'},...bpList()],b.name)}</select><div class="seg bpseg"><button class="${b.view==='gantt'?'on':''}" data-a="bpview" data-v="gantt">Gantt</button><button class="${b.view==='kal'?'on':''}" data-a="bpview" data-v="kal">Kalender</button></div>
-<select aria-label="Filter" data-c="bpf" style="width:200px">${opts([{v:'all',l:'Semua'},{v:'late',l:'Terlambat'},{v:'week',l:'Jatuh tempo minggu ini'}],b.f)}</select><select aria-label="PIC" data-c="bppic" style="width:130px">${opts(picOpts(),b.pic,'Semua PIC')}</select></div>`;
+<select aria-label="Filter" data-c="bpf" style="width:200px">${opts([{v:'all',l:'Semua'},{v:'late',l:'Terlambat'},{v:'week',l:'Jatuh tempo minggu ini'}],b.f)}</select><select aria-label="PIC" data-c="bppic" style="width:130px">${opts(picOpts(),b.pic,'Semua PIC')}</select><button class="btn rst" data-a="bpreset">Reset filter</button></div>`;
  if(b.view==='kal'){
   if(!b.month)b.month=td.slice(0,7);const [y,m]=b.month.split('-').map(Number);const first=new Date(y,m-1,1);const nd=new Date(y,m,0).getDate();const lead=(first.getDay()+6)%7;
   const byDay=new Map();for(const t of L){if(t.end.slice(0,7)===b.month){const k=+t.end.slice(8);if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(t)}}
@@ -275,9 +275,10 @@ PAGES.bp=()=>{
  const bars=part.map(t=>{const l=pos(t.start),r=pos(addDays(t.end,1));return `<div class="gt"><div class="gb ${t.end<td?'late':''}" style="left:${l}%;width:${Math.max(r-l,.8)}%" title="${esc(t.id)} ${esc(dshow(t.start))} sampai ${esc(dshow(t.end))}"></div></div>`}).join('');
  const todayX=td>=b.from&&td<=to?pos(td):null;
  const gfit=FIT();return (gfit?'<div class="fitpg bpg">':'')+head+`<div class="card" id="bpg"><div class="bar"><label class="chk">Mulai<input type="date" value="${b.from}" data-c="bpfrom"></label><label class="chk">Rentang<select data-c="bpspan" style="width:110px">${opts([{v:14,l:'2 minggu'},{v:28,l:'4 minggu'},{v:56,l:'8 minggu'},{v:91,l:'3 bulan'}],span)}</select></label><span class="sub" style="margin:0">${L.length} tiket di rentang ini.</span></div>
-${L.length?`<div class="gwrap" style="display:flex"><div style="width:${allBp?460:380}px;flex:none"><div class="gl" style="font-weight:500;color:var(--mute)">Tiket</div>${part.map(t=>`<div class="gl" title="${esc(t.title)}"><b>${tkLink(t.id)}</b>&nbsp;${esc(t.title)}&nbsp;<span class="mut">${esc(nm(t.pic))} · ${esc(t.type)}${allBp?' · '+esc(t.bp):''}</span></div>`).join('')}</div>
+${L.length?`<div class="gwrap" style="display:flex"><div style="width:${allBp?460:380}px;flex:none"><div class="gl" style="font-weight:500;color:var(--mute)">Tiket</div>${part.map(t=>`<div class="gl" title="${esc(t.id+' '+t.title+' | '+nm(t.pic)+' · '+t.type+(allBp?' · '+t.bp:''))}"><b>${tkLink(t.id,1)}</b><span class="gtt">${esc(t.title)}</span><span class="mut gm">${esc(nm(t.pic))}${exPic(t)} · ${esc(t.type)}${allBp?' · '+esc(t.bp)+exBp(t.bp):''}</span></div>`).join('')}</div>
 <div style="flex:1;min-width:300px;position:relative"><div class="gl" style="position:relative;color:var(--mute)">${ticks.map(i=>`<span style="position:absolute;left:${i/span*100}%">${dshow(addDays(b.from,i))}</span>`).join('')}</div>${bars}${todayX!=null?`<div style="position:absolute;top:0;bottom:0;left:${todayX}%;border-left:2px solid #E8604C;pointer-events:none"></div>`:''}</div></div>${pager(L.length,b.page,per,'bp.page')}`:'<p class="sub">Tidak ada tiket di rentang dan filter ini.</p>'}</div>`+(gfit?'</div>':'');
 };
+ACT.bpreset=()=>{Object.assign(S.bp,{name:'*',f:'all',pic:'',from:'',span:28,month:'',page:1});render()};
 CHG.bpsel=a=>{S.bp.name=a.value;S.bp.page=1;render()};
 ACT.bpview=a=>{S.bp.view=a.dataset.v;render()};
 CHG.bpf=a=>{S.bp.f=a.value;S.bp.page=1;render()};CHG.bppic=a=>{S.bp.pic=a.value;S.bp.page=1;render()};
