@@ -75,6 +75,8 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--cy);outline-offset:2p
 .pri{background:var(--navy);border-color:var(--navy);color:#fff}.pri:hover{background:var(--navy);filter:brightness(1.25)}
 .lnk.dng{color:#9E2A16;font-weight:500;white-space:nowrap}
 .ib2{background:none;border:0;color:var(--ac);cursor:pointer;padding:5px;border-radius:7px;display:inline-flex;line-height:0}.ib2:hover{background:var(--page)}.btn.ibtn{padding:0 9px;min-width:36px;display:inline-flex;align-items:center;justify-content:center}
+.il{border-top:1px solid var(--line2)}.il summary{display:flex;gap:10px;align-items:center;padding:9px 0;cursor:pointer;flex-wrap:wrap}.il .ilt{font-size:12.5px;color:var(--mut,#667);min-width:118px}.il .ilf{font-weight:600;flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.il .ild{padding:0 0 10px;font-size:13px}.il .ild p{margin:4px 0}
+.impf .imph{display:flex;align-items:center;gap:8px}.impf .imph input[type=checkbox]{width:16px;height:16px;margin:0;flex:none}.impf .imps{display:inline-block;width:16px;flex:none}
 .lnk{background:none;border:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer;padding:4px 2px}
 input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #7A93A8;border-radius:12px;padding:0 12px;min-height:40px}
 select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2303045E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}
@@ -530,13 +532,13 @@ const Store={
  clear(s){if(Remote.on&&(s==='tickets'||s==='history')){Remote.clr(s);return Promise.resolve()}if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).clear();tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
  async kv(k){if(!this.ok)return undefined;return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch(e){res()}})}
 };
-const saveMeta=()=>Store.put('kv',{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now},'meta');
+const saveMeta=()=>Store.put('kv',{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[]},'meta');
 const saveTicket=t=>Store.put('tickets',t);
 async function loadAll(){
  const ok=await Store.open();
  if(ok){
   const meta=await Store.kv('meta');
-  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||''})}
+  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[]})}
   DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};
   DB.history=(await Store.all('history')).sort((a,b)=>b.ts<a.ts?-1:1);
  }
@@ -726,8 +728,10 @@ const FIELD_ALIAS={id:['id','no tiket','nomor tiket','ticket','ticket id','key',
 function guessMap(headers){const m={};const low=headers.map(h=>h.trim().toLowerCase());
  for(const f of Object.keys(FIELD_ALIAS)){let i=low.findIndex(h=>FIELD_ALIAS[f].includes(h));m[f]=i}
  return m}
+const IMPLB={parent:'Induk',related:'Tiket terkait',bp:'Business process',pic:'PIC',start:'Mulai',end:'End date',done:'Tanggal selesai'};
+const IMPCOLS=Object.keys(IMPLB);
 function importRows(rows,map,opts){
- const res={added:0,updated:0,skipped:0,errors:[],warns:[],newBps:0,newPeople:0};
+ const res={added:0,updated:0,skipped:0,failed:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
  const recs=rows.map((r,i)=>({line:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
@@ -749,10 +753,17 @@ function importRows(rows,map,opts){
    const ex=byId(x.t.id);
    if(ex){
     if(!opts.update){res.skipped++;progress=true;continue}
-    const patch={};['bp','pic','start','end'].forEach(k=>{if(x.t[k]&&x.t[k]!==ex[k])patch[k]=x.t[k]});['parent','related'].forEach(k=>{if(x.t[k]&&!ex[k]&&byId(x.t[k]))patch[k]=x.t[k]});
-    if(Object.keys(patch).length){const er=applyEdit(ex.id,patch,'Impor CSV');if(er.length)res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]);else res.updated++}
-    else res.skipped++;
-    if(x.t.done&&x.t.done!==ex.done){markDone(ex.id,x.t.done)}
+    const cols=opts.cols||[],patch={},bad=[];
+    for(const k of cols){const v=x.t[k]||'';
+     if(!v){if(ex[k])bad.push(IMPLB[k]+' dicentang tapi kosong di file, akan menimpa data menjadi kosong');continue}
+     if(v!==(ex[k]||''))patch[k]=v}
+    if(patch.parent&&!byId(patch.parent)&&recs.some(y=>y.t.id===patch.parent&&!byId(y.t.id))){next.push(x);continue}
+    if(patch.done&&ex.cx)bad.push('Tiket Batal/Ditolak tidak bisa ditandai selesai');
+    if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+bad[0]+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
+    const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0;
+    if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]+'. Baris ini tidak diubah.');res.failed++;ok=false}}
+    if(ok&&done){logChange(ex.id,'Tanggal selesai',ex.done,done,why,false);markDone(ex.id,done);ch=true}
+    if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
     progress=true;continue;
    }
    if(x.t.parent&&!byId(x.t.parent)&&!recs.some(y=>y.t.id===x.t.parent)){res.warns.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ada di data, dikosongkan.');x.t.parent=''}
@@ -760,13 +771,15 @@ function importRows(rows,map,opts){
    const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
    if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}
-   addTicket(x.t,true);res.added++;progress=true;
+   addTicket(x.t,true);logChange(x.t.id,'Tiket','','Dibuat',why,false);res.added++;progress=true;
   }
   pending=next;
  }
  for(const x of pending){res.errors.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ditemukan.');res.skipped++}
  for(const t of BATCH)if(t.related&&!byId(t.related)){res.warns.push(t.id+': tiket terkait '+t.related+' tidak ada di data, dikosongkan.');t.related=''}
- const b=BATCH;BATCH=null;if(res.updated)reindex();Store.many('tickets',b);saveMeta();return res;
+ const b=BATCH;BATCH=null;if(res.updated)reindex();Store.many('tickets',b);
+ DB.impLog=[{ts:new Date().toISOString(),file:opts.name||'(tempel)',update:!!opts.update,cols:(opts.cols||[]).map(k=>IMPLB[k]),added:res.added,updated:res.updated,skipped:res.skipped,failed:res.failed,colCount:res.cols,errors:res.errors.slice(0,100),warns:res.warns.slice(0,50)}].concat(DB.impLog||[]).slice(0,50);
+ saveMeta();return res;
 }
 /* ============ data contoh (untuk uji, bisa dihapus) ============ */
 function seedData(nChains){
@@ -855,7 +868,7 @@ function clearAll(){
 /* ============ UI core ============ */
 const S={page:'ringkasan',toast:'',
  tiket:{nokpi:false,due:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
- imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''},
+ imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''},
  cek:{from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''},
  rw:{q:'',field:'',page:1,sort:null},
  bp:{name:'*',view:'gantt',from:'',span:28,f:'all',pic:'',page:1,month:''},
@@ -1137,8 +1150,8 @@ CHG.ck=()=>{const c=S.cek;c.from=val('ck_from')||c.from;c.to=val('ck_to')||c.to;
  render();if(msg)toast(msg)};
 CHG.cklv=a=>{S.cek.lv[a.dataset.l]=a.checked;render()};
 /* ============ mode server (opsional): sinkronisasi ke /api, login 2 peran ============ */
-const metaObj=()=>({bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now});
-function applyMeta(m){Object.assign(DB,{bps:m.bps||[],people:m.people||[],types:m.types||DB.types,rules:m.rules||DB.rules,kpi:m.kpi||{},now:m.now||''});fixLv();ensureYears();NOW_OVERRIDE=DB.now||''}
+const metaObj=()=>({bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[]});
+function applyMeta(m){Object.assign(DB,{bps:m.bps||[],people:m.people||[],types:m.types||DB.types,rules:m.rules||DB.rules,kpi:m.kpi||{},now:m.now||'',impLog:m.impLog||[]});fixLv();ensureYears();NOW_OVERRIDE=DB.now||''}
 const Remote={
  on:false,authed:false,role:'',cursor:'',busy:false,err:'',timer:null,
  pend:{t:new Map(),h:[],m:false,clr:{}},
@@ -1338,17 +1351,20 @@ ${t.cx?`<p class="sub" style="font-size:12px;margin:0 0 8px">Sejak ${dshow(t.cx,
 <button class="btn" data-a="deltiket">Hapus tiket</button>
 `}`;
 }
+const impAll=()=>{const m=S.imp;const ks=IMPCOLS.filter(k=>m.map[k]!=null&&m.map[k]>=0);return !!(m.update&&ks.length&&ks.every(k=>m.cols[k]))};
 function importPanel(){
  const m=S.imp;const fields=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
- return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang.<br>Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Pemisah di baris header dan baris data harus sama.</p>
+ return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang, dan hanya pada kolom yang kamu centang.<br>Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Pemisah di baris header dan baris data harus sama.</p>
 ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
 <label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="ID;Judul;Tipe;Induk;Business Process;PIC;Rekam;Mulai;End">${esc(m.text)}</textarea></label>
 <div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca kolom</button><button class="btn" data-a="closepanel">Tutup</button></div>
-${m.hdr?`<h3>Cocokkan kolom (${m.rows.length} baris)</h3>${m.fx?`<p class="sub" style="font-size:12px;margin:0 0 6px">${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.</p>`:''}${fields.map(([k,l])=>`<label class="f" style="margin-top:6px">${l}${k==='id'||k==='title'||k==='type'||k==='bp'||k==='pic'||k==='rec'||k==='start'||k==='end'?' (wajib)':''}<select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}
-<label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
+${m.hdr?`<h3>Cocokkan kolom (${m.rows.length} baris)</h3>${m.fx?`<p class="sub" style="font-size:12px;margin:0 0 6px">${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.</p>`:''}<label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
 <label class="chk" style="margin-top:6px"><input type="checkbox" id="imp_upd"${m.update?' checked':''} data-c="impopt">Perbarui tiket yang nomornya sudah ada</label>
+<label class="chk" style="margin-top:6px;margin-left:22px${m.update?'':';opacity:.5'}"><input type="checkbox" id="imp_all"${impAll()?' checked':''}${m.update?'':' disabled'} data-c="impall">Perbarui semua kolom</label>
+<p class="sub" style="font-size:12px;margin:6px 0 0">Centang kolom yang boleh menimpa data tiket yang sudah ada. Kolom tanpa centang dibiarkan. Kalau kolom bercentang kosong di file sementara datanya di aplikasi terisi, baris itu gagal dan tidak diubah. Tiket baru selalu memakai semua kolom.</p>
+${fields.map(([k,l])=>{const up=IMPCOLS.includes(k);const on=up&&m.update&&m.map[k]!=null&&m.map[k]>=0;return `<label class="f impf" style="margin-top:6px"><span class="imph">${up?`<input type="checkbox" data-c="impcol" data-f="${k}" aria-label="Perbarui kolom ${l}"${m.cols[k]&&on?' checked':''}${on?'':' disabled'}>`:'<i class="imps"></i>'}${l}${k==='id'||k==='title'||k==='type'||k==='bp'||k==='pic'||k==='rec'||k==='start'||k==='end'?' (wajib)':''}</span><select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`}).join('')}
 <div class="bar" style="margin-top:12px"><button class="btn pri" data-a="impgo">Impor sekarang</button></div>`:''}
-${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"><b>Selesai.</b> ${m.res.added} tiket ditambahkan, ${m.res.updated} diperbarui, ${m.res.skipped} dilewati${m.res.newBps||m.res.newPeople?`. Baru: ${m.res.newBps} business process, ${m.res.newPeople} personil`:''}.${m.res.errors.length?`<br>${m.res.errors.slice(0,12).map(esc).join('<br>')}${m.res.errors.length>12?`<br>Dan ${m.res.errors.length-12} masalah lain.`:''}`:''}</div>`:''}${m.res&&m.res.warns&&m.res.warns.length?`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${m.res.warns.length}).</b><br>${m.res.warns.slice(0,8).map(esc).join('<br>')}${m.res.warns.length>8?`<br>Dan ${m.res.warns.length-8} lainnya.`:''}</div>`:''}`;
+${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"><b>Selesai.</b> ${m.res.added} tiket ditambahkan, ${m.res.updated} diperbarui, ${m.res.skipped} dilewati${m.res.failed?', '+m.res.failed+' gagal':''}${m.res.newBps||m.res.newPeople?`. Baru: ${m.res.newBps} business process, ${m.res.newPeople} personil`:''}.${m.res.errors.length?`<br>${m.res.errors.slice(0,12).map(esc).join('<br>')}${m.res.errors.length>12?`<br>Dan ${m.res.errors.length-12} masalah lain.`:''}`:''}</div>`:''}${m.res&&m.res.warns&&m.res.warns.length?`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${m.res.warns.length}).</b><br>${m.res.warns.slice(0,8).map(esc).join('<br>')}${m.res.warns.length>8?`<br>Dan ${m.res.warns.length-8} lainnya.`:''}</div>`:''}`;
 }
 PAGES.tiket=()=>{
  const f=S.tiket;
@@ -1363,7 +1379,7 @@ PAGES.tiket=()=>{
 <span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span></div></div>
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Jatuh tempo '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
-${panel?`<aside class="card pnl" style="width:340px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
+${panel?`<aside class="card pnl" style="width:${f.mode==='import'?380:340}px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
@@ -1377,7 +1393,7 @@ ACT.csvmenu=b=>{if(DD&&DD.sel===b){ddClose();return}ddClose();
  b.setAttribute('aria-expanded','true');DD={el,sel:b};
  el.addEventListener('mousedown',e=>e.preventDefault());
  el.addEventListener('click',e=>{const d=e.target.closest('[data-m]');if(!d)return;ddClose();ACT[d.dataset.m]()})};
-ACT.openimp=()=>{if(Remote.on&&Remote.role!=='admin')return;FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
+ACT.openimp=()=>{if(Remote.on&&Remote.role!=='admin')return;FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.cxrun=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const n=descOf(t.id).filter(x=>!x.cx&&!x.done).length;
  if(!delGuard(a,'cx:'+t.id,n?t.id+' dan '+n+' anaknya':t.id))return;
@@ -1421,12 +1437,16 @@ ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.tr
  S.imp.hdr=rows[0].map(h=>h.trim());S.imp.map=guessMap(S.imp.hdr);
  const H=S.imp.hdr.length,ti=S.imp.map.title;let fx=0;
  S.imp.rows=rows.slice(1).map(r=>{if(r.length>H&&ti>=0){const ex=r.length-H;fx++;return r.slice(0,ti).concat([r.slice(ti,ti+ex+1).join(CSVSEP)],r.slice(ti+ex+1))}return r});
- S.imp.fx=fx;S.imp.res=null;render()};
-CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value};
-CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd')};
+ S.imp.fx=fx;S.imp.res=null;S.imp.cols={};render()};
+CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];render()};
+CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};render()};
+CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;render()};
+CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]!=null&&S.imp.map[k]>=0)S.imp.cols[k]=true;render()};
 ACT.impgo=()=>{if(Remote.on&&Remote.role!=='admin')return;const m=S.imp.map;const miss=['id','title','type','bp','pic','rec','start','end'].filter(k=>m[k]==null||m[k]<0);
  if(miss.length){S.imp.res={added:0,updated:0,skipped:0,errors:['Kolom wajib belum dipilih: '+miss.join(', ')],newBps:0,newPeople:0};render();return}
- S.imp.res=importRows(S.imp.rows,m,{auto:S.imp.auto,update:S.imp.update});S.tiket.q='';render()};
+ const cols=S.imp.update?IMPCOLS.filter(k=>S.imp.cols[k]&&m[k]!=null&&m[k]>=0):[];
+ if(S.imp.update&&!cols.length){S.imp.res={added:0,updated:0,skipped:0,failed:0,errors:['Pilih minimal satu kolom untuk diperbarui, atau matikan opsi perbarui tiket.'],warns:[],newBps:0,newPeople:0};render();return}
+ S.imp.res=importRows(S.imp.rows,m,{auto:S.imp.auto,update:S.imp.update,cols,name:S.imp.name});S.tiket.q='';render()};
 
 /* ============ Riwayat perubahan ============ */
 const rper=()=>perOf('riwayat');
@@ -1527,6 +1547,14 @@ function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done&&!t.cx?
 function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">IKU</button></div></div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
+function impLogCard(){
+ const L=DB.impLog||[];const fm=ts=>{const d=new Date(ts);return isNaN(d)?ts:pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+ const rows=L.map(e=>`<details class="il"><summary><span class="ilt">${esc(fm(e.ts))}</span><span class="ilf" title="${esc(e.file)}">${esc(e.file)}</span><span class="ils"><span class="tag ok">${e.added} baru</span> <span class="tag">${e.updated} diperbarui</span> <span class="tag">${e.skipped} dilewati</span>${e.failed?` <span class="tag warn">${e.failed} gagal</span>`:''}</span></summary>
+<div class="ild"><p><b>Mode:</b> ${e.update?'Tiket baru ditambahkan dan tiket lama diperbarui pada kolom: '+(e.cols&&e.cols.length?esc(e.cols.join(', ')):'-'):'Hanya tiket baru, tiket lama dilewati'}.</p>
+${e.colCount&&Object.keys(e.colCount).length?`<p><b>Jumlah tiket berubah per kolom:</b> ${Object.keys(e.colCount).map(k=>esc(IMPLB[k]||k)+' '+e.colCount[k]).join(', ')}.</p>`:''}
+${e.errors&&e.errors.length?`<p style="margin-bottom:2px"><b>Error (${e.errors.length}${e.errors.length>=100?'+':''}):</b></p><div class="err" style="margin:0 0 8px">${e.errors.slice(0,30).map(esc).join('<br>')}${e.errors.length>30?`<br>Dan ${e.errors.length-30} lainnya.`:''}</div>`:''}
+${e.warns&&e.warns.length?`<p style="margin-bottom:2px"><b>Perlu dilengkapi (${e.warns.length}):</b></p><div class="okm" style="margin:0">${e.warns.slice(0,20).map(esc).join('<br>')}${e.warns.length>20?`<br>Dan ${e.warns.length-20} lainnya.`:''}</div>`:''}</div></details>`).join('');
+ return `<div class="card" style="flex:1 1 100%;min-width:100%"><h2>Log impor</h2><p class="sub">50 impor CSV terakhir. Perubahan per tiket juga tercatat di History dengan alasan "Via impor CSV". Log baru mulai terisi dari impor berikutnya.</p>${rows||'<p class="sub">Belum ada impor.</p>'}</div>`}
 function chipsHtml(i){const p=DB.people[i];const cs=(p.teams||[]).map(n=>{const c=bpColor(n);return `<span class="chp" style="--bg:${c[0]};--fg:${c[1]}"><span class="ct">${esc(n)}</span><button type="button" aria-label="Hapus ${esc(n)}" data-a="chipdel" data-i2="${i}" data-bp="${esc(n)}">×</button></span>`}).join('');
  return `<div class="chips" data-i2="${i}">${cs}<input class="chin" data-sg="team" data-i2="${i}" aria-label="Tambah tim business process" autocomplete="off" placeholder="${cs?'':'Tidak terikat'}"></div>`}
 function tColor(n){const k=DB.types.findIndex(t=>t.name===n);return BDGP[(k<0?0:k)%BDGP.length]}
@@ -1570,6 +1598,7 @@ ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button><span class="inf ond" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></div></div>
+${impLogCard()}
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
 </div>
 <div class="card"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}

@@ -83,13 +83,13 @@ const Store={
  clear(s){if(Remote.on&&(s==='tickets'||s==='history')){Remote.clr(s);return Promise.resolve()}if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).clear();tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
  async kv(k){if(!this.ok)return undefined;return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch(e){res()}})}
 };
-const saveMeta=()=>Store.put('kv',{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now},'meta');
+const saveMeta=()=>Store.put('kv',{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[]},'meta');
 const saveTicket=t=>Store.put('tickets',t);
 async function loadAll(){
  const ok=await Store.open();
  if(ok){
   const meta=await Store.kv('meta');
-  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||''})}
+  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[]})}
   DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};
   DB.history=(await Store.all('history')).sort((a,b)=>b.ts<a.ts?-1:1);
  }
@@ -279,8 +279,10 @@ const FIELD_ALIAS={id:['id','no tiket','nomor tiket','ticket','ticket id','key',
 function guessMap(headers){const m={};const low=headers.map(h=>h.trim().toLowerCase());
  for(const f of Object.keys(FIELD_ALIAS)){let i=low.findIndex(h=>FIELD_ALIAS[f].includes(h));m[f]=i}
  return m}
+const IMPLB={parent:'Induk',related:'Tiket terkait',bp:'Business process',pic:'PIC',start:'Mulai',end:'End date',done:'Tanggal selesai'};
+const IMPCOLS=Object.keys(IMPLB);
 function importRows(rows,map,opts){
- const res={added:0,updated:0,skipped:0,errors:[],warns:[],newBps:0,newPeople:0};
+ const res={added:0,updated:0,skipped:0,failed:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
  const recs=rows.map((r,i)=>({line:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
@@ -302,10 +304,17 @@ function importRows(rows,map,opts){
    const ex=byId(x.t.id);
    if(ex){
     if(!opts.update){res.skipped++;progress=true;continue}
-    const patch={};['bp','pic','start','end'].forEach(k=>{if(x.t[k]&&x.t[k]!==ex[k])patch[k]=x.t[k]});['parent','related'].forEach(k=>{if(x.t[k]&&!ex[k]&&byId(x.t[k]))patch[k]=x.t[k]});
-    if(Object.keys(patch).length){const er=applyEdit(ex.id,patch,'Impor CSV');if(er.length)res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]);else res.updated++}
-    else res.skipped++;
-    if(x.t.done&&x.t.done!==ex.done){markDone(ex.id,x.t.done)}
+    const cols=opts.cols||[],patch={},bad=[];
+    for(const k of cols){const v=x.t[k]||'';
+     if(!v){if(ex[k])bad.push(IMPLB[k]+' dicentang tapi kosong di file, akan menimpa data menjadi kosong');continue}
+     if(v!==(ex[k]||''))patch[k]=v}
+    if(patch.parent&&!byId(patch.parent)&&recs.some(y=>y.t.id===patch.parent&&!byId(y.t.id))){next.push(x);continue}
+    if(patch.done&&ex.cx)bad.push('Tiket Batal/Ditolak tidak bisa ditandai selesai');
+    if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+bad[0]+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
+    const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0;
+    if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]+'. Baris ini tidak diubah.');res.failed++;ok=false}}
+    if(ok&&done){logChange(ex.id,'Tanggal selesai',ex.done,done,why,false);markDone(ex.id,done);ch=true}
+    if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
     progress=true;continue;
    }
    if(x.t.parent&&!byId(x.t.parent)&&!recs.some(y=>y.t.id===x.t.parent)){res.warns.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ada di data, dikosongkan.');x.t.parent=''}
@@ -313,11 +322,13 @@ function importRows(rows,map,opts){
    const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
    if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}
-   addTicket(x.t,true);res.added++;progress=true;
+   addTicket(x.t,true);logChange(x.t.id,'Tiket','','Dibuat',why,false);res.added++;progress=true;
   }
   pending=next;
  }
  for(const x of pending){res.errors.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ditemukan.');res.skipped++}
  for(const t of BATCH)if(t.related&&!byId(t.related)){res.warns.push(t.id+': tiket terkait '+t.related+' tidak ada di data, dikosongkan.');t.related=''}
- const b=BATCH;BATCH=null;if(res.updated)reindex();Store.many('tickets',b);saveMeta();return res;
+ const b=BATCH;BATCH=null;if(res.updated)reindex();Store.many('tickets',b);
+ DB.impLog=[{ts:new Date().toISOString(),file:opts.name||'(tempel)',update:!!opts.update,cols:(opts.cols||[]).map(k=>IMPLB[k]),added:res.added,updated:res.updated,skipped:res.skipped,failed:res.failed,colCount:res.cols,errors:res.errors.slice(0,100),warns:res.warns.slice(0,50)}].concat(DB.impLog||[]).slice(0,50);
+ saveMeta();return res;
 }

@@ -1,7 +1,7 @@
 /* ============ UI core ============ */
 const S={page:'ringkasan',toast:'',
  tiket:{nokpi:false,due:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
- imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''},
+ imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''},
  cek:{from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''},
  rw:{q:'',field:'',page:1,sort:null},
  bp:{name:'*',view:'gantt',from:'',span:28,f:'all',pic:'',page:1,month:''},

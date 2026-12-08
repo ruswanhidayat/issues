@@ -3,6 +3,14 @@ function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done&&!t.cx?
 function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">IKU</button></div></div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
+function impLogCard(){
+ const L=DB.impLog||[];const fm=ts=>{const d=new Date(ts);return isNaN(d)?ts:pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+ const rows=L.map(e=>`<details class="il"><summary><span class="ilt">${esc(fm(e.ts))}</span><span class="ilf" title="${esc(e.file)}">${esc(e.file)}</span><span class="ils"><span class="tag ok">${e.added} baru</span> <span class="tag">${e.updated} diperbarui</span> <span class="tag">${e.skipped} dilewati</span>${e.failed?` <span class="tag warn">${e.failed} gagal</span>`:''}</span></summary>
+<div class="ild"><p><b>Mode:</b> ${e.update?'Tiket baru ditambahkan dan tiket lama diperbarui pada kolom: '+(e.cols&&e.cols.length?esc(e.cols.join(', ')):'-'):'Hanya tiket baru, tiket lama dilewati'}.</p>
+${e.colCount&&Object.keys(e.colCount).length?`<p><b>Jumlah tiket berubah per kolom:</b> ${Object.keys(e.colCount).map(k=>esc(IMPLB[k]||k)+' '+e.colCount[k]).join(', ')}.</p>`:''}
+${e.errors&&e.errors.length?`<p style="margin-bottom:2px"><b>Error (${e.errors.length}${e.errors.length>=100?'+':''}):</b></p><div class="err" style="margin:0 0 8px">${e.errors.slice(0,30).map(esc).join('<br>')}${e.errors.length>30?`<br>Dan ${e.errors.length-30} lainnya.`:''}</div>`:''}
+${e.warns&&e.warns.length?`<p style="margin-bottom:2px"><b>Perlu dilengkapi (${e.warns.length}):</b></p><div class="okm" style="margin:0">${e.warns.slice(0,20).map(esc).join('<br>')}${e.warns.length>20?`<br>Dan ${e.warns.length-20} lainnya.`:''}</div>`:''}</div></details>`).join('');
+ return `<div class="card" style="flex:1 1 100%;min-width:100%"><h2>Log impor</h2><p class="sub">50 impor CSV terakhir. Perubahan per tiket juga tercatat di History dengan alasan "Via impor CSV". Log baru mulai terisi dari impor berikutnya.</p>${rows||'<p class="sub">Belum ada impor.</p>'}</div>`}
 function chipsHtml(i){const p=DB.people[i];const cs=(p.teams||[]).map(n=>{const c=bpColor(n);return `<span class="chp" style="--bg:${c[0]};--fg:${c[1]}"><span class="ct">${esc(n)}</span><button type="button" aria-label="Hapus ${esc(n)}" data-a="chipdel" data-i2="${i}" data-bp="${esc(n)}">×</button></span>`}).join('');
  return `<div class="chips" data-i2="${i}">${cs}<input class="chin" data-sg="team" data-i2="${i}" aria-label="Tambah tim business process" autocomplete="off" placeholder="${cs?'':'Tidak terikat'}"></div>`}
 function tColor(n){const k=DB.types.findIndex(t=>t.name===n);return BDGP[(k<0?0:k)%BDGP.length]}
@@ -46,6 +54,7 @@ ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button><span class="inf ond" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></div></div>
+${impLogCard()}
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
 </div>
 <div class="card"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}

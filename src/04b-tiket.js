@@ -94,17 +94,20 @@ ${t.cx?`<p class="sub" style="font-size:12px;margin:0 0 8px">Sejak ${dshow(t.cx,
 <button class="btn" data-a="deltiket">Hapus tiket</button>
 `}`;
 }
+const impAll=()=>{const m=S.imp;const ks=IMPCOLS.filter(k=>m.map[k]!=null&&m.map[k]>=0);return !!(m.update&&ks.length&&ks.every(k=>m.cols[k]))};
 function importPanel(){
  const m=S.imp;const fields=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
- return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang.<br>Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Pemisah di baris header dan baris data harus sama.</p>
+ return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang, dan hanya pada kolom yang kamu centang.<br>Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Pemisah di baris header dan baris data harus sama.</p>
 ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
 <label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="ID;Judul;Tipe;Induk;Business Process;PIC;Rekam;Mulai;End">${esc(m.text)}</textarea></label>
 <div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca kolom</button><button class="btn" data-a="closepanel">Tutup</button></div>
-${m.hdr?`<h3>Cocokkan kolom (${m.rows.length} baris)</h3>${m.fx?`<p class="sub" style="font-size:12px;margin:0 0 6px">${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.</p>`:''}${fields.map(([k,l])=>`<label class="f" style="margin-top:6px">${l}${k==='id'||k==='title'||k==='type'||k==='bp'||k==='pic'||k==='rec'||k==='start'||k==='end'?' (wajib)':''}<select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}
-<label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
+${m.hdr?`<h3>Cocokkan kolom (${m.rows.length} baris)</h3>${m.fx?`<p class="sub" style="font-size:12px;margin:0 0 6px">${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.</p>`:''}<label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
 <label class="chk" style="margin-top:6px"><input type="checkbox" id="imp_upd"${m.update?' checked':''} data-c="impopt">Perbarui tiket yang nomornya sudah ada</label>
+<label class="chk" style="margin-top:6px;margin-left:22px${m.update?'':';opacity:.5'}"><input type="checkbox" id="imp_all"${impAll()?' checked':''}${m.update?'':' disabled'} data-c="impall">Perbarui semua kolom</label>
+<p class="sub" style="font-size:12px;margin:6px 0 0">Centang kolom yang boleh menimpa data tiket yang sudah ada. Kolom tanpa centang dibiarkan. Kalau kolom bercentang kosong di file sementara datanya di aplikasi terisi, baris itu gagal dan tidak diubah. Tiket baru selalu memakai semua kolom.</p>
+${fields.map(([k,l])=>{const up=IMPCOLS.includes(k);const on=up&&m.update&&m.map[k]!=null&&m.map[k]>=0;return `<label class="f impf" style="margin-top:6px"><span class="imph">${up?`<input type="checkbox" data-c="impcol" data-f="${k}" aria-label="Perbarui kolom ${l}"${m.cols[k]&&on?' checked':''}${on?'':' disabled'}>`:'<i class="imps"></i>'}${l}${k==='id'||k==='title'||k==='type'||k==='bp'||k==='pic'||k==='rec'||k==='start'||k==='end'?' (wajib)':''}</span><select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`}).join('')}
 <div class="bar" style="margin-top:12px"><button class="btn pri" data-a="impgo">Impor sekarang</button></div>`:''}
-${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"><b>Selesai.</b> ${m.res.added} tiket ditambahkan, ${m.res.updated} diperbarui, ${m.res.skipped} dilewati${m.res.newBps||m.res.newPeople?`. Baru: ${m.res.newBps} business process, ${m.res.newPeople} personil`:''}.${m.res.errors.length?`<br>${m.res.errors.slice(0,12).map(esc).join('<br>')}${m.res.errors.length>12?`<br>Dan ${m.res.errors.length-12} masalah lain.`:''}`:''}</div>`:''}${m.res&&m.res.warns&&m.res.warns.length?`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${m.res.warns.length}).</b><br>${m.res.warns.slice(0,8).map(esc).join('<br>')}${m.res.warns.length>8?`<br>Dan ${m.res.warns.length-8} lainnya.`:''}</div>`:''}`;
+${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"><b>Selesai.</b> ${m.res.added} tiket ditambahkan, ${m.res.updated} diperbarui, ${m.res.skipped} dilewati${m.res.failed?', '+m.res.failed+' gagal':''}${m.res.newBps||m.res.newPeople?`. Baru: ${m.res.newBps} business process, ${m.res.newPeople} personil`:''}.${m.res.errors.length?`<br>${m.res.errors.slice(0,12).map(esc).join('<br>')}${m.res.errors.length>12?`<br>Dan ${m.res.errors.length-12} masalah lain.`:''}`:''}</div>`:''}${m.res&&m.res.warns&&m.res.warns.length?`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${m.res.warns.length}).</b><br>${m.res.warns.slice(0,8).map(esc).join('<br>')}${m.res.warns.length>8?`<br>Dan ${m.res.warns.length-8} lainnya.`:''}</div>`:''}`;
 }
 PAGES.tiket=()=>{
  const f=S.tiket;
@@ -119,7 +122,7 @@ PAGES.tiket=()=>{
 <span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span></div></div>
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Jatuh tempo '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
-${panel?`<aside class="card pnl" style="width:340px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
+${panel?`<aside class="card pnl" style="width:${f.mode==='import'?380:340}px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
@@ -133,7 +136,7 @@ ACT.csvmenu=b=>{if(DD&&DD.sel===b){ddClose();return}ddClose();
  b.setAttribute('aria-expanded','true');DD={el,sel:b};
  el.addEventListener('mousedown',e=>e.preventDefault());
  el.addEventListener('click',e=>{const d=e.target.closest('[data-m]');if(!d)return;ddClose();ACT[d.dataset.m]()})};
-ACT.openimp=()=>{if(Remote.on&&Remote.role!=='admin')return;FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:true,res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
+ACT.openimp=()=>{if(Remote.on&&Remote.role!=='admin')return;FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.cxrun=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const n=descOf(t.id).filter(x=>!x.cx&&!x.done).length;
  if(!delGuard(a,'cx:'+t.id,n?t.id+' dan '+n+' anaknya':t.id))return;
@@ -177,12 +180,16 @@ ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.tr
  S.imp.hdr=rows[0].map(h=>h.trim());S.imp.map=guessMap(S.imp.hdr);
  const H=S.imp.hdr.length,ti=S.imp.map.title;let fx=0;
  S.imp.rows=rows.slice(1).map(r=>{if(r.length>H&&ti>=0){const ex=r.length-H;fx++;return r.slice(0,ti).concat([r.slice(ti,ti+ex+1).join(CSVSEP)],r.slice(ti+ex+1))}return r});
- S.imp.fx=fx;S.imp.res=null;render()};
-CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value};
-CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd')};
+ S.imp.fx=fx;S.imp.res=null;S.imp.cols={};render()};
+CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];render()};
+CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};render()};
+CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;render()};
+CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]!=null&&S.imp.map[k]>=0)S.imp.cols[k]=true;render()};
 ACT.impgo=()=>{if(Remote.on&&Remote.role!=='admin')return;const m=S.imp.map;const miss=['id','title','type','bp','pic','rec','start','end'].filter(k=>m[k]==null||m[k]<0);
  if(miss.length){S.imp.res={added:0,updated:0,skipped:0,errors:['Kolom wajib belum dipilih: '+miss.join(', ')],newBps:0,newPeople:0};render();return}
- S.imp.res=importRows(S.imp.rows,m,{auto:S.imp.auto,update:S.imp.update});S.tiket.q='';render()};
+ const cols=S.imp.update?IMPCOLS.filter(k=>S.imp.cols[k]&&m[k]!=null&&m[k]>=0):[];
+ if(S.imp.update&&!cols.length){S.imp.res={added:0,updated:0,skipped:0,failed:0,errors:['Pilih minimal satu kolom untuk diperbarui, atau matikan opsi perbarui tiket.'],warns:[],newBps:0,newPeople:0};render();return}
+ S.imp.res=importRows(S.imp.rows,m,{auto:S.imp.auto,update:S.imp.update,cols,name:S.imp.name});S.tiket.q='';render()};
 
 /* ============ Riwayat perubahan ============ */
 const rper=()=>perOf('riwayat');
