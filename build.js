@@ -1,7 +1,7 @@
 // Menggabungkan src/* menjadi public/index.html (satu file, tanpa dependensi).
 const fs = require('fs');
 const path = require('path');
-const parts = ['01-head.html', '02-logic.js', '03-seed.js', '04a-core.js', '02b-remote.js', '04b-tiket.js', '04c-master.js', '05a-masterkpi.js', '05b-pencap.js', '06-boot.js'];
+const parts = ['01-head.html', '02-logic.js', '03-seed.js', '04a-core.js', '02b-remote.js', '04b-tiket.js', '04c-master.js', '05a-masterkpi.js', '05b-pencap.js', '05c-report.js', '06-boot.js'];
 const vf = path.join(__dirname, 'version.json');
 const vj = JSON.parse(fs.readFileSync(vf, 'utf8'));
 // node build.js --release : set versi ke rel.<tanggal hari ini> (rel.YYYYMMDD, atau rel.YYYYMMDD.2 untuk rilis kedua di hari yang sama)

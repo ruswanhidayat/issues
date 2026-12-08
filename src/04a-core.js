@@ -61,7 +61,7 @@ function shell(main,kpi){
  const sim=DB.now?`<span class="chip"><span class="cl">Simulasi </span><b>${dshow(DB.now,1)}</b></span>`:'';
  const wr=Store.ok||Remote.on?'':'<span class="chip warn">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</span>';
  const hm=main.match(/<h1>([\s\S]*?)<\/h1>/),ttl=hm?hm[1]:'';if(hm)main=main.replace(hm[0],'');
- return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
+ return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 var NAVPOS=null;
@@ -110,7 +110,7 @@ function introTip(){
 function render(){
  try{ddClose()}catch(e){}
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
- if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'))S.page='ringkasan';
+ if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'))S.page='ringkasan';if(S.page==='report'&&innerWidth<=1320)S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;
  const sc=window.scrollY;const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));

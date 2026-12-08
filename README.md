@@ -29,6 +29,14 @@ User hanya bisa melihat. Semua perubahan data (tiket, master data, penandaan, ha
 tombol dan isian ubahnya dinonaktifkan untuk User (detail tiket tetap bisa dibuka untuk dilihat), dan server menolak permintaan simpan dari akun User (403).
 Menu Settings dan Assignment juga tidak tampil untuk User.
 
+## Report (desktop saja)
+
+Menu **Report** menampilkan realisasi pekerjaan dari seluruh tiket (bukan penilaian IKU; tiket yang dihapus tidak dihitung, tiket Batal/Ditolak ikut dihitung):
+tiket masuk dan selesai per bulan, sebaran per business process, performa per BP dan per personil (selesai, tepat waktu, rata-rata terlambat, batal),
+rata-rata waktu penyelesaian per jenis tiket (rencana dibanding nyata, dari mulai dan dari rekam), serta diagram rantai induk, anak, dan tiket terkait lengkap dengan tanggal mulai dan end.
+Tiap grafik punya ringkasan teks otomatis. Tombol **Ekspor PDF** membuka dialog cetak browser (pilih "Simpan sebagai PDF"). Menu ini tidak tampil di layar sempit atau mobile.
+Diagram rantai bisa juga dibuka dari panel detail tiket (ikon diagram).
+
 ## Pasang di Vercel dan Neon
 
 1. **Neon**: buat project dan salin connection string (`postgresql://...?sslmode=require`). Tabel dibuat otomatis saat pertama dipakai.
