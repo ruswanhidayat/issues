@@ -117,14 +117,14 @@ function rpPdfBuild(){
  y+=P.para('Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU. '+(W.all?'Rentang: seluruh tiket.':'Periode: '+W.label+' (tiket yang direkam pada periode ini).'),M,y,CW,{size:7.6,color:GR})+6;
  // tiles
  const tiles=rpTileList(D,u).map(x=>[x[0],x[1],x[2],x[3]||INK]);
- const tw=(CW-7*6)/8;tiles.forEach((t,i)=>{const x=M+i*(tw+6);P.rect(x,y,tw,46,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:8});P.text(t[0],x+9,y+13,{size:7.2,color:GR});P.text(String(t[1]),x+9,y+31,{size:t[0]==='Rata-rata terlambat'?11:15,bold:1,color:t[3]});if(t[2])P.text(t[2],x+9,y+41,{size:6.2,color:GR})});
+ const tw=(CW-7*6)/8;tiles.forEach((t,i)=>{const x=M+i*(tw+6);P.rect(x,y,tw,46,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:8});P.text(t[0],x+9,y+13,{size:7.2,color:GR});P.text(String(t[1]),x+9,y+31,{size:t[0]==='Average Delay'?11:15,bold:1,color:t[3]});if(t[2])P.text(t[2],x+9,y+41,{size:6.2,color:GR})});
  y+=52;
  y+=P.para(N.tot,M,y,CW,{size:7.6,color:GR})+6;
  // tabel performa
  const tbl=(rows,nameFn,lim)=>(ix,cy,iw)=>{
   const cols=[0.25,0.09,0.10,0.25,0.17,0.14].map(v=>v*iw);const xs=[];let a=ix;for(const c of cols){xs.push(a);a+=c}
-  const hd=['Nama','Total','Completed','Tepat waktu','Rata-rata terlambat','Not Proceeded'];
-  hd.forEach((h,i)=>{if(i===4){P.text('Rata-rata',xs[i],cy+6,{size:6.6,color:GR});P.text('terlambat',xs[i],cy+13,{size:6.6,color:GR})}else if(i===5){P.text('Not',xs[i],cy+6,{size:6.6,color:GR});P.text('Proceeded',xs[i],cy+13,{size:6.6,color:GR})}else P.text(h,xs[i],cy+13,{size:6.8,color:GR})});
+  const hd=['Nama','Total','Completed','On-Time Rate','Average Delay','Not Proceeded'];
+  hd.forEach((h,i)=>{if(i===4){P.text('Average',xs[i],cy+6,{size:6.6,color:GR});P.text('Delay',xs[i],cy+13,{size:6.6,color:GR})}else if(i===5){P.text('Not',xs[i],cy+6,{size:6.6,color:GR});P.text('Proceeded',xs[i],cy+13,{size:6.6,color:GR})}else P.text(h,xs[i],cy+13,{size:6.8,color:GR})});
   let ry=cy+17;P.line(ix,ry,ix+iw,ry,{stroke:'#E3EAF1',lw:0.6});
   for(const r of (lim?rows.slice(0,lim):rows)){const c=rpCells(r,nameFn);
    P.text(rpTr(c.name,22),xs[0],ry+10,{size:7.2,color:INK});P.text(String(c.n),xs[1],ry+10,{size:7.2,color:INK});P.text(String(c.done),xs[2],ry+10,{size:7.2,color:INK});
@@ -139,7 +139,7 @@ function rpPdfBuild(){
  row([card('Penyelesaian per bulan',RPLEG.mon,svg.mon,N.mon),card('Completion rate per bulan',rateSer.map(x=>[x.c,x.name]),svg.rate,N.rate)]);
  row([card('Sebaran per business process',RPLEG.bp,svg.bp,(N.bp||'')+(D.bp.length>14?' Hanya 14 BP terbesar yang ditampilkan dari '+D.bp.length+'.':'')),card('Status tiket',null,svg.don,N.don)]);
  const tb=(rows,fn)=>{const f=tbl(rows,fn,10);return (ix,cy,iw)=>{const h=f(ix,cy,iw);return Math.max(h,tblH)}};
- row([card('Performa per business process',null,null,'Tepat waktu dihitung dari tiket selesai (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.'+(D.bp.length>10?' Menampilkan 10 BP terbesar dari '+D.bp.length+'.':''),tb(D.bp,r=>r.k)),
+ row([card('Performa per business process',null,null,'On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.'+(D.bp.length>10?' Menampilkan 10 BP terbesar dari '+D.bp.length+'.':''),tb(D.bp,r=>r.k)),
       card('Performa per personil',null,null,N.pic+(D.pic.length>10?' Menampilkan 10 personil teratas dari '+D.pic.length+'.':''),tb(D.pic,r=>nm(r.k)))]);
  // waktu penyelesaian
  row([card('Waktu penyelesaian: mulai sampai selesai',RPLEG.t1,svg.t1,N.t1),card('Waktu penyelesaian: rekam sampai selesai',RPLEG.t2,svg.t2,N.t2+(miss.length?' Belum ada tiket selesai untuk: '+miss.join(', ')+'.':''))]);
