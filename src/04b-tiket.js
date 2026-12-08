@@ -20,8 +20,8 @@ function tiketFiltered(){
 }
 
 const incomplete=t=>!t.cx&&(!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!t.parent));
-const BPF=()=>[{v:'__inc',l:'(data belum lengkap)'},{v:'__none',l:'(BP belum diisi)'}].concat(DB.bps.map(b=>b.name));
-const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(belum diisi)'}]:[]).concat(DB.bps.map(b=>b.name));
+const BPF=()=>[{v:'__inc',l:'(data belum lengkap)'},{v:'__none',l:'(BP belum diisi)'}].concat(bpList());
+const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(belum diisi)'}]:[]).concat(bpList());
 const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due};
 function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)+(f.noext?1:0)}
 function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
@@ -68,7 +68,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <label class="f">Induk${ty.req?' (wajib)':''}<input id="a_parent" data-c="aparent" data-sg="parent" data-up autocomplete="off" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label></div>
 <p class="sub" style="font-size:12px;margin:4px 0 0">${ty.parents.length?'Induk yang diizinkan: '+esc(ty.parents.join(' atau '))+'.':'Tipe ini tidak punya induk.'}</p>
 <label class="f">Tiket terkait (opsional, satu tiket, untuk Deploy Task)<input id="a_related" data-sg="related" data-up autocomplete="off" placeholder="Ketik ID atau judul tiket" value="${esc(f.related)}"></label>
-<div class="r2"><label class="f">Business process<select id="a_bp" data-c="abp">${opts(DB.bps.map(b=>b.name),f.bp)}</select></label><label class="f">PIC<select id="a_pic">${opts(picOpts(),f.pic)}</select></label></div>
+<div class="r2"><label class="f">Business process<select id="a_bp" data-c="abp">${opts(bpList(),f.bp)}</select></label><label class="f">PIC<select id="a_pic">${opts(picOpts(),f.pic)}</select></label></div>
 <div class="r2"><label class="f">Tanggal rekam di aplikasi utama<input id="a_rec" type="date" value="${f.rec}" data-c="afield"></label></div>
 <div class="r2"><label class="f">Mulai<input id="a_start" type="date" value="${f.start}"></label><label class="f">End date<input id="a_end" type="date" value="${f.end}" data-c="afield"></label></div>
 ${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">Tahun IKU (pratinjau): ${kp||'isi tanggal rekam dan end date dulu.'}</p>`:''}
@@ -87,7 +87,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <div class="rule" style="margin:0 0 4px"><div><b>Judul</b> ${esc(t.title)}</div><div><b>Tipe</b> ${esc(t.type)} ${ay}</div><div><b>Tanggal rekam</b> ${dshow(t.rec,1)}</div><div><b>Status</b> ${stTag(t)}</div></div>
 <div class="r2"><label class="f">Induk${ty.req&&ty.parents.length?' (wajib)':''}<input id="e_parent" data-sg="parent" data-up data-type="${esc(t.type)}" data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.parent||'')}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label>
 <label class="f">Tiket terkait<input id="e_related" data-sg="related" data-up data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.related||'')}" placeholder="ID tiket"></label></div>
-<label class="f">Business process<select id="e_bp">${opts(bpOpt(t.type)&&!t.bp?BPE(t.type):DB.bps.map(b=>b.name),t.bp)}</select></label>
+<label class="f">Business process<select id="e_bp">${opts(bpOpt(t.type)&&!t.bp?BPE(t.type):bpList(),t.bp)}</select></label>
 <label class="f">PIC<select id="e_pic">${opts(picOpts(),t.pic)}</select></label>
 <div class="r2"><label class="f">Mulai<input id="e_start" type="date" value="${t.start}"></label><label class="f">End date<input id="e_end" type="date" value="${t.end}"></label></div>
 ${vw?'':`<label class="f">Alasan perubahan (opsional)<input id="e_reason" placeholder="Misalnya menunggu review"></label>`}

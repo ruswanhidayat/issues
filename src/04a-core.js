@@ -12,7 +12,7 @@ const PAGES={},ACT={},CHG={},INP={};
 const $=(s,r)=>(r||document).querySelector(s);
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const chk=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
-const opts=(list,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+list.map(x=>{const v=typeof x==='object'?x.v:x,l=typeof x==='object'?x.l:x;return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`}).join('');
+const opts=(list,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+list.map(x=>{const v=typeof x==='object'?x.v:x,l=typeof x==='object'?x.l:x;return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}${typeof x==='object'&&x.ex?' data-ex="1"':''}>${esc(l)}</option>`}).join('');
 const yActive=y=>!!DB.kpi[y]&&DB.kpi[y].active!==false;
 function defYear(){let ys=Object.keys(DB.kpi).map(Number).sort();const ac=ys.filter(yActive);if(ac.length)ys=ac;const td=today();for(const y of ys)if(td<=DB.kpi[y].recTo)return y;return ys[ys.length-1]||+td.slice(0,4)}
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
@@ -183,7 +183,7 @@ PAGES.ringkasan=()=>{
  const od=DB.tickets.filter(t=>counted(t)&&!t.done&&!t.cx&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>counted(t)&&!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
-  return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${n?esc(n):'__none'}"><span>${n?esc(n):'(BP kosong)'}</span><b>${v}</b></button>`}).join('')};
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${n?esc(n):'__none'}"><span>${n?esc(n):'(BP kosong)'}</span>${bpIsExt(n)?'<i class="exb" title="BP eksternal, hanya tiket personil unit yang dihitung">ex</i>':''}<b>${v}</b></button>`}).join('')};
  const odH=bpBadges(od,'late'),nyH=bpBadges(ny,'nokpi');
  const nb=DB.tickets.filter(t=>counted(t)&&incomplete(t)),nbm=new Map();for(const t of nb)nbm.set(t.type,(nbm.get(t.type)||0)+1);
  const nbH=[...nbm.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const p=BDGP[0];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attnobp" data-t="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('');
@@ -254,7 +254,7 @@ PAGES.cek=()=>{
 <label class="f" style="margin:0">Dari<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
 <label class="f" style="margin:0">Sampai${MB?' (maks. 5 hari kerja)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
 <label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
-<label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck">${opts(DB.bps.map(b=>b.name),c.bp,'Semua')}</select></label>
+<label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck">${opts(bpList(),c.bp,'Semua')}</select></label>
 <div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.filter(l=>l!=='Manager').map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filter</button></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Settings.</p></div>`:`${filt}
 <div class="card beban"><div class="bhd"><div><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span></div><div class="lgd"><span class="tag l0">di bawah 50%</span><span class="tag l1">50–79%</span><span class="tag l2">80–99%</span><span class="tag l3">100% atau lebih</span></div></div>

@@ -96,7 +96,7 @@ function ddClose(){tipHide();sgClose();if(DD){DD.el.remove();DD.sel.removeAttrib
 function ddOpen(sel){
  ddClose();if(sel.disabled)return;
  const el=document.createElement('div');el.className='dd';el.setAttribute('role','listbox');
- [...sel.options].forEach((o,i)=>{const d=document.createElement('div');d.textContent=o.textContent;d.dataset.i=i;
+ [...sel.options].forEach((o,i)=>{const d=document.createElement('div');d.textContent=o.textContent;d.dataset.i=i;if(o.dataset.ex){const b=document.createElement('span');b.className='exb';b.textContent='ex';b.title='Eksternal';d.appendChild(b)}
   if(o.disabled)d.classList.add('off');if(i===sel.selectedIndex)d.classList.add('on');el.appendChild(d)});
  document.body.appendChild(el);
  const r=sel.getBoundingClientRect();el.style.minWidth=r.width+'px';el.style.left=r.left+'px';

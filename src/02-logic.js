@@ -70,7 +70,9 @@ const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
 let REF={};
 const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c;
-const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name)}));
+const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name),ex:!!p.ext}));
+const bpList=()=>DB.bps.map(b=>({v:b.name,l:b.name,ex:!!b.ext}));
+const bpIsExt=n=>!!n&&DB.bps.some(b=>b.name===n&&b.ext);
 const saveRef=()=>Store.put('kv',REF,'ref');
 function newCode(){let mx=0;for(const p of DB.people){const m=/^P(\d+)$/.exec(p.name);if(m)mx=Math.max(mx,+m[1])}const n=mx+1;return 'P'+String(n).padStart(2,'0')}
 function resolvePic(s){s=String(s||'').trim();if(!s)return '';if(personOf(s))return s;const l=s.toLowerCase();for(const c in REF)if(String(REF[c]).trim().toLowerCase()===l&&personOf(c))return c;return ''}
