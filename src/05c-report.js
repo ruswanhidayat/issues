@@ -40,7 +40,7 @@ function rpData(){
    r2:mean(d.map(t=>diffDays(t.rec,t.end))),a2:mean(d.map(t=>diffDays(t.rec,t.done)))};
  }).filter(x=>x.total>0);
  const bp=grp(t=>t.bp||NOBP,A.filter(bpOk)).map(g=>{const c={done:0,run:0,late:0,cx:0};for(const t of g.l){const k=status(t).k;c[k==='soon'?'run':k]++}return Object.assign(g,{c})});
- return {mons,masuk,sel,bat,tot,ty,bp,pic:grp(t=>t.pic,A.filter(t=>!extP(t))),unit:rpPerf(A)};
+ return {mons,masuk,sel,bat,tot,ty,bp,pic:grp(t=>t.pic,A.filter(t=>{const p=personOf(t.pic);return !extP(t)&&!(p&&p.level==='Manager')})),unit:rpPerf(A)};
 }
 
 /* ----- grafik SVG ----- */
