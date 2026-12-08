@@ -136,8 +136,8 @@ function rpPdfBuild(){
  const tblH=17+NR*13.5+4;
  const spacer=(ix,cy,iw)=>0;
  // baris 1 dan 2
- row([card('Penyelesaian per bulan',RPLEG.mon,svg.mon,N.mon),card('Status tiket',null,svg.don,N.don)]);
- row([card('Sebaran per business process',RPLEG.bp,svg.bp,(N.bp||'')+(D.bp.length>14?' Hanya 14 BP terbesar yang ditampilkan dari '+D.bp.length+'.':'')),card('Completion rate per bulan',rateSer.map(x=>[x.c,x.name]),svg.rate,N.rate)]);
+ row([card('Penyelesaian per bulan',RPLEG.mon,svg.mon,N.mon),card('Completion rate per bulan',rateSer.map(x=>[x.c,x.name]),svg.rate,N.rate)]);
+ row([card('Sebaran per business process',RPLEG.bp,svg.bp,(N.bp||'')+(D.bp.length>14?' Hanya 14 BP terbesar yang ditampilkan dari '+D.bp.length+'.':'')),card('Status tiket',null,svg.don,N.don)]);
  const tb=(rows,fn)=>{const f=tbl(rows,fn,10);return (ix,cy,iw)=>{const h=f(ix,cy,iw);return Math.max(h,tblH)}};
  row([card('Performa per business process',null,null,'Tepat waktu dihitung dari tiket selesai (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.'+(D.bp.length>10?' Menampilkan 10 BP terbesar dari '+D.bp.length+'.':''),tb(D.bp,r=>r.k)),
       card('Performa per personil',null,null,N.pic+(D.pic.length>10?' Menampilkan 10 personil teratas dari '+D.pic.length+'.':''),tb(D.pic,r=>nm(r.k)))]);

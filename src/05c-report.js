@@ -1,5 +1,5 @@
 /* ============ Report: realisasi pekerjaan (desktop saja) ============ */
-S.rep={q:'',sel:'',m:12,p:0,y:0,cmp:false,all:false};
+S.rep={q:'',sel:'',m:12,p:0,y:0,cmp:false,all:false,allbp:false};
 const RPST={run:['Berjalan','#0077B6'],soon:['Belum mulai','#C98A00'],late:['Terlambat','#D92D20'],done:['Selesai','#2E9E5B'],cx:['Batal','#8794A3']};
 const rpTr=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s};
 const rpNice=m=>{const q=Math.max(1,m/4);const b=Math.pow(10,Math.floor(Math.log10(q)));const st=[1,2,5,10].map(x=>x*b).find(x=>x>=q);return st*4};
@@ -101,14 +101,14 @@ function rpHPair(rows,la,lb){
 function rpArc(cx,cy,R,a0,a1){const n=Math.max(1,Math.ceil(Math.abs(a1-a0)/(Math.PI/2)-1e-9)),t=(a1-a0)/n,k=4/3*Math.tan(t/4);let o='';
  for(let i=0;i<n;i++){const s=a0+t*i,e=s+t;o+=`C${_f(cx+R*Math.cos(s)-k*R*Math.sin(s))} ${_f(cy+R*Math.sin(s)+k*R*Math.cos(s))} ${_f(cx+R*Math.cos(e)+k*R*Math.sin(e))} ${_f(cy+R*Math.sin(e)-k*R*Math.cos(e))} ${_f(cx+R*Math.cos(e))} ${_f(cy+R*Math.sin(e))} `}return o}
 function rpDonut(parts,total){
- const W=640,H=210,cx=118,cy=105,R=88,r=54;let g='',a=-Math.PI/2;
+ const W=600,H=270,cx=140,cy=135,R=124,r=80;let g='',a=-Math.PI/2;
  if(total<=0)g+=`<path d="M${cx+R} ${cy} ${rpArc(cx,cy,R,0,Math.PI*2)}L${cx+r} ${cy} ${rpArc(cx,cy,r,Math.PI*2,0)}" fill="#E3EAF1"/>`;
  for(const p of parts){if(p.v<=0)continue;const a1=a+Math.PI*2*p.v/total,mid=(a+a1)/2;
   g+=`<path d="M${_f(cx+R*Math.cos(a))} ${_f(cy+R*Math.sin(a))} ${rpArc(cx,cy,R,a,a1)}L${_f(cx+r*Math.cos(a1))} ${_f(cy+r*Math.sin(a1))} ${rpArc(cx,cy,r,a1,a)}" fill="${p.c}" stroke="#FFFFFF" stroke-width="3"><title>${esc(p.name+': '+p.v)}</title></path>`;
-  if(a1-a>0.35)g+=`<text x="${_f(cx+(R+r)/2*Math.cos(mid))}" y="${_f(cy+(R+r)/2*Math.sin(mid)+4)}" font-size="13" font-weight="700" text-anchor="middle" fill="${p.t}">${p.v}</text>`;a=a1}
- g+=`<text x="${cx}" y="${cy+8}" font-size="30" font-weight="700" text-anchor="middle" fill="#03045E">${total}</text><text x="${cx}" y="${cy+27}" font-size="12" text-anchor="middle" fill="#6B7A8C">tiket</text>`;
- parts.forEach((p,i)=>{const yy=48+i*50;g+=`<rect x="250" y="${yy}" width="14" height="14" rx="4" fill="${p.c}"/><text x="274" y="${yy+12}" font-size="14" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="274" y="${yy+30}" font-size="12.5" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`});
- return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Status tiket">${g}</svg>`;
+  if(a1-a>0.3)g+=`<text x="${_f(cx+(R+r)/2*Math.cos(mid))}" y="${_f(cy+(R+r)/2*Math.sin(mid)+5)}" font-size="15" font-weight="700" text-anchor="middle" fill="${p.t}">${p.v}</text>`;a=a1}
+ g+=`<text x="${cx}" y="${cy+11}" font-size="40" font-weight="700" text-anchor="middle" fill="#03045E">${total}</text><text x="${cx}" y="${cy+32}" font-size="13" text-anchor="middle" fill="#6B7A8C">tiket</text>`;
+ parts.forEach((p,i)=>{const yy=88+i*44;g+=`<rect x="300" y="${yy}" width="11" height="11" rx="3" fill="${p.c}"/><text x="318" y="${yy+10}" font-size="12.5" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="318" y="${yy+26}" font-size="11" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block;margin:0 auto" font-family="inherit" role="img" aria-label="Status tiket">${g}</svg>`;
 }
 function rpLine(mons,series,labels){
  const W=640,H=230,pl=34,pr=10,pt=14,pb=24,n=mons.length,gw=(W-pl-pr)/n,every=n>24?4:n>14?2:1;
@@ -175,12 +175,14 @@ PAGES.report=()=>{
 <p class="sub rpper">${W.all?'Menampilkan seluruh tiket.':`Periode ${esc(W.label)}: tiket yang direkam pada periode ini.${D.norec?` ${D.norec} tiket tanpa tanggal rekam tidak ikut dihitung.`:''}`}</p>
 <div class="rpks">${tile('Total tiket',D.tot.n)}${tile('Selesai',D.tot.done,'',RPST.done[1])}${tile('Berjalan',D.tot.run,'',RPST.run[1])}${tile('Terlambat',D.tot.late,'',RPST.late[1])}${tile('Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1])}${tile('Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai')}${tile('Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' Hari Kerja','pada tiket yang terlambat')}</div>
 <p class="rn" style="margin:10px 2px 14px">${esc(N.tot)}</p>
-<div class="rpg">
+<div class="rpg rpst">
 <div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel}])}<p class="rn">${esc(N.mon)}</p></div>
-<div class="card"><h2>Status tiket</h2>${donut}<p class="rn">${esc(N.don)}</p></div>
-<div class="card"><h2>Sebaran per business process</h2>${rpLeg(RPLEG.bp)}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Hanya 14 BP terbesar yang ditampilkan dari ${D.bp.length}.`:''}</p></div>
 <div class="card"><h2>Completion rate per bulan</h2>${rpLeg(rateLeg)}${rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12)}<p class="rn">${esc(N.rate)}</p></div>
-<div class="card"><h2>Performa per business process</h2>${rpTable(D.bp,r=>r.k,10)}<p class="rn">Tepat waktu dihitung dari tiket selesai (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.${D.bp.length>10?` Menampilkan 10 BP terbesar dari ${D.bp.length}.`:''}</p></div>
+</div>
+<div class="rpg" style="margin-top:16px">
+<div class="card"><h2>Sebaran per business process</h2>${rpLeg(RPLEG.bp)}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Hanya 14 BP terbesar yang ditampilkan dari ${D.bp.length}.`:''}</p></div>
+<div class="card"><h2>Status tiket</h2>${donut}<p class="rn">${esc(N.don)}</p></div>
+<div class="card"><h2>Performa per business process</h2>${rpTable(D.bp,r=>r.k,S.rep.allbp?0:10)}<p class="rn">Tepat waktu dihitung dari tiket selesai (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.${D.bp.length>10?` <button class="lnk rpctl" data-a="repallbp">${S.rep.allbp?'Tampilkan 10 teratas':'Tampilkan semua ('+D.bp.length+')'}</button>`:''}</p></div>
 <div class="card"><h2>Performa per personil</h2>${rpTable(D.pic,r=>nm(r.k),lim)}<p class="rn">${esc(N.pic)}${D.pic.length>10?` <button class="lnk rpctl" data-a="repall">${S.rep.all?'Tampilkan 10 teratas':'Tampilkan semua ('+D.pic.length+')'}</button>`:''}</p></div>
 </div>
 <div class="rpg" style="margin-top:16px">
@@ -194,3 +196,4 @@ CHG.repp=a=>{S.rep.p=+a.value;render()};
 CHG.repy=a=>{S.rep.y=+a.value;const m=S.rep.m;if(m)S.rep.p=Math.min(S.rep.p,12/m-1);render()};
 CHG.repcmp=a=>{S.rep.cmp=a.checked;render()};
 ACT.repall=()=>{S.rep.all=!S.rep.all;render()};
+ACT.repallbp=()=>{S.rep.allbp=!S.rep.allbp;render()};
