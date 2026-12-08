@@ -91,8 +91,11 @@ function rpPdfBuild(){
  const t1=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r1,b:x.a1}));
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
+ const W=D.W,rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
  const svg={
-  mon:rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel},{name:'Batal/Ditolak',c:'#B8C0CC',v:D.bat}]),
+  mon:rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel}]),
+  don:rpDonut([{name:'Selesai',v:D.tot.done,c:'#0077B6',t:'#FFFFFF'},{name:'Sisa tunggakan',v:D.tot.run+D.tot.late,c:'#F2A65A',t:'#1B2A41'},{name:'Batal/Ditolak',v:D.tot.cx,c:'#B8C0CC',t:'#1B2A41'}],D.tot.n),
+  rate:rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),
   bp:rpHStack(bpRows,RPSEG),t1:t1.length?rpHPair(t1,'Rencana','Nyata'):'',t2:t2.length?rpHPair(t2,'Rencana','Nyata'):''};
  const need=h=>{if(y+h>PH-M){P.addPage();y=M}};
  const card=(title,legend,svgStr,note,extra)=>(dry,x,yy,w,maxH)=>{
@@ -111,7 +114,7 @@ function rpPdfBuild(){
  // header
  P.dry=false;
  P.text('Report realisasi pekerjaan',M,y+13,{size:15,bold:1,color:INK});P.text(dshow(today(),1),PW-M,y+13,{size:9,color:GR,anchor:'end'});y+=22;
- y+=P.para('Realisasi pekerjaan dari seluruh tiket, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU.',M,y,CW,{size:7.6,color:GR})+6;
+ y+=P.para('Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU. '+(W.all?'Rentang: seluruh tiket.':'Periode: '+W.label+' (tiket yang direkam pada periode ini).'),M,y,CW,{size:7.6,color:GR})+6;
  // tiles
  const tiles=[['Total tiket',D.tot.n,'',INK],['Selesai',D.tot.done,'',RPST.done[1]],['Berjalan',D.tot.run,'',RPST.run[1]],['Terlambat',D.tot.late,'',RPST.late[1]],['Batal/Ditolak',D.tot.cx,u.n?pct(u.cxp):'',RPST.cx[1]],['Tepat waktu',u.ont==null?'–':pct(u.ont),'dari tiket selesai',INK],['Rata-rata terlambat',u.lateAvg==null?'–':num1(u.lateAvg)+' Hari Kerja','pada tiket yang terlambat',INK]];
  const tw=(CW-6*6)/7;tiles.forEach((t,i)=>{const x=M+i*(tw+6);P.rect(x,y,tw,46,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:8});P.text(t[0],x+9,y+13,{size:7.2,color:GR});P.text(String(t[1]),x+9,y+31,{size:15,bold:1,color:t[3]});if(t[2])P.text(t[2],x+9,y+41,{size:6.2,color:GR})});
@@ -133,12 +136,12 @@ function rpPdfBuild(){
  const tblH=17+NR*13.5+4;
  const spacer=(ix,cy,iw)=>0;
  // baris 1 dan 2
- row([card('Penyelesaian per bulan',RPLEG.mon,svg.mon,N.mon),card('Sebaran per business process',RPLEG.bp,svg.bp,(N.bp||'')+(D.bp.length>14?' Hanya 14 BP terbesar yang ditampilkan dari '+D.bp.length+'.':''))]);
+ row([card('Penyelesaian per bulan',RPLEG.mon,svg.mon,N.mon),card('Status tiket',null,svg.don,N.don)]);
+ row([card('Sebaran per business process',RPLEG.bp,svg.bp,(N.bp||'')+(D.bp.length>14?' Hanya 14 BP terbesar yang ditampilkan dari '+D.bp.length+'.':'')),card('Completion rate per bulan',rateSer.map(x=>[x.c,x.name]),svg.rate,N.rate)]);
  const tb=(rows,fn)=>{const f=tbl(rows,fn,10);return (ix,cy,iw)=>{const h=f(ix,cy,iw);return Math.max(h,tblH)}};
  row([card('Performa per business process',null,null,'Tepat waktu dihitung dari tiket selesai (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.'+(D.bp.length>10?' Menampilkan 10 BP terbesar dari '+D.bp.length+'.':''),tb(D.bp,r=>r.k)),
       card('Performa per personil',null,null,N.pic+(D.pic.length>10?' Menampilkan 10 personil teratas dari '+D.pic.length+'.':''),tb(D.pic,r=>nm(r.k)))]);
  // waktu penyelesaian
- y=y;P.addPage();y=M;
  row([card('Waktu penyelesaian: mulai sampai selesai',RPLEG.t1,svg.t1,N.t1),card('Waktu penyelesaian: rekam sampai selesai',RPLEG.t2,svg.t2,N.t2+(miss.length?' Belum ada tiket selesai untuk: '+miss.join(', ')+'.':''))]);
  // nomor halaman
  P.pages.forEach((ops,i)=>{ops.push(`BT ${pdfCol(GR)} rg /F1 7 Tf ${pdfN(PW-M-40)} ${pdfN(14)} Td (Halaman ${i+1} dari ${P.pages.length}) Tj ET`)});
