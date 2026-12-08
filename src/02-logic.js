@@ -13,6 +13,15 @@ const dshow=(s,y)=>{if(!s)return '–';const [yy,m,d]=s.split('-');return d+' '+
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(parseD(s));
 const dow=s=>parseD(s).getDay(); // 0 Sun
+/* hari libur dan hari kerja (HK) */
+let HOLC=null;
+const holDirty=()=>{HOLC=null};
+const dnum=s=>{const p=String(s).split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5};
+function holAll(){if(HOLC)return HOLC;const m=new Map(),n=new Set();for(const y of Object.keys(DB.hol||{}))for(const h of DB.hol[y]){if(isDate(h.d)){m.set(h.d,h.n||'Libur');n.add(dnum(h.d))}}HOLC={m,n};return HOLC}
+const holName=d=>holAll().m.get(d)||'';
+/* jumlah hari kerja setelah tanggal a sampai tanggal b (a tidak dihitung, b dihitung); Sabtu, Minggu, dan libur dilewati */
+function workBetween(a,b){if(!isDate(a)||!isDate(b))return 0;const x=dnum(a),y=dnum(b);if(x===y)return 0;if(y<x)return -workBetween(b,a);
+ const H=holAll().n,wk=DB.rules.weekend;let n=0;for(let d=x+1;d<=y;d++){if(H.has(d))continue;if(!wk){const w=(d+4)%7;if(w===0||w===6)continue}n++}return n}
 const pct=x=>(x*100).toFixed(1).replace('.',',')+'%';
 const num1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
@@ -45,7 +54,7 @@ const defFormula=()=>({children:[{w:40,children:[{el:'plan',w:30},{el:'handover'
 function defKpi(y){return {recFrom:(y-1)+'-10-01',recTo:y+'-09-30',endYear:y,targets:{unit:[70,75,78,80],org:[72,76,80,82]},formula:defFormula()}}
 
 /* ============ state ============ */
-const DB={tickets:[],history:[],bps:[],people:[],types:JSON.parse(JSON.stringify(DEFAULT_TYPES)),rules:{soon:2,weekend:false},kpi:{},now:''};
+const DB={tickets:[],history:[],bps:[],people:[],types:JSON.parse(JSON.stringify(DEFAULT_TYPES)),rules:{soon:2,weekend:false},kpi:{},now:'',hol:{}};
 let IDX=new Map(),KIDS=new Map(),BYPIC=new Map(),TYPEMAP=new Map();
 function reindex(){
  IDX=new Map();KIDS=new Map();BYPIC=new Map();TYPEMAP=new Map(DB.types.map(t=>[t.name,t]));
@@ -97,13 +106,13 @@ const Store={
  clear(s){if(Remote.on&&(s==='tickets'||s==='history')){Remote.clr(s);return Promise.resolve()}if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).clear();tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
  async kv(k){if(!this.ok)return undefined;return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch(e){res()}})}
 };
-const saveMeta=()=>Store.put('kv',{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[]},'meta');
+const saveMeta=()=>Store.put('kv',{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[],hol:DB.hol||{}},'meta');
 const saveTicket=t=>Store.put('tickets',t);
 async function loadAll(){
  const ok=await Store.open();
  if(ok){
   const meta=await Store.kv('meta');
-  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[]})}
+  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[],hol:meta.hol||{}});holDirty()}
   DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};
   DB.history=(await Store.all('history')).sort((a,b)=>b.ts<a.ts?-1:1);
  }
@@ -116,7 +125,7 @@ function status(t){
  if(t.done)return {k:'done',label:'Selesai '+dshow(t.done)};
  const td=today();
  if(td<t.start)return {k:'soon',label:'Belum mulai'};
- if(td>t.end){const n=diffDays(t.end,td);return {k:'late',label:'Terlambat '+n+' hari',n}}
+ if(td>t.end){const n=workBetween(t.end,td);return {k:'late',label:n>0?'Terlambat '+n+' HK':'Terlambat',n}}
  return {k:'run',label:'Berjalan'};
 }
 function validateTicket(t,isNew,len){

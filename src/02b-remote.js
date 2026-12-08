@@ -1,6 +1,6 @@
 /* ============ mode server (opsional): sinkronisasi ke /api, login 2 peran ============ */
-const metaObj=()=>({bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[]});
-function applyMeta(m){Object.assign(DB,{bps:m.bps||[],people:m.people||[],types:m.types||DB.types,rules:m.rules||DB.rules,kpi:m.kpi||{},now:m.now||'',impLog:m.impLog||[]});fixLv();ensureYears();NOW_OVERRIDE=DB.now||''}
+const metaObj=()=>({bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[],hol:DB.hol||{}});
+function applyMeta(m){Object.assign(DB,{bps:m.bps||[],people:m.people||[],types:m.types||DB.types,rules:m.rules||DB.rules,kpi:m.kpi||{},now:m.now||'',impLog:m.impLog||[],hol:m.hol||{}});holDirty();fixLv();ensureYears();NOW_OVERRIDE=DB.now||''}
 const Remote={
  on:false,authed:false,role:'',cursor:'',busy:false,err:'',timer:null,
  pend:{t:new Map(),h:[],m:false,clr:{}},

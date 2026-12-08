@@ -58,6 +58,16 @@ ACT.parchip=a=>{const i=+a.dataset.i2,t=DB.types[i];if(!t)return;parSet(i,t.pare
 function chipsRefresh(i,focus){const el=document.querySelector('.chips[data-i2="'+i+'"]');if(!el)return;const w=document.createElement('div');w.innerHTML=chipsHtml(i);el.replaceWith(w.firstChild);if(focus){const n=document.querySelector('.chips[data-i2="'+i+'"] .chin');if(n){n.focus();sgOpen(n)}}}
 function teamAdd(i,name){const p=DB.people[i];if(!p||!DB.bps.some(b=>b.name===name))return;p.teams=p.teams||[];if(p.teams.includes(name)){chipsRefresh(i,true);return}p.teams.push(name);saveMeta();chipsRefresh(i,true);toast('Tim diubah.')}
 ACT.chipdel=a=>{const i=+a.dataset.i2,p=DB.people[i];if(!p)return;p.teams=(p.teams||[]).filter(n=>n!==a.dataset.bp);saveMeta();chipsRefresh(i,false);toast('Tim diubah.')};
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+function holYears(){const cy=+today().slice(0,4);return [cy+1,cy,cy-1]}
+function holCard(){
+ const M=S.master,ys=holYears();if(!ys.includes(+M.hy))M.hy=ys[1];const y=+M.hy;
+ const L=((DB.hol&&DB.hol[y])||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+ const rows=L.map(h=>`<tr><td style="white-space:nowrap">${esc(dshow(h.d,1))}</td><td class="mut" style="white-space:nowrap">${HARI[dow(h.d)]}</td><td>${esc(h.n)}</td><td class="cc"><button class="lnk" data-a="holdel" data-d="${esc(h.d)}">Hapus</button></td></tr>`).join('');
+ return `<div class="card" style="max-width:560px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Hari libur</h2><select aria-label="Tahun hari libur" data-c="holyear" style="width:110px">${opts(ys,y)}</select></div>
+<p class="sub">Dipakai untuk menghitung hari kerja (HK) pada keterlambatan dan waktu penyelesaian, dan untuk menandai kolom libur di Workload. Sabtu dan Minggu sudah otomatis bukan hari kerja. Tahun yang belum diisi dianggap tidak ada libur.</p>
+<table class="mt hlt"><colgroup><col style="width:112px"><col style="width:84px"><col><col style="width:62px"></colgroup><tr><th>Tanggal</th><th>Hari</th><th>Keterangan</th><th class="cc">Aksi</th></tr>${rows||'<tr><td colspan="4" class="mut">Belum ada hari libur di '+y+'.</td></tr>'}</table>
+<div class="bar" style="margin-top:12px;align-items:flex-end"><input id="hol_d" type="date" aria-label="Tanggal libur" min="${y}-01-01" max="${y}-12-31" style="width:160px"><input id="hol_n" aria-label="Keterangan libur" placeholder="Keterangan" style="flex:1;min-width:140px"><button class="btn pri" data-a="holadd">Tambah</button></div></div>`}
 function masterUmum(){
  const M=S.master;
  const bPages=Math.max(1,Math.ceil(DB.bps.length/10));if(!(M.bpage>=1))M.bpage=1;if(M.bpage>bPages)M.bpage=bPages;
@@ -73,6 +83,7 @@ function masterUmum(){
 <div class="card" style="margin-bottom:16px"><h2>Tipe tiket dan aturan induk</h2><p class="sub">Samakan dengan aturan di aplikasi utama. Saat tiket disimpan, tipe anak ditolak kalau tidak punya induk dengan tipe yang diizinkan. Relasi boleh melompati level. Kolom Dashboard menentukan satuan hitungnya, kolom IKU menentukan cara penilaiannya.</p>
 <table class="mt tt"><tr><th>Tipe tiket</th><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Dashboard</th><th>Dinilai di IKU</th><th></th></tr>${tRows}</table>
 <div class="bar" style="margin-top:12px"><input id="new_tn" placeholder="Nama tipe baru" style="width:200px"><button class="btn pri" data-a="tadd">Tambah tipe tiket</button></div></div>
+<div class="row">${holCard()}</div>
 <div class="row"><div class="card"><h2>Aturan pemantauan</h2><label class="chk" style="margin-top:8px">Mendekati due date<input type="number" min="0" value="${DB.rules.soon}" data-c="rsoon" style="width:64px">hari sebelum tanggal selesai</label><label class="chk" style="margin-top:8px"><input type="checkbox" data-c="rweek"${DB.rules.weekend?' checked':''}>Akhir pekan dihitung sebagai hari kerja (Workload)</label>
 <hr class="dv"><h3>Tautan tiket</h3><p class="sub">Nomor tiket di halaman Assignment jadi tautan ke aplikasi utama. Kosongkan untuk mematikan tautan.</p><div class="bar" style="align-items:center"><input aria-label="Pola tautan tiket" data-c="rlink" value="${esc(DB.rules.link||'')}" placeholder="https://aplikasi.contoh/browse/{nomor_tiket}" style="flex:1;min-width:0"><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tulis alamat lengkap dan pakai {nomor_tiket} di tempat nomor tiket, misalnya https://aplikasi.contoh/browse/{nomor_tiket}. Tautan terbuka di tab baru.">i</span></div>
 <hr class="dv"><h3>Tanggal simulasi</h3><p class="sub">Untuk uji. Kosongkan untuk memakai tanggal hari ini.</p><div class="bar"><input id="now_in" type="date" value="${DB.now}" style="width:160px"><button class="btn" data-a="nowset">Terapkan</button></div></div>
@@ -121,16 +132,24 @@ CHG.tkpi=a=>{DB.types[+a.dataset.i2].kpi=a.value;reindex();saveMeta();flash('Car
 ACT.tdel=a=>{const i=+a.dataset.i2,n=DB.types[i].name;const u=DB.tickets.filter(t=>t.type===n).length;if(u){S.master.cdel='';flash('','Tipe '+n+' masih dipakai '+u+' tiket, tidak bisa dihapus.');return}if(!delGuard(a,'t:'+n,n))return;DB.types.splice(i,1);DB.types.forEach(t=>{t.parents=t.parents.filter(p=>p!==n)});reindex();saveMeta();flash('Tipe dihapus.')};
 ACT.tadd=()=>{const n=val('new_tn');if(!n||DB.types.some(t=>t.name===n)){flash('','Isi nama tipe yang belum dipakai.');return}DB.types.push({name:n,parents:[],req:false,dash:false,kpi:''});reindex();saveMeta();flash('Tipe ditambahkan.')};
 CHG.rlink=a=>{const v=a.value.trim();if(v&&(!/^https?:\/\//i.test(v)||!v.includes('{nomor_tiket}'))){flash('','Pola tautan harus diawali http:// atau https:// dan memuat {nomor_tiket}.');return}DB.rules.link=v;saveMeta();flash(v?'Tautan tiket disimpan.':'Tautan tiket dimatikan.')};
+CHG.holyear=a=>{S.master.hy=+a.value;render()};
+ACT.holadd=()=>{const y=+S.master.hy,d=val('hol_d'),n=(val('hol_n')||'').trim();
+ if(!isDate(d)){flash('','Isi tanggal libur.');return}
+ if(+d.slice(0,4)!==y){flash('','Tanggal harus di tahun '+y+'. Ganti tahun di pilihan atas untuk tahun lain.');return}
+ DB.hol=DB.hol||{};const L=DB.hol[y]=DB.hol[y]||[];
+ if(L.some(h=>h.d===d)){flash('','Tanggal '+dshow(d,1)+' sudah ada di daftar libur.');return}
+ L.push({d,n:n||'Libur'});L.sort((a,b)=>a.d<b.d?-1:1);holDirty();saveMeta();flash('Hari libur ditambahkan.')};
+ACT.holdel=a=>{const y=+S.master.hy,L=(DB.hol&&DB.hol[y])||[];const i=L.findIndex(h=>h.d===a.dataset.d);if(i<0)return;L.splice(i,1);if(!L.length)delete DB.hol[y];holDirty();saveMeta();flash('Hari libur dihapus.')};
 CHG.rsoon=a=>{DB.rules.soon=Math.max(0,+a.value||0);saveMeta();toast('Disimpan.')};
 CHG.rweek=a=>{DB.rules.weekend=a.checked;saveMeta();toast('Disimpan.')};
 ACT.nowset=()=>{const v=val('now_in');if(v&&!isDate(v)){flash('','Tanggal tidak valid.');return}DB.now=v;NOW_OVERRIDE=v;saveMeta();flash(v?'Tanggal simulasi diatur ke '+dshow(v,1)+'.':'Memakai tanggal hari ini.')};
-function backupText(){return JSON.stringify({v:1,at:new Date().toISOString(),meta:{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now},tickets:DB.tickets,history:DB.history})}
+function backupText(){return JSON.stringify({v:1,at:new Date().toISOString(),meta:{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,hol:DB.hol||{}},tickets:DB.tickets,history:DB.history})}
 ACT.bkdl=async()=>{const ok=await saveFile('cadangan-ticket-ops-'+fmtD(new Date())+'.json',backupText(),'application/json');S.master.bkmsg=ok?'Cadangan disiapkan ('+DB.tickets.length+' tiket).':'Browser menolak mengunduh. Pakai Salin ke clipboard.';render()};
 ACT.bkcopy=async()=>{const ok=await copyText(backupText());S.master.bkmsg=ok?'Cadangan disalin ke clipboard. Tempel ke file teks dan simpan.':'Clipboard ditolak browser. Pakai Unduh cadangan.';render()};
 async function restoreFrom(text){
  let d;try{d=JSON.parse(text)}catch(e){S.master.bkmsg='Isi bukan JSON yang valid.';render();return}
  if(!d||!d.meta||!Array.isArray(d.tickets)){S.master.bkmsg='Format cadangan tidak dikenali.';render();return}
- Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||''});
+ Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||'',hol:d.meta.hol||{}});holDirty();
  DB.tickets=d.tickets;DB.history=d.history||[];fixLv();ensureYears();NOW_OVERRIDE=DB.now;reindex();
  await Store.clear('tickets');await Store.clear('history');await Store.many('tickets',DB.tickets);await Store.many('history',DB.history.slice().reverse());await saveMeta();
  S.master.bk='';S.master.bkmsg='Data dipulihkan: '+DB.tickets.length+' tiket.';render();

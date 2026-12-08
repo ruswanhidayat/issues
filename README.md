@@ -53,6 +53,15 @@ Kedua sumbu ini berdiri sendiri. Tiket dengan PIC milik unitmu tetap masuk capai
 
 Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (Issues, Assignment, diagram rantai), dan Issues punya sakelar "Sembunyikan eksternal". Specialist dan Lead Specialist yang tiketnya berinduk tiket milik personil eksternal dinilai dari tiket miliknya sendiri, bukan dari induk. Impor tidak menandai apa pun otomatis: personil dan BP baru dibuat seperti biasa dan namanya dicatat di log impor, lalu kamu yang menandai Eksternal.
 
+## Hari libur dan hari kerja (HK)
+
+Di Settings ada kartu **Hari libur**: daftar tanggal dan keterangan, dipisah per tahun (dropdown tahun berisi tahun depan, tahun ini, dan tahun lalu). Tahun yang belum diisi dianggap tidak ada libur. Sabtu dan Minggu otomatis bukan hari kerja, kecuali opsi "Akhir pekan dihitung sebagai hari kerja" dinyalakan.
+
+- **Keterlambatan dan waktu penyelesaian** dihitung dalam HK: jumlah hari kerja setelah tanggal awal sampai tanggal akhir (tanggal awal tidak dihitung, tanggal akhir dihitung). Contoh: end date Jumat dan hari ini Senin berarti "Terlambat 1 HK". Berlaku untuk label status, rata-rata terlambat dan waktu penyelesaian di Report, termasuk PDF.
+- **Workload dan Dashboard** menandai hari libur sebagai kolom abu-abu bertulisan "Libur". Kolom libur tidak ikut rata-rata beban dan tidak ikut hitungan rekomendasi (durasi dihitung dalam hari kerja biasa). Sabtu dan Minggu tetap tidak muncul sebagai kolom.
+- **Penilaian IKU tidak berubah.** Skor hanya membandingkan tanggal selesai dengan end date, tanpa menghitung hari.
+- Daftar libur ikut tersimpan di data meta (sinkron di mode server) dan di cadangan.
+
 ## Pasang di Vercel dan Neon
 
 1. **Neon**: buat project dan salin connection string (`postgresql://...?sslmode=require`). Tabel dibuat otomatis saat pertama dipakai.
