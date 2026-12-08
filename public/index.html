@@ -474,7 +474,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.12';
+const APP_VERSION='rel.20261208.13';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1028,9 +1028,10 @@ function render(){
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
  if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'))S.page='ringkasan';if(S.page==='report'&&innerWidth<=1320)S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;
- const sc=window.scrollY;const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
+ const sc=window.scrollY;const pg0=S.page,isc=[...document.querySelectorAll('#app aside, #app .att, #app .sc')].map(e=>({sig:(e.querySelector('h2,h3')||{}).textContent||'',t:e.scrollTop}));const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
  window.scrollTo(0,sc);
+ if(pg0===S.page){const el=[...document.querySelectorAll('#app aside, #app .att, #app .sc')];isc.forEach((x,i)=>{const e=el[i];if(x.t>0&&e&&((e.querySelector('h2,h3')||{}).textContent||'')===x.sig)e.scrollTop=x.t})}
  document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
 
  document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
