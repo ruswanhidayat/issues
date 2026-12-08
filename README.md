@@ -36,6 +36,12 @@ tiket masuk dan selesai per bulan, sebaran per business process, performa per BP
 rata-rata waktu penyelesaian per jenis tiket (rencana dibanding nyata, dari mulai dan dari rekam), 
 Tiap grafik punya ringkasan teks otomatis. Tombol **Unduh PDF** langsung mengunduh file PDF (A4 landscape, nama `Report-realisasi-<tanggal>.pdf`) tanpa dialog cetak. PDF dibuat di browser oleh pembuat PDF kecil di `src/05d-pdf.js` (tanpa library) dari data dan grafik yang sama dengan halaman. Menu ini tidak tampil di layar sempit atau mobile.
 
+## Rantai tiket (desktop saja)
+
+Di tabel Issues, tiket yang punya induk, anak, atau tiket terkait memiliki ikon diagram di samping ikon mata. Klik untuk membuka modal berisi
+seluruh rantai dari tiket paling atas (induk ke anak dengan garis, tiket terkait dengan garis putus-putus), lengkap dengan tanggal mulai dan end serta warna status.
+Klik kartu untuk membuka tiketnya di tab baru (alamat `#tiket/NOMOR`, bisa juga di-bookmark). Tutup dengan tombol ×, klik di luar modal, atau Esc.
+
 ## Pasang di Vercel dan Neon
 
 1. **Neon**: buat project dan salin connection string (`postgresql://...?sslmode=require`). Tabel dibuat otomatis saat pertama dipakai.

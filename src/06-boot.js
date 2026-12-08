@@ -22,13 +22,17 @@ document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.cl
 document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(z&&dragPayload!=null){e.preventDefault();document.querySelectorAll('.over').forEach(n=>n.classList.remove('over'));z.classList.add('over')}});
 document.addEventListener('dragend',()=>{dragPayload=null;document.querySelectorAll('.over').forEach(n=>n.classList.remove('over'))});
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z||dragPayload==null)return;e.preventDefault();const p=dragPayload;dragPayload=null;try{fbDrop(p,z.dataset.drop)}catch(x){console.error(x)}render()});
-window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(PAGES[p]&&p!==S.page){S.page=p;render()}});
+function routeHash(){const [p,id]=location.hash.slice(1).split('/');if(!PAGES[p])return false;S.page=p;
+ if(p==='tiket'&&id){let t=null;try{t=byId(decodeURIComponent(id))}catch(e){}
+  if(t)Object.assign(S.tiket,{nokpi:false,due:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
+ return true}
+window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){routeHash();render()}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
 (async function(){
  const rem=await Remote.detect();
  if(rem){try{await Store.open();REF=(await Store.kv('ref'))||{}}catch(x){console.error(x)}ensureYears();reindex();if(Remote.authed){await Remote.pull(true);Remote.startPolling();checkUpd()}}
  else{try{await loadAll()}catch(x){console.error(x);Store.ok=false;ensureYears();reindex()}}
- const p=location.hash.slice(1);if(PAGES[p])S.page=p;
+ routeHash();
  render();
 })();
 
