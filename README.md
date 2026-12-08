@@ -46,7 +46,7 @@ Klik kartu untuk membuka tiketnya di tab baru (alamat `#tiket/NOMOR`, bisa juga 
 
 Tiket induk, anak, atau tiket lain milik unit lain boleh ikut diimpor supaya rantainya utuh. Pemisahannya lewat dua penanda di Settings:
 
-- **Personil level Eksternal.** Tidak tampil di Workload, tidak ikut capaian dan rata-rata Staff, tidak ada di performa personil Report.
+- **Personil dengan centang Eksternal.** Tidak tampil di Workload, tidak ikut capaian dan rata-rata Staff, tidak ada di performa personil Report.
 - **Business process dengan centang Eksternal.** Tiketnya tidak masuk sebaran dan capaian per BP (Dashboard, Detail BP, Report).
 
 Kedua sumbu ini berdiri sendiri. Tiket dengan PIC milik unitmu tetap masuk capaian personil walaupun BP-nya eksternal, dan tiket dengan BP milikmu tetap masuk capaian BP walaupun PIC-nya eksternal. Tiket keluar dari angka keseluruhan hanya kalau PIC dan BP-nya sama-sama eksternal.

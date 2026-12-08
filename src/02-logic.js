@@ -20,8 +20,8 @@ function qRange(y,q){const m1=3*q-2;const last=new Date(y,m1+2,0).getDate();retu
 function qOfDate(s){return Math.floor((+s.slice(5,7)-1)/3)+1}
 
 /* ============ defaults ============ */
-const fixLv=()=>{for(const p of DB.people)if(p.level==='Staf General')p.level='Staff'};
-const LEVELS=['Staff','Specialist','Lead Specialist','Manager','Eksternal'];
+const fixLv=()=>{for(const p of DB.people){if(p.level==='Staf General')p.level='Staff';if(p.level==='Eksternal'){p.level='Staff';p.ext=true}}};
+const LEVELS=['Staff','Specialist','Lead Specialist','Manager'];
 const DEFCAP={Staff:2,Specialist:4,'Lead Specialist':6,Manager:25};const defCap=lv=>DEFCAP[lv]||8;
 const DEFAULT_TYPES=[
  {name:'AD Request',parents:[],req:false,dash:false,kpi:''},
@@ -60,7 +60,7 @@ const T=n=>TYPEMAP.get(n)||{name:n,parents:[],req:false,dash:false,kpi:''};
 const kids=id=>KIDS.get(id)||[];
 const personOf=n=>DB.people.find(p=>p.name===n);
 /* Eksternal: PIC level Eksternal atau BP bertanda ext. Sumbu personil dan sumbu BP berdiri sendiri. */
-const extP=t=>{const p=personOf(t.pic);return !!p&&p.level==='Eksternal'};
+const extP=t=>{const p=personOf(t.pic);return !!p&&!!p.ext};
 const extB=t=>{const b=t.bp&&DB.bps.find(x=>x.name===t.bp);return !!(b&&b.ext)};
 const isExt=t=>extP(t)||extB(t);
 const counted=t=>!(extP(t)&&extB(t));
@@ -228,7 +228,7 @@ function formulaFlat(n,mult,out){mult=mult==null?1:mult;out=out||[];if(n.el){out
 function itemsFor(year,mode,q){ // rows per person
  const [qs,qe]=qRange(year,q);const rows=new Map();
  for(const p of DB.people){
-  if(!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
+  if(p.ext||!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
   const list=[];
   for(const t of (BYPIC.get(p.name)||[])){
    if(t.cx)continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
@@ -244,7 +244,7 @@ function itemsFor(year,mode,q){ // rows per person
 }
 function unitCapaian(year,mode,q){
  const rows=itemsFor(year,mode,q);
- const lv=l=>{const ps=DB.people.filter(p=>p.level===l);const persons=ps.map(p=>{const r=rows.get(p.name)||[];return {name:p.name,rows:r,avg:r.length?mean(r.map(x=>x.score)):null}});
+ const lv=l=>{const ps=DB.people.filter(p=>p.level===l&&!p.ext);const persons=ps.map(p=>{const r=rows.get(p.name)||[];return {name:p.name,rows:r,avg:r.length?mean(r.map(x=>x.score)):null}});
   const withRows=persons.filter(x=>x.avg!==null);return {n:ps.length,persons,avg:withRows.length?mean(withRows.map(x=>x.avg)):0,hasData:withRows.length>0}};
  const staf=lv('Staff'),spec=lv('Specialist'),lead=lv('Lead Specialist');
  const N=staf.n+spec.n;const unit=N?(staf.n/N)*staf.avg+(spec.n/N)*spec.avg:0;
