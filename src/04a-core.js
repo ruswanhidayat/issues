@@ -221,7 +221,7 @@ ${unitsB.length?`<div class="tree${SQ?' sq':''}"${SQ?` style="height:${sqH}px"`:
 <div class="ib"><div class="ih"><b>Overdue</b><span class="lt" style="margin:0">${od.length} tiket</span></div><div class="bdgs" data-k="late">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
 <div class="ib"><div class="ih"><b>Tahun IKU belum ditentukan</b><span class="tag">${ny.length} tiket</span></div><div class="bdgs" data-k="nokpi">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div>
 ${nb.length?`<div class="ib"><div class="ih"><b>Data belum lengkap (BP atau induk)</b><span class="tag warn">${nb.length} tiket</span></div><div class="bdgs" data-k="nobp">${nbH}</div></div>`:''}
-<div class="ib"><div class="ih"><b>${w.next?'Jatuh tempo minggu depan':'Jatuh tempo minggu ini'}</b><span class="tag">${dueL.length} tiket</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>
+<div class="ib"><div class="ih"><b>${w.next?'Due Next Week':'Due This Week'}</b><span class="tag">${dueL.length} tiket</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">Tidak ada.</p>'}</div></div></div></div></div>
 ${qbarHtml(y)}</div>`;
 };
 ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
