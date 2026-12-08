@@ -1,4 +1,5 @@
 'use strict';
+const APP_VERSION='__APP_VERSION__';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());

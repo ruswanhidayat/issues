@@ -89,7 +89,7 @@ function loginView(){
 <label class="f">Masuk sebagai<select id="lg_user" name="username"><option value="user"${S.loginUser==='admin'?'':' selected'}>User</option><option value="admin"${S.loginUser==='admin'?' selected':''}>Admin</option></select></label>
 <label class="f">Kata sandi<input id="lg_pass" name="password" type="password" autocomplete="current-password" required></label>
 ${S.loginErr?`<div class="err" role="alert">${esc(S.loginErr)}</div>`:''}
-<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form></div>`;
+<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form><p class="sub" style="text-align:center;font-size:12px;margin:10px 0 0">Ticket Ops v${APP_VERSION}</p></div>`;
 }
 ACT.login=async()=>{
  const u=document.getElementById('lg_user'),p=document.getElementById('lg_pass');if(!u||!p)return;
@@ -97,7 +97,7 @@ ACT.login=async()=>{
  try{r=await Remote.api('login',{username:u.value,password:p.value})}catch(e){S.loginErr='Tidak bisa menghubungi server.';render();return}
  if(r.status!==200){S.loginErr=(r.j&&r.j.error)||'Gagal masuk.';render();return}
  Remote.authed=true;Remote.role=r.j.role;Remote.cursor='';
- await Remote.pull(true);Remote.startPolling();S.page='ringkasan';render();
+ await Remote.pull(true);Remote.startPolling();setTimeout(checkUpd,300);S.page='ringkasan';render();
 };
 ACT.logout=async()=>{
  if(Remote.hasPending()||Remote.busy)await Remote.flush();

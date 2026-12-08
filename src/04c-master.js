@@ -3,6 +3,40 @@ function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done&&!t.cx?
 function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">IKU</button></div></div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
+function vcmp(a,b){const x=String(a).split('.').map(n=>+n||0),y=String(b).split('.').map(n=>+n||0);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
+const updAvail=()=>!!(Remote.on&&Remote.role==='admin'&&S.upd&&S.upd.v&&vcmp(S.upd.v,APP_VERSION)>0);
+async function checkUpd(){if(!(Remote.on&&Remote.role==='admin')||S.upd.busy)return;S.upd.busy='cek';S.upd.msg='';if(S.page==='master')render();
+ try{const r=await Remote.api('update');if(r.status===200&&r.j){const j=r.j;Object.assign(S.upd,{v:j.version||'',date:j.date||'',notes:j.notes||[],repo:j.repo||'',canSync:!!j.canSync,hasToken:!!j.hasToken,isUp:!!j.isUpstream,err:j.error||'',at:Date.now()})}
+  else S.upd.err=(r.j&&r.j.error)||'Tidak bisa memeriksa update.'}catch(e){S.upd.err='Tidak bisa menghubungi server.'}
+ S.upd.busy='';if(S.page==='master'||updAvail())render()}
+ACT.updcheck=()=>{S.upd.confirm=false;checkUpd()};
+ACT.updsync=async()=>{if(S.upd.busy)return;if(!S.upd.confirm){S.upd.confirm=true;render();return}
+ S.upd.confirm=false;S.upd.busy='sync';S.upd.msg='';render();
+ try{const r=await Remote.api('sync',{});S.upd.msg=r.status===200?'ok':'';S.upd.err=r.status===200?'':((r.j&&r.j.error)||'Sync gagal.');if(r.status===200)S.upd.synced=true}catch(e){S.upd.err='Tidak bisa menghubungi server.'}
+ S.upd.busy='';render()};
+function verCard(){
+ const u=S.upd,adm=Remote.on&&Remote.role==='admin';
+ let st='',bt='';
+ if(!Remote.on)st='<p class="sub">Mode browser: pemeriksaan pembaruan hanya tersedia saat terhubung ke server.</p>';
+ else if(u.busy==='cek')st='<p class="sub">Memeriksa repo asli...</p>';
+ else if(u.busy==='sync')st='<p class="sub">Menyinkronkan dari repo asli...</p>';
+ else if(u.synced)st='<div class="okm">Sinkron berhasil. Vercel sedang membangun ulang, biasanya 1 sampai 2 menit. Muat ulang halaman setelah itu.</div>';
+ else if(u.err&&!u.v)st=`<div class="err">${esc(u.err)}</div>`;
+ else if(u.v&&vcmp(u.v,APP_VERSION)>0)st=`<p class="sub" style="color:var(--ink)"><span class="tag warn">Update tersedia</span> <b>v${esc(u.v)}</b>${u.date?' ('+esc(u.date)+')':''}</p>${u.notes&&u.notes.length?`<ul style="margin:6px 0 0 18px;padding:0;font-size:13px">${u.notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>`:''}`;
+ else if(u.v)st=`<p class="sub"><span class="tag ok">Sudah terbaru</span> Repo asli ada di v${esc(u.v)}.</p>`;
+ else st='<p class="sub">Belum diperiksa.</p>';
+ if(u.err&&u.v&&!u.synced)st+=`<div class="err" style="margin-top:8px">${esc(u.err)}</div>`;
+ if(Remote.on&&adm){
+  bt=`<button class="btn" data-a="updcheck"${u.busy?' disabled':''}>Cek update</button>`;
+  if(updAvail()&&!u.synced){
+   if(u.isUp)bt+='';
+   else if(u.canSync)bt+=` <button class="btn${u.confirm?' pri':''}" data-a="updsync"${u.busy?' disabled':''}>${u.confirm?'Klik lagi untuk sinkron sekarang':'Sync dari repo asli'}</button>`;
+   else bt+=u.repo?` <a class="btn" href="https://github.com/${esc(u.repo)}" target="_blank" rel="noopener">Buka repo di GitHub</a>`:'';
+  }
+  if(updAvail()&&!u.synced&&!u.canSync&&!u.isUp)st+=`<p class="sub" style="font-size:12px;margin-top:8px">${u.hasToken?'Nama repo belum dikenali, isi SYNC_REPO (owner/repo) di Vercel.':'Sync dari aplikasi butuh GITHUB_TOKEN di Vercel (lihat README). Tanpa itu, buka repo fork lalu pilih Sync fork > Update branch.'}</p>`;
+  if(u.isUp)st+='<p class="sub" style="font-size:12px;margin-top:8px">Ini repo utama, jadi tidak ada yang perlu disinkronkan.</p>';
+ }
+ return `<div class="card"><h2>Versi aplikasi</h2><p class="sub">Terpasang: <b>v${esc(APP_VERSION)}</b></p>${st}${bt?`<div class="bar" style="margin-top:10px">${bt}</div>`:''}</div>`}
 function impLogCard(){
  const L=DB.impLog||[];const fm=ts=>{const d=new Date(ts);return isNaN(d)?ts:pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
  const rows=L.map(e=>`<details class="il"><summary><span class="ilt">${esc(fm(e.ts))}</span><span class="ilf" title="${esc(e.file)}">${esc(e.file)}</span><span class="ils"><span class="tag ok">${e.added} baru</span> <span class="tag">${e.updated} diperbarui</span> <span class="tag">${e.skipped} dilewati</span>${e.failed?` <span class="tag warn">${e.failed} gagal</span>`:''}</span></summary>
@@ -54,6 +88,7 @@ ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button><span class="inf ond" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></div></div>
+${verCard()}
 ${impLogCard()}
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
 </div>

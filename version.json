@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "date": "2026-12-08",
+  "notes": [
+    "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
+    "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
+    "Versi aplikasi, cek pembaruan, dan sync fork dari Settings."
+  ]
+}

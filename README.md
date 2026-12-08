@@ -67,6 +67,33 @@ git push origin main
 
 Sebelum sinkron, ekspor cadangan dari Settings > Umum bila perlu. Sinkron hanya mengubah kode, bukan data di Neon.
 
+### Versi dan sync dari dalam aplikasi
+
+Versi aplikasi tertulis di `version.json` (diubah manual tiap rilis, dengan catatan singkat) dan tampil di halaman masuk
+serta di Settings > Umum > **Versi aplikasi**. Admin otomatis mengecek `version.json` di repo asli saat masuk. Kalau ada versi
+yang lebih baru, muncul titik merah di menu Settings dan kartu Versi menampilkan catatan pembaruannya.
+Pengecekan dilakukan server (bukan browser), jadi repo asli harus **public**.
+
+Tombol **Sync dari repo asli** menggabungkan repo asli ke cabang `main` fork Anda, lalu Vercel deploy ulang otomatis (sekitar 1 sampai 2 menit).
+Tombol ini butuh token GitHub milik Anda sendiri. Token dibuat sekali:
+
+1. GitHub > foto profil > **Settings** > **Developer settings** > **Personal access tokens** > **Fine-grained tokens** > **Generate new token**.
+2. Isi nama (mis. `ticket-ops-sync`) dan masa berlaku (maksimal 1 tahun).
+3. Di **Repository access** pilih **Only select repositories**, lalu pilih **hanya repo fork Anda**.
+4. Di **Permissions** > **Repository permissions** atur **Contents** ke **Read and write**. Biarkan izin lain kosong.
+5. **Generate token** lalu salin tokennya (hanya tampil sekali).
+6. Di Vercel: project fork Anda > **Settings** > **Environment Variables** > tambah `GITHUB_TOKEN` berisi token tadi (Production) > simpan.
+7. **Redeploy** supaya variabel terbaca.
+
+Catatan:
+
+- Token hanya dipakai server untuk memanggil GitHub dan tidak dikirim ke browser. Hanya Admin aplikasi yang bisa menjalankan sync.
+- Token dibatasi ke satu repo dan satu izin, jadi dampaknya kecil kalau bocor. Kalau bocor atau kedaluwarsa, cabut di GitHub lalu buat yang baru dan ganti nilainya di Vercel.
+- Nama repo fork dibaca otomatis dari variabel sistem Vercel. Kalau tidak terbaca, isi `SYNC_REPO` (`pemilik/nama-repo`).
+- Kalau fork Anda punya perubahan sendiri yang bentrok, GitHub menolak (konflik). Selesaikan lewat GitHub > Sync fork.
+- Tanpa `GITHUB_TOKEN`, aplikasi tetap menampilkan "Update tersedia" dan tombol ke repo GitHub Anda untuk sync manual.
+- Repo utama tidak butuh token. Repo asal bisa diganti lewat `UPSTREAM_REPO` bila perlu.
+
 ## Setelan awal setelah deploy
 
 - Settings > Umum > **Tautan tiket**: isi pola tautan tiket aplikasi utama Anda
@@ -81,6 +108,12 @@ Sebelum sinkron, ekspor cadangan dari Settings > Umum bila perlu. Sinkron hanya 
   Induk atau tiket terkait yang tidak ditemukan dikosongkan dan dilaporkan, lalu dilengkapi lewat Edit tiket.
 - Input manual (Tambah tiket) tetap mewajibkan isian itu.
 - Tanggal dibaca sebagai `YYYY-MM-DD` atau `hari/bulan/tahun`.
+- Tiket yang nomornya sudah ada hanya diperbarui kalau opsi **Perbarui tiket yang nomornya sudah ada** dicentang, dan hanya pada
+  kolom yang dicentang (Induk, Tiket terkait, Business process, PIC, Mulai, End date, Tanggal selesai). **Perbarui semua kolom**
+  mencentang semuanya. Tanpa kolom tercentang, impor ditolak. ID dan Judul tidak bisa dicentang karena dipakai sebagai pengenal.
+- Kolom bercentang yang kosong di file sementara datanya di aplikasi terisi dianggap error: baris itu gagal dan tidak diubah sama sekali.
+- Tiket baru dari impor selalu memakai semua kolom.
+- Setiap perubahan lewat impor tercatat di History (alasan "Via impor CSV"), dan ringkasan tiap impor ada di Settings > Umum > **Log impor** (50 terakhir).
 
 
 Sumber ada di `src/`. Setelah mengubahnya jalankan `node build.js` untuk membuat `public/index.html`
@@ -92,6 +125,8 @@ api/login.js    POST masuk
 api/logout.js   POST keluar
 api/me.js       GET peran sesi
 api/state.js    GET seluruh data atau perubahan sejak waktu tertentu
+api/update.js   GET cek versi repo asli (admin)
+api/sync.js     POST sync fork dari repo asli lewat GITHUB_TOKEN (admin)
 api/save.js     POST simpan (upsert tiket, riwayat, meta; hapus semua hanya admin)
 ```
 

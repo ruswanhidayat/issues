@@ -75,6 +75,7 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--cy);outline-offset:2p
 .pri{background:var(--navy);border-color:var(--navy);color:#fff}.pri:hover{background:var(--navy);filter:brightness(1.25)}
 .lnk.dng{color:#9E2A16;font-weight:500;white-space:nowrap}
 .ib2{background:none;border:0;color:var(--ac);cursor:pointer;padding:5px;border-radius:7px;display:inline-flex;line-height:0}.ib2:hover{background:var(--page)}.btn.ibtn{padding:0 9px;min-width:36px;display:inline-flex;align-items:center;justify-content:center}
+.udot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;margin-left:5px;vertical-align:super}
 .il{border-top:1px solid var(--line2)}.il summary{display:flex;gap:10px;align-items:center;padding:9px 0;cursor:pointer;flex-wrap:wrap}.il .ilt{font-size:12.5px;color:var(--mut,#667);min-width:118px}.il .ilf{font-weight:600;flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.il .ild{padding:0 0 10px;font-size:13px}.il .ild p{margin:4px 0}
 .impf .imph{display:flex;align-items:center;gap:8px}.impf .imph input[type=checkbox]{width:16px;height:16px;margin:0;flex:none}.impf .imps{display:inline-block;width:16px;flex:none}
 .lnk{background:none;border:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer;padding:4px 2px}
@@ -448,6 +449,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
+const APP_VERSION='1.1.0';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -866,7 +868,7 @@ function clearAll(){
  return Store.clear('tickets').then(()=>Store.clear('history')).then(saveMeta);
 }
 /* ============ UI core ============ */
-const S={page:'ringkasan',toast:'',
+const S={upd:{},page:'ringkasan',toast:'',
  tiket:{nokpi:false,due:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
  imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''},
  cek:{from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''},
@@ -922,7 +924,7 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 function shell(main,kpi){
  const on=k=>S.page===k||(k==='ringkasan'&&S.page==='bp');
  const adm=Remote.on?Remote.role==='admin':true;
- const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${on(k)?'<s></s>':''}${l}</a>`;
+ const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${on(k)?'<s></s>':''}${l}${k==='master'&&updAvail()?'<i class="udot" title="Update tersedia"></i>':''}</a>`;
  const logo=LOGO;
  const me=Remote.on?`<div class="me"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small id="sync">${syncText()}</small></span><button class="btn" data-a="logout">Keluar</button></div>`:'';
  const sim=DB.now?`<span class="chip"><span class="cl">Simulasi </span><b>${dshow(DB.now,1)}</b></span>`:'';
@@ -1240,7 +1242,7 @@ function loginView(){
 <label class="f">Masuk sebagai<select id="lg_user" name="username"><option value="user"${S.loginUser==='admin'?'':' selected'}>User</option><option value="admin"${S.loginUser==='admin'?' selected':''}>Admin</option></select></label>
 <label class="f">Kata sandi<input id="lg_pass" name="password" type="password" autocomplete="current-password" required></label>
 ${S.loginErr?`<div class="err" role="alert">${esc(S.loginErr)}</div>`:''}
-<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form></div>`;
+<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button></form><p class="sub" style="text-align:center;font-size:12px;margin:10px 0 0">Ticket Ops v${APP_VERSION}</p></div>`;
 }
 ACT.login=async()=>{
  const u=document.getElementById('lg_user'),p=document.getElementById('lg_pass');if(!u||!p)return;
@@ -1248,7 +1250,7 @@ ACT.login=async()=>{
  try{r=await Remote.api('login',{username:u.value,password:p.value})}catch(e){S.loginErr='Tidak bisa menghubungi server.';render();return}
  if(r.status!==200){S.loginErr=(r.j&&r.j.error)||'Gagal masuk.';render();return}
  Remote.authed=true;Remote.role=r.j.role;Remote.cursor='';
- await Remote.pull(true);Remote.startPolling();S.page='ringkasan';render();
+ await Remote.pull(true);Remote.startPolling();setTimeout(checkUpd,300);S.page='ringkasan';render();
 };
 ACT.logout=async()=>{
  if(Remote.hasPending()||Remote.busy)await Remote.flush();
@@ -1547,6 +1549,40 @@ function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n&&!t.done&&!t.cx?
 function masterTabs(){return `<div class="bar"><div class="seg"><button class="${S.master.tab==='umum'?'on':''}" data-a="mtab" data-t="umum">Umum</button><button class="${S.master.tab==='kpi'?'on':''}" data-a="mtab" data-t="kpi">IKU</button></div></div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
+function vcmp(a,b){const x=String(a).split('.').map(n=>+n||0),y=String(b).split('.').map(n=>+n||0);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
+const updAvail=()=>!!(Remote.on&&Remote.role==='admin'&&S.upd&&S.upd.v&&vcmp(S.upd.v,APP_VERSION)>0);
+async function checkUpd(){if(!(Remote.on&&Remote.role==='admin')||S.upd.busy)return;S.upd.busy='cek';S.upd.msg='';if(S.page==='master')render();
+ try{const r=await Remote.api('update');if(r.status===200&&r.j){const j=r.j;Object.assign(S.upd,{v:j.version||'',date:j.date||'',notes:j.notes||[],repo:j.repo||'',canSync:!!j.canSync,hasToken:!!j.hasToken,isUp:!!j.isUpstream,err:j.error||'',at:Date.now()})}
+  else S.upd.err=(r.j&&r.j.error)||'Tidak bisa memeriksa update.'}catch(e){S.upd.err='Tidak bisa menghubungi server.'}
+ S.upd.busy='';if(S.page==='master'||updAvail())render()}
+ACT.updcheck=()=>{S.upd.confirm=false;checkUpd()};
+ACT.updsync=async()=>{if(S.upd.busy)return;if(!S.upd.confirm){S.upd.confirm=true;render();return}
+ S.upd.confirm=false;S.upd.busy='sync';S.upd.msg='';render();
+ try{const r=await Remote.api('sync',{});S.upd.msg=r.status===200?'ok':'';S.upd.err=r.status===200?'':((r.j&&r.j.error)||'Sync gagal.');if(r.status===200)S.upd.synced=true}catch(e){S.upd.err='Tidak bisa menghubungi server.'}
+ S.upd.busy='';render()};
+function verCard(){
+ const u=S.upd,adm=Remote.on&&Remote.role==='admin';
+ let st='',bt='';
+ if(!Remote.on)st='<p class="sub">Mode browser: pemeriksaan pembaruan hanya tersedia saat terhubung ke server.</p>';
+ else if(u.busy==='cek')st='<p class="sub">Memeriksa repo asli...</p>';
+ else if(u.busy==='sync')st='<p class="sub">Menyinkronkan dari repo asli...</p>';
+ else if(u.synced)st='<div class="okm">Sinkron berhasil. Vercel sedang membangun ulang, biasanya 1 sampai 2 menit. Muat ulang halaman setelah itu.</div>';
+ else if(u.err&&!u.v)st=`<div class="err">${esc(u.err)}</div>`;
+ else if(u.v&&vcmp(u.v,APP_VERSION)>0)st=`<p class="sub" style="color:var(--ink)"><span class="tag warn">Update tersedia</span> <b>v${esc(u.v)}</b>${u.date?' ('+esc(u.date)+')':''}</p>${u.notes&&u.notes.length?`<ul style="margin:6px 0 0 18px;padding:0;font-size:13px">${u.notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>`:''}`;
+ else if(u.v)st=`<p class="sub"><span class="tag ok">Sudah terbaru</span> Repo asli ada di v${esc(u.v)}.</p>`;
+ else st='<p class="sub">Belum diperiksa.</p>';
+ if(u.err&&u.v&&!u.synced)st+=`<div class="err" style="margin-top:8px">${esc(u.err)}</div>`;
+ if(Remote.on&&adm){
+  bt=`<button class="btn" data-a="updcheck"${u.busy?' disabled':''}>Cek update</button>`;
+  if(updAvail()&&!u.synced){
+   if(u.isUp)bt+='';
+   else if(u.canSync)bt+=` <button class="btn${u.confirm?' pri':''}" data-a="updsync"${u.busy?' disabled':''}>${u.confirm?'Klik lagi untuk sinkron sekarang':'Sync dari repo asli'}</button>`;
+   else bt+=u.repo?` <a class="btn" href="https://github.com/${esc(u.repo)}" target="_blank" rel="noopener">Buka repo di GitHub</a>`:'';
+  }
+  if(updAvail()&&!u.synced&&!u.canSync&&!u.isUp)st+=`<p class="sub" style="font-size:12px;margin-top:8px">${u.hasToken?'Nama repo belum dikenali, isi SYNC_REPO (owner/repo) di Vercel.':'Sync dari aplikasi butuh GITHUB_TOKEN di Vercel (lihat README). Tanpa itu, buka repo fork lalu pilih Sync fork > Update branch.'}</p>`;
+  if(u.isUp)st+='<p class="sub" style="font-size:12px;margin-top:8px">Ini repo utama, jadi tidak ada yang perlu disinkronkan.</p>';
+ }
+ return `<div class="card"><h2>Versi aplikasi</h2><p class="sub">Terpasang: <b>v${esc(APP_VERSION)}</b></p>${st}${bt?`<div class="bar" style="margin-top:10px">${bt}</div>`:''}</div>`}
 function impLogCard(){
  const L=DB.impLog||[];const fm=ts=>{const d=new Date(ts);return isNaN(d)?ts:pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
  const rows=L.map(e=>`<details class="il"><summary><span class="ilt">${esc(fm(e.ts))}</span><span class="ilf" title="${esc(e.file)}">${esc(e.file)}</span><span class="ils"><span class="tag ok">${e.added} baru</span> <span class="tag">${e.updated} diperbarui</span> <span class="tag">${e.skipped} dilewati</span>${e.failed?` <span class="tag warn">${e.failed} gagal</span>`:''}</span></summary>
@@ -1598,6 +1634,7 @@ ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button><span class="inf ond" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></div></div>
+${verCard()}
 ${impLogCard()}
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
 </div>
@@ -1901,7 +1938,7 @@ window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(PAGE
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
 (async function(){
  const rem=await Remote.detect();
- if(rem){try{await Store.open();REF=(await Store.kv('ref'))||{}}catch(x){console.error(x)}ensureYears();reindex();if(Remote.authed){await Remote.pull(true);Remote.startPolling()}}
+ if(rem){try{await Store.open();REF=(await Store.kv('ref'))||{}}catch(x){console.error(x)}ensureYears();reindex();if(Remote.authed){await Remote.pull(true);Remote.startPolling();checkUpd()}}
  else{try{await loadAll()}catch(x){console.error(x);Store.ok=false;ensureYears();reindex()}}
  const p=location.hash.slice(1);if(PAGES[p])S.page=p;
  render();
