@@ -485,7 +485,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261209.5';
+const APP_VERSION='rel.20261209.6';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1853,6 +1853,7 @@ ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
  if(!m.hdr)return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div class="imp2" style="margin-top:14px">${fileC}${expC}</div>`;
  const pv=impPreview(),cnt={all:pv.length};for(const k of Object.keys(IMPST))cnt[k]=pv.filter(x=>x.st===k).length;
  const L=impRows(pv),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
+ const selable=L.filter(x=>x.can),selAll=selable.length>0&&selable.every(x=>x.sel);
  const selN=pv.filter(x=>x.sel),nNew=selN.filter(x=>x.st==='new').length,nUpd=selN.filter(x=>x.st==='diff').length;
  const miss=impReq().filter(k=>!(m.map[k]>=0));
  const hl=m.hdr.map(h=>h.trim().toLowerCase());const noCol=m.picRule?[...new Set(DB.types.filter(t=>pv.some(x=>x.t.type===t.name)).flatMap(t=>[t.pic,t.picAlt]).filter(n=>n&&!hl.includes(String(n).trim().toLowerCase())))]:[];
@@ -1870,8 +1871,8 @@ ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipili
   return `<tr class="${x.sel?'':'imo'}"><td><input type="checkbox" data-c="impsel" data-i="${x.i}" aria-label="Pilih ${esc(t.id)}"${x.sel?' checked':''}${x.can?'':' disabled'}></td><td>${x.line}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><b>${esc(t.id)}</b></td><td class="imt">${esc(t.title)}</td><td>${esc(t.type)}</td><td>${esc(t.bp)}</td><td>${esc(t.pc?nm(t.pc):t.pic)}</td><td>${esc(t.parent)}</td><td>${esc(t.related)}</td><td class="imn">${dh}${notes.map((n,i)=>`<div class="${i<x.bad.length?'imb':''}">${n}</div>`).join('')}</td></tr>`}).join('');
  const prevC=`<div class="card"><h2>Pratinjau</h2>
 <div class="bar"><div class="seg imtabs" role="tablist">${IMPTABS.map(([k,l])=>`<button type="button" data-a="imptab" data-k="${k}"${m.tab===k?' class="on"':''}>${l} (${cnt[k]||0})</button>`).join('')}</div><input id="imp_q" data-i="impq" data-clr aria-label="Cari" placeholder="Cari ID, judul, BP" value="${esc(m.q)}" style="width:200px"></div>
-<div class="bar"><button class="btn" data-a="impselall">Pilih semua yang tampil</button><button class="btn" data-a="impselnone">Kosongkan pilihan</button><span class="sub" style="margin:0 0 0 auto">${selN.length} dipilih: ${nNew} baru${m.update?', '+nUpd+' diperbarui':''}</span></div>
-<div class="imw"><table class="imtb"><tr><th></th><th>Baris</th><th>Status</th><th>ID</th><th>Judul</th><th>Tipe</th><th>BP</th><th>PIC</th><th>Induk</th><th>Terkait</th><th>Catatan</th></tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
+<div class="bar"><span class="sub" style="margin:0">Centang kotak di judul tabel untuk memilih atau mengosongkan semua baris yang tampil (semua halaman).</span><span class="sub" style="margin:0 0 0 auto">${selN.length} dipilih: ${nNew} baru${m.update?', '+nUpd+' diperbarui':''}</span></div>
+<div class="imw"><table class="imtb"><tr><th><input type="checkbox" data-c="impselall" aria-label="Pilih atau kosongkan semua baris yang tampil" title="Pilih atau kosongkan semua baris yang tampil"${selAll?' checked':''}${selable.length?'':' disabled'}></th><th>Baris</th><th>Status</th><th>ID</th><th>Judul</th><th>Tipe</th><th>BP</th><th>PIC</th><th>Induk</th><th>Terkait</th><th>Catatan</th></tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
 ${pager(L.length,m.page,IMPPER,'imp.page')}
 <div class="bar" style="margin:14px 0 0"><button class="btn pri" data-a="impgo"${selN.length&&!miss.length&&adm?'':' disabled'}>Impor ${selN.length} tiket</button><button class="btn" data-a="impreset">Pilih file lain</button></div></div>`;
  return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
@@ -1890,8 +1891,7 @@ CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;S.imp.selOv={};render()};
 CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]>=0||(k==='related'&&S.imp.map.related2>=0))S.imp.cols[k]=true;S.imp.selOv={};render()};
 CHG.impsel=a=>{S.imp.selOv[+a.dataset.i]=a.checked;render()};
 ACT.imptab=a=>{S.imp.tab=a.dataset.k;S.imp.page=1;render()};
-ACT.impselall=()=>{const pv=impPreview();for(const x of impRows(pv))if(x.can)S.imp.selOv[x.i]=true;render()};
-ACT.impselnone=()=>{const pv=impPreview();for(const x of impRows(pv))if(x.can)S.imp.selOv[x.i]=false;render()};
+CHG.impselall=a=>{const pv=impPreview();for(const x of impRows(pv))if(x.can)S.imp.selOv[x.i]=a.checked;render()};
 ACT.expall=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business Process','PIC','Rekam','Mulai','End','Selesai'];const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
  const L=DB.tickets.map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
  const ok=await saveFile('tiket.csv',[hdr.join(',')].concat(L).join('\n'),'text/csv');toast(ok?'File tiket.csv disiapkan ('+L.length+' tiket).':'Browser menolak mengunduh file.')};
