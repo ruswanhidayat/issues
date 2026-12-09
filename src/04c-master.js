@@ -83,6 +83,8 @@ function masterUmum(){
 <div class="card" style="margin-bottom:16px"><h2>Tipe tiket dan aturan induk</h2><p class="sub">Samakan dengan aturan di aplikasi utama. Saat tiket disimpan, tipe anak ditolak kalau tidak punya induk dengan tipe yang diizinkan. Relasi boleh melompati level. Kolom Dashboard menentukan satuan hitungnya, kolom IKU menentukan cara penilaiannya.</p>
 <table class="mt tt"><tr><th>Tipe tiket</th><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Dashboard</th><th>Dinilai di IKU</th><th></th></tr>${tRows}</table>
 <div class="bar" style="margin-top:12px"><input id="new_tn" placeholder="Nama tipe baru" style="width:200px"><button class="btn pri" data-a="tadd">Tambah tipe tiket</button></div></div>
+<div class="card" style="margin-bottom:16px"><h2>Aturan PIC untuk impor</h2><p class="sub">Saat impor, PIC diambil dari kolom file menurut tipe tiket. Tulis nama kolom persis seperti header file. Kalau kolom utama kosong (atau berisi None atau -), dipakai kolom cadangan. Tipe tanpa kolom utama tidak bisa diimpor dengan mode ini.</p>
+<table class="mt pr"><tr><th>Tipe tiket</th><th>Kolom utama</th><th>Kolom cadangan</th></tr>${DB.types.map((t,i)=>`<tr><td>${esc(t.name)}</td><td><input aria-label="Kolom utama ${esc(t.name)}" data-c="tpic" data-i2="${i}" value="${esc(t.pic||'')}" placeholder="(tidak ada)"></td><td><input aria-label="Kolom cadangan ${esc(t.name)}" data-c="tpica" data-i2="${i}" value="${esc(t.picAlt||'')}" placeholder="(tidak ada)"></td></tr>`).join('')}</table></div>
 <div class="g4s"><div class="gcol">${holCard()}
 ${verCard()}
 </div><div class="gsub">${impLogCard()}
@@ -95,6 +97,9 @@ ${verCard()}
 <hr class="dv"><h3>Muat referensi</h3>
 ${fileBtn('ref_file','reffile','.csv,.txt,text/csv','Unggah referensi (kolom: kode, nama; level dan kapasitas opsional)')}
 ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
+<hr class="dv"><h3>Alias kode pengguna</h3><p class="sub">Untuk pengguna yang di file ekspor tampil sebagai kode (misalnya JIRAUSER12345). Unggah tabel dua kolom: alias dan nama petugas (nama harus sama dengan di referensi di atas). Tersimpan di browser ini saja, seperti nama. ${Object.values(ALIAS).reduce((a,l)=>a+(l||[]).length,0)} alias dimuat.</p>
+${fileBtn('alias_file','aliasfile','.csv,.txt,text/csv','Unggah alias (kolom: alias, nama)')}
+${M.aliasmsg?`<p class="sub" style="margin-top:8px">${esc(M.aliasmsg)}</p>`:''}
 <p class="rule">File referensi berisi nama asli. Simpan di tempat yang aman dan jangan dikirim ke repo atau server. Cadangan data tidak memuat nama, jadi referensi harus dimuat ulang setelah pulihkan atau hapus cache.</p></div>
 <div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala. ${Store.ok?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
 <h3>Cadangan</h3><div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>
@@ -129,6 +134,8 @@ ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;const u=DB.tickets.filter
 ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Isi nama yang belum dipakai.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:defCap(val('new_pl')||'Staff'),teams:[]});S.master.ppage=1e9;REF[c]=n;saveRef();saveMeta();flash('Personil ditambahkan.')};
 CHG.tpar=a=>{const i=+a.dataset.i2;const L=a.value.split(',').map(s=>s.trim()).filter(Boolean);const bad=L.filter(x=>!DB.types.some(t=>t.name===x));if(bad.length){flash('','Tipe tidak dikenal: '+bad.join(', '));return}DB.types[i].parents=L;if(!L.length)DB.types[i].req=false;reindex();saveMeta();flash('Aturan induk diubah.')};
 CHG.treq=a=>{const t=DB.types[+a.dataset.i2];if(a.checked&&!t.parents.length){flash('','Isi induk yang diizinkan dulu sebelum mewajibkan induk.');return}t.req=a.checked;saveMeta();flash('Aturan induk diubah.')};
+CHG.tpic=a=>{DB.types[+a.dataset.i2].pic=a.value.trim();saveMeta();flash('Aturan PIC diubah.')};
+CHG.tpica=a=>{DB.types[+a.dataset.i2].picAlt=a.value.trim();saveMeta();flash('Aturan PIC diubah.')};
 CHG.tdash=a=>{DB.types[+a.dataset.i2].dash=a.checked;saveMeta();flash('Satuan hitung diubah.')};
 CHG.tkpi=a=>{DB.types[+a.dataset.i2].kpi=a.value;reindex();saveMeta();flash('Cara penilaian diubah.')};
 ACT.tdel=a=>{const i=+a.dataset.i2,n=DB.types[i].name;const u=DB.tickets.filter(t=>t.type===n).length;if(u){S.master.cdel='';flash('','Tipe '+n+' masih dipakai '+u+' tiket, tidak bisa dihapus.');return}if(!delGuard(a,'t:'+n,n))return;DB.types.splice(i,1);DB.types.forEach(t=>{t.parents=t.parents.filter(p=>p!==n)});reindex();saveMeta();flash('Tipe dihapus.')};
@@ -171,7 +178,7 @@ ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=
  S.master.confirm='';
  if(D.tik){DB.tickets=[];reindex();await Store.clear('tickets');S.tiket.sel=null;S.tiket.mode=null}
  if(D.riw){DB.history=[];await Store.clear('history')}
- if(D.pers){DB.people=[];REF={};saveRef()}
+ if(D.pers){DB.people=[];REF={};saveRef();ALIAS={};saveAlias()}
  if(D.bp)DB.bps=[];
  if(D.tipe){DB.types=JSON.parse(JSON.stringify(DEFAULT_TYPES));DB.rules={soon:2,weekend:false};reindex()}
  if(D.kpi){DB.kpi={};ensureYears()}
@@ -180,6 +187,9 @@ ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=
 ACT.wipe=async()=>{if(S.master.confirm!=='wipe'){S.master.confirm='wipe';render();setTimeout(()=>{S.master.confirm='';if(S.page==='master')render()},4000);return}S.master.confirm='';await clearAll();S.master.ok='Aplikasi dikembalikan ke setelan awal.';render()};
 
 ACT.refdl=async()=>{const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';const L=['kode,nama,level,kapasitas'].concat(DB.people.map(p=>[p.name,REF[p.name]||'',p.level,p.cap||''].map(q).join(',')));const ok=await saveFile('referensi-petugas.csv',L.join('\n'),'text/csv');S.master.refmsg=ok?'File referensi disiapkan. Simpan di tempat aman.':'Browser menolak mengunduh file.';render()};
+CHG.aliasfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result||''));let n=0;const bad=[];
+ for(const r2 of rows){const al=(r2[0]||'').trim(),nmv=(r2[1]||'').trim();if(!al||!nmv)continue;if(/^(alias|kode|jira|user|username)$/i.test(al)&&/^(nama|name)$/i.test(nmv))continue;const c=resolvePic(nmv);if(!c){bad.push(nmv);continue}ALIAS[c]=ALIAS[c]||[];if(!ALIAS[c].some(x=>x.toLowerCase()===al.toLowerCase())){ALIAS[c].push(al);n++}}
+ saveAlias();S.master.aliasmsg=n+' alias dimuat.'+(bad.length?' Nama tidak ditemukan di referensi ('+bad.length+'): '+[...new Set(bad)].slice(0,5).join(', ')+(bad.length>5?', dan lainnya':'')+'.':'');render()};r.readAsText(f)};
 CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result||''));if(rows.length<2){S.master.refmsg='File kosong atau tidak ada baris data.';render();return}
  const h=rows[0].map(x=>x.trim().toLowerCase());const ic=h.findIndex(x=>/^(kode|code|id)$/.test(x)),inm=h.findIndex(x=>/^(nama|name)$/.test(x)),il=h.findIndex(x=>/^(level|jabatan)$/.test(x)),ik=h.findIndex(x=>/^(kapasitas|capacity|cap)$/.test(x));
  if(ic<0||inm<0){S.master.refmsg='Kolom kode dan nama tidak ditemukan di baris pertama.';render();return}

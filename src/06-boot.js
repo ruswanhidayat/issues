@@ -30,7 +30,7 @@ window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).sp
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
 (async function(){
  const rem=await Remote.detect();
- if(rem){try{await Store.open();REF=(await Store.kv('ref'))||{}}catch(x){console.error(x)}ensureYears();reindex();if(Remote.authed){await Remote.pull(true);Remote.startPolling();checkUpd()}}
+ if(rem){try{await Store.open();REF=(await Store.kv('ref'))||{};ALIAS=(await Store.kv('refalias'))||{}}catch(x){console.error(x)}ensureYears();reindex();if(Remote.authed){await Remote.pull(true);Remote.startPolling();checkUpd()}}
  else{try{await loadAll()}catch(x){console.error(x);Store.ok=false;ensureYears();reindex()}}
  routeHash();
  render();

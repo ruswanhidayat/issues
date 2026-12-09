@@ -123,6 +123,8 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .imm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}@media (max-width:1100px){.imm{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.imm{grid-template-columns:minmax(0,1fr)}}
 .impc{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 0 27px}.impc .chk{margin:0}
 .imw{overflow-x:auto}.imtb td,.imtb th{white-space:nowrap}.imtb td.imt{white-space:normal;min-width:220px;max-width:340px}.imtb td.imn{white-space:normal;min-width:240px;font-size:12px}.imtb tr.imo td{opacity:.62}.imtb input[type=checkbox]{width:16px;height:16px;margin:0}
+.mt.pr input{width:100%;min-width:0}
+@media (max-width:1320px){.mst table.pr,.mst table.pr tbody{display:block;width:100%}.mst table.pr tr:has(th){display:none}.mst table.pr tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;border-top:1px solid var(--line2);padding:10px 0}.mst table.pr td{display:block;padding:0;border:0}.mst table.pr td:first-child{grid-column:1/-1;font-weight:500}.mst table.pr td:nth-child(2)::before{content:"Kolom utama"}.mst table.pr td:nth-child(3)::before{content:"Kolom cadangan"}.mst table.pr td::before{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}.mst table.pr td:first-child::before{content:none}}
 .imtabs{max-width:100%}@media (max-width:760px){.imtabs{flex-wrap:wrap;border-radius:20px}.imtabs button{min-height:34px;padding:0 12px}}
 .imn .imb{color:var(--bad)}.imd.off{opacity:.55}.imn i{font-style:normal;color:var(--mute)}
 .tag.st-ns{background:#E6EEF7;color:#3D5A80}.tag.st-ip{background:#D6EFFA;color:#00678A}.tag.st-ds{background:#FFF1C7;color:#8A6100}.tag.st-od{background:#FDE2DE;color:#B42318}.tag.st-cot{background:#DDF3E5;color:#1F7A45}.tag.st-cl{background:#FFE5D0;color:#A84A07}.tag.st-np{background:#E7E9EC;color:#5A6775}
@@ -483,7 +485,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261209.3';
+const APP_VERSION='rel.20261209.4';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -517,20 +519,20 @@ const fixLv=()=>{for(const p of DB.people){if(p.level==='Staf General')p.level='
 const LEVELS=['Staff','Specialist','Lead Specialist','Manager'];
 const DEFCAP={Staff:2,Specialist:4,'Lead Specialist':6,Manager:25};const defCap=lv=>DEFCAP[lv]||8;
 const DEFAULT_TYPES=[
- {name:'AD Request',parents:[],req:false,dash:false,kpi:''},
- {name:'RFC Request',parents:[],req:false,dash:false,kpi:''},
- {name:'Work Package',parents:['AD Request','RFC Request'],req:true,dash:false,kpi:'wp'},
- {name:'User Requirement',parents:['Work Package'],req:true,dash:true,kpi:''},
- {name:'Task',parents:['User Requirement'],req:true,dash:false,kpi:''},
- {name:'Non Code Task',parents:['User Requirement','Hotfix'],req:true,dash:false,kpi:''},
- {name:'Infra Task',parents:['User Requirement','Infra Change Request'],req:true,dash:false,kpi:''},
- {name:'Bugfix',parents:['Work Package'],req:false,dash:false,kpi:''},
+ {name:'AD Request',parents:[],req:false,dash:false,kpi:'',pic:'Project Manager'},
+ {name:'RFC Request',parents:[],req:false,dash:false,kpi:'',pic:'Project Manager'},
+ {name:'Work Package',parents:['AD Request','RFC Request'],req:true,dash:false,kpi:'wp',pic:'Lead System Analyst',picAlt:'System Analyst'},
+ {name:'User Requirement',parents:['Work Package'],req:true,dash:true,kpi:'',pic:'Lead System Analyst',picAlt:'System Analyst'},
+ {name:'Task',parents:['User Requirement'],req:true,dash:false,kpi:'',pic:'Developer'},
+ {name:'Non Code Task',parents:['User Requirement','Hotfix'],req:true,dash:false,kpi:'',pic:'Developer'},
+ {name:'Infra Task',parents:['User Requirement','Infra Change Request'],req:true,dash:false,kpi:'',pic:'Developer'},
+ {name:'Bugfix',parents:['Work Package'],req:false,dash:false,kpi:'',pic:'Developer'},
  {name:'Deploy Task',parents:[],req:false,dash:false,kpi:''},
- {name:'Hotfix',parents:[],req:false,dash:true,kpi:'ticket'},
- {name:'Hotfix Task',parents:['Hotfix'],req:true,dash:false,kpi:''},
+ {name:'Hotfix',parents:[],req:false,dash:true,kpi:'ticket',pic:'Lead System Analyst',picAlt:'System Analyst'},
+ {name:'Hotfix Task',parents:['Hotfix'],req:true,dash:false,kpi:'',pic:'Developer'},
  {name:'Infra Change Request',parents:[],req:false,dash:true,kpi:'ticket'},
  {name:'Rollback Task',parents:[],req:false,dash:true,kpi:'ticket'},
- {name:'General Task',parents:[],req:false,dash:true,kpi:'ticket'},
+ {name:'General Task',parents:[],req:false,dash:true,kpi:'ticket',pic:'Nama Pegawai'},
  {name:'Emergency',parents:[],req:false,dash:true,kpi:'ticket'}
 ];
 const EL_META={plan:{n:'Perencanaan',d:'Proporsi dari User Requirement'},handover:{n:'Penyerahan',d:'Tanggal dan tepat waktu'},test:{n:'Pengujian',d:'Tanggal dan tepat waktu'},survey:{n:'Survei',d:'Nilai 0 sampai 100'}};
@@ -541,6 +543,7 @@ function defKpi(y){return {recFrom:(y-1)+'-10-01',recTo:y+'-09-30',endYear:y,tar
 const DB={tickets:[],history:[],bps:[],people:[],types:JSON.parse(JSON.stringify(DEFAULT_TYPES)),rules:{soon:2,weekend:false},kpi:{},now:'',hol:{}};
 let IDX=new Map(),KIDS=new Map(),BYPIC=new Map(),TYPEMAP=new Map();
 function reindex(){
+ for(const t of DB.types)if(t.pic===undefined){const d=DEFAULT_TYPES.find(x=>x.name===t.name);t.pic=d&&d.pic||'';t.picAlt=d&&d.picAlt||''}
  IDX=new Map();KIDS=new Map();BYPIC=new Map();TYPEMAP=new Map(DB.types.map(t=>[t.name,t]));
  for(const t of DB.tickets){IDX.set(t.id,t)}
  for(const t of DB.tickets){
@@ -564,14 +567,16 @@ const exPic=t=>t&&extP(t)?exMark('PIC eksternal, tidak masuk capaian personil un
 const exBp=n=>bpIsExt(n)?exMark('BP eksternal, tidak masuk capaian BP unit'):'';
 const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup>`:'';
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
-let REF={};
+let REF={},ALIAS={};
 const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c;
 const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name),ex:!!p.ext}));
 const bpList=()=>DB.bps.map(b=>({v:b.name,l:b.name,ex:!!b.ext}));
 const bpIsExt=n=>!!n&&DB.bps.some(b=>b.name===n&&b.ext);
 const saveRef=()=>Store.put('kv',REF,'ref');
+const saveAlias=()=>Store.put('kv',ALIAS,'refalias');
+const picEmpty=v=>{v=String(v||'').trim().toLowerCase();return !v||v==='none'||v==='-'||v==='null'};
 function newCode(){let mx=0;for(const p of DB.people){const m=/^P(\d+)$/.exec(p.name);if(m)mx=Math.max(mx,+m[1])}const n=mx+1;return 'P'+String(n).padStart(2,'0')}
-function resolvePic(s){s=String(s||'').trim();if(!s)return '';if(personOf(s))return s;const l=s.toLowerCase();for(const c in REF)if(String(REF[c]).trim().toLowerCase()===l&&personOf(c))return c;return ''}
+function resolvePic(s){s=String(s||'').trim();if(!s)return '';if(personOf(s))return s;const l=s.toLowerCase();for(const c in REF)if(String(REF[c]).trim().toLowerCase()===l&&personOf(c))return c;for(const c in ALIAS)if((ALIAS[c]||[]).some(a=>String(a).trim().toLowerCase()===l)&&personOf(c))return c;return ''}
 function ensureYears(){const cy=new Date().getFullYear();[cy,cy+1].forEach(y=>{if(!DB.kpi[y])DB.kpi[y]=defKpi(y)})}
 const kcfg=y=>DB.kpi[y]||(DB.kpi[y]=defKpi(+y));
 
@@ -597,7 +602,7 @@ async function loadAll(){
  if(ok){
   const meta=await Store.kv('meta');
   if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[],hol:meta.hol||{}});holDirty()}
-  DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};
+  DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};ALIAS=(await Store.kv('refalias'))||{};
   DB.history=(await Store.all('history')).sort((a,b)=>b.ts<a.ts?-1:1);
  }
  fixLv();ensureYears();NOW_OVERRIDE=DB.now||'';reindex();return ok;
@@ -797,6 +802,7 @@ function importRows(rows,map,opts){
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
  const recs=rows.map((r,i)=>({line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
+ if(opts.picFn)recs.forEach((x,i)=>{x.t.pic=opts.picFn(rows[i],x.t.type)});
  if(opts.auto){
   for(const x of recs){
    if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++;res.newBpList.push(x.t.bp)}
@@ -924,7 +930,7 @@ function seedData(nChains){
  return Store.clear('tickets').then(()=>Store.clear('history')).then(()=>Store.many('tickets',b)).then(saveMeta);
 }
 function clearAll(){
- DB.tickets=[];DB.history=[];DB.bps=[];DB.people=[];REF={};saveRef();DB.now='';NOW_OVERRIDE='';DB.types=JSON.parse(JSON.stringify(DEFAULT_TYPES));DB.rules={soon:2,weekend:false};DB.kpi={};ensureYears();reindex();
+ DB.tickets=[];DB.history=[];DB.bps=[];DB.people=[];REF={};saveRef();ALIAS={};saveAlias();DB.now='';NOW_OVERRIDE='';DB.types=JSON.parse(JSON.stringify(DEFAULT_TYPES));DB.rules={soon:2,weekend:false};DB.kpi={};ensureYears();reindex();
  return Store.clear('tickets').then(()=>Store.clear('history')).then(saveMeta);
 }
 /* ============ UI core ============ */
@@ -1669,6 +1675,8 @@ function masterUmum(){
 <div class="card" style="margin-bottom:16px"><h2>Tipe tiket dan aturan induk</h2><p class="sub">Samakan dengan aturan di aplikasi utama. Saat tiket disimpan, tipe anak ditolak kalau tidak punya induk dengan tipe yang diizinkan. Relasi boleh melompati level. Kolom Dashboard menentukan satuan hitungnya, kolom IKU menentukan cara penilaiannya.</p>
 <table class="mt tt"><tr><th>Tipe tiket</th><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Dashboard</th><th>Dinilai di IKU</th><th></th></tr>${tRows}</table>
 <div class="bar" style="margin-top:12px"><input id="new_tn" placeholder="Nama tipe baru" style="width:200px"><button class="btn pri" data-a="tadd">Tambah tipe tiket</button></div></div>
+<div class="card" style="margin-bottom:16px"><h2>Aturan PIC untuk impor</h2><p class="sub">Saat impor, PIC diambil dari kolom file menurut tipe tiket. Tulis nama kolom persis seperti header file. Kalau kolom utama kosong (atau berisi None atau -), dipakai kolom cadangan. Tipe tanpa kolom utama tidak bisa diimpor dengan mode ini.</p>
+<table class="mt pr"><tr><th>Tipe tiket</th><th>Kolom utama</th><th>Kolom cadangan</th></tr>${DB.types.map((t,i)=>`<tr><td>${esc(t.name)}</td><td><input aria-label="Kolom utama ${esc(t.name)}" data-c="tpic" data-i2="${i}" value="${esc(t.pic||'')}" placeholder="(tidak ada)"></td><td><input aria-label="Kolom cadangan ${esc(t.name)}" data-c="tpica" data-i2="${i}" value="${esc(t.picAlt||'')}" placeholder="(tidak ada)"></td></tr>`).join('')}</table></div>
 <div class="g4s"><div class="gcol">${holCard()}
 ${verCard()}
 </div><div class="gsub">${impLogCard()}
@@ -1681,6 +1689,9 @@ ${verCard()}
 <hr class="dv"><h3>Muat referensi</h3>
 ${fileBtn('ref_file','reffile','.csv,.txt,text/csv','Unggah referensi (kolom: kode, nama; level dan kapasitas opsional)')}
 ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
+<hr class="dv"><h3>Alias kode pengguna</h3><p class="sub">Untuk pengguna yang di file ekspor tampil sebagai kode (misalnya JIRAUSER12345). Unggah tabel dua kolom: alias dan nama petugas (nama harus sama dengan di referensi di atas). Tersimpan di browser ini saja, seperti nama. ${Object.values(ALIAS).reduce((a,l)=>a+(l||[]).length,0)} alias dimuat.</p>
+${fileBtn('alias_file','aliasfile','.csv,.txt,text/csv','Unggah alias (kolom: alias, nama)')}
+${M.aliasmsg?`<p class="sub" style="margin-top:8px">${esc(M.aliasmsg)}</p>`:''}
 <p class="rule">File referensi berisi nama asli. Simpan di tempat yang aman dan jangan dikirim ke repo atau server. Cadangan data tidak memuat nama, jadi referensi harus dimuat ulang setelah pulihkan atau hapus cache.</p></div>
 <div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala. ${Store.ok?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
 <h3>Cadangan</h3><div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>
@@ -1715,6 +1726,8 @@ ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;const u=DB.tickets.filter
 ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Isi nama yang belum dipakai.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:defCap(val('new_pl')||'Staff'),teams:[]});S.master.ppage=1e9;REF[c]=n;saveRef();saveMeta();flash('Personil ditambahkan.')};
 CHG.tpar=a=>{const i=+a.dataset.i2;const L=a.value.split(',').map(s=>s.trim()).filter(Boolean);const bad=L.filter(x=>!DB.types.some(t=>t.name===x));if(bad.length){flash('','Tipe tidak dikenal: '+bad.join(', '));return}DB.types[i].parents=L;if(!L.length)DB.types[i].req=false;reindex();saveMeta();flash('Aturan induk diubah.')};
 CHG.treq=a=>{const t=DB.types[+a.dataset.i2];if(a.checked&&!t.parents.length){flash('','Isi induk yang diizinkan dulu sebelum mewajibkan induk.');return}t.req=a.checked;saveMeta();flash('Aturan induk diubah.')};
+CHG.tpic=a=>{DB.types[+a.dataset.i2].pic=a.value.trim();saveMeta();flash('Aturan PIC diubah.')};
+CHG.tpica=a=>{DB.types[+a.dataset.i2].picAlt=a.value.trim();saveMeta();flash('Aturan PIC diubah.')};
 CHG.tdash=a=>{DB.types[+a.dataset.i2].dash=a.checked;saveMeta();flash('Satuan hitung diubah.')};
 CHG.tkpi=a=>{DB.types[+a.dataset.i2].kpi=a.value;reindex();saveMeta();flash('Cara penilaian diubah.')};
 ACT.tdel=a=>{const i=+a.dataset.i2,n=DB.types[i].name;const u=DB.tickets.filter(t=>t.type===n).length;if(u){S.master.cdel='';flash('','Tipe '+n+' masih dipakai '+u+' tiket, tidak bisa dihapus.');return}if(!delGuard(a,'t:'+n,n))return;DB.types.splice(i,1);DB.types.forEach(t=>{t.parents=t.parents.filter(p=>p!==n)});reindex();saveMeta();flash('Tipe dihapus.')};
@@ -1757,7 +1770,7 @@ ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=
  S.master.confirm='';
  if(D.tik){DB.tickets=[];reindex();await Store.clear('tickets');S.tiket.sel=null;S.tiket.mode=null}
  if(D.riw){DB.history=[];await Store.clear('history')}
- if(D.pers){DB.people=[];REF={};saveRef()}
+ if(D.pers){DB.people=[];REF={};saveRef();ALIAS={};saveAlias()}
  if(D.bp)DB.bps=[];
  if(D.tipe){DB.types=JSON.parse(JSON.stringify(DEFAULT_TYPES));DB.rules={soon:2,weekend:false};reindex()}
  if(D.kpi){DB.kpi={};ensureYears()}
@@ -1766,6 +1779,9 @@ ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=
 ACT.wipe=async()=>{if(S.master.confirm!=='wipe'){S.master.confirm='wipe';render();setTimeout(()=>{S.master.confirm='';if(S.page==='master')render()},4000);return}S.master.confirm='';await clearAll();S.master.ok='Aplikasi dikembalikan ke setelan awal.';render()};
 
 ACT.refdl=async()=>{const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';const L=['kode,nama,level,kapasitas'].concat(DB.people.map(p=>[p.name,REF[p.name]||'',p.level,p.cap||''].map(q).join(',')));const ok=await saveFile('referensi-petugas.csv',L.join('\n'),'text/csv');S.master.refmsg=ok?'File referensi disiapkan. Simpan di tempat aman.':'Browser menolak mengunduh file.';render()};
+CHG.aliasfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result||''));let n=0;const bad=[];
+ for(const r2 of rows){const al=(r2[0]||'').trim(),nmv=(r2[1]||'').trim();if(!al||!nmv)continue;if(/^(alias|kode|jira|user|username)$/i.test(al)&&/^(nama|name)$/i.test(nmv))continue;const c=resolvePic(nmv);if(!c){bad.push(nmv);continue}ALIAS[c]=ALIAS[c]||[];if(!ALIAS[c].some(x=>x.toLowerCase()===al.toLowerCase())){ALIAS[c].push(al);n++}}
+ saveAlias();S.master.aliasmsg=n+' alias dimuat.'+(bad.length?' Nama tidak ditemukan di referensi ('+bad.length+'): '+[...new Set(bad)].slice(0,5).join(', ')+(bad.length>5?', dan lainnya':'')+'.':'');render()};r.readAsText(f)};
 CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result||''));if(rows.length<2){S.master.refmsg='File kosong atau tidak ada baris data.';render();return}
  const h=rows[0].map(x=>x.trim().toLowerCase());const ic=h.findIndex(x=>/^(kode|code|id)$/.test(x)),inm=h.findIndex(x=>/^(nama|name)$/.test(x)),il=h.findIndex(x=>/^(level|jabatan)$/.test(x)),ik=h.findIndex(x=>/^(kapasitas|capacity|cap)$/.test(x));
  if(ic<0||inm<0){S.master.refmsg='Kolom kode dan nama tidak ditemukan di baris pertama.';render();return}
@@ -1774,16 +1790,20 @@ CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader(
  saveRef();saveMeta();S.master.refmsg=n+' nama dimuat'+(add?', '+add+' kode baru ditambahkan':'')+(upd?', '+upd+' level diperbarui':'')+(capn?', '+capn+' kapasitas diperbarui':'')+'.'+(il<0?' Kolom level tidak ditemukan, level tidak diubah.':'')+(bad.size?' Level tidak dikenali: '+[...bad].join(', ')+' (yang valid: '+LEVELS.join(', ')+').':'');render()};r.readAsText(f)};
 /* ============ Import ============ */
 const IMPF=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['related2','Tiket terkait (kolom ke-2)'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
-const IMPREQ=['id','title','type','bp','pic','rec','start','end'];
-Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{}});
+const IMPREQ0=['id','title','type','bp','pic','rec','start','end'];
+const impReq=()=>S.imp.picRule?IMPREQ0.filter(k=>k!=='pic'):IMPREQ0;
+function impPicFn(){const m=S.imp;if(!m.picRule||!m.hdr)return null;const hdr=m.hdr.map(h=>h.trim().toLowerCase());const col=n=>{n=String(n||'').trim().toLowerCase();return n?hdr.indexOf(n):-1};
+ return (r,type)=>{const ty=DB.types.find(t=>t.name.toLowerCase()===String(type||'').toLowerCase());if(!ty)return '';for(const n of [ty.pic,ty.picAlt]){const i=col(n);if(i<0)continue;const v=(r[i]||'').trim();if(!picEmpty(v))return v}return ''}}
+Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{},picRule:true});
 const impAdmin=()=>!(Remote.on&&Remote.role!=='admin');
 function impAll(){const m=S.imp;return IMPCOLS.every(k=>!(m.map[k]>=0)||m.cols[k])&&IMPCOLS.some(k=>m.map[k]>=0)}
 /* pratinjau: menilai tiap baris tanpa mengubah data */
 function impPreview(){
  const m=S.imp,map=m.map,get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
- const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));
+ const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));const pfn=impPicFn();
  const recs=m.rows.map((r,i)=>{const t={id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))};
   if(t.type&&tmap.has(t.type.toLowerCase()))t.type=tmap.get(t.type.toLowerCase());
+  if(pfn)t.pic=pfn(r,t.type);
   t.pc=t.pic?resolvePic(t.pic):'';
   return {i,line:i+2,t,bad:[],warn:[],diff:[],skip:'',st:'new'}});
  const inFile=new Map();for(const x of recs)if(x.t.id&&!inFile.has(x.t.id))inFile.set(x.t.id,x);
@@ -1805,7 +1825,7 @@ function impPreview(){
   let bp=t.bp;if(!bp){if(t.type==='General Task')bp='Umum';else if(t.parent){const pr=byId(t.parent)||(inFile.get(t.parent)&&inFile.get(t.parent).t);if(pr&&pr.bp)bp=pr.bp}}
   if(!bp&&!(ty&&bpOpt(t.type)))x.skip='Tanpa business process';
   else if(bp&&!DB.bps.some(b=>b.name===bp)){if(m.auto)x.warn.push('BP baru "'+bp+'" akan dibuat');else x.bad.push('Business process "'+bp+'" belum ada di Settings')}
-  if(!t.pic)x.bad.push('PIC kosong');else if(!t.pc){if(m.auto)x.warn.push('PIC baru "'+t.pic+'" akan dibuat (Staff)');else x.bad.push('PIC "'+t.pic+'" belum ada di Settings')}
+  if(!t.pic){const tt=TYPEMAP.has(t.type)?T(t.type):null;x.bad.push(m.picRule?(tt&&tt.pic?'PIC kosong di kolom '+tt.pic+(tt.picAlt?' dan '+tt.picAlt:''):'Tipe '+t.type+' belum punya aturan PIC (Settings)'):'PIC kosong')}else if(!t.pc){if(m.auto)x.warn.push('PIC baru "'+t.pic+'" akan dibuat (Staff)');else x.bad.push('PIC "'+t.pic+'" belum ada di Settings')}
   for(const k of ['rec','start','end'])if(!isDate(t[k]))x.bad.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' tidak valid');
   if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)x.bad.push('End date sebelum tanggal mulai');
   if(ty){
@@ -1839,9 +1859,12 @@ ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
  const pv=impPreview(),cnt={all:pv.length};for(const k of Object.keys(IMPST))cnt[k]=pv.filter(x=>x.st===k).length;
  const L=impRows(pv),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
  const selN=pv.filter(x=>x.sel),nNew=selN.filter(x=>x.st==='new').length,nUpd=selN.filter(x=>x.st==='diff').length;
- const miss=IMPREQ.filter(k=>!(m.map[k]>=0));
+ const miss=impReq().filter(k=>!(m.map[k]>=0));
+ const hl=m.hdr.map(h=>h.trim().toLowerCase());const noCol=m.picRule?[...new Set(DB.types.filter(t=>pv.some(x=>x.t.type===t.name)).flatMap(t=>[t.pic,t.picAlt]).filter(n=>n&&!hl.includes(String(n).trim().toLowerCase())))]:[];
  const mapC=`<div class="card"><h2>Cocokkan kolom</h2><p class="sub">${m.rows.length} baris dari ${esc(m.name||'tempelan')}.${m.fx?` ${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.`:''} Pilih kolom file untuk tiap isian. Tanda * wajib.</p>
-<div class="imm">${IMPF.map(([k,l])=>`<label class="f"><span>${l}${IMPREQ.includes(k)?' *':''}</span><select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}</div>
+<label class="chk" style="margin:0 0 12px"><input type="checkbox" id="imp_pr"${m.picRule?' checked':''} data-c="impopt">PIC mengikuti aturan tipe tiket (diatur di Settings &gt; Aturan PIC untuk impor)</label>
+${noCol.length?`<div class="err" style="margin:0 0 12px">Kolom aturan PIC tidak ada di file: ${noCol.map(esc).join(', ')}. Tiket yang memakainya akan bermasalah.</div>`:''}
+<div class="imm">${IMPF.map(([k,l])=>`<label class="f"><span>${l}${impReq().includes(k)?' *':''}${k==='pic'&&m.picRule?' (ikut aturan tipe)':''}</span><select data-c="impmap" data-f="${k}"${k==='pic'&&m.picRule?' disabled':''}>${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}</div>
 ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipilih: ${miss.join(', ')}</div>`:''}
 <label class="chk" style="margin-top:14px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
 <label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_upd"${m.update?' checked':''} data-c="impopt">Perbarui tiket yang nomornya sudah ada</label>
@@ -1867,7 +1890,7 @@ ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.tr
  Object.assign(S.imp,{fx,res:null,cols:{},selOv:{},tab:'all',q:'',page:1});render()};
 ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:'',tab:'all',q:'',page:1,selOv:{}};render()};
 CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];S.imp.selOv={};render()};
-CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
+CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.picRule=chk('imp_pr');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
 CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;S.imp.selOv={};render()};
 CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]>=0||(k==='related'&&S.imp.map.related2>=0))S.imp.cols[k]=true;S.imp.selOv={};render()};
 CHG.impsel=a=>{S.imp.selOv[+a.dataset.i]=a.checked;render()};
@@ -1878,11 +1901,11 @@ ACT.expall=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business 
  const L=DB.tickets.map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
  const ok=await saveFile('tiket.csv',[hdr.join(',')].concat(L).join('\n'),'text/csv');toast(ok?'File tiket.csv disiapkan ('+L.length+' tiket).':'Browser menolak mengunduh file.')};
 ACT.impgo=()=>{if(!impAdmin())return;const m=S.imp,map=m.map;
- const miss=IMPREQ.filter(k=>!(map[k]>=0));if(miss.length)return;
+ const miss=impReq().filter(k=>!(map[k]>=0));if(miss.length)return;
  const pv=impPreview(),sel=pv.filter(x=>x.sel);if(!sel.length)return;
  const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&(map[k]>=0||(k==='related'&&map.related2>=0))):[];
  const rows=sel.map(x=>m.rows[x.i]);
- m.res=importRows(rows,map,{auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render()};
+ m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render()};
 INP.impq=a=>{clearTimeout(INP._i);INP._i=setTimeout(()=>{S.imp.q=a.value;S.imp.page=1;render();const e=document.getElementById('imp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};
 /* ============ Master data: tab IKU ============ */
 const gripSvg='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></g></svg>';
@@ -2540,7 +2563,7 @@ window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).sp
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
 (async function(){
  const rem=await Remote.detect();
- if(rem){try{await Store.open();REF=(await Store.kv('ref'))||{}}catch(x){console.error(x)}ensureYears();reindex();if(Remote.authed){await Remote.pull(true);Remote.startPolling();checkUpd()}}
+ if(rem){try{await Store.open();REF=(await Store.kv('ref'))||{};ALIAS=(await Store.kv('refalias'))||{}}catch(x){console.error(x)}ensureYears();reindex();if(Remote.authed){await Remote.pull(true);Remote.startPolling();checkUpd()}}
  else{try{await loadAll()}catch(x){console.error(x);Store.ok=false;ensureYears();reindex()}}
  routeHash();
  render();

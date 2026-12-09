@@ -33,20 +33,20 @@ const fixLv=()=>{for(const p of DB.people){if(p.level==='Staf General')p.level='
 const LEVELS=['Staff','Specialist','Lead Specialist','Manager'];
 const DEFCAP={Staff:2,Specialist:4,'Lead Specialist':6,Manager:25};const defCap=lv=>DEFCAP[lv]||8;
 const DEFAULT_TYPES=[
- {name:'AD Request',parents:[],req:false,dash:false,kpi:''},
- {name:'RFC Request',parents:[],req:false,dash:false,kpi:''},
- {name:'Work Package',parents:['AD Request','RFC Request'],req:true,dash:false,kpi:'wp'},
- {name:'User Requirement',parents:['Work Package'],req:true,dash:true,kpi:''},
- {name:'Task',parents:['User Requirement'],req:true,dash:false,kpi:''},
- {name:'Non Code Task',parents:['User Requirement','Hotfix'],req:true,dash:false,kpi:''},
- {name:'Infra Task',parents:['User Requirement','Infra Change Request'],req:true,dash:false,kpi:''},
- {name:'Bugfix',parents:['Work Package'],req:false,dash:false,kpi:''},
+ {name:'AD Request',parents:[],req:false,dash:false,kpi:'',pic:'Project Manager'},
+ {name:'RFC Request',parents:[],req:false,dash:false,kpi:'',pic:'Project Manager'},
+ {name:'Work Package',parents:['AD Request','RFC Request'],req:true,dash:false,kpi:'wp',pic:'Lead System Analyst',picAlt:'System Analyst'},
+ {name:'User Requirement',parents:['Work Package'],req:true,dash:true,kpi:'',pic:'Lead System Analyst',picAlt:'System Analyst'},
+ {name:'Task',parents:['User Requirement'],req:true,dash:false,kpi:'',pic:'Developer'},
+ {name:'Non Code Task',parents:['User Requirement','Hotfix'],req:true,dash:false,kpi:'',pic:'Developer'},
+ {name:'Infra Task',parents:['User Requirement','Infra Change Request'],req:true,dash:false,kpi:'',pic:'Developer'},
+ {name:'Bugfix',parents:['Work Package'],req:false,dash:false,kpi:'',pic:'Developer'},
  {name:'Deploy Task',parents:[],req:false,dash:false,kpi:''},
- {name:'Hotfix',parents:[],req:false,dash:true,kpi:'ticket'},
- {name:'Hotfix Task',parents:['Hotfix'],req:true,dash:false,kpi:''},
+ {name:'Hotfix',parents:[],req:false,dash:true,kpi:'ticket',pic:'Lead System Analyst',picAlt:'System Analyst'},
+ {name:'Hotfix Task',parents:['Hotfix'],req:true,dash:false,kpi:'',pic:'Developer'},
  {name:'Infra Change Request',parents:[],req:false,dash:true,kpi:'ticket'},
  {name:'Rollback Task',parents:[],req:false,dash:true,kpi:'ticket'},
- {name:'General Task',parents:[],req:false,dash:true,kpi:'ticket'},
+ {name:'General Task',parents:[],req:false,dash:true,kpi:'ticket',pic:'Nama Pegawai'},
  {name:'Emergency',parents:[],req:false,dash:true,kpi:'ticket'}
 ];
 const EL_META={plan:{n:'Perencanaan',d:'Proporsi dari User Requirement'},handover:{n:'Penyerahan',d:'Tanggal dan tepat waktu'},test:{n:'Pengujian',d:'Tanggal dan tepat waktu'},survey:{n:'Survei',d:'Nilai 0 sampai 100'}};
@@ -57,6 +57,7 @@ function defKpi(y){return {recFrom:(y-1)+'-10-01',recTo:y+'-09-30',endYear:y,tar
 const DB={tickets:[],history:[],bps:[],people:[],types:JSON.parse(JSON.stringify(DEFAULT_TYPES)),rules:{soon:2,weekend:false},kpi:{},now:'',hol:{}};
 let IDX=new Map(),KIDS=new Map(),BYPIC=new Map(),TYPEMAP=new Map();
 function reindex(){
+ for(const t of DB.types)if(t.pic===undefined){const d=DEFAULT_TYPES.find(x=>x.name===t.name);t.pic=d&&d.pic||'';t.picAlt=d&&d.picAlt||''}
  IDX=new Map();KIDS=new Map();BYPIC=new Map();TYPEMAP=new Map(DB.types.map(t=>[t.name,t]));
  for(const t of DB.tickets){IDX.set(t.id,t)}
  for(const t of DB.tickets){
@@ -80,14 +81,16 @@ const exPic=t=>t&&extP(t)?exMark('PIC eksternal, tidak masuk capaian personil un
 const exBp=n=>bpIsExt(n)?exMark('BP eksternal, tidak masuk capaian BP unit'):'';
 const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup>`:'';
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
-let REF={};
+let REF={},ALIAS={};
 const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c;
 const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name),ex:!!p.ext}));
 const bpList=()=>DB.bps.map(b=>({v:b.name,l:b.name,ex:!!b.ext}));
 const bpIsExt=n=>!!n&&DB.bps.some(b=>b.name===n&&b.ext);
 const saveRef=()=>Store.put('kv',REF,'ref');
+const saveAlias=()=>Store.put('kv',ALIAS,'refalias');
+const picEmpty=v=>{v=String(v||'').trim().toLowerCase();return !v||v==='none'||v==='-'||v==='null'};
 function newCode(){let mx=0;for(const p of DB.people){const m=/^P(\d+)$/.exec(p.name);if(m)mx=Math.max(mx,+m[1])}const n=mx+1;return 'P'+String(n).padStart(2,'0')}
-function resolvePic(s){s=String(s||'').trim();if(!s)return '';if(personOf(s))return s;const l=s.toLowerCase();for(const c in REF)if(String(REF[c]).trim().toLowerCase()===l&&personOf(c))return c;return ''}
+function resolvePic(s){s=String(s||'').trim();if(!s)return '';if(personOf(s))return s;const l=s.toLowerCase();for(const c in REF)if(String(REF[c]).trim().toLowerCase()===l&&personOf(c))return c;for(const c in ALIAS)if((ALIAS[c]||[]).some(a=>String(a).trim().toLowerCase()===l)&&personOf(c))return c;return ''}
 function ensureYears(){const cy=new Date().getFullYear();[cy,cy+1].forEach(y=>{if(!DB.kpi[y])DB.kpi[y]=defKpi(y)})}
 const kcfg=y=>DB.kpi[y]||(DB.kpi[y]=defKpi(+y));
 
@@ -113,7 +116,7 @@ async function loadAll(){
  if(ok){
   const meta=await Store.kv('meta');
   if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[],hol:meta.hol||{}});holDirty()}
-  DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};
+  DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};ALIAS=(await Store.kv('refalias'))||{};
   DB.history=(await Store.all('history')).sort((a,b)=>b.ts<a.ts?-1:1);
  }
  fixLv();ensureYears();NOW_OVERRIDE=DB.now||'';reindex();return ok;
@@ -313,6 +316,7 @@ function importRows(rows,map,opts){
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
  const recs=rows.map((r,i)=>({line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
+ if(opts.picFn)recs.forEach((x,i)=>{x.t.pic=opts.picFn(rows[i],x.t.type)});
  if(opts.auto){
   for(const x of recs){
    if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++;res.newBpList.push(x.t.bp)}

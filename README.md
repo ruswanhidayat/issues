@@ -175,9 +175,11 @@ Menu **Import** (Admin) menggantikan panel impor di Issues; tombol **Impor** di 
 Alur impor:
 
 1. Pilih file CSV (atau tempel isinya). File dibaca di browser dan **belum disimpan** sampai tombol Impor ditekan.
-2. **Cocokkan kolom**. Nama kolom umum dikenali otomatis: Key, Summary, T, Domain / Probis yang Diubah, Parent Issue (Induk), Items Included dan Fix For (Tiket terkait), Created, Start Date, End Date, Resolved.
+2. **Cocokkan kolom**. Secara bawaan **PIC mengikuti aturan tipe tiket**: tiap tipe punya kolom utama dan kolom cadangan di Settings > **Aturan PIC untuk impor** (bawaan: Project Manager untuk AD dan RFC Request; Lead System Analyst lalu System Analyst untuk Work Package, User Requirement, dan Hotfix; Developer untuk Task, Non Code Task, Infra Task, Bugfix, dan Hotfix Task; Nama Pegawai untuk General Task). Nilai None dan - dianggap kosong. Tipe tanpa aturan, misalnya Deploy Task, tampil Bermasalah sampai aturannya diisi. Kalau aturan dimatikan, PIC dibaca dari satu kolom pilihan. Nama kolom umum dikenali otomatis: Key, Summary, T, Domain / Probis yang Diubah, Parent Issue (Induk), Items Included dan Fix For (Tiket terkait), Created, Start Date, End Date, Resolved.
 3. **Pratinjau** per baris dengan status: Baru, Sudah ada (tidak berubah), Berbeda (kolom yang beda ditampilkan lama → baru), Bermasalah (alasan ditulis), dan Dilewati (tanpa business process). Baris valid tercentang bawaan dan bisa diubah per baris. Ada pencarian, filter status, dan paging 50 baris.
 4. **Impor N tiket** hanya memproses baris yang tercentang. Induk, Tiket terkait yang nomornya tidak ada dikosongkan dan dilaporkan.
+
+Kode pengguna yang tampil sebagai JIRAUSERxxxxx bisa dipetakan lewat Settings > Referensi nama petugas > **Alias kode pengguna** (unggah tabel dua kolom: alias, nama). Alias hanya tersimpan di browser, seperti nama.
 
 Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan induk lebih dulu. Kalau induknya tidak dicentang, induk dikosongkan.
 

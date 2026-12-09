@@ -1,15 +1,19 @@
 /* ============ Import ============ */
 const IMPF=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['related2','Tiket terkait (kolom ke-2)'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
-const IMPREQ=['id','title','type','bp','pic','rec','start','end'];
-Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{}});
+const IMPREQ0=['id','title','type','bp','pic','rec','start','end'];
+const impReq=()=>S.imp.picRule?IMPREQ0.filter(k=>k!=='pic'):IMPREQ0;
+function impPicFn(){const m=S.imp;if(!m.picRule||!m.hdr)return null;const hdr=m.hdr.map(h=>h.trim().toLowerCase());const col=n=>{n=String(n||'').trim().toLowerCase();return n?hdr.indexOf(n):-1};
+ return (r,type)=>{const ty=DB.types.find(t=>t.name.toLowerCase()===String(type||'').toLowerCase());if(!ty)return '';for(const n of [ty.pic,ty.picAlt]){const i=col(n);if(i<0)continue;const v=(r[i]||'').trim();if(!picEmpty(v))return v}return ''}}
+Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{},picRule:true});
 const impAdmin=()=>!(Remote.on&&Remote.role!=='admin');
 function impAll(){const m=S.imp;return IMPCOLS.every(k=>!(m.map[k]>=0)||m.cols[k])&&IMPCOLS.some(k=>m.map[k]>=0)}
 /* pratinjau: menilai tiap baris tanpa mengubah data */
 function impPreview(){
  const m=S.imp,map=m.map,get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
- const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));
+ const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));const pfn=impPicFn();
  const recs=m.rows.map((r,i)=>{const t={id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))};
   if(t.type&&tmap.has(t.type.toLowerCase()))t.type=tmap.get(t.type.toLowerCase());
+  if(pfn)t.pic=pfn(r,t.type);
   t.pc=t.pic?resolvePic(t.pic):'';
   return {i,line:i+2,t,bad:[],warn:[],diff:[],skip:'',st:'new'}});
  const inFile=new Map();for(const x of recs)if(x.t.id&&!inFile.has(x.t.id))inFile.set(x.t.id,x);
@@ -31,7 +35,7 @@ function impPreview(){
   let bp=t.bp;if(!bp){if(t.type==='General Task')bp='Umum';else if(t.parent){const pr=byId(t.parent)||(inFile.get(t.parent)&&inFile.get(t.parent).t);if(pr&&pr.bp)bp=pr.bp}}
   if(!bp&&!(ty&&bpOpt(t.type)))x.skip='Tanpa business process';
   else if(bp&&!DB.bps.some(b=>b.name===bp)){if(m.auto)x.warn.push('BP baru "'+bp+'" akan dibuat');else x.bad.push('Business process "'+bp+'" belum ada di Settings')}
-  if(!t.pic)x.bad.push('PIC kosong');else if(!t.pc){if(m.auto)x.warn.push('PIC baru "'+t.pic+'" akan dibuat (Staff)');else x.bad.push('PIC "'+t.pic+'" belum ada di Settings')}
+  if(!t.pic){const tt=TYPEMAP.has(t.type)?T(t.type):null;x.bad.push(m.picRule?(tt&&tt.pic?'PIC kosong di kolom '+tt.pic+(tt.picAlt?' dan '+tt.picAlt:''):'Tipe '+t.type+' belum punya aturan PIC (Settings)'):'PIC kosong')}else if(!t.pc){if(m.auto)x.warn.push('PIC baru "'+t.pic+'" akan dibuat (Staff)');else x.bad.push('PIC "'+t.pic+'" belum ada di Settings')}
   for(const k of ['rec','start','end'])if(!isDate(t[k]))x.bad.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' tidak valid');
   if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)x.bad.push('End date sebelum tanggal mulai');
   if(ty){
@@ -65,9 +69,12 @@ ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
  const pv=impPreview(),cnt={all:pv.length};for(const k of Object.keys(IMPST))cnt[k]=pv.filter(x=>x.st===k).length;
  const L=impRows(pv),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
  const selN=pv.filter(x=>x.sel),nNew=selN.filter(x=>x.st==='new').length,nUpd=selN.filter(x=>x.st==='diff').length;
- const miss=IMPREQ.filter(k=>!(m.map[k]>=0));
+ const miss=impReq().filter(k=>!(m.map[k]>=0));
+ const hl=m.hdr.map(h=>h.trim().toLowerCase());const noCol=m.picRule?[...new Set(DB.types.filter(t=>pv.some(x=>x.t.type===t.name)).flatMap(t=>[t.pic,t.picAlt]).filter(n=>n&&!hl.includes(String(n).trim().toLowerCase())))]:[];
  const mapC=`<div class="card"><h2>Cocokkan kolom</h2><p class="sub">${m.rows.length} baris dari ${esc(m.name||'tempelan')}.${m.fx?` ${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.`:''} Pilih kolom file untuk tiap isian. Tanda * wajib.</p>
-<div class="imm">${IMPF.map(([k,l])=>`<label class="f"><span>${l}${IMPREQ.includes(k)?' *':''}</span><select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}</div>
+<label class="chk" style="margin:0 0 12px"><input type="checkbox" id="imp_pr"${m.picRule?' checked':''} data-c="impopt">PIC mengikuti aturan tipe tiket (diatur di Settings &gt; Aturan PIC untuk impor)</label>
+${noCol.length?`<div class="err" style="margin:0 0 12px">Kolom aturan PIC tidak ada di file: ${noCol.map(esc).join(', ')}. Tiket yang memakainya akan bermasalah.</div>`:''}
+<div class="imm">${IMPF.map(([k,l])=>`<label class="f"><span>${l}${impReq().includes(k)?' *':''}${k==='pic'&&m.picRule?' (ikut aturan tipe)':''}</span><select data-c="impmap" data-f="${k}"${k==='pic'&&m.picRule?' disabled':''}>${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}</div>
 ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipilih: ${miss.join(', ')}</div>`:''}
 <label class="chk" style="margin-top:14px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
 <label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_upd"${m.update?' checked':''} data-c="impopt">Perbarui tiket yang nomornya sudah ada</label>
@@ -93,7 +100,7 @@ ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.tr
  Object.assign(S.imp,{fx,res:null,cols:{},selOv:{},tab:'all',q:'',page:1});render()};
 ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:'',tab:'all',q:'',page:1,selOv:{}};render()};
 CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];S.imp.selOv={};render()};
-CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
+CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.picRule=chk('imp_pr');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
 CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;S.imp.selOv={};render()};
 CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]>=0||(k==='related'&&S.imp.map.related2>=0))S.imp.cols[k]=true;S.imp.selOv={};render()};
 CHG.impsel=a=>{S.imp.selOv[+a.dataset.i]=a.checked;render()};
@@ -104,9 +111,9 @@ ACT.expall=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business 
  const L=DB.tickets.map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
  const ok=await saveFile('tiket.csv',[hdr.join(',')].concat(L).join('\n'),'text/csv');toast(ok?'File tiket.csv disiapkan ('+L.length+' tiket).':'Browser menolak mengunduh file.')};
 ACT.impgo=()=>{if(!impAdmin())return;const m=S.imp,map=m.map;
- const miss=IMPREQ.filter(k=>!(map[k]>=0));if(miss.length)return;
+ const miss=impReq().filter(k=>!(map[k]>=0));if(miss.length)return;
  const pv=impPreview(),sel=pv.filter(x=>x.sel);if(!sel.length)return;
  const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&(map[k]>=0||(k==='related'&&map.related2>=0))):[];
  const rows=sel.map(x=>m.rows[x.i]);
- m.res=importRows(rows,map,{auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render()};
+ m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render()};
 INP.impq=a=>{clearTimeout(INP._i);INP._i=setTimeout(()=>{S.imp.q=a.value;S.imp.page=1;render();const e=document.getElementById('imp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};
