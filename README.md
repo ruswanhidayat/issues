@@ -22,7 +22,7 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 - **Dashboard**: ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Need Attention.
 - **Workload**: beban per personil per hari, dengan kolom Libur, plus **Rekomendasi** PIC untuk pekerjaan baru (lihat bagian Workload).
 - **Issues**: daftar tiket dengan filter, 7 status, tombol Impor, dan diagram rantai tiket.
-- **Import & Export** (Admin): impor CSV dengan pratinjau per baris dan ekspor CSV.
+- **Import** (Admin): impor CSV dengan pratinjau per baris dan ekspor CSV.
 - **History**: riwayat perubahan tiket.
 - **Report** (desktop saja): realisasi pekerjaan dan PDF.
 - **Performance**: capaian IKU per triwulan (unit, BP, personil).
@@ -36,7 +36,7 @@ Detail BP dibuka dari Dashboard dan Performance.
 | | Admin | User |
 |---|---|---|
 | Melihat Dashboard, Workload, Issues, History, Report, Performance, Detail BP, dan ekspor CSV | ya | ya |
-| Tambah, edit, batalkan/tolak (Not Proceeded), hapus tiket, tandai selesai, impor CSV, halaman Import & Export | ya | tidak |
+| Tambah, edit, batalkan/tolak (Not Proceeded), hapus tiket, tandai selesai, impor CSV, halaman Import | ya | tidak |
 | Settings (business process, personil, tipe, hari libur, aturan, tautan tiket, IKU, cadangan, versi), Assignment, hapus atau pulihkan data | ya | tidak |
 | Cek pembaruan dan Sync fork | ya | tidak |
 
@@ -107,7 +107,7 @@ Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue*
    - `USER_PASSWORD`
    - `SESSION_SECRET` (acak, minimal 24 karakter, mis. `openssl rand -base64 36`)
 4. Deploy. Buka situsnya, masuk sebagai Admin.
-5. Muat data awal: Settings > Umum > Referensi nama petugas > unggah referensi, lalu impor tiket (menu Import & Export)
+5. Muat data awal: Settings > Umum > Referensi nama petugas > unggah referensi, lalu impor tiket (menu Import)
    atau Pulihkan dari file cadangan yang dibuat di mode browser.
 
 Kata sandi gagal 5 kali dari satu alamat dikunci 15 menit. Sesi berlaku 12 jam. Cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
@@ -168,9 +168,9 @@ Catatan:
   (alamat internal tidak disimpan di repo ini, jadi tiap pemasang mengisinya sendiri).
 - Ganti kata sandi dengan mengubah `ADMIN_PASSWORD` / `USER_PASSWORD` di Vercel lalu Redeploy.
 
-## Import & Export
+## Import
 
-Menu **Import & Export** (Admin) menggantikan panel impor di Issues; tombol **Impor** di Issues mengarah ke sini, dan Ekspor CSV ada di halaman ini (semua tiket atau sesuai filter Issues).
+Menu **Import** (Admin) menggantikan panel impor di Issues; tombol **Impor** di Issues mengarah ke sini, dan Ekspor CSV ada di halaman ini (semua tiket atau sesuai filter Issues).
 
 Alur impor:
 

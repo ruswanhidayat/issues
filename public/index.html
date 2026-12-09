@@ -483,7 +483,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261209.2';
+const APP_VERSION='rel.20261209.3';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -990,7 +990,7 @@ function shell(main,kpi){
  const sim=DB.now?`<span class="chip"><span class="cl">Simulasi </span><b>${dshow(DB.now,1)}</b></span>`:'';
  const wr=Store.ok||Remote.on?'':'<span class="chip warn">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</span>';
  const hm=main.match(/<h1>([\s\S]*?)<\/h1>/),ttl=hm?hm[1]:'';if(hm)main=main.replace(hm[0],'');
- return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import & Export'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
+ return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 var NAVPOS=null;
@@ -1039,7 +1039,7 @@ function introTip(){
 function render(){
  try{ddClose()}catch(e){}
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
- if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if(S.page==='report'&&innerWidth<=1320)S.page='ringkasan';
+ if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if((S.page==='report'||S.page==='impor')&&innerWidth<=1320)S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;
  const sc=window.scrollY;const pg0=S.page,isc=[...document.querySelectorAll('#app aside, #app .att, #app .sc')].map(e=>({sig:(e.querySelector('h2,h3')||{}).textContent||'',t:e.scrollTop}));const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
@@ -1060,7 +1060,7 @@ ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const sim=DB.now?`<div class="msim">Simulasi <b>${dshow(DB.now,1)}</b></div>`:'';
  const wr=Store.ok||Remote.on?'':'<div class="msim bad">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</div>';
  const bd=document.createElement('div');bd.className='msheet';
- bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${adm?it('impor','Import & Export'):''}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}${(me||sim||wr)?`<div class="mft">${wr}${sim}${me}</div>`:''}</nav>`;
+ bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}${(me||sim||wr)?`<div class="mft">${wr}${sim}${me}</div>`:''}</nav>`;
  document.body.appendChild(bd);btn.setAttribute('aria-expanded','true');DD={el:bd,sel:btn};
  bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
@@ -1435,7 +1435,7 @@ PAGES.tiket=()=>{
  let panel=f.mode==='add'?addPanel():(f.mode==='edit'||f.mode==='view')?editPanel():'';if(f.mode==='view')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled');
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button><button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa impor"':''}>Impor</button></div>
+<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${innerWidth>1320?`<button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa impor"':''}>Impor</button>`:''}</div>
 <div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
@@ -1772,7 +1772,7 @@ CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader(
  const lvN=x=>{const k=String(x||'').trim().toLowerCase().replace(/\s+/g,' ');if(/^staf(f| general)?$/.test(k))return 'Staff';return LEVELS.find(l=>l.toLowerCase()===k)||''};
  let n=0,add=0,upd=0,capn=0;const bad=new Set();for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v)continue;REF[c]=v;n++;const raw=il>=0?(r2[il]||'').trim():'';const lv=lvN(raw);if(il>=0&&raw&&!lv)bad.add(raw);const kv=ik>=0?Math.round(+String(r2[ik]||'').replace(',','.')):NaN;let p=personOf(c);if(!p){p={name:c,level:lv||'Staff',cap:defCap(lv||'Staff'),teams:[]};DB.people.push(p);add++}else if(lv&&p.level!==lv){p.level=lv;upd++}if(ik>=0&&kv>=1&&p.cap!==kv){p.cap=kv;capn++}}
  saveRef();saveMeta();S.master.refmsg=n+' nama dimuat'+(add?', '+add+' kode baru ditambahkan':'')+(upd?', '+upd+' level diperbarui':'')+(capn?', '+capn+' kapasitas diperbarui':'')+'.'+(il<0?' Kolom level tidak ditemukan, level tidak diubah.':'')+(bad.size?' Level tidak dikenali: '+[...bad].join(', ')+' (yang valid: '+LEVELS.join(', ')+').':'');render()};r.readAsText(f)};
-/* ============ Import & Export ============ */
+/* ============ Import ============ */
 const IMPF=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['related2','Tiket terkait (kolom ke-2)'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
 const IMPREQ=['id','title','type','bp','pic','rec','start','end'];
 Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{}});
@@ -1835,7 +1835,7 @@ PAGES.impor=()=>{
 ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
 <label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="Key,Summary,T,Domain / Probis yang Diubah,...">${esc(m.text)}</textarea></label>
 <div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca file</button></div></div>`;
- if(!m.hdr)return `<h1>Import &amp; Export</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div class="imp2" style="margin-top:14px">${fileC}${expC}</div>`;
+ if(!m.hdr)return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div class="imp2" style="margin-top:14px">${fileC}${expC}</div>`;
  const pv=impPreview(),cnt={all:pv.length};for(const k of Object.keys(IMPST))cnt[k]=pv.filter(x=>x.st===k).length;
  const L=impRows(pv),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
  const selN=pv.filter(x=>x.sel),nNew=selN.filter(x=>x.st==='new').length,nUpd=selN.filter(x=>x.st==='diff').length;
@@ -1856,7 +1856,7 @@ ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipili
 <div class="imw"><table class="imtb"><tr><th></th><th>Baris</th><th>Status</th><th>ID</th><th>Judul</th><th>Tipe</th><th>BP</th><th>PIC</th><th>Induk</th><th>Terkait</th><th>Catatan</th></tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
 ${pager(L.length,m.page,IMPPER,'imp.page')}
 <div class="bar" style="margin:14px 0 0"><button class="btn pri" data-a="impgo"${selN.length&&!miss.length&&adm?'':' disabled'}>Impor ${selN.length} tiket</button><button class="btn" data-a="impreset">Pilih file lain</button></div></div>`;
- return `<h1>Import &amp; Export</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
+ return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
 };
 CHG.impfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imp.text=String(r.result||'');S.imp.name=f.name;ACT.impread()};r.readAsText(f)};
 ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.trim())S.imp.text=ta.value;const rows=parseCSV(S.imp.text||'');

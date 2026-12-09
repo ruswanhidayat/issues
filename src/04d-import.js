@@ -1,4 +1,4 @@
-/* ============ Import & Export ============ */
+/* ============ Import ============ */
 const IMPF=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['related2','Tiket terkait (kolom ke-2)'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
 const IMPREQ=['id','title','type','bp','pic','rec','start','end'];
 Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{}});
@@ -61,7 +61,7 @@ PAGES.impor=()=>{
 ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
 <label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="Key,Summary,T,Domain / Probis yang Diubah,...">${esc(m.text)}</textarea></label>
 <div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca file</button></div></div>`;
- if(!m.hdr)return `<h1>Import &amp; Export</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div class="imp2" style="margin-top:14px">${fileC}${expC}</div>`;
+ if(!m.hdr)return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div class="imp2" style="margin-top:14px">${fileC}${expC}</div>`;
  const pv=impPreview(),cnt={all:pv.length};for(const k of Object.keys(IMPST))cnt[k]=pv.filter(x=>x.st===k).length;
  const L=impRows(pv),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
  const selN=pv.filter(x=>x.sel),nNew=selN.filter(x=>x.st==='new').length,nUpd=selN.filter(x=>x.st==='diff').length;
@@ -82,7 +82,7 @@ ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipili
 <div class="imw"><table class="imtb"><tr><th></th><th>Baris</th><th>Status</th><th>ID</th><th>Judul</th><th>Tipe</th><th>BP</th><th>PIC</th><th>Induk</th><th>Terkait</th><th>Catatan</th></tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
 ${pager(L.length,m.page,IMPPER,'imp.page')}
 <div class="bar" style="margin:14px 0 0"><button class="btn pri" data-a="impgo"${selN.length&&!miss.length&&adm?'':' disabled'}>Impor ${selN.length} tiket</button><button class="btn" data-a="impreset">Pilih file lain</button></div></div>`;
- return `<h1>Import &amp; Export</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
+ return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
 };
 CHG.impfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imp.text=String(r.result||'');S.imp.name=f.name;ACT.impread()};r.readAsText(f)};
 ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.trim())S.imp.text=ta.value;const rows=parseCSV(S.imp.text||'');
