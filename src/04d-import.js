@@ -89,7 +89,7 @@ ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
  const miss=impReq().filter(k=>!(m.map[k]>=0));
  const hl=m.hdr.map(h=>h.trim().toLowerCase());const noCol=m.picRule?[...new Set(DB.types.filter(t=>pv.some(x=>x.t.type===t.name)).flatMap(t=>[t.pic,t.picAlt]).filter(n=>n&&!hl.includes(String(n).trim().toLowerCase())))]:[];
  const mapC=`<div class="card"><h2>Cocokkan kolom</h2><p class="sub">${m.rows.length} baris dari ${esc(m.name||'tempelan')}.${m.fx?` ${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.`:''} Pilih kolom file untuk tiap isian. Tanda * wajib.</p>
-<label class="chk" style="margin:0 0 12px"><input type="checkbox" id="imp_pr"${m.picRule?' checked':''} data-c="impopt">PIC mengikuti aturan tipe tiket (diatur di Settings &gt; Aturan PIC untuk impor)</label>
+<label class="chk" style="margin:0 0 12px"><input type="checkbox" id="imp_pr"${m.picRule?' checked':''} data-c="impopt">PIC mengikuti aturan tipe tiket (diatur di Settings &gt; Tipe tiket, bagian Aturan PIC untuk impor)</label>
 ${noCol.length?`<div class="err" style="margin:0 0 12px">Kolom aturan PIC tidak ada di file: ${noCol.map(esc).join(', ')}. Tiket yang memakainya akan bermasalah.</div>`:''}
 <div class="imm">${IMPF.map(([k,l])=>`<label class="f"><span>${l}${impReq().includes(k)?' *':''}${k==='pic'&&m.picRule?' (ikut aturan tipe)':''}</span><select data-c="impmap" data-f="${k}"${k==='pic'&&m.picRule?' disabled':''}>${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}</div>
 ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipilih: ${miss.join(', ')}</div>`:''}
