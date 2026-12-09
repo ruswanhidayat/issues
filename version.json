@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261209.13",
+  "version": "rel.20261209.14",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -20,6 +20,7 @@
     "Import: kolom Resolution menentukan status akhir (Done jadi selesai, Won't Do, Rejected, Reject, Cancel jadi Not Proceeded) dengan kolom Status akhir di pratinjau.",
     "Settings: card Tipe tiket dan aturan induk digabung dengan Aturan PIC untuk impor jadi satu tabel dengan dua bagian judul (Aturan tiket, Aturan PIC untuk impor).",
     "Import: Resolution Unresolved dikenali sebagai belum selesai.",
-    "Import: kotak PIC di Cocokkan kolom menampilkan (ikut aturan tipe tiket) saat aturan PIC aktif, tidak lagi menampilkan tebakan kolom Assignee."
+    "Import: kotak PIC di Cocokkan kolom menampilkan (ikut aturan tipe tiket) saat aturan PIC aktif, tidak lagi menampilkan tebakan kolom Assignee.",
+    "Import: hasil impor dan pesan CSV kosong memakai toast seperti halaman lain, kotak detail hanya muncul untuk baris bermasalah dan yang perlu dilengkapi."
   ]
 }

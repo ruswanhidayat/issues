@@ -71,7 +71,8 @@ const IMPST={new:['Baru','ok'],same:['Sudah ada','st-np'],diff:['Berbeda','warn'
 const IMPTABS=[['all','Semua'],['new','Baru'],['same','Sudah ada'],['diff','Berbeda'],['bad','Bermasalah'],['skip','Dilewati']];
 function impRows(pv){const m=S.imp,q=(m.q||'').toLowerCase();return pv.filter(x=>(m.tab==='all'||x.st===m.tab)&&(!q||(x.t.id+' '+x.t.title+' '+x.t.bp).toLowerCase().includes(q)))}
 const IMPPER=50;
-function impResHtml(r){return r?`<div class="${r.errors.length?'err':'okm'}" style="margin-top:12px"><b>Selesai.</b> ${r.added} tiket ditambahkan, ${r.updated} diperbarui, ${r.skipped} dilewati${r.failed?', '+r.failed+' gagal':''}${r.newBps||r.newPeople?`. Baru: ${r.newBps} business process, ${r.newPeople} personil`:''}.${r.errors.length?`<br>${r.errors.slice(0,12).map(esc).join('<br>')}${r.errors.length>12?`<br>Dan ${r.errors.length-12} masalah lain.`:''}`:''}</div>${r.warns&&r.warns.length?`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${r.warns.length}).</b><br>${r.warns.slice(0,8).map(esc).join('<br>')}${r.warns.length>8?`<br>Dan ${r.warns.length-8} lainnya.`:''}</div>`:''}`:''}
+function impSum(r){return r.added+' tiket ditambahkan, '+r.updated+' diperbarui, '+r.skipped+' dilewati'+(r.failed?', '+r.failed+' gagal':'')+((r.newBps||r.newPeople)?'. Baru: '+r.newBps+' business process, '+r.newPeople+' personil':'')+'.'}
+function impResHtml(r){if(!r)return '';let h='';if(r.errors&&r.errors.length)h+=`<div class="err" style="margin-top:12px"><b>Baris yang tidak diproses (${r.errors.length}).</b><br>${r.errors.slice(0,12).map(esc).join('<br>')}${r.errors.length>12?`<br>Dan ${r.errors.length-12} masalah lain.`:''}</div>`;if(r.warns&&r.warns.length)h+=`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${r.warns.length}).</b><br>${r.warns.slice(0,8).map(esc).join('<br>')}${r.warns.length>8?`<br>Dan ${r.warns.length-8} lainnya.`:''}</div>`;return h}
 PAGES.impor=()=>{
  const m=S.imp,adm=impAdmin();
  const dis=adm?'':' disabled';
@@ -110,7 +111,7 @@ ${pager(L.length,m.page,IMPPER,'imp.page')}
 };
 CHG.impfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imp.text=String(r.result||'');S.imp.name=f.name;ACT.impread()};r.readAsText(f)};
 ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.trim())S.imp.text=ta.value;const rows=parseCSV(S.imp.text||'');
- if(rows.length<2){S.imp.hdr=null;S.imp.res={added:0,updated:0,skipped:0,errors:['Isi CSV kosong atau tidak punya baris data.'],newBps:0,newPeople:0};render();return}
+ if(rows.length<2){S.imp.hdr=null;S.imp.res=null;render();toast('Isi CSV kosong atau tidak punya baris data.','err');return}
  S.imp.hdr=rows[0].map(h=>h.trim());S.imp.map=guessMap(S.imp.hdr);
  const H=S.imp.hdr.length,ti=S.imp.map.title;let fx=0;
  S.imp.rows=rows.slice(1).map(r=>{if(r.length>H&&ti>=0){const ex=r.length-H;fx++;return r.slice(0,ti).concat([r.slice(ti,ti+ex+1).join(CSVSEP)],r.slice(ti+ex+1))}return r});
@@ -134,5 +135,5 @@ ACT.impgo=()=>{if(!impAdmin())return;const m=S.imp,map=m.map;
  const pv=impPreview(),sel=pv.filter(x=>x.sel);if(!sel.length)return;
  const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&impHas(map,k)):[];
  const rows=sel.map(x=>m.rows[x.i]);
- m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render()};
+ m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render();toast(impSum(m.res),m.res.errors.length?'err':'')};
 INP.impq=a=>{clearTimeout(INP._i);INP._i=setTimeout(()=>{S.imp.q=a.value;S.imp.page=1;render();const e=document.getElementById('imp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};
