@@ -179,7 +179,7 @@ Alur impor:
 3. **Pratinjau** per baris dengan status: Baru, Sudah ada (tidak berubah), Berbeda (kolom yang beda ditampilkan lama → baru), Bermasalah (alasan ditulis), dan Dilewati (tanpa business process). Baris valid tercentang bawaan dan bisa diubah per baris. Ada pencarian, filter status, dan paging 50 baris.
 4. **Impor N tiket** hanya memproses baris yang tercentang. Induk, Tiket terkait yang nomornya tidak ada dikosongkan dan dilaporkan.
 
-Kode pengguna yang tampil sebagai JIRAUSERxxxxx bisa dipetakan lewat Settings > Referensi nama petugas > **Alias kode pengguna** (unggah tabel dua kolom: alias, nama). Alias hanya tersimpan di browser, seperti nama.
+Kode pengguna yang tampil sebagai JIRAUSERxxxxx diisi di tabel **Personil** (Settings), kolom **Alias** di antara Kode dan Nama. Satu personil boleh punya beberapa alias (pisahkan dengan titik koma), dan satu alias hanya boleh milik satu kode. Alias juga bisa ikut diunggah lewat kolom `alias` di file referensi petugas. Seperti nama, alias hanya tersimpan di browser dan tidak masuk server atau cadangan.
 
 Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan induk lebih dulu. Kalau induknya tidak dicentang, induk dikosongkan.
 
