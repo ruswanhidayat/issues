@@ -305,17 +305,19 @@ function normDate(s){s=(s||'').trim();if(!s)return '';
  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]);
  return s}
-const FIELD_ALIAS={related2:['fix for'],id:['id','no tiket','nomor tiket','ticket','ticket id','key','nomor'],title:['judul','title','summary','nama','ringkasan'],type:['tipe','t','type','issue type','jenis'],parent:['induk','parent','parent id','parent issue'],related:['terkait','related','relasi','tiket terkait','items included'],bp:['business process','bp','proses bisnis','process','domain / probis yang diubah'],pic:['pic','assignee','petugas','penanggung jawab'],rec:['rekam','tanggal rekam','created','dibuat','tanggal tiket','tgl rekam'],start:['mulai','start','start date','tanggal mulai'],end:['end','end date','selesai target','due date','tanggal selesai target','due'],done:['tanggal selesai','selesai','done','resolved','done date','tgl selesai']};
+const FIELD_ALIAS={resolution:['resolution'],related2:['fix for'],id:['id','no tiket','nomor tiket','ticket','ticket id','key','nomor'],title:['judul','title','summary','nama','ringkasan'],type:['tipe','t','type','issue type','jenis'],parent:['induk','parent','parent id','parent issue'],related:['terkait','related','relasi','tiket terkait','items included'],bp:['business process','bp','proses bisnis','process','domain / probis yang diubah'],pic:['pic','assignee','petugas','penanggung jawab'],rec:['rekam','tanggal rekam','created','dibuat','tanggal tiket','tgl rekam'],start:['mulai','start','start date','tanggal mulai'],end:['end','end date','selesai target','due date','tanggal selesai target','due'],done:['tanggal selesai','selesai','done','resolved','done date','tgl selesai']};
 function guessMap(headers){const m={};const low=headers.map(h=>h.trim().toLowerCase());
  for(const f of Object.keys(FIELD_ALIAS)){let i=low.findIndex(h=>FIELD_ALIAS[f].includes(h));m[f]=i}
  return m}
-const IMPLB={parent:'Induk',related:'Tiket terkait',bp:'Business process',pic:'PIC',start:'Mulai',end:'End date',done:'Tanggal selesai'};
+const IMPLB={parent:'Induk',related:'Tiket terkait',bp:'Business process',pic:'PIC',start:'Mulai',end:'End date',done:'Tanggal selesai',cx:'Status Not Proceeded'};
+const resCls=v=>{v=String(v||'').toLowerCase().replace(/[’'`]/g,'').replace(/\s+/g,' ').trim();if(!v)return '';if(v==='done')return 'done';if(/^(wont do|reject(ed)?|cancel(l?ed)?)$/.test(v))return 'np';return 'bad'};
+const impHas=(map,k)=>k==='cx'?map.resolution>=0:k==='related'?(map.related>=0||map.related2>=0):map[k]>=0;
 const IMPCOLS=Object.keys(IMPLB);
 function importRows(rows,map,opts){
  const res={added:0,updated:0,skipped:0,failed:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0,newBpList:[],newPeopleList:[]};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
- const recs=rows.map((r,i)=>({line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
+ const recs=rows.map((r,i)=>{const rs=map.resolution>=0?resCls(get(r,'resolution')):null;return {rs,rraw:get(r,'resolution'),np:rs==='np',npd:rs==='np'?(normDate(get(r,'done'))||today()):'',line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:rs===null||rs==='done'?normDate(get(r,'done')):''}}});
  if(opts.picFn)recs.forEach((x,i)=>{x.t.pic=opts.picFn(rows[i],x.t.type)});
  if(opts.auto){
   for(const x of recs){
@@ -336,24 +338,31 @@ function importRows(rows,map,opts){
    if(ex){
     if(!opts.update){res.skipped++;progress=true;continue}
     const cols=opts.cols||[],patch={},bad=[];
-    for(const k of cols){const v=x.t[k]||'';
+    let toCx=false;
+    if(x.rs==='bad'&&(cols.includes('cx')||cols.includes('done')))bad.push('Resolution "'+x.rraw+'" tidak dikenali');
+    if(x.rs==='done'&&cols.includes('done')&&!x.t.done)bad.push('Resolution Done tapi tanggal Resolved kosong');
+    for(const k of cols){if(k==='cx'){if(x.np&&!ex.cx){if(ex.done)bad.push('Tiket sudah selesai, tidak bisa diubah jadi Not Proceeded');else toCx=true}continue}const v=x.t[k]||'';
      if(!v){if(ex[k])bad.push(IMPLB[k]+' dicentang tapi kosong di file, akan menimpa data menjadi kosong');continue}
      if(v!==(ex[k]||''))patch[k]=v}
     if(patch.parent&&!byId(patch.parent)&&recs.some(y=>y.t.id===patch.parent&&!byId(y.t.id))){next.push(x);continue}
     if(patch.done&&ex.cx)bad.push('Tiket Not Proceeded tidak bisa ditandai selesai');
     if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+bad[0]+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
-    const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0;
+    const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0||toCx;
     if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]+'. Baris ini tidak diubah.');res.failed++;ok=false}}
     if(ok&&done){logChange(ex.id,'Tanggal selesai',ex.done,done,why,false);markDone(ex.id,done);ch=true}
-    if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
+    if(ok&&toCx){ex.cx=x.npd;delete ex.cxBy;logChange(ex.id,'Status','Active','Not Proceeded',why,false);saveTicket(ex)}
+    if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[],ok&&toCx?['cx']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
     progress=true;continue;
    }
    if(x.t.parent&&!byId(x.t.parent)&&!recs.some(y=>y.t.id===x.t.parent)){res.warns.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ada di data, dikosongkan.');x.t.parent=''}
    fillBp(x.t);const e=validateTicket(x.t,true,true);
+   if(x.rs==='bad')e.push('Resolution "'+x.rraw+'" tidak dikenali (yang dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled)');
+   else if(x.rs==='done'&&!x.t.done)e.push('Resolution Done tapi tanggal Resolved kosong');
    const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
    if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}
-   addTicket(x.t,true);logChange(x.t.id,'Tiket','','Dibuat',why,false);res.added++;progress=true;
+   if(x.np){x.t.cx=x.npd;x.t.done=''}
+   addTicket(x.t,true);logChange(x.t.id,'Tiket','','Dibuat',why+(x.np?' (Not Proceeded)':''),false);res.added++;progress=true;
   }
   pending=next;
  }

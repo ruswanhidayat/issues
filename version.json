@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261209.9",
+  "version": "rel.20261209.10",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -16,6 +16,7 @@
     "Settings: Hari libur di kiri (2/4), kartu lain di kanan dalam dua kolom. Versi aplikasi dipindah ke bawah Hari libur dengan tata letak mendatar.",
     "Tujuh status tiket seragam di semua halaman (Not Started, In Progress, Due Soon, Overdue, Completed On Time, Completed Late, Not Proceeded) dengan badge berwarna; Dashboard memakai label Overdue, Due Today, Due This Week, In Progress, Upcoming.",
     "Halaman baru Import: pratinjau per baris, validasi nomor tiket yang sudah ada, pilih tiket yang diimpor, Induk dan Tiket terkait dari kolom file. Tombol Impor di Issues mengarah ke halaman ini dan Ekspor CSV pindah ke sana.",
-    "Import: PIC mengikuti aturan tipe tiket (Settings > Aturan PIC untuk impor). Alias kode pengguna (JIRAUSER) kini kolom di tabel Personil: Kode, Alias, Nama."
+    "Import: PIC mengikuti aturan tipe tiket (Settings > Aturan PIC untuk impor). Alias kode pengguna (JIRAUSER) kini kolom di tabel Personil: Kode, Alias, Nama.",
+    "Import: kolom Resolution menentukan status akhir (Done jadi selesai, Won't Do, Rejected, Reject, Cancel jadi Not Proceeded) dengan kolom Status akhir di pratinjau."
   ]
 }

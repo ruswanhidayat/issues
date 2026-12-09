@@ -1,42 +1,52 @@
 /* ============ Import ============ */
-const IMPF=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['related2','Tiket terkait (kolom ke-2)'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
+const IMPF=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['related2','Tiket terkait (kolom ke-2)'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai'],['resolution','Resolution (Done / Won\'t Do / Rejected)']];
 const IMPREQ0=['id','title','type','bp','pic','rec','start','end'];
 const impReq=()=>S.imp.picRule?IMPREQ0.filter(k=>k!=='pic'):IMPREQ0;
 function impPicFn(){const m=S.imp;if(!m.picRule||!m.hdr)return null;const hdr=m.hdr.map(h=>h.trim().toLowerCase());const col=n=>{n=String(n||'').trim().toLowerCase();return n?hdr.indexOf(n):-1};
  return (r,type)=>{const ty=DB.types.find(t=>t.name.toLowerCase()===String(type||'').toLowerCase());if(!ty)return '';for(const n of [ty.pic,ty.picAlt]){const i=col(n);if(i<0)continue;const v=(r[i]||'').trim();if(!picEmpty(v))return v}return ''}}
 Object.assign(S.imp,{anchor:null,anchorOn:true,tab:'all',q:'',page:1,selOv:{},picRule:true,sk:'',sd:1});
-const IMPSRT=[['line','Baris'],['st','Status'],['id','ID'],['title','Judul'],['type','Tipe'],['bp','BP'],['pic','PIC'],['parent','Induk'],['related','Terkait'],['note','Catatan']];
+const IMPSRT=[['line','Baris'],['st','Status'],['id','ID'],['title','Judul'],['type','Tipe'],['fin','Status akhir'],['bp','BP'],['pic','PIC'],['parent','Induk'],['related','Terkait'],['note','Catatan']];
 function impDiffTxt(d){return IMPLB[d.k]+': '+(d.o||'(kosong)')+' → '+d.n}
 function impNotes(x){return x.diff.map(impDiffTxt).concat(x.bad,x.skip?[x.skip]:[],x.warn).join(' | ')}
-const IMPKEY={line:x=>x.line,st:x=>(IMPST[x.st]||[x.st])[0],id:x=>x.t.id,title:x=>x.t.title,type:x=>x.t.type,bp:x=>x.t.bp,pic:x=>x.t.pc?nm(x.t.pc):x.t.pic,parent:x=>x.t.parent,related:x=>x.t.related,note:impNotes};
+const IMPKEY={line:x=>x.line,st:x=>(IMPST[x.st]||[x.st])[0],id:x=>x.t.id,title:x=>x.t.title,type:x=>x.t.type,fin:x=>x.fin||'',bp:x=>x.t.bp,pic:x=>x.t.pc?nm(x.t.pc):x.t.pic,parent:x=>x.t.parent,related:x=>x.t.related,note:impNotes};
 function impSort(L){const m=S.imp,f=IMPKEY[m.sk];if(!f)return L;const num=m.sk==='line';return L.slice().sort((a,b)=>{let u=f(a),v=f(b);if(!num){u=String(u||'').toLowerCase();v=String(v||'').toLowerCase();if(!u!==!v)return u?-1:1;const c=u.localeCompare(v,undefined,{numeric:true});return c?c*m.sd:a.line-b.line}return u===v?a.line-b.line:(u-v)*m.sd})}
 ACT.impsort=a=>{const m=S.imp,k=a.dataset.k;if(m.sk===k)m.sd=-m.sd;else{m.sk=k;m.sd=1}m.page=1;render()};
 const impAdmin=()=>!(Remote.on&&Remote.role!=='admin');
-function impAll(){const m=S.imp;return IMPCOLS.every(k=>!(m.map[k]>=0)||m.cols[k])&&IMPCOLS.some(k=>m.map[k]>=0)}
+function impAll(){const m=S.imp;return IMPCOLS.every(k=>!impHas(m.map,k)||m.cols[k])&&IMPCOLS.some(k=>impHas(m.map,k))}
 /* pratinjau: menilai tiap baris tanpa mengubah data */
+function impFin(t,ex){if(t.rs===null)return '';if(t.rs==='done'){if(!t.done)return '';const e=t.end||(ex&&ex.end)||'';return e&&t.done>e?ST.cl.n:ST.cot.n}if(t.rs==='np')return ST.np.n;if(t.rs==='')return 'Belum selesai';return ''}
+function impFinCls(f){return f===ST.cot.n?'st-cot':f===ST.cl.n?'st-cl':f===ST.np.n?'st-np':'st-ns'}
 function impPreview(){
  const m=S.imp,map=m.map,get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));const pfn=impPicFn();
  const recs=m.rows.map((r,i)=>{const t={id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))};
+  t.rs=map.resolution>=0?resCls(get(r,'resolution')):null;t.rraw=get(r,'resolution');if(t.rs!==null&&t.rs!=='done')t.done='';
   if(t.type&&tmap.has(t.type.toLowerCase()))t.type=tmap.get(t.type.toLowerCase());
   if(pfn)t.pic=pfn(r,t.type);
   t.pc=t.pic?resolvePic(t.pic):'';
   return {i,line:i+2,t,bad:[],warn:[],diff:[],skip:'',st:'new'}});
  const inFile=new Map();for(const x of recs)if(x.t.id&&!inFile.has(x.t.id))inFile.set(x.t.id,x);
- const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&(map[k]>=0||(k==='related'&&map.related2>=0))):[];
+ const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&impHas(map,k)):[];
  const seen=new Set();
  for(const x of recs){const t=x.t;
   if(!t.id)x.bad.push('ID kosong');else if(seen.has(t.id))x.bad.push('ID dobel di file');seen.add(t.id);
   const ex=t.id?byId(t.id):null;
   if(ex){
-   for(const k of IMPCOLS){if(!(map[k]>=0)&&!(k==='related'&&map.related2>=0))continue;
+   for(const k of IMPCOLS){if(!impHas(map,k))continue;
+    if(k==='cx'){if(t.rs==='np'&&!ex.cx){const on=cols.includes('cx');if(on&&ex.done)x.bad.push('Tiket sudah selesai di aplikasi, tidak bisa diubah jadi Not Proceeded');else x.diff.push({k,o:'Aktif',n:'Not Proceeded',on})}continue}
     const v=k==='pic'?(t.pc||t.pic):(t[k]||'');if(!v){if(cols.includes(k)&&ex[k])x.bad.push(IMPLB[k]+' dicentang tapi kosong di file');continue}
     const old=ex[k]||'';if(v!==old)x.diff.push({k,o:old,n:v,on:cols.includes(k)})}
+   if(t.rs==='bad'&&(cols.includes('cx')||cols.includes('done')))x.bad.push('Resolution "'+t.rraw+'" tidak dikenali');
+   if(ex.cx&&t.rs==='done'&&cols.includes('done'))x.bad.push('Tiket Not Proceeded di aplikasi tidak bisa ditandai selesai');
+   x.fin=impFin(t,ex);
    x.st=x.bad.length?'bad':x.diff.length?'diff':'same';
    x.can=m.update&&!x.bad.length&&x.diff.some(d=>d.on);
    continue}
   const ty=TYPEMAP.has(t.type)?T(t.type):null;
   if(!t.title)x.bad.push('Judul kosong');
+  if(t.rs==='bad')x.bad.push('Resolution "'+t.rraw+'" tidak dikenali (dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled)');
+  else if(t.rs==='done'&&!t.done)x.bad.push('Resolution Done tapi tanggal Resolved kosong');
+  x.fin=impFin(t);
   if(!ty)x.bad.push('Tipe "'+(t.type||'')+'" tidak dikenal');
   let bp=t.bp;if(!bp){if(t.type==='General Task')bp='Umum';else if(t.parent){const pr=byId(t.parent)||(inFile.get(t.parent)&&inFile.get(t.parent).t);if(pr&&pr.bp)bp=pr.bp}}
   if(!bp&&!(ty&&bpOpt(t.type)))x.skip='Tanpa business process';
@@ -85,15 +95,15 @@ ${noCol.length?`<div class="err" style="margin:0 0 12px">Kolom aturan PIC tidak 
 ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipilih: ${miss.join(', ')}</div>`:''}
 <label class="chk" style="margin-top:14px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
 <label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_upd"${m.update?' checked':''} data-c="impopt">Perbarui tiket yang nomornya sudah ada</label>
-<div class="impc" style="${m.update?'':'opacity:.5'}"><label class="chk"><input type="checkbox" id="imp_all"${impAll()?' checked':''}${m.update?'':' disabled'} data-c="impall">Perbarui semua kolom</label>${IMPCOLS.filter(k=>m.map[k]>=0||(k==='related'&&m.map.related2>=0)).map(k=>`<label class="chk"><input type="checkbox" data-c="impcol" data-f="${k}"${m.cols[k]?' checked':''}${m.update?'':' disabled'}>${IMPLB[k]}</label>`).join('')}</div>
+<div class="impc" style="${m.update?'':'opacity:.5'}"><label class="chk"><input type="checkbox" id="imp_all"${impAll()?' checked':''}${m.update?'':' disabled'} data-c="impall">Perbarui semua kolom</label>${IMPCOLS.filter(k=>impHas(m.map,k)).map(k=>`<label class="chk"><input type="checkbox" data-c="impcol" data-f="${k}"${m.cols[k]?' checked':''}${m.update?'':' disabled'}>${IMPLB[k]}</label>`).join('')}</div>
 <p class="sub" style="font-size:12px;margin:6px 0 0">Kolom bercentang boleh menimpa data tiket yang sudah ada. Kalau kolom bercentang kosong di file sementara datanya di aplikasi terisi, baris itu bermasalah dan tidak diubah. Tiket baru memakai semua kolom.</p></div>`;
  const rowsH=pg.map(x=>{const t=x.t,s=IMPST[x.st];const notes=x.bad.concat(x.skip?[x.skip]:[],x.warn).map(esc);
   const dh=x.diff.map(d=>`<div class="imd${d.on?'':' off'}"><b>${IMPLB[d.k]}</b>: ${esc(d.k==='pic'?nm(d.o)||'(kosong)':d.o||'(kosong)')} → ${esc(d.k==='pic'?(resolvePic(d.n)?nm(d.n):d.n):d.n)}${d.on?'':' <i>(tidak diperbarui)</i>'}</div>`).join('');
-  return `<tr class="${x.sel?'':'imo'}"${x.can?` data-a="improw" data-i="${x.i}"`:''}><td><input type="checkbox" data-i="${x.i}" aria-label="Pilih ${esc(t.id)}"${x.sel?' checked':''}${x.can?'':' disabled'}></td><td>${x.line}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><b>${esc(t.id)}</b></td><td class="imt">${esc(t.title)}</td><td>${esc(t.type)}</td><td>${esc(t.bp)}</td><td>${esc(t.pc?nm(t.pc):t.pic)}</td><td>${esc(t.parent)}</td><td>${esc(t.related)}</td><td class="imn">${dh}${notes.map((n,i)=>`<div class="${i<x.bad.length?'imb':''}">${n}</div>`).join('')}</td></tr>`}).join('');
+  return `<tr class="${x.sel?'':'imo'}"${x.can?` data-a="improw" data-i="${x.i}"`:''}><td><input type="checkbox" data-i="${x.i}" aria-label="Pilih ${esc(t.id)}"${x.sel?' checked':''}${x.can?'':' disabled'}></td><td>${x.line}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><b>${esc(t.id)}</b></td><td class="imt">${esc(t.title)}</td><td>${esc(t.type)}</td><td>${x.fin?`<span class="tag ${impFinCls(x.fin)}">${esc(x.fin)}</span>`:''}</td><td>${esc(t.bp)}</td><td>${esc(t.pc?nm(t.pc):t.pic)}</td><td>${esc(t.parent)}</td><td>${esc(t.related)}</td><td class="imn">${dh}${notes.map((n,i)=>`<div class="${i<x.bad.length?'imb':''}">${n}</div>`).join('')}</td></tr>`}).join('');
  const prevC=`<div class="card"><h2>Pratinjau</h2>
 <div class="bar"><div class="seg imtabs" role="tablist">${IMPTABS.map(([k,l])=>`<button type="button" data-a="imptab" data-k="${k}"${m.tab===k?' class="on"':''}>${l} (${cnt[k]||0})</button>`).join('')}</div><input id="imp_q" data-i="impq" data-clr aria-label="Cari" placeholder="Cari ID, judul, BP" value="${esc(m.q)}" style="width:200px"></div>
 <div class="bar"><span class="sub" style="margin:0">Centang kotak di judul tabel untuk memilih atau mengosongkan semua baris yang tampil (semua halaman).</span><span class="sub" style="margin:0 0 0 auto">${selN.length} dipilih: ${nNew} baru${m.update?', '+nUpd+' diperbarui':''}</span></div>
-<div class="imw"><table class="imtb"><tr><th><input type="checkbox" data-c="impselall" aria-label="Pilih atau kosongkan semua baris yang tampil" title="Pilih atau kosongkan semua baris yang tampil"${selAll?' checked':''}${selable.length?'':' disabled'}></th>${IMPSRT.map(([k,l])=>`<th aria-sort="${m.sk===k?(m.sd>0?'ascending':'descending'):'none'}"><button class="srt${m.sk===k?' on':''}" data-a="impsort" data-k="${k}">${l}<i class="ar ${m.sk===k?(m.sd>0?'asc':'desc'):''}"></i></button></th>`).join('')}</tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
+<div class="imw"><table class="imtb"><tr><th><input type="checkbox" data-c="impselall" aria-label="Pilih atau kosongkan semua baris yang tampil" title="Pilih atau kosongkan semua baris yang tampil"${selAll?' checked':''}${selable.length?'':' disabled'}></th>${IMPSRT.map(([k,l])=>`<th aria-sort="${m.sk===k?(m.sd>0?'ascending':'descending'):'none'}"><button class="srt${m.sk===k?' on':''}" data-a="impsort" data-k="${k}">${l}<i class="ar ${m.sk===k?(m.sd>0?'asc':'desc'):''}"></i></button></th>`).join('')}</tr>${rowsH||'<tr><td colspan="12" class="mut">Tidak ada baris.</td></tr>'}</table></div>
 ${pager(L.length,m.page,IMPPER,'imp.page')}
 <div class="bar" style="margin:14px 0 0"><button class="btn pri" data-a="impgo"${selN.length&&!miss.length&&adm?'':' disabled'}>Impor ${selN.length} tiket</button><button class="btn" data-a="impreset">Pilih file lain</button></div></div>`;
  return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
@@ -109,7 +119,7 @@ ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:t
 CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];S.imp.selOv={};render()};
 CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.picRule=chk('imp_pr');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
 CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;S.imp.selOv={};render()};
-CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]>=0||(k==='related'&&S.imp.map.related2>=0))S.imp.cols[k]=true;S.imp.selOv={};render()};
+CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(impHas(S.imp.map,k))S.imp.cols[k]=true;S.imp.selOv={};render()};
 ACT.improw=(a,e)=>{const m=S.imp,i=+a.dataset.i;const pv=impPreview(),L=impSort(impRows(pv));const cur=pv[i];if(!cur||!cur.can)return;
  if(e&&e.shiftKey&&m.anchor!=null&&m.anchor!==i){const p=L.findIndex(x=>x.i===m.anchor),q=L.findIndex(x=>x.i===i);if(p>=0&&q>=0){for(let k=Math.min(p,q);k<=Math.max(p,q);k++)if(L[k].can)m.selOv[L[k].i]=m.anchorOn;m.anchor=i;render();return}}
  const on=!cur.sel;m.selOv[i]=on;m.anchor=i;m.anchorOn=on;render()};
@@ -122,7 +132,7 @@ ACT.expall=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business 
 ACT.impgo=()=>{if(!impAdmin())return;const m=S.imp,map=m.map;
  const miss=impReq().filter(k=>!(map[k]>=0));if(miss.length)return;
  const pv=impPreview(),sel=pv.filter(x=>x.sel);if(!sel.length)return;
- const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&(map[k]>=0||(k==='related'&&map.related2>=0))):[];
+ const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&impHas(map,k)):[];
  const rows=sel.map(x=>m.rows[x.i]);
  m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render()};
 INP.impq=a=>{clearTimeout(INP._i);INP._i=setTimeout(()=>{S.imp.q=a.value;S.imp.page=1;render();const e=document.getElementById('imp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};
