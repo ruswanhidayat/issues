@@ -21,7 +21,8 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 
 - **Dashboard**: ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Need Attention.
 - **Workload**: beban per personil per hari, dengan kolom Libur, plus **Rekomendasi** PIC untuk pekerjaan baru (lihat bagian Workload).
-- **Issues**: daftar tiket dengan filter, 7 status, impor/ekspor CSV, dan diagram rantai tiket.
+- **Issues**: daftar tiket dengan filter, 7 status, tombol Impor, dan diagram rantai tiket.
+- **Import & Export** (Admin): impor CSV dengan pratinjau per baris dan ekspor CSV.
 - **History**: riwayat perubahan tiket.
 - **Report** (desktop saja): realisasi pekerjaan dan PDF.
 - **Performance**: capaian IKU per triwulan (unit, BP, personil).
@@ -35,7 +36,7 @@ Detail BP dibuka dari Dashboard dan Performance.
 | | Admin | User |
 |---|---|---|
 | Melihat Dashboard, Workload, Issues, History, Report, Performance, Detail BP, dan ekspor CSV | ya | ya |
-| Tambah, edit, batalkan/tolak (Not Proceeded), hapus tiket, tandai selesai, impor CSV | ya | tidak |
+| Tambah, edit, batalkan/tolak (Not Proceeded), hapus tiket, tandai selesai, impor CSV, halaman Import & Export | ya | tidak |
 | Settings (business process, personil, tipe, hari libur, aturan, tautan tiket, IKU, cadangan, versi), Assignment, hapus atau pulihkan data | ya | tidak |
 | Cek pembaruan dan Sync fork | ya | tidak |
 
@@ -106,7 +107,7 @@ Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue*
    - `USER_PASSWORD`
    - `SESSION_SECRET` (acak, minimal 24 karakter, mis. `openssl rand -base64 36`)
 4. Deploy. Buka situsnya, masuk sebagai Admin.
-5. Muat data awal: Settings > Umum > Referensi nama petugas > unggah referensi, lalu impor tiket (Issues > CSV > Impor)
+5. Muat data awal: Settings > Umum > Referensi nama petugas > unggah referensi, lalu impor tiket (menu Import & Export)
    atau Pulihkan dari file cadangan yang dibuat di mode browser.
 
 Kata sandi gagal 5 kali dari satu alamat dikunci 15 menit. Sesi berlaku 12 jam. Cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
@@ -166,6 +167,19 @@ Catatan:
 - Settings > Umum > **Tautan tiket**: isi pola tautan tiket aplikasi utama Anda
   (alamat internal tidak disimpan di repo ini, jadi tiap pemasang mengisinya sendiri).
 - Ganti kata sandi dengan mengubah `ADMIN_PASSWORD` / `USER_PASSWORD` di Vercel lalu Redeploy.
+
+## Import & Export
+
+Menu **Import & Export** (Admin) menggantikan panel impor di Issues; tombol **Impor** di Issues mengarah ke sini, dan Ekspor CSV ada di halaman ini (semua tiket atau sesuai filter Issues).
+
+Alur impor:
+
+1. Pilih file CSV (atau tempel isinya). File dibaca di browser dan **belum disimpan** sampai tombol Impor ditekan.
+2. **Cocokkan kolom**. Nama kolom umum dikenali otomatis: Key, Summary, T, Domain / Probis yang Diubah, Parent Issue (Induk), Items Included dan Fix For (Tiket terkait), Created, Start Date, End Date, Resolved.
+3. **Pratinjau** per baris dengan status: Baru, Sudah ada (tidak berubah), Berbeda (kolom yang beda ditampilkan lama → baru), Bermasalah (alasan ditulis), dan Dilewati (tanpa business process). Baris valid tercentang bawaan dan bisa diubah per baris. Ada pencarian, filter status, dan paging 50 baris.
+4. **Impor N tiket** hanya memproses baris yang tercentang. Induk, Tiket terkait yang nomornya tidak ada dikosongkan dan dilaporkan.
+
+Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan induk lebih dulu. Kalau induknya tidak dicentang, induk dikosongkan.
 
 ## Catatan impor CSV
 

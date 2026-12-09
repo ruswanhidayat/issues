@@ -1,0 +1,112 @@
+/* ============ Import & Export ============ */
+const IMPF=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['related2','Tiket terkait (kolom ke-2)'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
+const IMPREQ=['id','title','type','bp','pic','rec','start','end'];
+Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{}});
+const impAdmin=()=>!(Remote.on&&Remote.role!=='admin');
+function impAll(){const m=S.imp;return IMPCOLS.every(k=>!(m.map[k]>=0)||m.cols[k])&&IMPCOLS.some(k=>m.map[k]>=0)}
+/* pratinjau: menilai tiap baris tanpa mengubah data */
+function impPreview(){
+ const m=S.imp,map=m.map,get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
+ const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));
+ const recs=m.rows.map((r,i)=>{const t={id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))};
+  if(t.type&&tmap.has(t.type.toLowerCase()))t.type=tmap.get(t.type.toLowerCase());
+  t.pc=t.pic?resolvePic(t.pic):'';
+  return {i,line:i+2,t,bad:[],warn:[],diff:[],skip:'',st:'new'}});
+ const inFile=new Map();for(const x of recs)if(x.t.id&&!inFile.has(x.t.id))inFile.set(x.t.id,x);
+ const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&(map[k]>=0||(k==='related'&&map.related2>=0))):[];
+ const seen=new Set();
+ for(const x of recs){const t=x.t;
+  if(!t.id)x.bad.push('ID kosong');else if(seen.has(t.id))x.bad.push('ID dobel di file');seen.add(t.id);
+  const ex=t.id?byId(t.id):null;
+  if(ex){
+   for(const k of IMPCOLS){if(!(map[k]>=0)&&!(k==='related'&&map.related2>=0))continue;
+    const v=k==='pic'?(t.pc||t.pic):(t[k]||'');if(!v){if(cols.includes(k)&&ex[k])x.bad.push(IMPLB[k]+' dicentang tapi kosong di file');continue}
+    const old=ex[k]||'';if(v!==old)x.diff.push({k,o:old,n:v,on:cols.includes(k)})}
+   x.st=x.bad.length?'bad':x.diff.length?'diff':'same';
+   x.can=m.update&&!x.bad.length&&x.diff.some(d=>d.on);
+   continue}
+  const ty=TYPEMAP.has(t.type)?T(t.type):null;
+  if(!t.title)x.bad.push('Judul kosong');
+  if(!ty)x.bad.push('Tipe "'+(t.type||'')+'" tidak dikenal');
+  let bp=t.bp;if(!bp){if(t.type==='General Task')bp='Umum';else if(t.parent){const pr=byId(t.parent)||(inFile.get(t.parent)&&inFile.get(t.parent).t);if(pr&&pr.bp)bp=pr.bp}}
+  if(!bp&&!(ty&&bpOpt(t.type)))x.skip='Tanpa business process';
+  else if(bp&&!DB.bps.some(b=>b.name===bp)){if(m.auto)x.warn.push('BP baru "'+bp+'" akan dibuat');else x.bad.push('Business process "'+bp+'" belum ada di Settings')}
+  if(!t.pic)x.bad.push('PIC kosong');else if(!t.pc){if(m.auto)x.warn.push('PIC baru "'+t.pic+'" akan dibuat (Staff)');else x.bad.push('PIC "'+t.pic+'" belum ada di Settings')}
+  for(const k of ['rec','start','end'])if(!isDate(t[k]))x.bad.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' tidak valid');
+  if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)x.bad.push('End date sebelum tanggal mulai');
+  if(ty){
+   if(ty.parents.length){
+    if(t.parent){const pr=byId(t.parent),pf=inFile.get(t.parent),pt=pr?pr.type:pf?pf.t.type:'';
+     if(t.parent===t.id)x.bad.push('Tiket tidak boleh menjadi induk dirinya sendiri');
+     else if(!pt)x.warn.push('Induk '+t.parent+' tidak ada, dikosongkan');
+     else if(!ty.parents.includes(pt))x.bad.push('Induk '+t.parent+' bertipe '+pt+', seharusnya '+ty.parents.join(' atau '))}
+   }else if(t.parent)x.bad.push('Tipe '+t.type+' tidak memakai induk');
+  }
+  if(t.related&&!byId(t.related)&&!inFile.has(t.related))x.warn.push('Terkait '+t.related+' tidak ada, dikosongkan');
+  x.st=x.bad.length?'bad':x.skip?'skip':'new';x.can=x.st==='new';
+ }
+ for(const x of recs){x.def=!!x.can;x.sel=!!x.can&&(m.selOv[x.i]!=null?m.selOv[x.i]:x.def)}
+ return recs}
+const IMPST={new:['Baru','ok'],same:['Sudah ada','st-np'],diff:['Berbeda','warn'],bad:['Bermasalah','bad'],skip:['Dilewati','st-ns']};
+const IMPTABS=[['all','Semua'],['new','Baru'],['same','Sudah ada'],['diff','Berbeda'],['bad','Bermasalah'],['skip','Dilewati']];
+function impRows(pv){const m=S.imp,q=(m.q||'').toLowerCase();return pv.filter(x=>(m.tab==='all'||x.st===m.tab)&&(!q||(x.t.id+' '+x.t.title+' '+x.t.bp).toLowerCase().includes(q)))}
+const IMPPER=50;
+function impResHtml(r){return r?`<div class="${r.errors.length?'err':'okm'}" style="margin-top:12px"><b>Selesai.</b> ${r.added} tiket ditambahkan, ${r.updated} diperbarui, ${r.skipped} dilewati${r.failed?', '+r.failed+' gagal':''}${r.newBps||r.newPeople?`. Baru: ${r.newBps} business process, ${r.newPeople} personil`:''}.${r.errors.length?`<br>${r.errors.slice(0,12).map(esc).join('<br>')}${r.errors.length>12?`<br>Dan ${r.errors.length-12} masalah lain.`:''}`:''}</div>${r.warns&&r.warns.length?`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${r.warns.length}).</b><br>${r.warns.slice(0,8).map(esc).join('<br>')}${r.warns.length>8?`<br>Dan ${r.warns.length-8} lainnya.`:''}</div>`:''}`:''}
+PAGES.impor=()=>{
+ const m=S.imp,adm=impAdmin();
+ const dis=adm?'':' disabled';
+ const nAll=DB.tickets.length,nF=tiketFiltered().length;
+ const expC=`<div class="card"><h2>Ekspor CSV</h2><p class="sub">Unduh daftar tiket sebagai file CSV.</p><div class="bar" style="margin:0"><button class="btn" data-a="expall">Semua tiket (${nAll})</button><button class="btn" data-a="expcsv">Sesuai filter di Issues (${nF})</button></div></div>`;
+ const fileC=`<div class="card"><h2>Impor CSV</h2><p class="sub">Pilih file lalu cek pratinjaunya. Belum ada yang tersimpan sampai kamu menekan Impor. Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Tanggal d.m.yyyy ikut terbaca.</p>
+${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
+<label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="Key,Summary,T,Domain / Probis yang Diubah,...">${esc(m.text)}</textarea></label>
+<div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca file</button></div></div>`;
+ if(!m.hdr)return `<h1>Import &amp; Export</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div class="imp2" style="margin-top:14px">${fileC}${expC}</div>`;
+ const pv=impPreview(),cnt={all:pv.length};for(const k of Object.keys(IMPST))cnt[k]=pv.filter(x=>x.st===k).length;
+ const L=impRows(pv),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
+ const selN=pv.filter(x=>x.sel),nNew=selN.filter(x=>x.st==='new').length,nUpd=selN.filter(x=>x.st==='diff').length;
+ const miss=IMPREQ.filter(k=>!(m.map[k]>=0));
+ const mapC=`<div class="card"><h2>Cocokkan kolom</h2><p class="sub">${m.rows.length} baris dari ${esc(m.name||'tempelan')}.${m.fx?` ${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.`:''} Pilih kolom file untuk tiap isian. Tanda * wajib.</p>
+<div class="imm">${IMPF.map(([k,l])=>`<label class="f"><span>${l}${IMPREQ.includes(k)?' *':''}</span><select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}</div>
+${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipilih: ${miss.join(', ')}</div>`:''}
+<label class="chk" style="margin-top:14px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_upd"${m.update?' checked':''} data-c="impopt">Perbarui tiket yang nomornya sudah ada</label>
+<div class="impc" style="${m.update?'':'opacity:.5'}"><label class="chk"><input type="checkbox" id="imp_all"${impAll()?' checked':''}${m.update?'':' disabled'} data-c="impall">Perbarui semua kolom</label>${IMPCOLS.filter(k=>m.map[k]>=0||(k==='related'&&m.map.related2>=0)).map(k=>`<label class="chk"><input type="checkbox" data-c="impcol" data-f="${k}"${m.cols[k]?' checked':''}${m.update?'':' disabled'}>${IMPLB[k]}</label>`).join('')}</div>
+<p class="sub" style="font-size:12px;margin:6px 0 0">Kolom bercentang boleh menimpa data tiket yang sudah ada. Kalau kolom bercentang kosong di file sementara datanya di aplikasi terisi, baris itu bermasalah dan tidak diubah. Tiket baru memakai semua kolom.</p></div>`;
+ const rowsH=pg.map(x=>{const t=x.t,s=IMPST[x.st];const notes=x.bad.concat(x.skip?[x.skip]:[],x.warn).map(esc);
+  const dh=x.diff.map(d=>`<div class="imd${d.on?'':' off'}"><b>${IMPLB[d.k]}</b>: ${esc(d.k==='pic'?nm(d.o)||'(kosong)':d.o||'(kosong)')} → ${esc(d.k==='pic'?(resolvePic(d.n)?nm(d.n):d.n):d.n)}${d.on?'':' <i>(tidak diperbarui)</i>'}</div>`).join('');
+  return `<tr class="${x.sel?'':'imo'}"><td><input type="checkbox" data-c="impsel" data-i="${x.i}" aria-label="Pilih ${esc(t.id)}"${x.sel?' checked':''}${x.can?'':' disabled'}></td><td>${x.line}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><b>${esc(t.id)}</b></td><td class="imt">${esc(t.title)}</td><td>${esc(t.type)}</td><td>${esc(t.bp)}</td><td>${esc(t.pc?nm(t.pc):t.pic)}</td><td>${esc(t.parent)}</td><td>${esc(t.related)}</td><td class="imn">${dh}${notes.map((n,i)=>`<div class="${i<x.bad.length?'imb':''}">${n}</div>`).join('')}</td></tr>`}).join('');
+ const prevC=`<div class="card"><h2>Pratinjau</h2>
+<div class="bar"><div class="seg imtabs" role="tablist">${IMPTABS.map(([k,l])=>`<button type="button" data-a="imptab" data-k="${k}"${m.tab===k?' class="on"':''}>${l} (${cnt[k]||0})</button>`).join('')}</div><input id="imp_q" data-i="impq" data-clr aria-label="Cari" placeholder="Cari ID, judul, BP" value="${esc(m.q)}" style="width:200px"></div>
+<div class="bar"><button class="btn" data-a="impselall">Pilih semua yang tampil</button><button class="btn" data-a="impselnone">Kosongkan pilihan</button><span class="sub" style="margin:0 0 0 auto">${selN.length} dipilih: ${nNew} baru${m.update?', '+nUpd+' diperbarui':''}</span></div>
+<div class="imw"><table class="imtb"><tr><th></th><th>Baris</th><th>Status</th><th>ID</th><th>Judul</th><th>Tipe</th><th>BP</th><th>PIC</th><th>Induk</th><th>Terkait</th><th>Catatan</th></tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
+${pager(L.length,m.page,IMPPER,'imp.page')}
+<div class="bar" style="margin:14px 0 0"><button class="btn pri" data-a="impgo"${selN.length&&!miss.length&&adm?'':' disabled'}>Impor ${selN.length} tiket</button><button class="btn" data-a="impreset">Pilih file lain</button></div></div>`;
+ return `<h1>Import &amp; Export</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
+};
+CHG.impfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imp.text=String(r.result||'');S.imp.name=f.name;ACT.impread()};r.readAsText(f)};
+ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.trim())S.imp.text=ta.value;const rows=parseCSV(S.imp.text||'');
+ if(rows.length<2){S.imp.hdr=null;S.imp.res={added:0,updated:0,skipped:0,errors:['Isi CSV kosong atau tidak punya baris data.'],newBps:0,newPeople:0};render();return}
+ S.imp.hdr=rows[0].map(h=>h.trim());S.imp.map=guessMap(S.imp.hdr);
+ const H=S.imp.hdr.length,ti=S.imp.map.title;let fx=0;
+ S.imp.rows=rows.slice(1).map(r=>{if(r.length>H&&ti>=0){const ex=r.length-H;fx++;return r.slice(0,ti).concat([r.slice(ti,ti+ex+1).join(CSVSEP)],r.slice(ti+ex+1))}return r});
+ Object.assign(S.imp,{fx,res:null,cols:{},selOv:{},tab:'all',q:'',page:1});render()};
+ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:'',tab:'all',q:'',page:1,selOv:{}};render()};
+CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];S.imp.selOv={};render()};
+CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
+CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;S.imp.selOv={};render()};
+CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]>=0||(k==='related'&&S.imp.map.related2>=0))S.imp.cols[k]=true;S.imp.selOv={};render()};
+CHG.impsel=a=>{S.imp.selOv[+a.dataset.i]=a.checked;render()};
+ACT.imptab=a=>{S.imp.tab=a.dataset.k;S.imp.page=1;render()};
+ACT.impselall=()=>{const pv=impPreview();for(const x of impRows(pv))if(x.can)S.imp.selOv[x.i]=true;render()};
+ACT.impselnone=()=>{const pv=impPreview();for(const x of impRows(pv))if(x.can)S.imp.selOv[x.i]=false;render()};
+ACT.expall=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business Process','PIC','Rekam','Mulai','End','Selesai'];const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
+ const L=DB.tickets.map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
+ const ok=await saveFile('tiket.csv',[hdr.join(',')].concat(L).join('\n'),'text/csv');toast(ok?'File tiket.csv disiapkan ('+L.length+' tiket).':'Browser menolak mengunduh file.')};
+ACT.impgo=()=>{if(!impAdmin())return;const m=S.imp,map=m.map;
+ const miss=IMPREQ.filter(k=>!(map[k]>=0));if(miss.length)return;
+ const pv=impPreview(),sel=pv.filter(x=>x.sel);if(!sel.length)return;
+ const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&(map[k]>=0||(k==='related'&&map.related2>=0))):[];
+ const rows=sel.map(x=>m.rows[x.i]);
+ m.res=importRows(rows,map,{auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render()};
+INP.impq=a=>{clearTimeout(INP._i);INP._i=setTimeout(()=>{S.imp.q=a.value;S.imp.page=1;render();const e=document.getElementById('imp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};

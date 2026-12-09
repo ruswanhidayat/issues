@@ -302,7 +302,7 @@ function normDate(s){s=(s||'').trim();if(!s)return '';
  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]);
  return s}
-const FIELD_ALIAS={id:['id','no tiket','nomor tiket','ticket','ticket id','key','nomor'],title:['judul','title','summary','nama','ringkasan'],type:['tipe','type','issue type','jenis'],parent:['induk','parent','parent id'],related:['terkait','related','relasi','tiket terkait'],bp:['business process','bp','proses bisnis','process'],pic:['pic','assignee','petugas','penanggung jawab'],rec:['rekam','tanggal rekam','created','dibuat','tanggal tiket','tgl rekam'],start:['mulai','start','start date','tanggal mulai'],end:['end','end date','selesai target','due date','tanggal selesai target','due'],done:['tanggal selesai','selesai','done','resolved','done date','tgl selesai']};
+const FIELD_ALIAS={related2:['fix for'],id:['id','no tiket','nomor tiket','ticket','ticket id','key','nomor'],title:['judul','title','summary','nama','ringkasan'],type:['tipe','t','type','issue type','jenis'],parent:['induk','parent','parent id','parent issue'],related:['terkait','related','relasi','tiket terkait','items included'],bp:['business process','bp','proses bisnis','process','domain / probis yang diubah'],pic:['pic','assignee','petugas','penanggung jawab'],rec:['rekam','tanggal rekam','created','dibuat','tanggal tiket','tgl rekam'],start:['mulai','start','start date','tanggal mulai'],end:['end','end date','selesai target','due date','tanggal selesai target','due'],done:['tanggal selesai','selesai','done','resolved','done date','tgl selesai']};
 function guessMap(headers){const m={};const low=headers.map(h=>h.trim().toLowerCase());
  for(const f of Object.keys(FIELD_ALIAS)){let i=low.findIndex(h=>FIELD_ALIAS[f].includes(h));m[f]=i}
  return m}
@@ -312,7 +312,7 @@ function importRows(rows,map,opts){
  const res={added:0,updated:0,skipped:0,failed:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0,newBpList:[],newPeopleList:[]};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
- const recs=rows.map((r,i)=>({line:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
+ const recs=rows.map((r,i)=>({line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
  if(opts.auto){
   for(const x of recs){
    if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++;res.newBpList.push(x.t.bp)}

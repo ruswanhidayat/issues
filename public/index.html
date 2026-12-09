@@ -119,6 +119,12 @@ label.f{display:block;font-size:12px;color:var(--mute);margin-top:10px}
 label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .r2{display:flex;gap:10px}.r2>*{flex:1;min-width:0}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:#D2E3EE;font-weight:500;white-space:nowrap;color:var(--ink)}
+.imp2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}@media (max-width:1100px){.imp2{grid-template-columns:minmax(0,1fr)}}
+.imm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}@media (max-width:1100px){.imm{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.imm{grid-template-columns:minmax(0,1fr)}}
+.impc{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 0 27px}.impc .chk{margin:0}
+.imw{overflow-x:auto}.imtb td,.imtb th{white-space:nowrap}.imtb td.imt{white-space:normal;min-width:220px;max-width:340px}.imtb td.imn{white-space:normal;min-width:240px;font-size:12px}.imtb tr.imo td{opacity:.62}.imtb input[type=checkbox]{width:16px;height:16px;margin:0}
+.imtabs{max-width:100%}@media (max-width:760px){.imtabs{flex-wrap:wrap;border-radius:20px}.imtabs button{min-height:34px;padding:0 12px}}
+.imn .imb{color:var(--bad)}.imd.off{opacity:.55}.imn i{font-style:normal;color:var(--mute)}
 .tag.st-ns{background:#E6EEF7;color:#3D5A80}.tag.st-ip{background:#D6EFFA;color:#00678A}.tag.st-ds{background:#FFF1C7;color:#8A6100}.tag.st-od{background:#FDE2DE;color:#B42318}.tag.st-cot{background:#DDF3E5;color:#1F7A45}.tag.st-cl{background:#FFE5D0;color:#A84A07}.tag.st-np{background:#E7E9EC;color:#5A6775}
 .ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--bad)}.warn{background:var(--warnbg);color:var(--warn)}.done{background:var(--donebg);color:var(--done)}
 .org{background:var(--tint2);color:var(--ink)}
@@ -477,7 +483,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261209';
+const APP_VERSION='rel.20261209.2';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -780,7 +786,7 @@ function normDate(s){s=(s||'').trim();if(!s)return '';
  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]);
  return s}
-const FIELD_ALIAS={id:['id','no tiket','nomor tiket','ticket','ticket id','key','nomor'],title:['judul','title','summary','nama','ringkasan'],type:['tipe','type','issue type','jenis'],parent:['induk','parent','parent id'],related:['terkait','related','relasi','tiket terkait'],bp:['business process','bp','proses bisnis','process'],pic:['pic','assignee','petugas','penanggung jawab'],rec:['rekam','tanggal rekam','created','dibuat','tanggal tiket','tgl rekam'],start:['mulai','start','start date','tanggal mulai'],end:['end','end date','selesai target','due date','tanggal selesai target','due'],done:['tanggal selesai','selesai','done','resolved','done date','tgl selesai']};
+const FIELD_ALIAS={related2:['fix for'],id:['id','no tiket','nomor tiket','ticket','ticket id','key','nomor'],title:['judul','title','summary','nama','ringkasan'],type:['tipe','t','type','issue type','jenis'],parent:['induk','parent','parent id','parent issue'],related:['terkait','related','relasi','tiket terkait','items included'],bp:['business process','bp','proses bisnis','process','domain / probis yang diubah'],pic:['pic','assignee','petugas','penanggung jawab'],rec:['rekam','tanggal rekam','created','dibuat','tanggal tiket','tgl rekam'],start:['mulai','start','start date','tanggal mulai'],end:['end','end date','selesai target','due date','tanggal selesai target','due'],done:['tanggal selesai','selesai','done','resolved','done date','tgl selesai']};
 function guessMap(headers){const m={};const low=headers.map(h=>h.trim().toLowerCase());
  for(const f of Object.keys(FIELD_ALIAS)){let i=low.findIndex(h=>FIELD_ALIAS[f].includes(h));m[f]=i}
  return m}
@@ -790,7 +796,7 @@ function importRows(rows,map,opts){
  const res={added:0,updated:0,skipped:0,failed:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0,newBpList:[],newPeopleList:[]};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
- const recs=rows.map((r,i)=>({line:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
+ const recs=rows.map((r,i)=>({line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))}}));
  if(opts.auto){
   for(const x of recs){
    if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++;res.newBpList.push(x.t.bp)}
@@ -984,7 +990,7 @@ function shell(main,kpi){
  const sim=DB.now?`<span class="chip"><span class="cl">Simulasi </span><b>${dshow(DB.now,1)}</b></span>`:'';
  const wr=Store.ok||Remote.on?'':'<span class="chip warn">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</span>';
  const hm=main.match(/<h1>([\s\S]*?)<\/h1>/),ttl=hm?hm[1]:'';if(hm)main=main.replace(hm[0],'');
- return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
+ return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import & Export'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 var NAVPOS=null;
@@ -1033,7 +1039,7 @@ function introTip(){
 function render(){
  try{ddClose()}catch(e){}
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
- if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'))S.page='ringkasan';if(S.page==='report'&&innerWidth<=1320)S.page='ringkasan';
+ if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if(S.page==='report'&&innerWidth<=1320)S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;
  const sc=window.scrollY;const pg0=S.page,isc=[...document.querySelectorAll('#app aside, #app .att, #app .sc')].map(e=>({sig:(e.querySelector('h2,h3')||{}).textContent||'',t:e.scrollTop}));const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
@@ -1054,7 +1060,7 @@ ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const sim=DB.now?`<div class="msim">Simulasi <b>${dshow(DB.now,1)}</b></div>`:'';
  const wr=Store.ok||Remote.on?'':'<div class="msim bad">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</div>';
  const bd=document.createElement('div');bd.className='msheet';
- bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}${(me||sim||wr)?`<div class="mft">${wr}${sim}${me}</div>`:''}</nav>`;
+ bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${adm?it('impor','Import & Export'):''}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}${(me||sim||wr)?`<div class="mft">${wr}${sim}${me}</div>`:''}</nav>`;
  document.body.appendChild(bd);btn.setAttribute('aria-expanded','true');DD={el:bd,sel:btn};
  bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
@@ -1424,27 +1430,12 @@ ${t.cx?`<p class="sub" style="font-size:12px;margin:0 0 8px">Sejak ${dshow(t.cx,
 <button class="btn" data-a="deltiket">Hapus tiket</button>
 `}`;
 }
-const impAll=()=>{const m=S.imp;const ks=IMPCOLS.filter(k=>m.map[k]!=null&&m.map[k]>=0);return !!(m.update&&ks.length&&ks.every(k=>m.cols[k]))};
-function importPanel(){
- const m=S.imp;const fields=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
- return `<h2>Impor CSV</h2><p class="sub">Ekspor dari aplikasi utama lalu pilih filenya, atau tempel isinya. Tiket yang nomornya sudah ada hanya diperbarui kalau opsinya dicentang, dan hanya pada kolom yang kamu centang.<br>Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Pemisah di baris header dan baris data harus sama.</p>
-${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
-<label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="ID;Judul;Tipe;Induk;Business Process;PIC;Rekam;Mulai;End">${esc(m.text)}</textarea></label>
-<div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca kolom</button><button class="btn" data-a="closepanel">Tutup</button></div>
-${m.hdr?`<h3>Cocokkan kolom (${m.rows.length} baris)</h3>${m.fx?`<p class="sub" style="font-size:12px;margin:0 0 6px">${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.</p>`:''}<label class="chk" style="margin-top:12px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
-<label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_upd"${m.update?' checked':''} data-c="impopt">Perbarui tiket yang nomornya sudah ada</label>
-<label class="chk" style="margin-top:10px;margin-left:27px${m.update?'':';opacity:.5'}"><input type="checkbox" id="imp_all"${impAll()?' checked':''}${m.update?'':' disabled'} data-c="impall">Perbarui semua kolom</label>
-<p class="sub" style="font-size:12px;margin:6px 0 0">Centang kolom yang boleh menimpa data tiket yang sudah ada. Kolom tanpa centang dibiarkan. Kalau kolom bercentang kosong di file sementara datanya di aplikasi terisi, baris itu gagal dan tidak diubah. Tiket baru selalu memakai semua kolom.</p>
-${fields.map(([k,l])=>{const up=IMPCOLS.includes(k);const on=up&&m.update&&m.map[k]!=null&&m.map[k]>=0;return `<label class="f impf" style="margin-top:14px"><span class="imph">${up?`<input type="checkbox" data-c="impcol" data-f="${k}" aria-label="Perbarui kolom ${l}"${m.cols[k]&&on?' checked':''}${on?'':' disabled'}>`:''}${l}${k==='id'||k==='title'||k==='type'||k==='bp'||k==='pic'||k==='rec'||k==='start'||k==='end'?' (wajib)':''}</span><select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`}).join('')}
-<div class="bar" style="margin-top:12px"><button class="btn pri" data-a="impgo">Impor sekarang</button></div>`:''}
-${m.res?`<div class="${m.res.errors.length?'err':'okm'}" style="margin-top:12px"><b>Selesai.</b> ${m.res.added} tiket ditambahkan, ${m.res.updated} diperbarui, ${m.res.skipped} dilewati${m.res.failed?', '+m.res.failed+' gagal':''}${m.res.newBps||m.res.newPeople?`. Baru: ${m.res.newBps} business process, ${m.res.newPeople} personil`:''}.${m.res.errors.length?`<br>${m.res.errors.slice(0,12).map(esc).join('<br>')}${m.res.errors.length>12?`<br>Dan ${m.res.errors.length-12} masalah lain.`:''}`:''}</div>`:''}${m.res&&m.res.warns&&m.res.warns.length?`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${m.res.warns.length}).</b><br>${m.res.warns.slice(0,8).map(esc).join('<br>')}${m.res.warns.length>8?`<br>Dan ${m.res.warns.length-8} lainnya.`:''}</div>`:''}`;
-}
 PAGES.tiket=()=>{
  const f=S.tiket;
- let panel=f.mode==='add'?addPanel():(f.mode==='edit'||f.mode==='view')?editPanel():f.mode==='import'?importPanel():'';if(f.mode==='view')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled');
+ let panel=f.mode==='add'?addPanel():(f.mode==='edit'||f.mode==='view')?editPanel():'';if(f.mode==='view')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled');
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button><button class="btn cm" data-a="csvmenu" aria-haspopup="menu">CSV</button></div>
+<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button><button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa impor"':''}>Impor</button></div>
 <div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'}],f.status,'Semua status')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'Semua process')}</select>
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
@@ -1452,7 +1443,7 @@ PAGES.tiket=()=>{
 <span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span><span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="noext" aria-label="Sembunyikan eksternal"${f.noext?' checked':''}><i></i><span>Sembunyikan eksternal</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Sembunyikan tiket yang PIC-nya atau BP-nya ditandai Eksternal (badge ex). Penandaan Eksternal diatur di Settings.">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset filter</button>':''}</div></div>
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Due '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
-${panel?`<aside class="card pnl" style="width:${f.mode==='import'?380:340}px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
+${panel?`<aside class="card pnl" style="width:340px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
@@ -1460,14 +1451,6 @@ CHG.noext=a=>{S.tiket.noext=a.checked;S.tiket.page=1;render()};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
 ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.page=1;render()};
 ACT.newtiket=()=>{if(Remote.on&&Remote.role!=='admin')return;Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
-ACT.csvmenu=b=>{if(DD&&DD.sel===b){ddClose();return}ddClose();
- const el=document.createElement('div');el.className='dd';el.setAttribute('role','menu');
- [['openimp','Impor CSV'],['expcsv','Ekspor CSV']].forEach(x=>{const d=document.createElement('div');d.textContent=x[1];d.dataset.m=x[0];if(x[0]==='openimp'&&Remote.on&&Remote.role!=='admin'){d.style.opacity='.45';d.style.cursor='not-allowed';d.title='Hanya Admin yang bisa impor'}el.appendChild(d)});
- document.body.appendChild(el);const r=b.getBoundingClientRect();el.style.minWidth=r.width+'px';el.style.top=(r.bottom+6)+'px';el.style.left=Math.max(8,r.right-el.offsetWidth)+'px';
- b.setAttribute('aria-expanded','true');DD={el,sel:b};
- el.addEventListener('mousedown',e=>e.preventDefault());
- el.addEventListener('click',e=>{const d=e.target.closest('[data-m]');if(!d)return;ddClose();ACT[d.dataset.m]()})};
-ACT.openimp=()=>{if(Remote.on&&Remote.role!=='admin')return;FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''};Object.assign(S.tiket,{mode:'import',errs:[],msg:'',sel:null});render()};
 ACT.cxrun=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const n=descOf(t.id).filter(x=>!x.cx&&!x.done).length;
  if(!delGuard(a,'cx:'+t.id,n?t.id+' dan '+n+' anaknya':t.id))return;
@@ -1501,26 +1484,10 @@ ACT.editsave=()=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tike
  if(e.length){S.tiket.errs=e;render();return}S.tiket.errs=[];toast('Perubahan '+t.id+' disimpan dan dicatat di History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.markdone=()=>{if(Remote.on&&Remote.role!=='admin')return;if(byId(S.tiket.sel)&&byId(S.tiket.sel).cx){toast('Tiket Batal/Ditolak tidak bisa ditandai selesai. Aktifkan kembali dulu.');return}const d=val('e_done')||today();if(!isDate(d)){S.tiket.errs=['Tanggal selesai tidak valid.'];render();return}markDone(S.tiket.sel,d);S.tiket.errs=[];toast('Tiket '+S.tiket.sel+' ditandai selesai '+dshow(d,1)+'.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.undone=()=>{if(Remote.on&&Remote.role!=='admin')return;markDone(S.tiket.sel,'');toast('Tanda selesai dibatalkan.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
+ACT.goimp=()=>{if(Remote.on&&Remote.role!=='admin')return;go('impor')};
 ACT.expcsv=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business Process','PIC','Rekam','Mulai','End','Selesai'];const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
  const L=tiketFiltered().map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
  const ok=await saveFile('tiket.csv',[hdr.join(',')].concat(L).join('\n'),'text/csv');toast(ok?'File tiket.csv disiapkan ('+L.length+' tiket).':'Browser menolak mengunduh file.')};
-/* impor */
-CHG.impfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imp.text=String(r.result||'');S.imp.name=f.name;ACT.impread();};r.readAsText(f)};
-ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.trim())S.imp.text=ta.value;const rows=parseCSV(S.imp.text||'');
- if(rows.length<2){S.imp.hdr=null;S.imp.res={added:0,updated:0,skipped:0,errors:['Isi CSV kosong atau tidak punya baris data.'],newBps:0,newPeople:0};render();return}
- S.imp.hdr=rows[0].map(h=>h.trim());S.imp.map=guessMap(S.imp.hdr);
- const H=S.imp.hdr.length,ti=S.imp.map.title;let fx=0;
- S.imp.rows=rows.slice(1).map(r=>{if(r.length>H&&ti>=0){const ex=r.length-H;fx++;return r.slice(0,ti).concat([r.slice(ti,ti+ex+1).join(CSVSEP)],r.slice(ti+ex+1))}return r});
- S.imp.fx=fx;S.imp.res=null;S.imp.cols={};render()};
-CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];render()};
-CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};render()};
-CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;render()};
-CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]!=null&&S.imp.map[k]>=0)S.imp.cols[k]=true;render()};
-ACT.impgo=()=>{if(Remote.on&&Remote.role!=='admin')return;const m=S.imp.map;const miss=['id','title','type','bp','pic','rec','start','end'].filter(k=>m[k]==null||m[k]<0);
- if(miss.length){S.imp.res={added:0,updated:0,skipped:0,errors:['Kolom wajib belum dipilih: '+miss.join(', ')],newBps:0,newPeople:0};render();return}
- const cols=S.imp.update?IMPCOLS.filter(k=>S.imp.cols[k]&&m[k]!=null&&m[k]>=0):[];
- if(S.imp.update&&!cols.length){S.imp.res={added:0,updated:0,skipped:0,failed:0,errors:['Pilih minimal satu kolom untuk diperbarui, atau matikan opsi perbarui tiket.'],warns:[],newBps:0,newPeople:0};render();return}
- S.imp.res=importRows(S.imp.rows,m,{auto:S.imp.auto,update:S.imp.update,cols,name:S.imp.name});S.tiket.q='';render()};
 
 /* ============ Riwayat perubahan ============ */
 const rper=()=>perOf('riwayat');
@@ -1805,6 +1772,118 @@ CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader(
  const lvN=x=>{const k=String(x||'').trim().toLowerCase().replace(/\s+/g,' ');if(/^staf(f| general)?$/.test(k))return 'Staff';return LEVELS.find(l=>l.toLowerCase()===k)||''};
  let n=0,add=0,upd=0,capn=0;const bad=new Set();for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v)continue;REF[c]=v;n++;const raw=il>=0?(r2[il]||'').trim():'';const lv=lvN(raw);if(il>=0&&raw&&!lv)bad.add(raw);const kv=ik>=0?Math.round(+String(r2[ik]||'').replace(',','.')):NaN;let p=personOf(c);if(!p){p={name:c,level:lv||'Staff',cap:defCap(lv||'Staff'),teams:[]};DB.people.push(p);add++}else if(lv&&p.level!==lv){p.level=lv;upd++}if(ik>=0&&kv>=1&&p.cap!==kv){p.cap=kv;capn++}}
  saveRef();saveMeta();S.master.refmsg=n+' nama dimuat'+(add?', '+add+' kode baru ditambahkan':'')+(upd?', '+upd+' level diperbarui':'')+(capn?', '+capn+' kapasitas diperbarui':'')+'.'+(il<0?' Kolom level tidak ditemukan, level tidak diubah.':'')+(bad.size?' Level tidak dikenali: '+[...bad].join(', ')+' (yang valid: '+LEVELS.join(', ')+').':'');render()};r.readAsText(f)};
+/* ============ Import & Export ============ */
+const IMPF=[['id','ID tiket'],['title','Judul'],['type','Tipe'],['parent','Induk'],['related','Tiket terkait'],['related2','Tiket terkait (kolom ke-2)'],['bp','Business process'],['pic','PIC'],['rec','Tanggal rekam'],['start','Mulai'],['end','End date'],['done','Tanggal selesai']];
+const IMPREQ=['id','title','type','bp','pic','rec','start','end'];
+Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{}});
+const impAdmin=()=>!(Remote.on&&Remote.role!=='admin');
+function impAll(){const m=S.imp;return IMPCOLS.every(k=>!(m.map[k]>=0)||m.cols[k])&&IMPCOLS.some(k=>m.map[k]>=0)}
+/* pratinjau: menilai tiap baris tanpa mengubah data */
+function impPreview(){
+ const m=S.imp,map=m.map,get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
+ const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));
+ const recs=m.rows.map((r,i)=>{const t={id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))};
+  if(t.type&&tmap.has(t.type.toLowerCase()))t.type=tmap.get(t.type.toLowerCase());
+  t.pc=t.pic?resolvePic(t.pic):'';
+  return {i,line:i+2,t,bad:[],warn:[],diff:[],skip:'',st:'new'}});
+ const inFile=new Map();for(const x of recs)if(x.t.id&&!inFile.has(x.t.id))inFile.set(x.t.id,x);
+ const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&(map[k]>=0||(k==='related'&&map.related2>=0))):[];
+ const seen=new Set();
+ for(const x of recs){const t=x.t;
+  if(!t.id)x.bad.push('ID kosong');else if(seen.has(t.id))x.bad.push('ID dobel di file');seen.add(t.id);
+  const ex=t.id?byId(t.id):null;
+  if(ex){
+   for(const k of IMPCOLS){if(!(map[k]>=0)&&!(k==='related'&&map.related2>=0))continue;
+    const v=k==='pic'?(t.pc||t.pic):(t[k]||'');if(!v){if(cols.includes(k)&&ex[k])x.bad.push(IMPLB[k]+' dicentang tapi kosong di file');continue}
+    const old=ex[k]||'';if(v!==old)x.diff.push({k,o:old,n:v,on:cols.includes(k)})}
+   x.st=x.bad.length?'bad':x.diff.length?'diff':'same';
+   x.can=m.update&&!x.bad.length&&x.diff.some(d=>d.on);
+   continue}
+  const ty=TYPEMAP.has(t.type)?T(t.type):null;
+  if(!t.title)x.bad.push('Judul kosong');
+  if(!ty)x.bad.push('Tipe "'+(t.type||'')+'" tidak dikenal');
+  let bp=t.bp;if(!bp){if(t.type==='General Task')bp='Umum';else if(t.parent){const pr=byId(t.parent)||(inFile.get(t.parent)&&inFile.get(t.parent).t);if(pr&&pr.bp)bp=pr.bp}}
+  if(!bp&&!(ty&&bpOpt(t.type)))x.skip='Tanpa business process';
+  else if(bp&&!DB.bps.some(b=>b.name===bp)){if(m.auto)x.warn.push('BP baru "'+bp+'" akan dibuat');else x.bad.push('Business process "'+bp+'" belum ada di Settings')}
+  if(!t.pic)x.bad.push('PIC kosong');else if(!t.pc){if(m.auto)x.warn.push('PIC baru "'+t.pic+'" akan dibuat (Staff)');else x.bad.push('PIC "'+t.pic+'" belum ada di Settings')}
+  for(const k of ['rec','start','end'])if(!isDate(t[k]))x.bad.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' tidak valid');
+  if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)x.bad.push('End date sebelum tanggal mulai');
+  if(ty){
+   if(ty.parents.length){
+    if(t.parent){const pr=byId(t.parent),pf=inFile.get(t.parent),pt=pr?pr.type:pf?pf.t.type:'';
+     if(t.parent===t.id)x.bad.push('Tiket tidak boleh menjadi induk dirinya sendiri');
+     else if(!pt)x.warn.push('Induk '+t.parent+' tidak ada, dikosongkan');
+     else if(!ty.parents.includes(pt))x.bad.push('Induk '+t.parent+' bertipe '+pt+', seharusnya '+ty.parents.join(' atau '))}
+   }else if(t.parent)x.bad.push('Tipe '+t.type+' tidak memakai induk');
+  }
+  if(t.related&&!byId(t.related)&&!inFile.has(t.related))x.warn.push('Terkait '+t.related+' tidak ada, dikosongkan');
+  x.st=x.bad.length?'bad':x.skip?'skip':'new';x.can=x.st==='new';
+ }
+ for(const x of recs){x.def=!!x.can;x.sel=!!x.can&&(m.selOv[x.i]!=null?m.selOv[x.i]:x.def)}
+ return recs}
+const IMPST={new:['Baru','ok'],same:['Sudah ada','st-np'],diff:['Berbeda','warn'],bad:['Bermasalah','bad'],skip:['Dilewati','st-ns']};
+const IMPTABS=[['all','Semua'],['new','Baru'],['same','Sudah ada'],['diff','Berbeda'],['bad','Bermasalah'],['skip','Dilewati']];
+function impRows(pv){const m=S.imp,q=(m.q||'').toLowerCase();return pv.filter(x=>(m.tab==='all'||x.st===m.tab)&&(!q||(x.t.id+' '+x.t.title+' '+x.t.bp).toLowerCase().includes(q)))}
+const IMPPER=50;
+function impResHtml(r){return r?`<div class="${r.errors.length?'err':'okm'}" style="margin-top:12px"><b>Selesai.</b> ${r.added} tiket ditambahkan, ${r.updated} diperbarui, ${r.skipped} dilewati${r.failed?', '+r.failed+' gagal':''}${r.newBps||r.newPeople?`. Baru: ${r.newBps} business process, ${r.newPeople} personil`:''}.${r.errors.length?`<br>${r.errors.slice(0,12).map(esc).join('<br>')}${r.errors.length>12?`<br>Dan ${r.errors.length-12} masalah lain.`:''}`:''}</div>${r.warns&&r.warns.length?`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${r.warns.length}).</b><br>${r.warns.slice(0,8).map(esc).join('<br>')}${r.warns.length>8?`<br>Dan ${r.warns.length-8} lainnya.`:''}</div>`:''}`:''}
+PAGES.impor=()=>{
+ const m=S.imp,adm=impAdmin();
+ const dis=adm?'':' disabled';
+ const nAll=DB.tickets.length,nF=tiketFiltered().length;
+ const expC=`<div class="card"><h2>Ekspor CSV</h2><p class="sub">Unduh daftar tiket sebagai file CSV.</p><div class="bar" style="margin:0"><button class="btn" data-a="expall">Semua tiket (${nAll})</button><button class="btn" data-a="expcsv">Sesuai filter di Issues (${nF})</button></div></div>`;
+ const fileC=`<div class="card"><h2>Impor CSV</h2><p class="sub">Pilih file lalu cek pratinjaunya. Belum ada yang tersimpan sampai kamu menekan Impor. Pemisah kolom yang didukung: koma (,), titik koma (;), tab, dan garis tegak (|). Tanggal d.m.yyyy ikut terbaca.</p>
+${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
+<label class="f">Atau tempel isi CSV<textarea id="imp_text" placeholder="Key,Summary,T,Domain / Probis yang Diubah,...">${esc(m.text)}</textarea></label>
+<div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca file</button></div></div>`;
+ if(!m.hdr)return `<h1>Import &amp; Export</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div class="imp2" style="margin-top:14px">${fileC}${expC}</div>`;
+ const pv=impPreview(),cnt={all:pv.length};for(const k of Object.keys(IMPST))cnt[k]=pv.filter(x=>x.st===k).length;
+ const L=impRows(pv),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
+ const selN=pv.filter(x=>x.sel),nNew=selN.filter(x=>x.st==='new').length,nUpd=selN.filter(x=>x.st==='diff').length;
+ const miss=IMPREQ.filter(k=>!(m.map[k]>=0));
+ const mapC=`<div class="card"><h2>Cocokkan kolom</h2><p class="sub">${m.rows.length} baris dari ${esc(m.name||'tempelan')}.${m.fx?` ${m.fx} baris punya koma di judul, otomatis digabung ke kolom Judul.`:''} Pilih kolom file untuk tiap isian. Tanda * wajib.</p>
+<div class="imm">${IMPF.map(([k,l])=>`<label class="f"><span>${l}${IMPREQ.includes(k)?' *':''}</span><select data-c="impmap" data-f="${k}">${opts(m.hdr.map((h,i)=>({v:i,l:h})),m.map[k],'(tidak dipakai)')}</select></label>`).join('')}</div>
+${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipilih: ${miss.join(', ')}</div>`:''}
+<label class="chk" style="margin-top:14px"><input type="checkbox" id="imp_auto"${m.auto?' checked':''} data-c="impopt">Tambahkan business process dan personil baru otomatis (personil baru berlevel Staff)</label>
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="imp_upd"${m.update?' checked':''} data-c="impopt">Perbarui tiket yang nomornya sudah ada</label>
+<div class="impc" style="${m.update?'':'opacity:.5'}"><label class="chk"><input type="checkbox" id="imp_all"${impAll()?' checked':''}${m.update?'':' disabled'} data-c="impall">Perbarui semua kolom</label>${IMPCOLS.filter(k=>m.map[k]>=0||(k==='related'&&m.map.related2>=0)).map(k=>`<label class="chk"><input type="checkbox" data-c="impcol" data-f="${k}"${m.cols[k]?' checked':''}${m.update?'':' disabled'}>${IMPLB[k]}</label>`).join('')}</div>
+<p class="sub" style="font-size:12px;margin:6px 0 0">Kolom bercentang boleh menimpa data tiket yang sudah ada. Kalau kolom bercentang kosong di file sementara datanya di aplikasi terisi, baris itu bermasalah dan tidak diubah. Tiket baru memakai semua kolom.</p></div>`;
+ const rowsH=pg.map(x=>{const t=x.t,s=IMPST[x.st];const notes=x.bad.concat(x.skip?[x.skip]:[],x.warn).map(esc);
+  const dh=x.diff.map(d=>`<div class="imd${d.on?'':' off'}"><b>${IMPLB[d.k]}</b>: ${esc(d.k==='pic'?nm(d.o)||'(kosong)':d.o||'(kosong)')} → ${esc(d.k==='pic'?(resolvePic(d.n)?nm(d.n):d.n):d.n)}${d.on?'':' <i>(tidak diperbarui)</i>'}</div>`).join('');
+  return `<tr class="${x.sel?'':'imo'}"><td><input type="checkbox" data-c="impsel" data-i="${x.i}" aria-label="Pilih ${esc(t.id)}"${x.sel?' checked':''}${x.can?'':' disabled'}></td><td>${x.line}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><b>${esc(t.id)}</b></td><td class="imt">${esc(t.title)}</td><td>${esc(t.type)}</td><td>${esc(t.bp)}</td><td>${esc(t.pc?nm(t.pc):t.pic)}</td><td>${esc(t.parent)}</td><td>${esc(t.related)}</td><td class="imn">${dh}${notes.map((n,i)=>`<div class="${i<x.bad.length?'imb':''}">${n}</div>`).join('')}</td></tr>`}).join('');
+ const prevC=`<div class="card"><h2>Pratinjau</h2>
+<div class="bar"><div class="seg imtabs" role="tablist">${IMPTABS.map(([k,l])=>`<button type="button" data-a="imptab" data-k="${k}"${m.tab===k?' class="on"':''}>${l} (${cnt[k]||0})</button>`).join('')}</div><input id="imp_q" data-i="impq" data-clr aria-label="Cari" placeholder="Cari ID, judul, BP" value="${esc(m.q)}" style="width:200px"></div>
+<div class="bar"><button class="btn" data-a="impselall">Pilih semua yang tampil</button><button class="btn" data-a="impselnone">Kosongkan pilihan</button><span class="sub" style="margin:0 0 0 auto">${selN.length} dipilih: ${nNew} baru${m.update?', '+nUpd+' diperbarui':''}</span></div>
+<div class="imw"><table class="imtb"><tr><th></th><th>Baris</th><th>Status</th><th>ID</th><th>Judul</th><th>Tipe</th><th>BP</th><th>PIC</th><th>Induk</th><th>Terkait</th><th>Catatan</th></tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
+${pager(L.length,m.page,IMPPER,'imp.page')}
+<div class="bar" style="margin:14px 0 0"><button class="btn pri" data-a="impgo"${selN.length&&!miss.length&&adm?'':' disabled'}>Impor ${selN.length} tiket</button><button class="btn" data-a="impreset">Pilih file lain</button></div></div>`;
+ return `<h1>Import &amp; Export</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
+};
+CHG.impfile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imp.text=String(r.result||'');S.imp.name=f.name;ACT.impread()};r.readAsText(f)};
+ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.trim())S.imp.text=ta.value;const rows=parseCSV(S.imp.text||'');
+ if(rows.length<2){S.imp.hdr=null;S.imp.res={added:0,updated:0,skipped:0,errors:['Isi CSV kosong atau tidak punya baris data.'],newBps:0,newPeople:0};render();return}
+ S.imp.hdr=rows[0].map(h=>h.trim());S.imp.map=guessMap(S.imp.hdr);
+ const H=S.imp.hdr.length,ti=S.imp.map.title;let fx=0;
+ S.imp.rows=rows.slice(1).map(r=>{if(r.length>H&&ti>=0){const ex=r.length-H;fx++;return r.slice(0,ti).concat([r.slice(ti,ti+ex+1).join(CSVSEP)],r.slice(ti+ex+1))}return r});
+ Object.assign(S.imp,{fx,res:null,cols:{},selOv:{},tab:'all',q:'',page:1});render()};
+ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:'',tab:'all',q:'',page:1,selOv:{}};render()};
+CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];S.imp.selOv={};render()};
+CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
+CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;S.imp.selOv={};render()};
+CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]>=0||(k==='related'&&S.imp.map.related2>=0))S.imp.cols[k]=true;S.imp.selOv={};render()};
+CHG.impsel=a=>{S.imp.selOv[+a.dataset.i]=a.checked;render()};
+ACT.imptab=a=>{S.imp.tab=a.dataset.k;S.imp.page=1;render()};
+ACT.impselall=()=>{const pv=impPreview();for(const x of impRows(pv))if(x.can)S.imp.selOv[x.i]=true;render()};
+ACT.impselnone=()=>{const pv=impPreview();for(const x of impRows(pv))if(x.can)S.imp.selOv[x.i]=false;render()};
+ACT.expall=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business Process','PIC','Rekam','Mulai','End','Selesai'];const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
+ const L=DB.tickets.map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
+ const ok=await saveFile('tiket.csv',[hdr.join(',')].concat(L).join('\n'),'text/csv');toast(ok?'File tiket.csv disiapkan ('+L.length+' tiket).':'Browser menolak mengunduh file.')};
+ACT.impgo=()=>{if(!impAdmin())return;const m=S.imp,map=m.map;
+ const miss=IMPREQ.filter(k=>!(map[k]>=0));if(miss.length)return;
+ const pv=impPreview(),sel=pv.filter(x=>x.sel);if(!sel.length)return;
+ const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&(map[k]>=0||(k==='related'&&map.related2>=0))):[];
+ const rows=sel.map(x=>m.rows[x.i]);
+ m.res=importRows(rows,map,{auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render()};
+INP.impq=a=>{clearTimeout(INP._i);INP._i=setTimeout(()=>{S.imp.q=a.value;S.imp.page=1;render();const e=document.getElementById('imp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};
 /* ============ Master data: tab IKU ============ */
 const gripSvg='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></g></svg>';
 const FB={
