@@ -477,7 +477,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261208.27';
+const APP_VERSION='rel.20261209';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1140,7 +1140,7 @@ PAGES.ringkasan=()=>{
 ${unitsB.length?`<div class="tree${SQ?' sq':''}"${SQ?` style="height:${sqH}px"`:''}>${SQ?treeSq:tree}</div>`:'<p class="sub">Belum ada pekerjaan yang berjalan.</p>'}</div></div>
 <div class="sg-m">${ringCard}
 <div class="card beban"><div class="bh"><h2>Beban kerja</h2><button class="lnk" data-a="nav" data-p="cek">Workload</button></div>${heat}</div></div>
-<div class="sg-r"><div class="card att2"><div class="ah"><h2>Perlu perhatian</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Issues per business process atau per tanggal.">i</span></div>
+<div class="sg-r"><div class="card att2"><div class="ah"><h2>Need Attention</h2><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Klik badge untuk membuka Issues per business process atau per tanggal.">i</span></div>
 <div class="ib"><div class="ih"><b>Overdue</b><span class="lt" style="margin:0">${od.length} tiket</span></div><div class="bdgs" data-k="late">${odH||'<p class="sub">Tidak ada.</p>'}</div></div>
 <div class="ib"><div class="ih"><b>Tahun IKU belum ditentukan</b><span class="tag">${ny.length} tiket</span></div><div class="bdgs" data-k="nokpi">${nyH||'<p class="sub">Tidak ada.</p>'}</div></div>
 ${nb.length?`<div class="ib"><div class="ih"><b>Data belum lengkap (BP atau induk)</b><span class="tag warn">${nb.length} tiket</span></div><div class="bdgs" data-k="nobp">${nbH}</div></div>`:''}
@@ -1151,7 +1151,7 @@ ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'
 ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
 ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}
  if(a.dataset.k==='nokpi'){const P=S.pen;P.year=P.year||defYear();P.ys='blank';P.bp=a.dataset.bp==='__none'?'':a.dataset.bp;P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;return go('penandaan')}
-Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'late':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:''});go('tiket')};
+Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:''});go('tiket')};
 ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d});go('tiket')};
 ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,noext:false,due:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
@@ -1323,7 +1323,7 @@ ACT.logout=async()=>{
 };
 /* ============ Data tiket ============ */
 const PER=50;
-const SORTV={ky:t=>t.kpiYear==='none'?9998:(t.kpiYear===''||t.kpiYear==null||!T(t.type).kpi)?9999:+t.kpiYear||9999,id:t=>t.id,title:t=>t.title.toLowerCase(),bp:t=>t.bp.toLowerCase(),type:t=>t.type.toLowerCase(),parent:t=>t.parent||'',pic:t=>nm(t.pic).toLowerCase(),rec:t=>t.rec,per:t=>t.start+t.end,st:t=>({late:0,run:1,soon:2,done:3})[status(t).k]};
+const SORTV={ky:t=>t.kpiYear==='none'?9998:(t.kpiYear===''||t.kpiYear==null||!T(t.type).kpi)?9999:+t.kpiYear||9999,id:t=>t.id,title:t=>t.title.toLowerCase(),bp:t=>t.bp.toLowerCase(),type:t=>t.type.toLowerCase(),parent:t=>t.parent||'',pic:t=>nm(t.pic).toLowerCase(),rec:t=>t.rec,per:t=>t.start+t.end,st:t=>({od:0,ds:1,ip:2,ns:3,cl:4,cot:5,np:6})[status(t).k]};
 const TCOLS=[['ky','Tahun IKU',7],['id','ID',8],['title','Judul',14],['bp','Business process',12],['type','Tipe',11],['parent','Induk',8],['pic','PIC',7],['rec','Rekam',6],['per','Periode',10],['st','Status',10]];
 const YPAL=[['#CAF0F8','#03045E'],['#D4F0D8','#1E5B2C'],['#FFE8B8','#6B4300'],['#E4DBFA','#43287F'],['#FBD7EA','#7A1F55'],['#C9DEF7','#12356B']];
 function yearBadge(t){const y=t.kpiYear;if(y==='none')return '<span class="yb" style="background:#E8ECF1;color:#5B6675" title="Tidak diukur">n/a</span>';if(y===''||y==null||!T(t.type).kpi)return '<span class="mut" title="Tahun IKU kosong">–</span>';const c=YPAL[((+y||0)%YPAL.length+YPAL.length)%YPAL.length];return `<span class="yb" style="background:${c[0]};color:${c[1]}">${esc(y)}</span>`}

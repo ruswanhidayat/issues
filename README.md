@@ -19,7 +19,7 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 
 ## Menu
 
-- **Dashboard**: ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Perlu perhatian.
+- **Dashboard**: ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Need Attention.
 - **Workload**: beban per personil per hari, dengan kolom Libur, plus **Rekomendasi** PIC untuk pekerjaan baru (lihat bagian Workload).
 - **Issues**: daftar tiket dengan filter, 7 status, impor/ekspor CSV, dan diagram rantai tiket.
 - **History**: riwayat perubahan tiket.
@@ -94,7 +94,7 @@ Di Settings ada kartu **Hari libur**: daftar tanggal dan keterangan, dipisah per
 
 Tujuh status yang sama di semua halaman: Not Started, In Progress, Due Soon (N Hari Kerja sebelum end date, diatur di Settings), Overdue, Completed On Time, Completed Late, dan Not Proceeded. Badge diberi warna per status. Report dan PDF mengelompokkan Not Started, In Progress, dan Due Soon sebagai Active.
 
-Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue** dan In Progress di Dashboard hanya menghitung tipe tiket yang dicentang tampil di Dashboard (bawaan: User Requirement), sedangkan panel Perlu perhatian dan filter Issues menghitung semua tipe, jadi angkanya bisa berbeda. Kartu In Progress juga masih mencakup tiket Due Soon.
+Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue** dan In Progress di Dashboard hanya menghitung tipe tiket yang dicentang tampil di Dashboard (bawaan: User Requirement), sedangkan panel Need Attention dan filter Issues menghitung semua tipe, jadi angkanya bisa berbeda. Kartu In Progress juga masih mencakup tiket Due Soon.
 
 ## Pasang di Vercel dan Neon
 
