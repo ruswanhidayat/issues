@@ -4,7 +4,7 @@ const IMPREQ0=['id','title','type','bp','pic','rec','start','end'];
 const impReq=()=>S.imp.picRule?IMPREQ0.filter(k=>k!=='pic'):IMPREQ0;
 function impPicFn(){const m=S.imp;if(!m.picRule||!m.hdr)return null;const hdr=m.hdr.map(h=>h.trim().toLowerCase());const col=n=>{n=String(n||'').trim().toLowerCase();return n?hdr.indexOf(n):-1};
  return (r,type)=>{const ty=DB.types.find(t=>t.name.toLowerCase()===String(type||'').toLowerCase());if(!ty)return '';for(const n of [ty.pic,ty.picAlt]){const i=col(n);if(i<0)continue;const v=(r[i]||'').trim();if(!picEmpty(v))return v}return ''}}
-Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{},picRule:true,sk:'',sd:1});
+Object.assign(S.imp,{anchor:null,anchorOn:true,tab:'all',q:'',page:1,selOv:{},picRule:true,sk:'',sd:1});
 const IMPSRT=[['line','Baris'],['st','Status'],['id','ID'],['title','Judul'],['type','Tipe'],['bp','BP'],['pic','PIC'],['parent','Induk'],['related','Terkait'],['note','Catatan']];
 function impDiffTxt(d){return IMPLB[d.k]+': '+(d.o||'(kosong)')+' → '+d.n}
 function impNotes(x){return x.diff.map(impDiffTxt).concat(x.bad,x.skip?[x.skip]:[],x.warn).join(' | ')}
@@ -89,7 +89,7 @@ ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipili
 <p class="sub" style="font-size:12px;margin:6px 0 0">Kolom bercentang boleh menimpa data tiket yang sudah ada. Kalau kolom bercentang kosong di file sementara datanya di aplikasi terisi, baris itu bermasalah dan tidak diubah. Tiket baru memakai semua kolom.</p></div>`;
  const rowsH=pg.map(x=>{const t=x.t,s=IMPST[x.st];const notes=x.bad.concat(x.skip?[x.skip]:[],x.warn).map(esc);
   const dh=x.diff.map(d=>`<div class="imd${d.on?'':' off'}"><b>${IMPLB[d.k]}</b>: ${esc(d.k==='pic'?nm(d.o)||'(kosong)':d.o||'(kosong)')} → ${esc(d.k==='pic'?(resolvePic(d.n)?nm(d.n):d.n):d.n)}${d.on?'':' <i>(tidak diperbarui)</i>'}</div>`).join('');
-  return `<tr class="${x.sel?'':'imo'}"><td><input type="checkbox" data-c="impsel" data-i="${x.i}" aria-label="Pilih ${esc(t.id)}"${x.sel?' checked':''}${x.can?'':' disabled'}></td><td>${x.line}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><b>${esc(t.id)}</b></td><td class="imt">${esc(t.title)}</td><td>${esc(t.type)}</td><td>${esc(t.bp)}</td><td>${esc(t.pc?nm(t.pc):t.pic)}</td><td>${esc(t.parent)}</td><td>${esc(t.related)}</td><td class="imn">${dh}${notes.map((n,i)=>`<div class="${i<x.bad.length?'imb':''}">${n}</div>`).join('')}</td></tr>`}).join('');
+  return `<tr class="${x.sel?'':'imo'}"${x.can?` data-a="improw" data-i="${x.i}"`:''}><td><input type="checkbox" data-i="${x.i}" aria-label="Pilih ${esc(t.id)}"${x.sel?' checked':''}${x.can?'':' disabled'}></td><td>${x.line}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td><b>${esc(t.id)}</b></td><td class="imt">${esc(t.title)}</td><td>${esc(t.type)}</td><td>${esc(t.bp)}</td><td>${esc(t.pc?nm(t.pc):t.pic)}</td><td>${esc(t.parent)}</td><td>${esc(t.related)}</td><td class="imn">${dh}${notes.map((n,i)=>`<div class="${i<x.bad.length?'imb':''}">${n}</div>`).join('')}</td></tr>`}).join('');
  const prevC=`<div class="card"><h2>Pratinjau</h2>
 <div class="bar"><div class="seg imtabs" role="tablist">${IMPTABS.map(([k,l])=>`<button type="button" data-a="imptab" data-k="${k}"${m.tab===k?' class="on"':''}>${l} (${cnt[k]||0})</button>`).join('')}</div><input id="imp_q" data-i="impq" data-clr aria-label="Cari" placeholder="Cari ID, judul, BP" value="${esc(m.q)}" style="width:200px"></div>
 <div class="bar"><span class="sub" style="margin:0">Centang kotak di judul tabel untuk memilih atau mengosongkan semua baris yang tampil (semua halaman).</span><span class="sub" style="margin:0 0 0 auto">${selN.length} dipilih: ${nNew} baru${m.update?', '+nUpd+' diperbarui':''}</span></div>
@@ -105,12 +105,15 @@ ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.tr
  const H=S.imp.hdr.length,ti=S.imp.map.title;let fx=0;
  S.imp.rows=rows.slice(1).map(r=>{if(r.length>H&&ti>=0){const ex=r.length-H;fx++;return r.slice(0,ti).concat([r.slice(ti,ti+ex+1).join(CSVSEP)],r.slice(ti+ex+1))}return r});
  Object.assign(S.imp,{fx,res:null,cols:{},selOv:{},tab:'all',q:'',page:1});render()};
-ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:'',tab:'all',q:'',page:1,selOv:{}};render()};
+ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:'',tab:'all',q:'',page:1,selOv:{},anchor:null,anchorOn:true};render()};
 CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];S.imp.selOv={};render()};
 CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.picRule=chk('imp_pr');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
 CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;S.imp.selOv={};render()};
 CHG.impall=a=>{const on=a.checked;S.imp.cols={};if(on)for(const k of IMPCOLS)if(S.imp.map[k]>=0||(k==='related'&&S.imp.map.related2>=0))S.imp.cols[k]=true;S.imp.selOv={};render()};
-CHG.impsel=a=>{S.imp.selOv[+a.dataset.i]=a.checked;render()};
+ACT.improw=(a,e)=>{const m=S.imp,i=+a.dataset.i;const pv=impPreview(),L=impSort(impRows(pv));const cur=pv[i];if(!cur||!cur.can)return;
+ if(e&&e.shiftKey&&m.anchor!=null&&m.anchor!==i){const p=L.findIndex(x=>x.i===m.anchor),q=L.findIndex(x=>x.i===i);if(p>=0&&q>=0){for(let k=Math.min(p,q);k<=Math.max(p,q);k++)if(L[k].can)m.selOv[L[k].i]=m.anchorOn;m.anchor=i;render();return}}
+ const on=!cur.sel;m.selOv[i]=on;m.anchor=i;m.anchorOn=on;render()};
+document.addEventListener('mousedown',e=>{if(e.shiftKey&&e.target.closest&&e.target.closest('.imtb'))e.preventDefault()});
 ACT.imptab=a=>{S.imp.tab=a.dataset.k;S.imp.page=1;render()};
 CHG.impselall=a=>{const pv=impPreview();for(const x of impRows(pv))if(x.can)S.imp.selOv[x.i]=a.checked;render()};
 ACT.expall=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business Process','PIC','Rekam','Mulai','End','Selesai'];const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
