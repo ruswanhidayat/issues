@@ -198,7 +198,7 @@ Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan indu
 - Tiket baru dari impor selalu memakai semua kolom.
 - **Kolom Resolution** (opsional) menentukan status akhir, ditampilkan di kolom **Status akhir** pada pratinjau:
   `Done` berarti selesai (Completed On Time atau Late menurut End date, tanggalnya dari kolom Resolved);
-  `Won't Do`, `Rejected`, `Reject`, `Cancel`, `Cancelled` berarti Not Proceeded; kosong berarti belum selesai (Resolved diabaikan).
+  `Won't Do`, `Rejected`, `Reject`, `Cancel`, `Cancelled` berarti Not Proceeded; kosong atau `Unresolved` berarti belum selesai (Resolved diabaikan). Huruf besar/kecil tidak berpengaruh.
   Nilai Resolution lain dan `Done` tanpa tanggal Resolved ditandai Bermasalah. Syarat tiket tetap sama (BP, PIC, tanggal lengkap).
   Tiket anak tidak ikut dibatalkan, mengikuti data aslinya. Untuk tiket yang sudah ada, kolom **Status Not Proceeded** membatalkan tiket aktif;
   tiket yang sudah selesai di aplikasi tidak bisa dibatalkan, dan tiket Not Proceeded tidak bisa ditandai selesai (baris Bermasalah).

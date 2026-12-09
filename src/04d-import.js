@@ -44,7 +44,7 @@ function impPreview(){
    continue}
   const ty=TYPEMAP.has(t.type)?T(t.type):null;
   if(!t.title)x.bad.push('Judul kosong');
-  if(t.rs==='bad')x.bad.push('Resolution "'+t.rraw+'" tidak dikenali (dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled)');
+  if(t.rs==='bad')x.bad.push('Resolution "'+t.rraw+'" tidak dikenali (dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled, Unresolved)');
   else if(t.rs==='done'&&!t.done)x.bad.push('Resolution Done tapi tanggal Resolved kosong');
   x.fin=impFin(t);
   if(!ty)x.bad.push('Tipe "'+(t.type||'')+'" tidak dikenal');

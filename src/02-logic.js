@@ -310,7 +310,7 @@ function guessMap(headers){const m={};const low=headers.map(h=>h.trim().toLowerC
  for(const f of Object.keys(FIELD_ALIAS)){let i=low.findIndex(h=>FIELD_ALIAS[f].includes(h));m[f]=i}
  return m}
 const IMPLB={parent:'Induk',related:'Tiket terkait',bp:'Business process',pic:'PIC',start:'Mulai',end:'End date',done:'Tanggal selesai',cx:'Status Not Proceeded'};
-const resCls=v=>{v=String(v||'').toLowerCase().replace(/[’'`]/g,'').replace(/\s+/g,' ').trim();if(!v)return '';if(v==='done')return 'done';if(/^(wont do|reject(ed)?|cancel(l?ed)?)$/.test(v))return 'np';return 'bad'};
+const resCls=v=>{v=String(v||'').toLowerCase().replace(/[’'`]/g,'').replace(/\s+/g,' ').trim();if(!v||v==='unresolved')return '';if(v==='done')return 'done';if(/^(wont do|reject(ed)?|cancel(l?ed)?)$/.test(v))return 'np';return 'bad'};
 const impHas=(map,k)=>k==='cx'?map.resolution>=0:k==='related'?(map.related>=0||map.related2>=0):map[k]>=0;
 const IMPCOLS=Object.keys(IMPLB);
 function importRows(rows,map,opts){
@@ -356,7 +356,7 @@ function importRows(rows,map,opts){
    }
    if(x.t.parent&&!byId(x.t.parent)&&!recs.some(y=>y.t.id===x.t.parent)){res.warns.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ada di data, dikosongkan.');x.t.parent=''}
    fillBp(x.t);const e=validateTicket(x.t,true,true);
-   if(x.rs==='bad')e.push('Resolution "'+x.rraw+'" tidak dikenali (yang dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled)');
+   if(x.rs==='bad')e.push('Resolution "'+x.rraw+'" tidak dikenali (yang dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled, Unresolved)');
    else if(x.rs==='done'&&!x.t.done)e.push('Resolution Done tapi tanggal Resolved kosong');
    const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
