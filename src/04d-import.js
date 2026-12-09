@@ -4,7 +4,13 @@ const IMPREQ0=['id','title','type','bp','pic','rec','start','end'];
 const impReq=()=>S.imp.picRule?IMPREQ0.filter(k=>k!=='pic'):IMPREQ0;
 function impPicFn(){const m=S.imp;if(!m.picRule||!m.hdr)return null;const hdr=m.hdr.map(h=>h.trim().toLowerCase());const col=n=>{n=String(n||'').trim().toLowerCase();return n?hdr.indexOf(n):-1};
  return (r,type)=>{const ty=DB.types.find(t=>t.name.toLowerCase()===String(type||'').toLowerCase());if(!ty)return '';for(const n of [ty.pic,ty.picAlt]){const i=col(n);if(i<0)continue;const v=(r[i]||'').trim();if(!picEmpty(v))return v}return ''}}
-Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{},picRule:true});
+Object.assign(S.imp,{tab:'all',q:'',page:1,selOv:{},picRule:true,sk:'',sd:1});
+const IMPSRT=[['sel',''],['line','Baris'],['st','Status'],['id','ID'],['title','Judul'],['type','Tipe'],['bp','BP'],['pic','PIC'],['parent','Induk'],['related','Terkait'],['note','Catatan']];
+function impDiffTxt(d){return IMPLB[d.k]+': '+(d.o||'(kosong)')+' → '+d.n}
+function impNotes(x){return x.diff.map(impDiffTxt).concat(x.bad,x.skip?[x.skip]:[],x.warn).join(' | ')}
+const IMPKEY={sel:x=>x.sel?0:1,line:x=>x.line,st:x=>(IMPST[x.st]||[x.st])[0],id:x=>x.t.id,title:x=>x.t.title,type:x=>x.t.type,bp:x=>x.t.bp,pic:x=>x.t.pc?nm(x.t.pc):x.t.pic,parent:x=>x.t.parent,related:x=>x.t.related,note:impNotes};
+function impSort(L){const m=S.imp,f=IMPKEY[m.sk];if(!f)return L;const num=m.sk==='line'||m.sk==='sel';return L.slice().sort((a,b)=>{let u=f(a),v=f(b);if(!num){u=String(u||'').toLowerCase();v=String(v||'').toLowerCase();if(!u!==!v)return u?-1:1;const c=u.localeCompare(v,undefined,{numeric:true});return c?c*m.sd:a.line-b.line}return u===v?a.line-b.line:(u-v)*m.sd})}
+ACT.impsort=a=>{const m=S.imp,k=a.dataset.k;if(m.sk===k)m.sd=-m.sd;else{m.sk=k;m.sd=1}m.page=1;render()};
 const impAdmin=()=>!(Remote.on&&Remote.role!=='admin');
 function impAll(){const m=S.imp;return IMPCOLS.every(k=>!(m.map[k]>=0)||m.cols[k])&&IMPCOLS.some(k=>m.map[k]>=0)}
 /* pratinjau: menilai tiap baris tanpa mengubah data */
@@ -67,7 +73,7 @@ ${fileBtn('imp_file','impfile','.csv,.txt,text/csv','Pilih file CSV')}
 <div class="bar" style="margin-top:8px"><button class="btn" data-a="impread">Baca file</button></div></div>`;
  if(!m.hdr)return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div class="imp2" style="margin-top:14px">${fileC}${expC}</div>`;
  const pv=impPreview(),cnt={all:pv.length};for(const k of Object.keys(IMPST))cnt[k]=pv.filter(x=>x.st===k).length;
- const L=impRows(pv),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
+ const L=impSort(impRows(pv)),pages=Math.max(1,Math.ceil(L.length/IMPPER));if(m.page>pages)m.page=pages;const pg=L.slice((m.page-1)*IMPPER,m.page*IMPPER);
  const selable=L.filter(x=>x.can),selAll=selable.length>0&&selable.every(x=>x.sel);
  const selN=pv.filter(x=>x.sel),nNew=selN.filter(x=>x.st==='new').length,nUpd=selN.filter(x=>x.st==='diff').length;
  const miss=impReq().filter(k=>!(m.map[k]>=0));
@@ -87,7 +93,7 @@ ${miss.length?`<div class="err" style="margin-top:10px">Kolom wajib belum dipili
  const prevC=`<div class="card"><h2>Pratinjau</h2>
 <div class="bar"><div class="seg imtabs" role="tablist">${IMPTABS.map(([k,l])=>`<button type="button" data-a="imptab" data-k="${k}"${m.tab===k?' class="on"':''}>${l} (${cnt[k]||0})</button>`).join('')}</div><input id="imp_q" data-i="impq" data-clr aria-label="Cari" placeholder="Cari ID, judul, BP" value="${esc(m.q)}" style="width:200px"></div>
 <div class="bar"><span class="sub" style="margin:0">Centang kotak di judul tabel untuk memilih atau mengosongkan semua baris yang tampil (semua halaman).</span><span class="sub" style="margin:0 0 0 auto">${selN.length} dipilih: ${nNew} baru${m.update?', '+nUpd+' diperbarui':''}</span></div>
-<div class="imw"><table class="imtb"><tr><th><input type="checkbox" data-c="impselall" aria-label="Pilih atau kosongkan semua baris yang tampil" title="Pilih atau kosongkan semua baris yang tampil"${selAll?' checked':''}${selable.length?'':' disabled'}></th><th>Baris</th><th>Status</th><th>ID</th><th>Judul</th><th>Tipe</th><th>BP</th><th>PIC</th><th>Induk</th><th>Terkait</th><th>Catatan</th></tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
+<div class="imw"><table class="imtb"><tr><th><input type="checkbox" data-c="impselall" aria-label="Pilih atau kosongkan semua baris yang tampil" title="Pilih atau kosongkan semua baris yang tampil"${selAll?' checked':''}${selable.length?'':' disabled'}><button class="srt${m.sk==='sel'?' on':''}" data-a="impsort" data-k="sel" aria-label="Urutkan berdasarkan pilihan" title="Urutkan: yang tercentang dulu"><i class="ar ${m.sk==='sel'?(m.sd>0?'asc':'desc'):''}"></i></button></th>${IMPSRT.slice(1).map(([k,l])=>`<th aria-sort="${m.sk===k?(m.sd>0?'ascending':'descending'):'none'}"><button class="srt${m.sk===k?' on':''}" data-a="impsort" data-k="${k}">${l}<i class="ar ${m.sk===k?(m.sd>0?'asc':'desc'):''}"></i></button></th>`).join('')}</tr>${rowsH||'<tr><td colspan="11" class="mut">Tidak ada baris.</td></tr>'}</table></div>
 ${pager(L.length,m.page,IMPPER,'imp.page')}
 <div class="bar" style="margin:14px 0 0"><button class="btn pri" data-a="impgo"${selN.length&&!miss.length&&adm?'':' disabled'}>Impor ${selN.length} tiket</button><button class="btn" data-a="impreset">Pilih file lain</button></div></div>`;
  return `<h1>Import</h1><p class="sub">Impor tiket dari file CSV dengan pratinjau dan pilihan per tiket, serta ekspor daftar tiket.</p>${impResHtml(m.res)}<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${mapC}${prevC}${expC}</div>`;
