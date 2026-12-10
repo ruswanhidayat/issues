@@ -27,8 +27,9 @@ function rpChain(id){
  ext.forEach((e,i)=>e.y=i);
  return {root,nodes:nodes.concat(ext),edges,hidden,rows:Math.max(row,ext.length),cols:maxD+1+(ext.length?1:0),ext:ext.length};
 }
+const CHW=212,CHGX=44;
 function rpChainSvg(c,sel){
- const W=212,H=84,GX=56,GY=16;const pos=n=>({x:n.d*(W+GX),y:n.y*(H+GY)});
+ const W=CHW,H=84,GX=CHGX,GY=16;const pos=n=>({x:n.d*(W+GX),y:n.y*(H+GY)});
  const byid=new Map(c.nodes.map(n=>[n.t.id,n]));const VW=c.cols*(W+GX)-GX,VH=Math.max(1,c.rows)*(H+GY)-GY;
  let e='',k='';
  for(const ed of c.edges){const a=byid.get(ed.a),b=byid.get(ed.b);if(!a||!b)continue;
@@ -52,7 +53,7 @@ ACT.chain=a=>{
  const c=rpChain(a.dataset.id);if(!c)return;
  const bd=document.createElement('div');bd.className='chm';
  const note=`Rantai dari ${c.root.id}: ${c.nodes.length-c.ext} tiket dalam ${c.cols-(c.ext?1:0)} level${c.ext?`, ditambah ${c.ext} tiket terkait di luar rantai`:''}.${c.hidden?` ${c.hidden} tiket lain tidak ditampilkan (batas 40 kartu).`:''} Klik kartu untuk membuka tiketnya di tab baru.`;
- bd.innerHTML=`<div class="chb" data-chx></div><div class="chc" role="dialog" aria-modal="true" aria-label="Rantai tiket ${esc(a.dataset.id)}"><div class="chh"><h2>Rantai tiket <span>${esc(a.dataset.id)}</span></h2><button class="ib2 pb" data-chx aria-label="Tutup" title="Tutup (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${rpLeg(CHLEG)}<div class="chs">${rpChainSvg(c,a.dataset.id)}</div><p class="rn" style="margin:8px 0 0">${esc(note)}</p></div>`;
+ bd.innerHTML=`<div class="chb" data-chx></div><div class="chc" style="--cw:${c.cols*(CHW+CHGX)-CHGX+56}px" role="dialog" aria-modal="true" aria-label="Rantai tiket ${esc(a.dataset.id)}"><div class="chh"><h2>Rantai tiket <span>${esc(a.dataset.id)}</span></h2><button class="ib2 pb" data-chx aria-label="Tutup" title="Tutup (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${rpLeg(CHLEG)}<div class="chs">${rpChainSvg(c,a.dataset.id)}</div><p class="rn" style="margin:8px 0 0">${esc(note)}</p></div>`;
  bd.addEventListener('click',e=>{if(e.target.closest('[data-chx]'))chClose()});
  document.body.appendChild(bd);document.addEventListener('keydown',chKey);
  const x=bd.querySelector('button[data-chx]');if(x)x.focus();
