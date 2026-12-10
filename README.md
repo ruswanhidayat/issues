@@ -171,6 +171,8 @@ Catatan:
 
 ## Import
 
+Header menampilkan **Data per** (di kiri pill user, di menu pada mobile, dan di PDF Report): waktu impor terakhir yang menambah atau memperbarui tiket. Impor yang semuanya dilewati atau gagal tidak mengubahnya. Kalau belum ada impor tertulis "Belum ada impor".
+
 Menu **Import** (Admin) menggantikan panel impor di Issues; tombol **Impor** di Issues mengarah ke sini, dan Ekspor CSV ada di halaman ini (semua tiket atau sesuai filter Issues).
 
 Alur impor:

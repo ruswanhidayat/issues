@@ -113,7 +113,7 @@ function rpPdfBuild(){
   y+=h+G};
  // header
  P.dry=false;
- P.text('Report realisasi pekerjaan',M,y+13,{size:15,bold:1,color:INK});P.text(dshow(today(),1),PW-M,y+13,{size:9,color:GR,anchor:'end'});y+=22;
+ P.text('Report realisasi pekerjaan',M,y+13,{size:15,bold:1,color:INK});P.text(dshow(today(),1)+(impAsOf()?'  ·  Data per '+impAsOf():''),PW-M,y+13,{size:9,color:GR,anchor:'end'});y+=22;
  y+=P.para('Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU. '+(W.all?'Rentang: seluruh tiket.':'Periode: '+W.label+' (tiket yang direkam pada periode ini).'),M,y,CW,{size:7.6,color:GR})+6;
  // tiles
  const tiles=rpTileList(D,u).map(x=>[x[0],x[1],x[2],x[3]||INK]);

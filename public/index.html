@@ -482,12 +482,14 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 @media (max-width:900px){.app{padding:10px}.shell{padding:14px;border-radius:16px}h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpgo]:hover{opacity:.78}svg text[data-a=rpgo]:hover{text-decoration:underline}.rpt .rpl{padding:0;font:inherit;text-align:left}
+.asof{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;margin-right:14px;color:var(--tint);white-space:nowrap}.asof small{font-size:11px;font-weight:400;color:var(--tint2)}.asof b{font-size:13px;font-weight:500;color:#fff}.masof{font-size:12px;color:var(--mute);margin-bottom:8px}.masof b{color:var(--ink);font-weight:500}
+@media (max-width:1650px){.asof{flex-direction:row;align-items:center;gap:5px;margin-right:10px}.asof b{font-size:12px}.asof .x1{display:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261210';
+const APP_VERSION='rel.20261210.2';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -860,6 +862,13 @@ function importRows(rows,map,opts){
  DB.impLog=[{ts:new Date().toISOString(),file:opts.name||'(tempel)',update:!!opts.update,cols:(opts.cols||[]).map(k=>IMPLB[k]),added:res.added,updated:res.updated,skipped:res.skipped,failed:res.failed,colCount:res.cols,errors:res.errors.slice(0,100),warns:res.warns.slice(0,50),newBps:res.newBpList.slice(0,50),newPeople:res.newPeopleList.slice(0,50)}].concat(DB.impLog||[]).slice(0,50);
  saveMeta();return res;
 }
+
+/* penanda cutoff data: waktu impor terakhir yang menambah atau memperbarui tiket */
+function impAsOf(short){
+ const e=(DB.impLog||[]).find(x=>(x.added||0)+(x.updated||0)>0);if(!e)return '';
+ const d=new Date(e.ts);if(isNaN(d))return '';
+ return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+(short?'':', '+pad(d.getHours())+':'+pad(d.getMinutes()));
+}
 /* ============ data contoh (untuk uji, bisa dihapus) ============ */
 function seedData(nChains){
  let s=12345;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -1007,7 +1016,7 @@ function shell(main,kpi){
  const sim=DB.now?`<span class="chip"><span class="cl">Simulasi </span><b>${dshow(DB.now,1)}</b></span>`:'';
  const wr=Store.ok||Remote.on?'':'<span class="chip warn">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</span>';
  const hm=main.match(/<h1>([\s\S]*?)<\/h1>/),ttl=hm?hm[1]:'';if(hm)main=main.replace(hm[0],'');
- return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
+ return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}<span class="asof" title="Waktu impor terakhir yang menambah atau memperbarui tiket"><small><span class="x1">Data </span>per</small><b>${impAsOf(1)||'Belum ada impor'}<span class="x1">${impAsOf()?impAsOf().slice(impAsOf(1).length):''}</span></b></span>${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 var NAVPOS=null;
@@ -1077,7 +1086,7 @@ ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const sim=DB.now?`<div class="msim">Simulasi <b>${dshow(DB.now,1)}</b></div>`:'';
  const wr=Store.ok||Remote.on?'':'<div class="msim bad">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</div>';
  const bd=document.createElement('div');bd.className='msheet';
- bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}${(me||sim||wr)?`<div class="mft">${wr}${sim}${me}</div>`:''}</nav>`;
+ bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}<div class="masof">Data per <b>${impAsOf(1)||'belum ada impor'}</b></div>${me}</div></nav>`;
  document.body.appendChild(bd);btn.setAttribute('aria-expanded','true');DD={el:bd,sel:btn};
  bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
@@ -2479,7 +2488,7 @@ function rpPdfBuild(){
   y+=h+G};
  // header
  P.dry=false;
- P.text('Report realisasi pekerjaan',M,y+13,{size:15,bold:1,color:INK});P.text(dshow(today(),1),PW-M,y+13,{size:9,color:GR,anchor:'end'});y+=22;
+ P.text('Report realisasi pekerjaan',M,y+13,{size:15,bold:1,color:INK});P.text(dshow(today(),1)+(impAsOf()?'  ·  Data per '+impAsOf():''),PW-M,y+13,{size:9,color:GR,anchor:'end'});y+=22;
  y+=P.para('Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU. '+(W.all?'Rentang: seluruh tiket.':'Periode: '+W.label+' (tiket yang direkam pada periode ini).'),M,y,CW,{size:7.6,color:GR})+6;
  // tiles
  const tiles=rpTileList(D,u).map(x=>[x[0],x[1],x[2],x[3]||INK]);
