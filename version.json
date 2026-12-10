@@ -1,11 +1,12 @@
 {
-  "version": "rel.20261210.2",
+  "version": "rel.20261210.3",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
     "Versi aplikasi, cek pembaruan, dan sync fork dari Settings.",
     "Tiket dan personil unit lain: level Eksternal untuk personil, centang Eksternal untuk BP, badge ex, dan sakelar Sembunyikan eksternal di Issues.",
     "Header: penanda Data per (waktu impor terakhir yang menambah atau memperbarui tiket) di kiri pill user, di menu mobile, dan di PDF Report.",
+    "Akun User: tombol Muat nama di header (dan di menu mobile) untuk memuat nama petugas dari CSV kode dan nama, disimpan di browser itu saja.",
     "Hari libur: kartu di Settings, keterlambatan dan waktu penyelesaian dalam HK, kolom libur ditandai di Workload dan Dashboard.",
     "Report: filter rentang/periode/tahun untuk seluruh data, grafik donat status tiket, completion rate per bulan dengan perbandingan tahun lalu, bar bulanan tanpa batal, dan bar yang seragam. Kartu sejajar, donat lebih besar, performa per BP bisa menampilkan semua. Filter Report dirapikan dengan switch.",
     "Settings: kartu disusun dalam grid 4 kolom yang konsisten.",

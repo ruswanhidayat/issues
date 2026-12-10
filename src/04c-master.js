@@ -189,3 +189,11 @@ CHG.reffile=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader(
  const lvN=x=>{const k=String(x||'').trim().toLowerCase().replace(/\s+/g,' ');if(/^staf(f| general)?$/.test(k))return 'Staff';return LEVELS.find(l=>l.toLowerCase()===k)||''};
  let n=0,add=0,upd=0,capn=0,aln=0;const bad=new Set();for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v)continue;REF[c]=v;n++;if(ia>=0){const L=(r2[ia]||'').split(/[;|]/).map(x=>x.trim()).filter(Boolean);if(L.length)ALIAS[c]=L;else delete ALIAS[c];aln+=L.length}const raw=il>=0?(r2[il]||'').trim():'';const lv=lvN(raw);if(il>=0&&raw&&!lv)bad.add(raw);const kv=ik>=0?Math.round(+String(r2[ik]||'').replace(',','.')):NaN;let p=personOf(c);if(!p){p={name:c,level:lv||'Staff',cap:defCap(lv||'Staff'),teams:[]};DB.people.push(p);add++}else if(lv&&p.level!==lv){p.level=lv;upd++}if(ik>=0&&kv>=1&&p.cap!==kv){p.cap=kv;capn++}}
  saveRef();if(ia>=0)saveAlias();saveMeta();S.master.refmsg=n+' nama dimuat'+(aln?', '+aln+' alias':'')+(add?', '+add+' kode baru ditambahkan':'')+(upd?', '+upd+' level diperbarui':'')+(capn?', '+capn+' kapasitas diperbarui':'')+'.'+(il<0?' Kolom level tidak ditemukan, level tidak diubah.':'')+(bad.size?' Level tidak dikenali: '+[...bad].join(', ')+' (yang valid: '+LEVELS.join(', ')+').':'');render()};r.readAsText(f)};
+
+/* akun User: muat nama petugas dari header (hanya kode dan nama, disimpan di browser ini) */
+CHG.reffileu=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{a.value='';const rows=parseCSV(String(r.result||''));
+ if(rows.length<2){toast('File kosong atau tidak ada baris data.','err');return}
+ const h=rows[0].map(x=>x.trim().toLowerCase());const ic=h.findIndex(x=>/^(kode|code|id)$/.test(x)),inm=h.findIndex(x=>/^(nama|name)$/.test(x));
+ if(ic<0||inm<0){toast('Kolom kode dan nama tidak ditemukan di baris pertama.','err');return}
+ let n=0;for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v||!personOf(c))continue;REF[c]=v;n++}
+ saveRef();render();toast(n+' nama dimuat. '+DB.people.filter(p=>REF[p.name]).length+' dari '+DB.people.length+' kode sudah punya nama.',n?'':'err')};r.readAsText(f)};

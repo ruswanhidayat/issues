@@ -173,6 +173,8 @@ Catatan:
 
 Header menampilkan **Data per** (di kiri pill user, di menu pada mobile, dan di PDF Report): waktu impor terakhir yang menambah atau memperbarui tiket. Impor yang semuanya dilewati atau gagal tidak mengubahnya. Kalau belum ada impor tertulis "Belum ada impor".
 
+**Nama petugas untuk akun User:** akun User tidak punya akses Settings, jadi di header (dan di menu pada mobile) ada tombol **Muat nama**. Pilih file CSV referensi (kolom kode dan nama, boleh file unduhan dari Settings). Hanya kode yang sudah ada yang dimuat, kolom lain diabaikan, dan nama disimpan di browser itu saja.
+
 Menu **Import** (Admin) menggantikan panel impor di Issues; tombol **Impor** di Issues mengarah ke sini, dan Ekspor CSV ada di halaman ini (semua tiket atau sesuai filter Issues).
 
 Alur impor:
