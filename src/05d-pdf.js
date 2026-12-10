@@ -93,7 +93,7 @@ function rpPdfBuild(){
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
  const W=D.W,rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
  const svg={
-  mon:rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel}]),
+  mon:rpVGroup(D.mons,rpMonSer(D).map(x=>Object.assign({},x,{k:''}))),
   don:rpDonut(rpDonParts(D),D.tot.n),
   rate:rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),
   bp:rpHStack(bpRows,RPSEG),t1:t1.length?rpHPair(t1,'Rencana','Nyata'):'',t2:t2.length?rpHPair(t2,'Rencana','Nyata'):''};

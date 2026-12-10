@@ -481,12 +481,13 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 @media (max-width:1100px){.right{width:100%}.bar{height:auto;flex-wrap:wrap;padding:10px;border-radius:20px;align-items:center}.nv{flex-wrap:wrap;height:auto;padding-left:0;gap:6px}.nv a{height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12)}.nv a.on,.nv a.on:hover{background:var(--tint)}.tabh{display:none}.who{flex-wrap:wrap}}
 @media (max-width:900px){.app{padding:10px}.shell{padding:14px;border-radius:16px}h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpgo]:hover{opacity:.78}svg text[data-a=rpgo]:hover{text-decoration:underline}.rpt .rpl{padding:0;font:inherit;text-align:left}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261209.16';
+const APP_VERSION='rel.20261210';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1358,6 +1359,7 @@ function tiketFiltered(){
  if(f.status)L=L.filter(t=>status(t).k===f.status);
  if(f.nokpi)L=L.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  if(f.noext)L=L.filter(t=>!isExt(t));
+ if(f.rp)L=L.filter(t=>rpMatch(t,f.rp));
  if(f.due)L=L.filter(t=>counted(t)&&!t.done&&!t.cx&&T(t.type).dash&&t.end===f.due);
  const s=f.sort||{k:'id',d:-1},g=SORTV[s.k]||SORTV.id;
  const cmp=(a,b)=>{const x=g(a),y=g(b);return typeof x==='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true})};
@@ -1367,7 +1369,7 @@ function tiketFiltered(){
 const incomplete=t=>!t.cx&&(!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!t.parent));
 const BPF=()=>[{v:'__inc',l:'(data belum lengkap)'},{v:'__none',l:'(BP belum diisi)'}].concat(bpList());
 const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(belum diisi)'}]:[]).concat(bpList());
-const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due};
+const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due||!!f.rp};
 function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)+(f.noext?1:0)}
 function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
 ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
@@ -1457,6 +1459,7 @@ PAGES.tiket=()=>{
 <select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
 <span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span></span><span class="again" style="margin:0 0 0 4px"><label class="sw"><input type="checkbox" data-c="noext" aria-label="Sembunyikan eksternal"${f.noext?' checked':''}><i></i><span>Sembunyikan eksternal</span></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Sembunyikan tiket yang PIC-nya atau BP-nya ditandai Eksternal (badge ex). Penandaan Eksternal diatur di Settings.">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset filter</button>':''}</div></div>
+${f.rp?`<p class="sub">Filter Report: <span class="tag">${esc(f.rp.l)}</span> <button class="lnk" data-a="clearcard">Hapus filter</button> <button class="lnk" data-a="rpback">Kembali ke Report</button></p>`:''}
 ${f.card||f.due?`<p class="sub">Filter kartu: <span class="tag">${f.due?'Due '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
 ${panel?`<aside class="card pnl" style="width:340px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
@@ -1465,7 +1468,7 @@ INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket
 CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
 CHG.noext=a=>{S.tiket.noext=a.checked;S.tiket.page=1;render()};
 CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
-ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.page=1;render()};
+ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.rp=null;S.tiket.page=1;render()};
 ACT.newtiket=()=>{if(Remote.on&&Remote.role!=='admin')return;Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
 ACT.cxrun=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const n=descOf(t.id).filter(x=>!x.cx&&!x.done).length;
@@ -2140,13 +2143,13 @@ ACT.gopen=a=>{S.pen.year=S.cap.year;S.pen.sel=a.dataset.id;S.pen.draft=null;S.pe
 /* ============ Report: realisasi pekerjaan (desktop saja) ============ */
 S.rep={q:'',sel:'',m:12,p:0,y:0,cmp:false,all:false,allbp:false};
 const RPST=Object.fromEntries(STK.map(k=>[k,[ST[k].n,ST[k].c]]));
-const rpDonParts=D=>[{name:'Completed On Time',v:D.tot.cot,c:ST.cot.c,t:'#FFFFFF'},{name:'Completed Late',v:D.tot.cl,c:ST.cl.c,t:'#FFFFFF'},{name:'Active',v:D.tot.act,c:'#90E0EF',t:'#1B2A41'},{name:'Overdue',v:D.tot.od,c:ST.od.c,t:'#FFFFFF'},{name:'Not Proceeded',v:D.tot.np,c:ST.np.c,t:'#1B2A41'}];
+const rpDonParts=D=>[{g:'cot',name:'Completed On Time',v:D.tot.cot,c:ST.cot.c,t:'#FFFFFF'},{g:'cl',name:'Completed Late',v:D.tot.cl,c:ST.cl.c,t:'#FFFFFF'},{g:'act',name:'Active',v:D.tot.act,c:'#90E0EF',t:'#1B2A41'},{g:'od',name:'Overdue',v:D.tot.od,c:ST.od.c,t:'#FFFFFF'},{g:'np',name:'Not Proceeded',v:D.tot.np,c:ST.np.c,t:'#1B2A41'}];
 const rpTileList=(D,u)=>[['Total tiket',D.tot.n,'',null],['Completed On Time',D.tot.cot,'',ST.cot.c],['Completed Late',D.tot.cl,'',ST.cl.c],['Active',D.tot.act,'',ST.ip.c],['Overdue',D.tot.od,'',ST.od.c],['Not Proceeded',D.tot.np,u.n?pct(u.cxp):'',ST.np.c],['On-Time Rate',u.ont==null?'–':pct(u.ont),'dari tiket Completed',null],['Average Delay',u.lateAvg==null?'–':num1(u.lateAvg)+' Hari Kerja','pada tiket Completed Late',null]];
 const rpTr=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s};
 const rpNice=m=>{const q=Math.max(1,m/4);const b=Math.pow(10,Math.floor(Math.log10(q)));const st=[1,2,5,10].map(x=>x*b).find(x=>x>=q);return st*4};
 const NOBP='(BP kosong)';
-const RPSEG=[{c:ST.cot.c,name:'Completed On Time'},{c:ST.cl.c,name:'Completed Late'},{c:'#90E0EF',name:'Active'},{c:ST.od.c,name:'Overdue'},{c:ST.np.c,name:'Not Proceeded'}];
-const RPLEG={mon:[['#90E0EF','Tiket masuk (rekam)'],['#0077B6','Completed']],bp:RPSEG.map(x=>[x.c,x.name]),
+const RPSEG=[{c:ST.cot.c,name:'Completed On Time',g:'cot'},{c:ST.cl.c,name:'Completed Late',g:'cl'},{c:'#90E0EF',name:'Active',g:'act'},{c:ST.od.c,name:'Overdue',g:'od'},{c:ST.np.c,name:'Not Proceeded',g:'np'}];
+const RPLEG={mon:[['#90E0EF','Recorded'],['#0077B6','Completed'],['#03045E','Same-Month Completion']],bp:RPSEG.map(x=>[x.c,x.name]),
  t1:[['#BFD9EA','Rencana (start sampai end)'],['#0077B6','Nyata (start sampai selesai)']],t2:[['#BFD9EA','Rencana (rekam sampai end)'],['#0077B6','Nyata (rekam sampai selesai)']]};
 
 function rpAllMonths(){
@@ -2173,10 +2176,10 @@ function rpData(){
  const W=rpWin(),AA=DB.tickets.filter(counted);const mons=W.months;const ix=new Map(mons.map((m,i)=>[m,i]));
  const A=W.all?AA:AA.filter(t=>{const r=String(t.rec||'').slice(0,7);return r>=W.first&&r<=W.last});
  const norec=W.all?0:AA.filter(t=>!isDate(t.rec)).length;
- const masuk=mons.map(()=>0),sel=mons.map(()=>0);
+ const masuk=mons.map(()=>0),sel=mons.map(()=>0),same=mons.map(()=>0);
  const tot={n:A.length,cot:0,cl:0,act:0,od:0,np:0,done:0,run:0,late:0,cx:0};
  const grp=(f,S0)=>{const m=new Map();for(const t of (S0||A)){const k=f(t);if(!m.has(k))m.set(k,[]);m.get(k).push(t)}return [...m].map(([k,l])=>Object.assign({k,l},rpPerf(l))).sort((a,b)=>b.n-a.n)};
- for(const t of AA){if(t.done&&!t.cx){const i=ix.get(String(t.done).slice(0,7));if(i!=null)sel[i]++}}
+ for(const t of AA){if(t.done&&!t.cx){const i=ix.get(String(t.done).slice(0,7));if(i!=null){sel[i]++;if(String(t.rec||'').slice(0,7)===String(t.done).slice(0,7))same[i]++}}}
  for(const t of A){
   let i=ix.get((t.rec||'').slice(0,7));if(i!=null)masuk[i]++;
   const k=status(t).k;if(k==='cot')tot.cot++;else if(k==='cl')tot.cl++;else if(k==='np')tot.np++;else if(k==='od')tot.od++;else tot.act++;
@@ -2193,7 +2196,7 @@ function rpData(){
  const curM=today().slice(0,7),rate=m=>{const c=dn.get(m);return c&&m<=curM?{v:c.o/c.d,o:c.o,d:c.d}:null};
  const rc=mons.map(rate),rp=(!W.all&&S.rep.cmp)?mons.map(m=>rate((W.yr-1)+m.slice(4))):null;
  const avg=a=>{let o=0,d=0;for(const x of a)if(x){o+=x.o;d+=x.d}return d?o/d:null};
- return {W,norec,mons,masuk,sel,rc,rp,rAvg:avg(rc),rpAvg:rp?avg(rp):null,tot,ty,bp,pic:grp(t=>t.pic,A.filter(t=>{const p=personOf(t.pic);return !extP(t)&&!(p&&p.level==='Manager')})),unit:rpPerf(A)};
+ return {W,norec,mons,masuk,sel,same,rc,rp,rAvg:avg(rc),rpAvg:rp?avg(rp):null,tot,ty,bp,pic:grp(t=>t.pic,A.filter(t=>{const p=personOf(t.pic);return !extP(t)&&!(p&&p.level==='Manager')})),unit:rpPerf(A)};
 }
 
 /* ----- grafik SVG ----- */
@@ -2206,7 +2209,10 @@ function rpRR(x,y,w,h,r,c){ // persegi panjang dengan sudut tertentu membulat: c
  P.push(`L${_f(x)} ${_f(y+a)}`);if(a)P.push(`C${_f(x)} ${_f(y+a-k)} ${_f(x+a-k)} ${_f(y)} ${_f(x+a)} ${_f(y)}`);
  return P.join(' ');
 }
-const rpBar=(x,y,w,h,r,fill,c,tip)=>`<path d="${rpRR(x,y,w,h,r,c)}" fill="${fill}">${tip?`<title>${esc(tip)}</title>`:''}</path>`;
+const rpMonSer=D=>[{name:'Recorded',c:'#90E0EF',v:D.masuk,k:'r'},{name:'Completed',c:'#0077B6',v:D.sel,k:'d'},{name:'Same-Month Completion',c:'#03045E',v:D.same,k:'s'}];
+const rpWarr=()=>{const W=rpWin();return W.all?null:[W.first,W.last]};
+const rpGo=j=>j?` data-a="rpgo" data-j="${esc(JSON.stringify(j))}"`:'';
+const rpBar=(x,y,w,h,r,fill,c,tip,j)=>`<path d="${rpRR(x,y,w,h,r,c)}" fill="${fill}"${rpGo(j)}>${tip?`<title>${esc(tip)}</title>`:''}</path>`;
 function rpVGroup(mons,series){
  const W=640,H=230,pl=30,pr=6,pt=14,pb=24,n=mons.length;
  const mx=rpNice(Math.max(1,...series.flatMap(s=>s.v)));const gw=(W-pl-pr)/n;const bw=Math.max(2,Math.min(18,(gw-4)/series.length));
@@ -2215,18 +2221,19 @@ function rpVGroup(mons,series){
  const every=n>24?4:n>14?2:1;
  mons.forEach((m,i)=>{
   const x0=pl+gw*i+(gw-bw*series.length)/2;
-  series.forEach((s,j)=>{const v=s.v[i],h=(H-pt-pb)*v/mx;if(v>0)g+=rpBar(x0+bw*j,y(v),bw-1,h,3,s.c,[1,1,1,1],rpMonLbl(m)+' · '+s.name+': '+v)+(n<=12?`<text x="${x0+bw*j+(bw-1)/2}" y="${y(v)-3}" font-size="9" text-anchor="middle" fill="#3A4A5E">${v}</text>`:'')});
+  series.forEach((s,j)=>{const v=s.v[i],h=(H-pt-pb)*v/mx;if(v>0)g+=rpBar(x0+bw*j,y(v),bw-1,h,3,s.c,[1,1,1,1],rpMonLbl(m)+' · '+s.name+': '+v,s.k?Object.assign({[s.k]:m,l:s.name+' · '+rpMonFull(m)}):null)+(n<=12?`<text x="${x0+bw*j+(bw-1)/2}" y="${y(v)-3}" font-size="9" text-anchor="middle" fill="#3A4A5E">${v}</text>`:'')});
   if(i%every===0)g+=`<text x="${pl+gw*i+gw/2}" y="${H-8}" font-size="10" text-anchor="middle" fill="#6B7A8C">${rpMonLbl(m)}</text>`;
  });
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Grafik per bulan">${g}</svg>`;
 }
+const rpMonFull=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4);
 function rpMonLbl(m){return MON[+m.slice(5)-1]+(m.slice(5)==='01'?' '+m.slice(2,4):'')}
 function rpHStack(rows,segs){
  const W=640,lw=150,rh=26,bwMax=W-lw-48;const mx=Math.max(1,...rows.map(r=>r.tot));let g='';
  rows.forEach((r,i)=>{const y=i*rh+3;let x=lw;
-  g+=`<text x="${lw-8}" y="${y+14}" font-size="11.5" text-anchor="end" fill="#1B2A41">${esc(rpTr(r.label,22))}<title>${esc(r.label)}</title></text>`;
+  g+=`<text x="${lw-8}" y="${y+14}" font-size="11.5" text-anchor="end" fill="#1B2A41"${r.j?rpGo(Object.assign({},r.j,{l:'BP '+r.label+(r.j.w?' · '+r.wl:'')})):''}>${esc(rpTr(r.label,22))}<title>${esc(r.label)}</title></text>`;
   const vis=segs.map((s,j)=>j).filter(j=>r.v[j]>0),fi=vis[0],la=vis[vis.length-1];
-  segs.forEach((s,j)=>{const v=r.v[j],w=bwMax*v/mx;if(v>0){const L=j===fi?1:0,R=j===la?1:0;g+=rpBar(x,y,w,18,4,s.c,[L,R,R,L],r.label+' · '+s.name+': '+v);x+=w}});
+  segs.forEach((s,j)=>{const v=r.v[j],w=bwMax*v/mx;if(v>0){const L=j===fi?1:0,R=j===la?1:0;g+=rpBar(x,y,w,18,4,s.c,[L,R,R,L],r.label+' · '+s.name+': '+v,r.j?Object.assign({},r.j,{g:s.g,l:'BP '+r.label+' · '+s.name+(r.j.w?' · '+r.wl:'')}):null);x+=w}});
   g+=`<text x="${x+6}" y="${y+13}" font-size="11" font-weight="600" fill="#3A4A5E">${r.tot}</text>`});
  return `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Sebaran per business process">${g}</svg>`;
 }
@@ -2241,11 +2248,11 @@ function rpHPair(rows,la,lb){
 }
 function rpArc(cx,cy,R,a0,a1){const n=Math.max(1,Math.ceil(Math.abs(a1-a0)/(Math.PI/2)-1e-9)),t=(a1-a0)/n,k=4/3*Math.tan(t/4);let o='';
  for(let i=0;i<n;i++){const s=a0+t*i,e=s+t;o+=`C${_f(cx+R*Math.cos(s)-k*R*Math.sin(s))} ${_f(cy+R*Math.sin(s)+k*R*Math.cos(s))} ${_f(cx+R*Math.cos(e)+k*R*Math.sin(e))} ${_f(cy+R*Math.sin(e)-k*R*Math.cos(e))} ${_f(cx+R*Math.cos(e))} ${_f(cy+R*Math.sin(e))} `}return o}
-function rpDonut(parts,total){
+function rpDonut(parts,total,W0){
  const W=640,H=330,cx=170,cy=165,R=154,r=100;let g='',a=-Math.PI/2;
  if(total<=0)g+=`<path d="M${cx+R} ${cy} ${rpArc(cx,cy,R,0,Math.PI*2)}L${cx+r} ${cy} ${rpArc(cx,cy,r,Math.PI*2,0)}" fill="#E3EAF1"/>`;
  for(const p of parts){if(p.v<=0)continue;const a1=a+Math.PI*2*p.v/total,mid=(a+a1)/2;
-  g+=`<path d="M${_f(cx+R*Math.cos(a))} ${_f(cy+R*Math.sin(a))} ${rpArc(cx,cy,R,a,a1)}L${_f(cx+r*Math.cos(a1))} ${_f(cy+r*Math.sin(a1))} ${rpArc(cx,cy,r,a1,a)}" fill="${p.c}" stroke="#FFFFFF" stroke-width="3"><title>${esc(p.name+': '+p.v)}</title></path>`;
+  g+=`<path d="M${_f(cx+R*Math.cos(a))} ${_f(cy+R*Math.sin(a))} ${rpArc(cx,cy,R,a,a1)}L${_f(cx+r*Math.cos(a1))} ${_f(cy+r*Math.sin(a1))} ${rpArc(cx,cy,r,a1,a)}" fill="${p.c}" stroke="#FFFFFF" stroke-width="3"${p.g&&W0?rpGo(Object.assign({g:p.g,l:'Status '+p.name+(W0.w?' · '+W0.l:'')},W0.w?{w:W0.w}:{})):''}><title>${esc(p.name+': '+p.v)}</title></path>`;
   if(a1-a>0.3)g+=`<text x="${_f(cx+(R+r)/2*Math.cos(mid))}" y="${_f(cy+(R+r)/2*Math.sin(mid)+5)}" font-size="15" font-weight="700" text-anchor="middle" fill="${p.t}">${p.v}</text>`;a=a1}
  g+=`<text x="${cx}" y="${cy+11}" font-size="46" font-weight="700" text-anchor="middle" fill="#03045E">${total}</text><text x="${cx}" y="${cy+32}" font-size="13" text-anchor="middle" fill="#6B7A8C">tiket</text>`;
  parts.forEach((p,i)=>{const yy=72+i*40;g+=`<rect x="370" y="${yy}" width="12" height="12" rx="3" fill="${p.c}"/><text x="390" y="${yy+11}" font-size="14" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="390" y="${yy+28}" font-size="12" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`});
@@ -2259,16 +2266,17 @@ function rpLine(mons,series,labels){
  for(const s of series){let seg=[];const flush=()=>{if(seg.length>1){let d=`M${_f(X(seg[0]))} ${_f(Y(s.v[seg[0]].v))}`;for(let k=1;k<seg.length;k++){const x0=X(seg[k-1]),y0=Y(s.v[seg[k-1]].v),x1=X(seg[k]),y1=Y(s.v[seg[k]].v),mx=(x0+x1)/2;d+=` C${_f(mx)} ${_f(y0)} ${_f(mx)} ${_f(y1)} ${_f(x1)} ${_f(y1)}`}
    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}seg=[]};
   mons.forEach((m,i)=>{if(s.v[i])seg.push(i);else flush()});flush();
-  mons.forEach((m,i)=>{const o=s.v[i];if(!o)return;g+=`<rect x="${_f(X(i)-3.2)}" y="${_f(Y(o.v)-3.2)}" width="6.4" height="6.4" rx="3.2" fill="#FFFFFF" stroke="${s.c}" stroke-width="2"><title>${esc(rpMonLbl(m)+' '+s.name+': '+Math.round(o.v*100)+'% ('+o.o+' dari '+o.d+' tiket)')}</title></rect>`+(labels?`<text x="${_f(X(i))}" y="${_f(Y(o.v)-8)}" font-size="9" text-anchor="middle" fill="#3A4A5E">${Math.round(o.v*100)}%</text>`:'')})}
+  mons.forEach((m,i)=>{const o=s.v[i];if(!o)return;g+=`<rect x="${_f(X(i)-3.2)}" y="${_f(Y(o.v)-3.2)}" width="6.4" height="6.4" rx="3.2" fill="#FFFFFF" stroke="${s.c}" stroke-width="2"${s.em?rpGo({e:s.em(m),l:'End date '+rpMonFull(s.em(m))+' · tidak batal'}):''}><title>${esc(rpMonLbl(m)+' '+s.name+': '+Math.round(o.v*100)+'% ('+o.o+' dari '+o.d+' tiket)')}</title></rect>`+(labels?`<text x="${_f(X(i))}" y="${_f(Y(o.v)-8)}" font-size="9" text-anchor="middle" fill="#3A4A5E">${Math.round(o.v*100)}%</text>`:'')})}
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Completion rate per bulan">${g}</svg>`;
 }
 const rpLeg=a=>`<div class="rlg">${a.map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
 
 /* ----- tabel performa ----- */
 function rpCells(r,nameFn){return {name:nameFn(r),n:r.n,done:r.done,ont:r.ont,ontTxt:r.ont==null?'–':pct(r.ont),late:r.lateAvg==null?'–':num1(r.lateAvg)+' Hari Kerja',cx:r.cx?r.cx+' ('+pct(r.cxp)+')':'0'}}
-function rpTable(rows,nameFn,lim){
- const L=(lim?rows.slice(0,lim):rows).map(r=>rpCells(r,nameFn));
- return `<table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Completed</th><th>On-Time Rate</th><th>Average Delay</th><th>Not Proceeded</th></tr>${L.map(c=>`<tr><td title="${esc(c.name)}">${esc(c.name)}</td><td>${c.n}</td><td>${c.done}</td><td>${c.ont==null?'–':`<span class="rb"><i style="width:${Math.round(c.ont*100)}%"></i></span> ${c.ontTxt}`}</td><td>${c.late}</td><td>${c.cx}</td></tr>`).join('')}</table>`;
+function rpTable(rows,nameFn,lim,mk){
+ const L=(lim?rows.slice(0,lim):rows).map(r=>({r,c:rpCells(r,nameFn)}));const rw=rpWarr(),wl=rpWin().label;
+ const lk=(r,c,txt,g,what,all)=>{if(!mk||(!all&&!(+String(txt).split(' ')[0]>0)))return esc(txt);return `<button class="lnk rpl" data-a="rpgo" data-j="${esc(JSON.stringify(Object.assign({},mk(r),rw?{w:rw}:{},g?{g}:{},{l:c.name+(what?' · '+what:'')+(rw?' · '+wl:'')})))}">${esc(txt)}</button>`};
+ return `<table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Completed</th><th>On-Time Rate</th><th>Average Delay</th><th>Not Proceeded</th></tr>${L.map(({r,c})=>`<tr><td title="${esc(c.name)}">${lk(r,c,c.name,'','',1)}</td><td>${lk(r,c,c.n,'','Total')}</td><td>${lk(r,c,c.done,'done','Completed')}</td><td>${c.ont==null?'–':`<span class="rb"><i style="width:${Math.round(c.ont*100)}%"></i></span> ${c.ontTxt}`}</td><td>${c.late}</td><td>${r.cx?lk(r,c,c.cx,'np','Not Proceeded'):c.cx}</td></tr>`).join('')}</table>`;
 }
 
 /* ----- ringkasan teks otomatis ----- */
@@ -2277,8 +2285,8 @@ function rpNotes(D){
  N.tot=`${D.W.all?'Per '+dshow(today(),1):'Periode '+D.W.label+', dari tiket yang direkam pada periode ini'} ada ${D.tot.n} tiket: ${D.tot.cot} Completed On Time, ${D.tot.cl} Completed Late, ${D.tot.act} Active, ${D.tot.od} Overdue, dan ${D.tot.np} Not Proceeded. ${u.ont==null?'':`Dari tiket Completed, ${pct(u.ont)} selesai tepat waktu`}${u.lateAvg==null?'.':`, dan yang terlambat rata-rata lewat ${num1(u.lateAvg)} Hari Kerja.`}${D.norec?` ${D.norec} tiket tanpa tanggal rekam tidak ikut dihitung.`:''}`;
  const sm=a=>a.reduce((x,y)=>x+y,0);
  if(ti>=1){const a=D.sel[ti],b=D.sel[ti-1];const ch=b?Math.round((a-b)/b*100):null;
-  N.mon=`Bulan ${rpMonLbl(D.mons[ti])} (berjalan) sudah ${a} tiket Completed dan ${D.masuk[ti]} tiket masuk. Bulan sebelumnya ${b} selesai${ch==null?'':ch===0?', sama dengan bulan ini':`, jadi bulan ini ${ch>0?'naik':'turun'} ${Math.abs(ch)}%`}. Tiket Completed dihitung dari tanggal selesai, tiket masuk dari tanggal rekam. Bulan berjalan belum lengkap.`}
- else N.mon=`Selama ${D.W.label} ada ${sm(D.masuk)} tiket masuk (tanggal rekam) dan ${sm(D.sel)} tiket Completed (tanggal selesai). Not Proceeded tidak dihitung di sini.`;
+  N.mon=`Bulan ${rpMonLbl(D.mons[ti])} (berjalan) sudah ${D.masuk[ti]} tiket Recorded, ${a} Completed, dan ${D.same[ti]} Same-Month Completion. Bulan sebelumnya ${b} Completed${ch==null?'':ch===0?', sama dengan bulan ini':`, jadi bulan ini ${ch>0?'naik':'turun'} ${Math.abs(ch)}%`}. Recorded dihitung dari tanggal rekam, Completed dari tanggal selesai, dan Same-Month Completion dari tiket yang direkam dan selesai di bulan yang sama. Bulan berjalan belum lengkap.`}
+ else N.mon=`Selama ${D.W.label} ada ${sm(D.masuk)} tiket Recorded (tanggal rekam), ${sm(D.sel)} Completed (tanggal selesai), dan ${sm(D.same)} Same-Month Completion (direkam dan selesai di bulan yang sama). Not Proceeded tidak dihitung di sini.`;
  const tn=Math.max(1,D.tot.n),pc=x=>pct(x/tn);
  N.don=D.tot.n?`Dari ${D.tot.n} tiket, ${D.tot.cot} Completed On Time (${pc(D.tot.cot)}), ${D.tot.cl} Completed Late (${pc(D.tot.cl)}), ${D.tot.act} Active (${pc(D.tot.act)}), ${D.tot.od} Overdue (${pc(D.tot.od)}), dan ${D.tot.np} Not Proceeded (${pc(D.tot.np)}). Active mencakup Not Started, In Progress, dan Due Soon.`:'Belum ada tiket pada periode ini.';
  N.rate=D.rAvg==null?'Belum ada tiket dengan end date pada periode ini.':`Rata-rata completion rate ${D.W.all?'seluruh periode':D.W.label} adalah ${pct(D.rAvg)}${D.rp?(D.rpAvg==null?', tahun sebelumnya belum punya data pembanding':`, dibanding ${pct(D.rpAvg)} pada ${D.W.yr-1}`):''}. Dihitung dari tiket yang end date-nya jatuh di bulan itu (tidak termasuk batal), dianggap berhasil bila selesai tidak melewati end date. Bulan tanpa tiket jatuh tempo dibiarkan kosong. Bulan berjalan belum lengkap.`;
@@ -2301,14 +2309,14 @@ PAGES.report=()=>{
  const D=rpData(),N=rpNotes(D),u=D.unit;
 
  const tile=(l,v,s,c)=>`<div class="rpk"><small>${l}</small><b${c?` style="color:${c}"`:''}>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
- const bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.cot,g.c.cl,g.c.act,g.c.od,g.c.np],tot:g.n}));
+ const rw=rpWarr(),bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.cot,g.c.cl,g.c.act,g.c.od,g.c.np],tot:g.n,j:Object.assign({b:g.k},rw?{w:rw}:{}),wl:D.W.label}));
  const BPS=RPSEG;
  const t1=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r1,b:x.a1}));
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
  const lim=S.rep.all?0:10;const W=D.W,cy=+today().slice(0,4);
- const donut=rpDonut(rpDonParts(D),D.tot.n);
- const rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
+ const donut=rpDonut(rpDonParts(D),D.tot.n,{w:rpWarr(),l:D.W.label});
+ const rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc,em:m=>m}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp,em:m=>(W.yr-1)+m.slice(4)}]:[]);
  const rateLeg=rateSer.map(x=>[x.c,x.name]);
  return `<div class="rptpg"><h1>Report</h1>
 <p class="sub rpsub">Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU.${(()=>{const x=DB.tickets.filter(t=>!counted(t)).length;return DB.tickets.some(isExt)?` Tiket yang PIC dan BP-nya sama-sama eksternal${x?' ('+x+')':''} tidak dihitung. Sebaran per BP hanya memuat BP milik unit dan performa personil hanya memuat personil unit.`:''})()}</p>
@@ -2316,7 +2324,7 @@ PAGES.report=()=>{
 <div class="rpks">${rpTileList(D,u).map(x=>tile(x[0],x[1],x[2],x[3])).join('')}</div>
 <p class="rn" style="margin:10px 2px 14px">${esc(N.tot)}</p>
 <div class="rpg rpst">
-<div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Completed',c:'#0077B6',v:D.sel}])}<p class="rn">${esc(N.mon)}</p></div>
+<div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,rpMonSer(D))}<p class="rn">${esc(N.mon)}</p></div>
 <div class="card"><h2>Completion rate per bulan</h2>${rpLeg(rateLeg)}${rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12)}<p class="rn">${esc(N.rate)}</p></div>
 </div>
 <div class="rpg rpst" style="margin-top:16px">
@@ -2324,8 +2332,8 @@ PAGES.report=()=>{
 <div class="card" style="display:flex;flex-direction:column"><h2>Status tiket</h2><div style="flex:1;display:flex;align-items:center">${donut}</div><p class="rn">${esc(N.don)}</p></div>
 </div>
 <div class="rpg" style="margin-top:16px">
-<div class="card"><h2>Performa per business process</h2>${rpTable(D.bp,r=>r.k,S.rep.allbp?0:10)}<p class="rn">On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.${D.bp.length>10?` <button class="lnk rpctl" data-a="repallbp">${S.rep.allbp?'Tampilkan 10 teratas':'Tampilkan semua ('+D.bp.length+')'}</button>`:''}</p></div>
-<div class="card"><h2>Performa per personil</h2>${rpTable(D.pic,r=>nm(r.k),lim)}<p class="rn">${esc(N.pic)}${D.pic.length>10?` <button class="lnk rpctl" data-a="repall">${S.rep.all?'Tampilkan 10 teratas':'Tampilkan semua ('+D.pic.length+')'}</button>`:''}</p></div>
+<div class="card"><h2>Performa per business process</h2>${rpTable(D.bp,r=>r.k,S.rep.allbp?0:10,r=>({b:r.k}))}<p class="rn">On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.${D.bp.length>10?` <button class="lnk rpctl" data-a="repallbp">${S.rep.allbp?'Tampilkan 10 teratas':'Tampilkan semua ('+D.bp.length+')'}</button>`:''}</p></div>
+<div class="card"><h2>Performa per personil</h2>${rpTable(D.pic,r=>nm(r.k),lim,r=>({p:r.k}))}<p class="rn">${esc(N.pic)}${D.pic.length>10?` <button class="lnk rpctl" data-a="repall">${S.rep.all?'Tampilkan 10 teratas':'Tampilkan semua ('+D.pic.length+')'}</button>`:''}</p></div>
 </div>
 <div class="rpg" style="margin-top:16px">
 <div class="card"><h2>Waktu penyelesaian: mulai sampai selesai</h2>${rpLeg(RPLEG.t1)}${t1.length?rpHPair(t1,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t1)}</p></div>
@@ -2339,6 +2347,23 @@ CHG.repy=a=>{S.rep.y=+a.value;const m=S.rep.m;if(m)S.rep.p=Math.min(S.rep.p,12/m
 CHG.repcmp=a=>{S.rep.cmp=a.checked;render()};
 ACT.repall=()=>{S.rep.all=!S.rep.all;render()};
 ACT.repallbp=()=>{S.rep.allbp=!S.rep.allbp;render()};
+
+/* ----- klik grafik Report membuka Issues dengan filter ----- */
+function rpMatch(t,p){
+ if(!counted(t))return false;
+ const ym=x=>String(x||'').slice(0,7);
+ if(p.r&&ym(t.rec)!==p.r)return false;
+ if(p.d&&!(t.done&&!t.cx&&ym(t.done)===p.d))return false;
+ if(p.s&&!(t.done&&!t.cx&&ym(t.done)===p.s&&ym(t.rec)===p.s))return false;
+ if(p.e&&!(!t.cx&&isDate(t.end)&&ym(t.end)===p.e))return false;
+ if(p.w){const r=ym(t.rec);if(r<p.w[0]||r>p.w[1])return false}
+ if(p.g){const k=status(t).k;if(p.g==='done'){if(k!=='cot'&&k!=='cl')return false}else if(p.g==='act'){if(k!=='ns'&&k!=='ip'&&k!=='ds')return false}else if(k!==p.g)return false}
+ if(p.b!==undefined){if(!bpOk(t)||(t.bp||NOBP)!==p.b)return false}
+ if(p.p!==undefined){const q=personOf(t.pic);if(t.pic!==p.p||extP(t)||(q&&q.level==='Manager'))return false}
+ return true;
+}
+ACT.rpgo=a=>{let j;try{j=JSON.parse(a.dataset.j)}catch(e){return}Object.assign(S.tiket,{rp:j,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,noext:false,card:'',due:''});go('tiket')};
+ACT.rpback=()=>go('report');
 /* ============ Unduh PDF Report: pembuat PDF kecil tanpa library ============ */
 const PDF_WH={ // lebar huruf Helvetica (per 1000 em), kode 32..126
  r:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],
@@ -2434,7 +2459,7 @@ function rpPdfBuild(){
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
  const W=D.W,rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
  const svg={
-  mon:rpVGroup(D.mons,[{name:'Tiket masuk',c:'#90E0EF',v:D.masuk},{name:'Selesai',c:'#0077B6',v:D.sel}]),
+  mon:rpVGroup(D.mons,rpMonSer(D).map(x=>Object.assign({},x,{k:''}))),
   don:rpDonut(rpDonParts(D),D.tot.n),
   rate:rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),
   bp:rpHStack(bpRows,RPSEG),t1:t1.length?rpHPair(t1,'Rencana','Nyata'):'',t2:t2.length?rpHPair(t2,'Rencana','Nyata'):''};

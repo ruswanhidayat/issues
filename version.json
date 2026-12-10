@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261209.16",
+  "version": "rel.20261210",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -23,6 +23,7 @@
     "Import: kotak PIC di Cocokkan kolom menampilkan (ikut aturan tipe tiket) saat aturan PIC aktif, tidak lagi menampilkan tebakan kolom Assignee.",
     "Import: hasil impor dan pesan CSV kosong memakai toast seperti halaman lain, kotak detail hanya muncul untuk baris bermasalah dan yang perlu dilengkapi.",
     "Report: card Waktu penyelesaian menampilkan total tiket yang terhitung.",
-    "Capaian: baris Total tiket di tabel per personil Specialist, Staff, dan Lead Specialist."
+    "Capaian: baris Total tiket di tabel per personil Specialist, Staff, dan Lead Specialist.",
+    "Report: tiga batang bulanan (Recorded, Completed, Same-Month Completion) dan grafik/tabel bisa diklik untuk membuka daftar tiketnya di Issues."
   ]
 }

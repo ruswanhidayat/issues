@@ -57,7 +57,8 @@ Menu **Report** menampilkan realisasi pekerjaan dari seluruh tiket (bukan penila
 Isi halaman:
 
 - Kartu angka: Total tiket, Completed On Time, Completed Late, Active, Overdue, Not Proceeded, **On-Time Rate**, dan **Average Delay** (Hari Kerja).
-- **Penyelesaian per bulan**: tiket masuk (tanggal rekam) dan Completed (tanggal selesai).
+- **Penyelesaian per bulan**: tiga batang per bulan. **Recorded** (tanggal rekam), **Completed** (tanggal selesai, tidak termasuk batal), dan **Same-Month Completion** (direkam dan selesai di bulan yang sama).
+- **Klik ke Issues**: batang bulanan, titik Completion rate (per bulan End date, tidak termasuk batal), irisan donat, segmen dan nama BP di Sebaran per BP, serta nama dan angka Total, Completed, Not Proceeded di tabel Performa per BP dan per personil bisa diklik. Issues terbuka dengan filter yang sama persis dengan angka di grafik, lengkap dengan keterangan "Filter Report", tombol Hapus filter, dan Kembali ke Report. Kartu angka di atas tidak dibuat bisa diklik.
 - **Completion rate per bulan** (garis, bisa dibandingkan dengan tahun sebelumnya): dari tiket yang end date-nya jatuh di bulan itu, berapa persen selesai tidak melewati end date.
 - **Sebaran per business process** dan **Status tiket** (donat). Keduanya memakai lima kelompok: Completed On Time, Completed Late, Active (Not Started, In Progress, Due Soon), Overdue, Not Proceeded.
 - Performa per BP dan per personil (Completed, On-Time Rate, Average Delay, Not Proceeded), 10 teratas atau semua.
