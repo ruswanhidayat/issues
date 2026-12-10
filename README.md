@@ -92,6 +92,10 @@ Di Settings ada kartu **Hari libur**: daftar tanggal dan keterangan, dipisah per
 - **Penilaian IKU tidak berubah.** Skor hanya membandingkan tanggal selesai dengan end date, tanpa menghitung hari.
 - Daftar libur ikut tersimpan di data meta (sinkron di mode server) dan di cadangan.
 
+## Tahun IKU saat End date berubah
+
+Tahun IKU dihitung otomatis dari tanggal rekam dan End date menurut aturan di Settings IKU. Saat End date berubah (edit atau impor), tahun itu dihitung ulang hanya kalau nilainya memang hasil otomatis atau masih kosong. Tahun yang kamu atur manual di Capaian, termasuk "Tidak diukur", tidak diubah. Kalau hasil hitungan otomatis kosong (misalnya End date pindah ke tahun yang tidak diatur), tahunnya jadi kosong dan tercatat di History.
+
 ## Status tiket
 
 Tujuh status yang sama di semua halaman: Not Started, In Progress, Due Soon (N Hari Kerja sebelum end date, diatur di Settings), Overdue, Completed On Time, Completed Late, dan Not Proceeded. Badge diberi warna per status. Report dan PDF mengelompokkan Not Started, In Progress, dan Due Soon sebagai Active.

@@ -491,7 +491,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261210.3';
+const APP_VERSION='rel.20261210.4';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -692,9 +692,10 @@ function applyEdit(id,patch,reason){
  const parChanged=(n.parent||'')!==(t.parent||'');
  const endChanged=n.end!==t.end;
  if(n.pic!==t.pic){const a=BYPIC.get(t.pic);if(a){const i=a.indexOf(t);if(i>=0)a.splice(i,1)}if(!BYPIC.has(n.pic))BYPIC.set(n.pic,[]);BYPIC.get(n.pic).push(t)}
+ const wasAuto=t.kpiYear===''||t.kpiYear==null||String(t.kpiYear)===String(autoYear(t));/* tahun IKU hasil otomatis? yang diatur manual atau Tidak diukur tidak dihitung ulang */
  Object.assign(t,{bp:n.bp,pic:n.pic,start:n.start,end:n.end,parent:n.parent,related:n.related});
  if(parChanged&&!BATCH)reindex();
- if(endChanged&&T(t.type).kpi){const old=t.kpiYear;const ay=autoYear(t);const nw=ay===''?'':ay;
+ if(endChanged&&T(t.type).kpi&&wasAuto){const old=t.kpiYear;const ay=autoYear(t);const nw=ay===''?'':ay;
   if(String(old==null?'':old)!==String(nw)){t.kpiYear=nw;logChange(id,'Tahun KPI',old===''||old==null?'kosong':old,nw===''?'kosong':nw,'Dihitung ulang karena end date berubah',true)}}
  if(BATCH)BATCH.push(t);else saveTicket(t);return [];
 }
