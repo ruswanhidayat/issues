@@ -96,7 +96,7 @@ table.rpt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixe
 .bdg .exb,.dd .exb{vertical-align:middle;position:static;margin:0;font-size:9px;line-height:14px;padding:0 6px}
 .dd .exb{margin-left:8px}
 .exb{display:inline-block;font-style:normal;margin-left:3px;padding:0 4px;border-radius:999px;background:#C2255C;color:#fff;font-size:8.5px;font-weight:700;line-height:12px;letter-spacing:.2px;vertical-align:super;position:relative;top:-1px;cursor:help}
-.chm{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center}.chb{position:absolute;inset:0;background:rgba(3,4,94,.4)}.chc{position:relative;background:#fff;border-radius:20px;width:min(92vw,max(var(--cw,1000px),760px));max-height:88vh;display:flex;flex-direction:column;padding:16px 20px 14px;box-shadow:0 20px 60px rgba(3,4,94,.35)}.chh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.chh h2{margin:0}.chh h2 span{color:var(--ac);font-weight:500}.chs{overflow:auto;padding:4px 2px 6px;min-height:0;display:flex}.chs>svg{margin:auto}
+.chm{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center}.chb{position:absolute;inset:0;background:rgba(3,4,94,.4)}.chc{position:relative;background:#fff;border-radius:20px;width:max-content;max-width:96vw;min-width:min(92vw,760px);max-height:88vh;display:flex;flex-direction:column;padding:16px 20px 14px;box-shadow:0 20px 60px rgba(3,4,94,.35)}.chh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.chh h2{margin:0}.chh h2 span{color:var(--ac);font-weight:500}.chc .rlg{flex-wrap:nowrap;white-space:nowrap}.chc .rn{width:0;min-width:100%}.chs{overflow:auto;padding:4px 2px 6px;min-height:0;display:flex}.chs>svg{margin:auto}
 .udot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#F5A524;margin-left:5px;vertical-align:super}.yb{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4}.ib2.pb{padding:7px}
 .il{border-top:1px solid var(--line2)}.il summary{display:flex;gap:10px;align-items:center;padding:9px 0;cursor:pointer;flex-wrap:wrap}.il .ilt{font-size:12.5px;color:var(--mut,#667);min-width:118px}.il .ilf{font-weight:600;flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.il .ild{padding:0 0 10px;font-size:13px}.il .ild p{margin:4px 0}
 .impf .imph{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;line-height:1.3}.impf .imph input[type=checkbox]{width:16px;height:16px;margin:0;flex:none}.impf .imps{display:inline-block;width:16px;flex:none}
@@ -491,7 +491,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261210.5';
+const APP_VERSION='rel.20261210.6';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
