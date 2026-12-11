@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261210.6",
+  "version": "rel.20261211",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -9,6 +9,7 @@
     "Akun User: tombol Muat nama di header (dan di menu mobile) untuk memuat nama petugas dari CSV kode dan nama, disimpan di browser itu saja.",
     "Tahun IKU yang diatur manual atau Tidak diukur tidak lagi tertimpa saat End date berubah (edit maupun impor). Hanya yang hasil otomatis atau masih kosong yang dihitung ulang.",
     "Rantai tiket: lebar jendela mengikuti lebar diagram (jarak antarkolom dirapatkan) dan diagram rata tengah. Legenda dipaksa satu baris dan lebar jendela minimal selebar legenda.",
+    "Muat nama (akun User) juga menyimpan kolom alias di browser itu (lokal saja).",
     "Hari libur: kartu di Settings, keterlambatan dan waktu penyelesaian dalam HK, kolom libur ditandai di Workload dan Dashboard.",
     "Report: filter rentang/periode/tahun untuk seluruh data, grafik donat status tiket, completion rate per bulan dengan perbandingan tahun lalu, bar bulanan tanpa batal, dan bar yang seragam. Kartu sejajar, donat lebih besar, performa per BP bisa menampilkan semua. Filter Report dirapikan dengan switch.",
     "Settings: kartu disusun dalam grid 4 kolom yang konsisten.",

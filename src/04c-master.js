@@ -195,5 +195,5 @@ CHG.reffileu=a=>{const f=a.files&&a.files[0];if(!f)return;const r=new FileReader
  if(rows.length<2){toast('File kosong atau tidak ada baris data.','err');return}
  const h=rows[0].map(x=>x.trim().toLowerCase());const ic=h.findIndex(x=>/^(kode|code|id)$/.test(x)),inm=h.findIndex(x=>/^(nama|name)$/.test(x));
  if(ic<0||inm<0){toast('Kolom kode dan nama tidak ditemukan di baris pertama.','err');return}
- let n=0;for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v||!personOf(c))continue;REF[c]=v;n++}
- saveRef();render();toast(n+' nama dimuat. '+DB.people.filter(p=>REF[p.name]).length+' dari '+DB.people.length+' kode sudah punya nama.',n?'':'err')};r.readAsText(f)};
+ const ia=h.findIndex(x=>/^(alias|alias pengguna|user alias)$/.test(x));let n=0,aln=0;for(const r2 of rows.slice(1)){const c=(r2[ic]||'').trim(),v=(r2[inm]||'').trim();if(!c||!v||!personOf(c))continue;REF[c]=v;n++;if(ia>=0){const L=(r2[ia]||'').split(/[;|]/).map(x=>x.trim()).filter(Boolean);if(L.length)ALIAS[c]=L;else delete ALIAS[c];aln+=L.length}}
+ saveRef();if(ia>=0)saveAlias();render();toast(n+' nama dimuat'+(aln?', '+aln+' alias':'')+'. '+DB.people.filter(p=>REF[p.name]).length+' dari '+DB.people.length+' kode sudah punya nama.',n?'':'err')};r.readAsText(f)};

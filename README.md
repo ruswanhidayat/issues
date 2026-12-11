@@ -177,7 +177,7 @@ Catatan:
 
 Header menampilkan **Data per** (di kiri pill user, di menu pada mobile, dan di PDF Report): waktu impor terakhir yang menambah atau memperbarui tiket. Impor yang semuanya dilewati atau gagal tidak mengubahnya. Kalau belum ada impor tertulis "Belum ada impor".
 
-**Nama petugas untuk akun User:** akun User tidak punya akses Settings, jadi di header (dan di menu pada mobile) ada tombol **Muat nama**. Pilih file CSV referensi (kolom kode dan nama, boleh file unduhan dari Settings). Hanya kode yang sudah ada yang dimuat, kolom lain diabaikan, dan nama disimpan di browser itu saja.
+**Nama petugas untuk akun User:** akun User tidak punya akses Settings, jadi di header (dan di menu pada mobile) ada tombol **Muat nama**. Pilih file CSV referensi (kolom kode, nama, dan alias; boleh file unduhan dari Settings). Hanya kode yang sudah ada yang dimuat. Nama dan alias disimpan di browser itu saja (IndexedDB), sedangkan level dan kapasitas diabaikan karena itu data bersama. Jadi setelah login sebagai Admin di browser yang sama, alias sudah ada dan tidak perlu unggah ulang.
 
 Menu **Import** (Admin) menggantikan panel impor di Issues; tombol **Impor** di Issues mengarah ke sini, dan Ekspor CSV ada di halaman ini (semua tiket atau sesuai filter Issues).
 
