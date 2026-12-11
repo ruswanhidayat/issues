@@ -116,7 +116,7 @@ ACT.impread=()=>{const ta=document.getElementById('imp_text');if(ta&&ta.value.tr
  const H=S.imp.hdr.length,ti=S.imp.map.title;let fx=0;
  S.imp.rows=rows.slice(1).map(r=>{if(r.length>H&&ti>=0){const ex=r.length-H;fx++;return r.slice(0,ti).concat([r.slice(ti,ti+ex+1).join(CSVSEP)],r.slice(ti+ex+1))}return r});
  Object.assign(S.imp,{fx,res:null,cols:{},selOv:{},tab:'all',q:'',page:1});render()};
-ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:'',tab:'all',q:'',page:1,selOv:{},anchor:null,anchorOn:true};render()};
+ACT.impreset=()=>{FN.imp_file='';S.imp={text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:'',tab:'all',q:'',page:1,selOv:{},anchor:null,anchorOn:true,picRule:true,sk:'',sd:1};render()};
 CHG.impmap=a=>{S.imp.map[a.dataset.f]=a.value===''?-1:+a.value;if(S.imp.map[a.dataset.f]<0)delete S.imp.cols[a.dataset.f];S.imp.selOv={};render()};
 CHG.impopt=()=>{S.imp.auto=chk('imp_auto');S.imp.picRule=chk('imp_pr');S.imp.update=chk('imp_upd');if(!S.imp.update)S.imp.cols={};S.imp.selOv={};render()};
 CHG.impcol=a=>{S.imp.cols[a.dataset.f]=a.checked;S.imp.selOv={};render()};
