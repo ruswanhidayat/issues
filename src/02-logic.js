@@ -347,9 +347,9 @@ function importRows(rows,map,opts){
      if(v!==(ex[k]||''))patch[k]=v}
     if(patch.parent&&!byId(patch.parent)&&recs.some(y=>y.t.id===patch.parent&&!byId(y.t.id))){next.push(x);continue}
     if(patch.done&&ex.cx)bad.push('Tiket Not Proceeded tidak bisa ditandai selesai');
-    if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+bad[0]+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
+    if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+String(bad[0]).replace(/\.$/,'')+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
     const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0||toCx;
-    if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]+'. Baris ini tidak diubah.');res.failed++;ok=false}}
+    if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+String(er[0]).replace(/\.$/,'')+'. Baris ini tidak diubah.');res.failed++;ok=false}}
     if(ok&&done){logChange(ex.id,'Tanggal selesai',ex.done,done,why,false);markDone(ex.id,done);ch=true}
     if(ok&&toCx){ex.cx=x.npd;delete ex.cxBy;logChange(ex.id,'Status','Active','Not Proceeded',why,false);saveTicket(ex)}
     if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[],ok&&toCx?['cx']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}

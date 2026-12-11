@@ -72,7 +72,8 @@ const IMPTABS=[['all','Semua'],['new','Baru'],['same','Sudah ada'],['diff','Berb
 function impRows(pv){const m=S.imp,q=(m.q||'').toLowerCase();return pv.filter(x=>(m.tab==='all'||x.st===m.tab)&&(!q||(x.t.id+' '+x.t.title+' '+x.t.bp).toLowerCase().includes(q)))}
 const IMPPER=50;
 function impSum(r){return r.added+' tiket ditambahkan, '+r.updated+' diperbarui, '+r.skipped+' dilewati'+(r.failed?', '+r.failed+' gagal':'')+((r.newBps||r.newPeople)?'. Baru: '+r.newBps+' business process, '+r.newPeople+' personil':'')+'.'}
-function impResHtml(r){if(!r)return '';let h='';if(r.errors&&r.errors.length)h+=`<div class="err" style="margin-top:12px"><b>Baris yang tidak diproses (${r.errors.length}).</b><br>${r.errors.slice(0,12).map(esc).join('<br>')}${r.errors.length>12?`<br>Dan ${r.errors.length-12} masalah lain.`:''}</div>`;if(r.warns&&r.warns.length)h+=`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${r.warns.length}).</b><br>${r.warns.slice(0,8).map(esc).join('<br>')}${r.warns.length>8?`<br>Dan ${r.warns.length-8} lainnya.`:''}</div>`;return h}
+function impToast(r){const E=r.errors||[],W=r.warns||[];let m=impSum(r);if(E.length)m+=' Tidak diproses: '+E.slice(0,2).map(x=>String(x).replace(/\.$/,'')).join('; ')+(E.length>2?' (+'+(E.length-2)+' lainnya)':'')+'.';if(W.length)m+=' '+W.length+' tiket perlu dilengkapi di aplikasi.';toast(m,E.length?'err':'',E.length||W.length?10000:5000)}
+function impResHtml(r){return ''}
 PAGES.impor=()=>{
  const m=S.imp,adm=impAdmin();
  const dis=adm?'':' disabled';
@@ -135,5 +136,5 @@ ACT.impgo=()=>{if(!impAdmin())return;const m=S.imp,map=m.map;
  const pv=impPreview(),sel=pv.filter(x=>x.sel);if(!sel.length)return;
  const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&impHas(map,k)):[];
  const rows=sel.map(x=>m.rows[x.i]);
- m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render();toast(impSum(m.res),m.res.errors.length?'err':'')};
+ m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render();impToast(m.res)};
 INP.impq=a=>{clearTimeout(INP._i);INP._i=setTimeout(()=>{S.imp.q=a.value;S.imp.page=1;render();const e=document.getElementById('imp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};

@@ -491,7 +491,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261211.2';
+const APP_VERSION='rel.20261211.3';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -839,9 +839,9 @@ function importRows(rows,map,opts){
      if(v!==(ex[k]||''))patch[k]=v}
     if(patch.parent&&!byId(patch.parent)&&recs.some(y=>y.t.id===patch.parent&&!byId(y.t.id))){next.push(x);continue}
     if(patch.done&&ex.cx)bad.push('Tiket Not Proceeded tidak bisa ditandai selesai');
-    if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+bad[0]+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
+    if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+String(bad[0]).replace(/\.$/,'')+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
     const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0||toCx;
-    if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+er[0]+'. Baris ini tidak diubah.');res.failed++;ok=false}}
+    if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+String(er[0]).replace(/\.$/,'')+'. Baris ini tidak diubah.');res.failed++;ok=false}}
     if(ok&&done){logChange(ex.id,'Tanggal selesai',ex.done,done,why,false);markDone(ex.id,done);ch=true}
     if(ok&&toCx){ex.cx=x.npd;delete ex.cxBy;logChange(ex.id,'Status','Active','Not Proceeded',why,false);saveTicket(ex)}
     if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[],ok&&toCx?['cx']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
@@ -1001,7 +1001,7 @@ const slice=(L,page,per)=>L.slice((page-1)*per,page*per);
 function stTag(t){const s=status(t);return `<span class="tag st-${s.k}"${s.date?` title="Selesai ${esc(dshow(s.date,1))}"`:''}>${esc(s.label)}</span>`}
 const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
 const bpColor=n=>{let ix=DB.bps.findIndex(b=>b.name===n);if(ix<0)ix=0;return BDGP[ix%BDGP.length]};
-function toast(m,kind){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast'+(kind==='err'?' err':'');d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},3200)}
+function toast(m,kind,ms){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast'+(kind==='err'?' err':'');d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},ms||3200)}
 function saveFile(name,text,mime){
  return (async()=>{
   try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data:new Blob([text],{type:mime||'text/plain'})});return true}}}catch(e){}
@@ -1888,7 +1888,8 @@ const IMPTABS=[['all','Semua'],['new','Baru'],['same','Sudah ada'],['diff','Berb
 function impRows(pv){const m=S.imp,q=(m.q||'').toLowerCase();return pv.filter(x=>(m.tab==='all'||x.st===m.tab)&&(!q||(x.t.id+' '+x.t.title+' '+x.t.bp).toLowerCase().includes(q)))}
 const IMPPER=50;
 function impSum(r){return r.added+' tiket ditambahkan, '+r.updated+' diperbarui, '+r.skipped+' dilewati'+(r.failed?', '+r.failed+' gagal':'')+((r.newBps||r.newPeople)?'. Baru: '+r.newBps+' business process, '+r.newPeople+' personil':'')+'.'}
-function impResHtml(r){if(!r)return '';let h='';if(r.errors&&r.errors.length)h+=`<div class="err" style="margin-top:12px"><b>Baris yang tidak diproses (${r.errors.length}).</b><br>${r.errors.slice(0,12).map(esc).join('<br>')}${r.errors.length>12?`<br>Dan ${r.errors.length-12} masalah lain.`:''}</div>`;if(r.warns&&r.warns.length)h+=`<div class="okm" style="margin-top:8px"><b>Perlu dilengkapi di aplikasi (${r.warns.length}).</b><br>${r.warns.slice(0,8).map(esc).join('<br>')}${r.warns.length>8?`<br>Dan ${r.warns.length-8} lainnya.`:''}</div>`;return h}
+function impToast(r){const E=r.errors||[],W=r.warns||[];let m=impSum(r);if(E.length)m+=' Tidak diproses: '+E.slice(0,2).map(x=>String(x).replace(/\.$/,'')).join('; ')+(E.length>2?' (+'+(E.length-2)+' lainnya)':'')+'.';if(W.length)m+=' '+W.length+' tiket perlu dilengkapi di aplikasi.';toast(m,E.length?'err':'',E.length||W.length?10000:5000)}
+function impResHtml(r){return ''}
 PAGES.impor=()=>{
  const m=S.imp,adm=impAdmin();
  const dis=adm?'':' disabled';
@@ -1951,7 +1952,7 @@ ACT.impgo=()=>{if(!impAdmin())return;const m=S.imp,map=m.map;
  const pv=impPreview(),sel=pv.filter(x=>x.sel);if(!sel.length)return;
  const cols=m.update?IMPCOLS.filter(k=>m.cols[k]&&impHas(map,k)):[];
  const rows=sel.map(x=>m.rows[x.i]);
- m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render();toast(impSum(m.res),m.res.errors.length?'err':'')};
+ m.res=importRows(rows,map,{picFn:impPicFn(),auto:m.auto,update:m.update,cols,name:m.name,lines:sel.map(x=>x.line)});S.tiket.q='';m.selOv={};render();impToast(m.res)};
 INP.impq=a=>{clearTimeout(INP._i);INP._i=setTimeout(()=>{S.imp.q=a.value;S.imp.page=1;render();const e=document.getElementById('imp_q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};
 /* ============ Master data: tab IKU ============ */
 const gripSvg='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></g></svg>';
