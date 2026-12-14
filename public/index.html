@@ -541,7 +541,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261214.3';
+const APP_VERSION='rel.20261214.4';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2265,12 +2265,14 @@ function rpData(){
   let i=ix.get((t.rec||'').slice(0,7));if(i!=null)masuk[i]++;
   const k=status(t).k;if(k==='cot')tot.cot++;else if(k==='cl')tot.cl++;else if(k==='np')tot.np++;else if(k==='od')tot.od++;else tot.act++;
  }
+ // waktu penyelesaian per tiket tidak pernah minus: selesai sebelum mulai/rekam dihitung 0 HK
+ const wb0=(a,b)=>Math.max(0,workBetween(a,b));
  const ty=DB.types.map(T1=>{
   const L=A.filter(t=>t.type===T1.name);
   const d=L.filter(t=>t.done&&!t.cx&&isDate(t.done)&&isDate(t.start)&&isDate(t.end)&&isDate(t.rec));
   return {name:T1.name,total:L.length,n:d.length,cx:L.filter(t=>t.cx).length,
-   r1:mean(d.map(t=>workBetween(t.start,t.end))),a1:mean(d.map(t=>workBetween(t.start,t.done))),
-   r2:mean(d.map(t=>workBetween(t.rec,t.end))),a2:mean(d.map(t=>workBetween(t.rec,t.done)))};
+   r1:mean(d.map(t=>wb0(t.start,t.end))),a1:mean(d.map(t=>wb0(t.start,t.done))),
+   r2:mean(d.map(t=>wb0(t.rec,t.end))),a2:mean(d.map(t=>wb0(t.rec,t.done)))};
  }).filter(x=>x.total>0);
  const bp=grp(t=>t.bp||NOBP,A.filter(bpOk)).map(g=>{const c={cot:0,cl:0,act:0,od:0,np:0};for(const t of g.l){const k=status(t).k;c[k==='ns'||k==='ip'||k==='ds'?'act':k]++}return Object.assign(g,{c})});
  const dn=new Map();for(const t of AA){if(t.cx||!isDate(t.end))continue;const k=t.end.slice(0,7);let c=dn.get(k);if(!c){c={d:0,o:0};dn.set(k,c)}c.d++;if(t.done&&t.done<=t.end)c.o++}
@@ -2389,7 +2391,7 @@ function rpNotes(D){
   N.bp=`${bp.k} memegang tiket terbanyak: ${bp.n} (${pct(bp.n/Math.max(1,D.tot.n))} dari seluruh tiket).${D.bp.find(g=>g.k===NOBP)?` Ada ${D.bp.find(g=>g.k===NOBP).n} tiket tanpa BP yang perlu dilengkapi.`:''} Not Proceeded tampil sebagai bagian abu-abu agar terlihat mana yang benar-benar dikerjakan.`}
  const ok=D.ty.filter(x=>x.n>0);
  if(ok.length){const dl=mean(ok.flatMap(x=>Array(x.n).fill(x.a1-x.r1)));const big=ok.slice().sort((a,b)=>Math.abs(b.a1-b.r1)-Math.abs(a.a1-a.r1))[0];
-  N.t1=`Rata-rata tiket selesai ${Math.abs(dl)<0.05?'sesuai rencana':num1(Math.abs(dl))+' Hari Kerja '+(dl>0?'lebih lama':'lebih cepat')+' dari rencana'} (start sampai end). Selisih terbesar ada di ${big.name}: ${big.a1-big.r1>0?'+':'−'}${num1(Math.abs(big.a1-big.r1))} Hari Kerja (${big.n} tiket). Total ${ok.reduce((a,x)=>a+x.n,0)} tiket terhitung (angka di kurung adalah jumlah per tipe). Hanya tiket Completed yang punya tanggal rekam, mulai, end, dan selesai yang dihitung.`;
+  N.t1=`Rata-rata tiket selesai ${Math.abs(dl)<0.05?'sesuai rencana':num1(Math.abs(dl))+' Hari Kerja '+(dl>0?'lebih lama':'lebih cepat')+' dari rencana'} (start sampai end). Selisih terbesar ada di ${big.name}: ${big.a1-big.r1>0?'+':'−'}${num1(Math.abs(big.a1-big.r1))} Hari Kerja (${big.n} tiket). Total ${ok.reduce((a,x)=>a+x.n,0)} tiket terhitung (angka di kurung adalah jumlah per tipe). Hanya tiket Completed yang punya tanggal rekam, mulai, end, dan selesai yang dihitung. Tiket yang selesai sebelum tanggal mulai dihitung 0 Hari Kerja.`;
   const dl2=mean(ok.flatMap(x=>Array(x.n).fill(x.a2-x.r2)));
   N.t2=`Diukur dari tanggal rekam, rata-rata tiket selesai ${Math.abs(dl2)<0.05?'sesuai rencana':num1(Math.abs(dl2))+' Hari Kerja '+(dl2>0?'lebih lama':'lebih cepat')+' dari rekam sampai end'}. Total ${ok.reduce((a,x)=>a+x.n,0)} tiket terhitung. Tiket batal tidak dihitung karena tidak punya tanggal selesai.`}
  else N.t1=N.t2='Belum ada tiket selesai yang bisa dihitung.';
