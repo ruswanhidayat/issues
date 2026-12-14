@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261214.2",
+  "version": "rel.20261214.3",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -35,6 +35,7 @@
     "Dashboard: tata letak bento yang benar-benar responsif (satu grid, area ditata ulang per lebar layar, tanpa kunci tinggi dan tanpa gulir di dalam kartu). Treemap dihitung dari ukuran kartu, ukuran huruf menyesuaikan kotak (minimal 10px) dan tinggi treemap bertambah bila BP banyak. Beban kerja menampilkan baris sebanyak yang muat, Need Attention memakai badge Lainnya.",
     "Header: tidak lagi bertabrakan di lebar 1321 sampai 1860 px (tombol dan penanda dirapatkan bertahap), tinggi header tablet dan layar sempit dikurangi.",
     "Header: di lebar 700 sampai 1320 px tombol info halaman sejajar di kiri logo, tidak lagi menumpuk di bawahnya.",
-    "Header: di lebar 700 sampai 1320 px tampilan logo dan tombol info halaman disamakan dengan mobile (logo di atas, info sejajar judul), dan tombol info kembali bisa diklik."
+    "Header: di lebar 700 sampai 1320 px tampilan logo dan tombol info halaman disamakan dengan mobile (logo di atas, info sejajar judul), dan tombol info kembali bisa diklik.",
+    "Report bisa dibuka di mobile dan tablet (menu Report di menu mobile). Filter, kartu angka, dan grafik menyesuaikan lebar layar, tabel performa tampil sebagai kartu per baris, dan PDF juga bisa diunduh dari layar kecil."
   ]
 }

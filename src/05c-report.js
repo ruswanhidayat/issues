@@ -1,4 +1,4 @@
-/* ============ Report: realisasi pekerjaan (desktop saja) ============ */
+/* ============ Report: realisasi pekerjaan ============ */
 S.rep={q:'',sel:'',m:12,p:0,y:0,cmp:false,all:false,allbp:false};
 const RPST=Object.fromEntries(STK.map(k=>[k,[ST[k].n,ST[k].c]]));
 const rpDonParts=D=>[{g:'cot',name:'Completed On Time',v:D.tot.cot,c:ST.cot.c,t:'#FFFFFF'},{g:'cl',name:'Completed Late',v:D.tot.cl,c:ST.cl.c,t:'#FFFFFF'},{g:'act',name:'Active',v:D.tot.act,c:'#90E0EF',t:'#1B2A41'},{g:'od',name:'Overdue',v:D.tot.od,c:ST.od.c,t:'#FFFFFF'},{g:'np',name:'Not Proceeded',v:D.tot.np,c:ST.np.c,t:'#1B2A41'}];
@@ -58,6 +58,9 @@ function rpData(){
 }
 
 /* ----- grafik SVG ----- */
+let RPDESK=0; // diset saat membuat PDF agar grafik selalu versi desktop
+const rpMB=()=>!RPDESK&&innerWidth<=700; // layar kecil: grafik digambar selebar kartu agar teks tidak mengecil
+const rpCW=()=>rpMB()?Math.max(280,Math.min(640,innerWidth-76)):640;
 const _f=n=>Math.round(n*100)/100;
 function rpRR(x,y,w,h,r,c){ // persegi panjang dengan sudut tertentu membulat: c=[kiri-atas,kanan-atas,kanan-bawah,kiri-bawah]
  r=Math.max(0,Math.min(r,w/2,h/2));const k=r*0.5523,[a,b,d,e]=c.map(v=>v?r:0),P=[];
@@ -72,14 +75,14 @@ const rpWarr=()=>{const W=rpWin();return W.all?null:[W.first,W.last]};
 const rpGo=j=>j?` data-a="rpgo" data-j="${esc(JSON.stringify(j))}"`:'';
 const rpBar=(x,y,w,h,r,fill,c,tip,j)=>`<path d="${rpRR(x,y,w,h,r,c)}" fill="${fill}"${rpGo(j)}>${tip?`<title>${esc(tip)}</title>`:''}</path>`;
 function rpVGroup(mons,series){
- const W=640,H=230,pl=30,pr=6,pt=14,pb=24,n=mons.length;
+ const W=rpCW(),H=rpMB()?200:230,pl=30,pr=6,pt=14,pb=24,n=mons.length;
  const mx=rpNice(Math.max(1,...series.flatMap(s=>s.v)));const gw=(W-pl-pr)/n;const bw=Math.max(2,Math.min(18,(gw-4)/series.length));
  const y=v=>pt+(H-pt-pb)*(1-v/mx);let g='';
  for(let i=0;i<=4;i++){const v=mx*i/4,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#E3EAF1"/><text x="${pl-5}" y="${yy+3}" font-size="9.5" text-anchor="end" fill="#6B7A8C">${Math.round(v)}</text>`}
- const every=n>24?4:n>14?2:1;
+ let every=n>24?4:n>14?2:1;while(gw*every<30)every++;const vl=n<=12&&gw>=40;
  mons.forEach((m,i)=>{
   const x0=pl+gw*i+(gw-bw*series.length)/2;
-  series.forEach((s,j)=>{const v=s.v[i],h=(H-pt-pb)*v/mx;if(v>0)g+=rpBar(x0+bw*j,y(v),bw-1,h,3,s.c,[1,1,1,1],rpMonLbl(m)+' · '+s.name+': '+v,s.k?Object.assign({[s.k]:m,l:s.name+' · '+rpMonFull(m)}):null)+(n<=12?`<text x="${x0+bw*j+(bw-1)/2}" y="${y(v)-3}" font-size="9" text-anchor="middle" fill="#3A4A5E">${v}</text>`:'')});
+  series.forEach((s,j)=>{const v=s.v[i],h=(H-pt-pb)*v/mx;if(v>0)g+=rpBar(x0+bw*j,y(v),bw-1,h,3,s.c,[1,1,1,1],rpMonLbl(m)+' · '+s.name+': '+v,s.k?Object.assign({[s.k]:m,l:s.name+' · '+rpMonFull(m)}):null)+(vl?`<text x="${x0+bw*j+(bw-1)/2}" y="${y(v)-3}" font-size="9" text-anchor="middle" fill="#3A4A5E">${v}</text>`:'')});
   if(i%every===0)g+=`<text x="${pl+gw*i+gw/2}" y="${H-8}" font-size="10" text-anchor="middle" fill="#6B7A8C">${rpMonLbl(m)}</text>`;
  });
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Grafik per bulan">${g}</svg>`;
@@ -87,15 +90,16 @@ function rpVGroup(mons,series){
 const rpMonFull=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4);
 function rpMonLbl(m){return MON[+m.slice(5)-1]+(m.slice(5)==='01'?' '+m.slice(2,4):'')}
 function rpHStack(rows,segs){
- const W=640,lw=150,rh=26,bwMax=W-lw-48;const mx=Math.max(1,...rows.map(r=>r.tot));let g='';
+ const W=rpCW(),mb=rpMB(),lw=mb?118:150,tr=mb?14:22,rh=26,bwMax=W-lw-(mb?34:48);const mx=Math.max(1,...rows.map(r=>r.tot));let g='';
  rows.forEach((r,i)=>{const y=i*rh+3;let x=lw;
-  g+=`<text x="${lw-8}" y="${y+14}" font-size="11.5" text-anchor="end" fill="#1B2A41"${r.j?rpGo(Object.assign({},r.j,{l:'BP '+r.label+(r.j.w?' · '+r.wl:'')})):''}>${esc(rpTr(r.label,22))}<title>${esc(r.label)}</title></text>`;
+  g+=`<text x="${lw-8}" y="${y+14}" font-size="${mb?11:11.5}" text-anchor="end" fill="#1B2A41"${r.j?rpGo(Object.assign({},r.j,{l:'BP '+r.label+(r.j.w?' · '+r.wl:'')})):''}>${esc(rpTr(r.label,tr))}<title>${esc(r.label)}</title></text>`;
   const vis=segs.map((s,j)=>j).filter(j=>r.v[j]>0),fi=vis[0],la=vis[vis.length-1];
   segs.forEach((s,j)=>{const v=r.v[j],w=bwMax*v/mx;if(v>0){const L=j===fi?1:0,R=j===la?1:0;g+=rpBar(x,y,w,18,4,s.c,[L,R,R,L],r.label+' · '+s.name+': '+v,r.j?Object.assign({},r.j,{g:s.g,l:'BP '+r.label+' · '+s.name+(r.j.w?' · '+r.wl:'')}):null);x+=w}});
   g+=`<text x="${x+6}" y="${y+13}" font-size="11" font-weight="600" fill="#3A4A5E">${r.tot}</text>`});
  return `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Sebaran per business process">${g}</svg>`;
 }
 function rpHPair(rows,la,lb){
+ if(rpMB())return rpHPairM(rows,la,lb);
  const W=640,lw=150,rh=38,bwMax=W-lw-132;const mx=Math.max(1,...rows.flatMap(r=>[r.a,r.b]));let g='';
  rows.forEach((r,i)=>{const y=i*rh+3,d=r.b-r.a;
   g+=`<text x="${lw-8}" y="${y+17}" font-size="11.5" text-anchor="end" fill="#1B2A41">${esc(rpTr(r.label,22))}<title>${esc(r.label)}</title></text>`;
@@ -104,20 +108,29 @@ function rpHPair(rows,la,lb){
   g+=`<text x="${W-4}" y="${y+21}" font-size="11.5" font-weight="700" text-anchor="end" fill="${d>0.05?'#D92D20':d<-0.05?'#2E9E5B':'#6B7A8C'}">${d>0.05?'+':d<-0.05?'−':''}${num1(Math.abs(d))} Hari Kerja</text>`});
  return `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Rencana dibanding nyata">${g}</svg>`;
 }
+function rpHPairM(rows,la,lb){ // versi layar kecil: nama dan selisih di atas, dua batang selebar kartu
+ const W=rpCW(),rh=56,bwMax=W-40;const mx=Math.max(1,...rows.flatMap(r=>[r.a,r.b]));let g='';
+ rows.forEach((r,i)=>{const y=i*rh+2,d=r.b-r.a;
+  g+=`<text x="0" y="${y+12}" font-size="12" fill="#1B2A41">${esc(rpTr(r.label,Math.floor((W-110)/6.5)))}<title>${esc(r.label)}</title></text>`;
+  g+=`<text x="${W}" y="${y+12}" font-size="11.5" font-weight="700" text-anchor="end" fill="${d>0.05?'#D92D20':d<-0.05?'#2E9E5B':'#6B7A8C'}">${d>0.05?'+':d<-0.05?'−':''}${num1(Math.abs(d))} HK</text>`;
+  g+=rpBar(0,y+19,Math.max(1,bwMax*r.a/mx),12,3,'#BFD9EA',[1,1,1,1],la+': '+num1(r.a)+' Hari Kerja')+`<text x="${bwMax*r.a/mx+5}" y="${y+29}" font-size="10.5" fill="#3A4A5E">${num1(r.a)}</text>`;
+  g+=rpBar(0,y+34,Math.max(1,bwMax*r.b/mx),12,3,'#0077B6',[1,1,1,1],lb+': '+num1(r.b)+' Hari Kerja')+`<text x="${bwMax*r.b/mx+5}" y="${y+44}" font-size="10.5" fill="#3A4A5E">${num1(r.b)}</text>`});
+ return `<svg viewBox="0 0 ${W} ${rows.length*rh}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Rencana dibanding nyata">${g}</svg>`;
+}
 function rpArc(cx,cy,R,a0,a1){const n=Math.max(1,Math.ceil(Math.abs(a1-a0)/(Math.PI/2)-1e-9)),t=(a1-a0)/n,k=4/3*Math.tan(t/4);let o='';
  for(let i=0;i<n;i++){const s=a0+t*i,e=s+t;o+=`C${_f(cx+R*Math.cos(s)-k*R*Math.sin(s))} ${_f(cy+R*Math.sin(s)+k*R*Math.cos(s))} ${_f(cx+R*Math.cos(e)+k*R*Math.sin(e))} ${_f(cy+R*Math.sin(e)-k*R*Math.cos(e))} ${_f(cx+R*Math.cos(e))} ${_f(cy+R*Math.sin(e))} `}return o}
 function rpDonut(parts,total,W0){
- const W=640,H=330,cx=170,cy=165,R=154,r=100;let g='',a=-Math.PI/2;
+ const mb=rpMB(),W=mb?320:640,H=mb?440:330,cx=mb?160:170,cy=mb?150:165,R=mb?140:154,r=mb?92:100;let g='',a=-Math.PI/2;
  if(total<=0)g+=`<path d="M${cx+R} ${cy} ${rpArc(cx,cy,R,0,Math.PI*2)}L${cx+r} ${cy} ${rpArc(cx,cy,r,Math.PI*2,0)}" fill="#E3EAF1"/>`;
  for(const p of parts){if(p.v<=0)continue;const a1=a+Math.PI*2*p.v/total,mid=(a+a1)/2;
   g+=`<path d="M${_f(cx+R*Math.cos(a))} ${_f(cy+R*Math.sin(a))} ${rpArc(cx,cy,R,a,a1)}L${_f(cx+r*Math.cos(a1))} ${_f(cy+r*Math.sin(a1))} ${rpArc(cx,cy,r,a1,a)}" fill="${p.c}" stroke="#FFFFFF" stroke-width="3"${p.g&&W0?rpGo(Object.assign({g:p.g,l:'Status '+p.name+(W0.w?' · '+W0.l:'')},W0.w?{w:W0.w}:{})):''}><title>${esc(p.name+': '+p.v)}</title></path>`;
   if(a1-a>0.3)g+=`<text x="${_f(cx+(R+r)/2*Math.cos(mid))}" y="${_f(cy+(R+r)/2*Math.sin(mid)+5)}" font-size="15" font-weight="700" text-anchor="middle" fill="${p.t}">${p.v}</text>`;a=a1}
  g+=`<text x="${cx}" y="${cy+11}" font-size="46" font-weight="700" text-anchor="middle" fill="#03045E">${total}</text><text x="${cx}" y="${cy+32}" font-size="13" text-anchor="middle" fill="#6B7A8C">tiket</text>`;
- parts.forEach((p,i)=>{const yy=72+i*40;g+=`<rect x="370" y="${yy}" width="12" height="12" rx="3" fill="${p.c}"/><text x="390" y="${yy+11}" font-size="14" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="390" y="${yy+28}" font-size="12" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`});
+ parts.forEach((p,i)=>{if(mb){const lx=8+(i%2)*160,ly=316+Math.floor(i/2)*42;g+=`<rect x="${lx}" y="${ly}" width="11" height="11" rx="3" fill="${p.c}"/><text x="${lx+17}" y="${ly+10}" font-size="12.5" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="${lx+17}" y="${ly+26}" font-size="11.5" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`;return}const yy=72+i*40;g+=`<rect x="370" y="${yy}" width="12" height="12" rx="3" fill="${p.c}"/><text x="390" y="${yy+11}" font-size="14" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="390" y="${yy+28}" font-size="12" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`});
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block;margin:0 auto" font-family="inherit" role="img" aria-label="Status tiket">${g}</svg>`;
 }
 function rpLine(mons,series,labels){
- const W=640,H=230,pl=34,pr=10,pt=14,pb=24,n=mons.length,gw=(W-pl-pr)/n,every=n>24?4:n>14?2:1;
+ const W=rpCW(),H=rpMB()?200:230,pl=34,pr=10,pt=14,pb=24,n=mons.length,gw=(W-pl-pr)/n;let every=n>24?4:n>14?2:1;while(gw*every<30)every++;if(gw<36)labels=false;
  const X=i=>pl+gw*(i+0.5),Y=v=>pt+(H-pt-pb)*(1-v);let g='';
  for(let i=0;i<=4;i++){const yy=Y(i/4);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#E3EAF1"/><text x="${pl-5}" y="${yy+3}" font-size="9.5" text-anchor="end" fill="#6B7A8C">${i*25}%</text>`}
  mons.forEach((m,i)=>{if(i%every===0)g+=`<text x="${X(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#6B7A8C">${rpMonLbl(m)}</text>`});
@@ -134,7 +147,7 @@ function rpCells(r,nameFn){return {name:nameFn(r),n:r.n,done:r.done,ont:r.ont,on
 function rpTable(rows,nameFn,lim,mk){
  const L=(lim?rows.slice(0,lim):rows).map(r=>({r,c:rpCells(r,nameFn)}));const rw=rpWarr(),wl=rpWin().label;
  const lk=(r,c,txt,g,what,all)=>{if(!mk||(!all&&!(+String(txt).split(' ')[0]>0)))return esc(txt);return `<button class="lnk rpl" data-a="rpgo" data-j="${esc(JSON.stringify(Object.assign({},mk(r),rw?{w:rw}:{},g?{g}:{},{l:c.name+(what?' · '+what:'')+(rw?' · '+wl:'')})))}">${esc(txt)}</button>`};
- return `<table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Completed</th><th>On-Time Rate</th><th>Average Delay</th><th>Not Proceeded</th></tr>${L.map(({r,c})=>`<tr><td title="${esc(c.name)}">${lk(r,c,c.name,'','',1)}</td><td>${lk(r,c,c.n,'','Total')}</td><td>${lk(r,c,c.done,'done','Completed')}</td><td>${c.ont==null?'–':`<span class="rb"><i style="width:${Math.round(c.ont*100)}%"></i></span> ${c.ontTxt}`}</td><td>${c.late}</td><td>${r.cx?lk(r,c,c.cx,'np','Not Proceeded'):c.cx}</td></tr>`).join('')}</table>`;
+ return `<div class="rptw"><table class="rpt"><colgroup><col style="width:25%"><col style="width:9%"><col style="width:10%"><col style="width:25%"><col style="width:17%"><col style="width:14%"></colgroup><tr><th>Nama</th><th>Total</th><th>Completed</th><th>On-Time Rate</th><th>Average Delay</th><th>Not Proceeded</th></tr>${L.map(({r,c})=>`<tr><td class="rpn" title="${esc(c.name)}">${lk(r,c,c.name,'','',1)}</td><td data-l="Total">${lk(r,c,c.n,'','Total')}</td><td data-l="Completed">${lk(r,c,c.done,'done','Completed')}</td><td data-l="On-Time Rate">${c.ont==null?'–':`<span class="rb"><i style="width:${Math.round(c.ont*100)}%"></i></span> ${c.ontTxt}`}</td><td data-l="Average Delay">${c.late}</td><td data-l="Not Proceeded">${r.cx?lk(r,c,c.cx,'np','Not Proceeded'):c.cx}</td></tr>`).join('')}</table></div>`;
 }
 
 /* ----- ringkasan teks otomatis ----- */

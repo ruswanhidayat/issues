@@ -92,11 +92,11 @@ function rpPdfBuild(){
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
  const W=D.W,rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
- const svg={
+ RPDESK=1;let svg;try{svg={
   mon:rpVGroup(D.mons,rpMonSer(D).map(x=>Object.assign({},x,{k:''}))),
   don:rpDonut(rpDonParts(D),D.tot.n),
   rate:rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),
-  bp:rpHStack(bpRows,RPSEG),t1:t1.length?rpHPair(t1,'Rencana','Nyata'):'',t2:t2.length?rpHPair(t2,'Rencana','Nyata'):''};
+  bp:rpHStack(bpRows,RPSEG),t1:t1.length?rpHPair(t1,'Rencana','Nyata'):'',t2:t2.length?rpHPair(t2,'Rencana','Nyata'):''}}finally{RPDESK=0}
  const need=h=>{if(y+h>PH-M){P.addPage();y=M}};
  const card=(title,legend,svgStr,note,extra)=>(dry,x,yy,w,maxH)=>{
   P.dry=dry;const ix=x+12,iw=w-24;let cy=yy+12;
@@ -148,7 +148,6 @@ function rpPdfBuild(){
  return P.build('Report realisasi pekerjaan '+today());
 }
 ACT.reppdf=()=>{
- if(innerWidth<=1320)return;
  try{
   const u8=rpPdfBuild();const blob=new Blob([u8],{type:'application/pdf'});const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download='Report-realisasi-'+today()+'.pdf';document.body.appendChild(a);a.click();a.remove();

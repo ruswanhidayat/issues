@@ -132,7 +132,7 @@ function introTip(){
 function render(){
  try{ddClose()}catch(e){}
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
- if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if((S.page==='report'||S.page==='impor')&&innerWidth<=1320)S.page='ringkasan';
+ if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if(S.page==='impor'&&innerWidth<=1320)S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;
  const sc=window.scrollY;const pg0=S.page,isc=[...document.querySelectorAll('#app aside, #app .att, #app .sc')].map(e=>({sig:(e.querySelector('h2,h3')||{}).textContent||'',t:e.scrollTop}));const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
  $('#app').innerHTML=shell(fn(),KPIPAGES.includes(S.page)||(S.page==='master'&&S.master.tab==='kpi'));
@@ -153,7 +153,7 @@ ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const sim=DB.now?`<div class="msim">Simulasi <b>${dshow(DB.now,1)}</b></div>`:'';
  const wr=Store.ok||Remote.on?'':'<div class="msim bad">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</div>';
  const bd=document.createElement('div');bd.className='msheet';
- bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Muat nama petugas (CSV)</button></div>`:''}<div class="masof">Data per <b>${impAsOf(1)||'belum ada impor'}</b></div>${me}</div></nav>`;
+ bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${it('report','Report')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Muat nama petugas (CSV)</button></div>`:''}<div class="masof">Data per <b>${impAsOf(1)||'belum ada impor'}</b></div>${me}</div></nav>`;
  document.body.appendChild(bd);btn.setAttribute('aria-expanded','true');DD={el:bd,sel:btn};
  bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
