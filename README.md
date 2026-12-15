@@ -117,6 +117,21 @@ Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue*
 
 Kata sandi gagal 5 kali dari satu alamat dikunci 15 menit. Sesi berlaku 12 jam. Cookie `HttpOnly`, `Secure`, `SameSite=Strict`.
 
+## Cadangan otomatis harian
+
+Di mode server, data di Neon dicadangkan otomatis setiap hari sekitar pukul **02.00 WIB** (Vercel Cron `0 19 * * *` UTC, di paket Hobby waktunya bisa meleset sampai satu jam) ke **Vercel Blob** dengan akses private. Isinya sama dengan file Unduh cadangan (hanya kode petugas, tanpa nama asli), jadi bisa dipulihkan dengan cara yang sama.
+
+Urutannya simpan dulu, baru hapus: file baru disimpan, dibaca ulang dan dicocokkan isinya, setelah itu cadangan lama di luar **7 cadangan terakhir** dihapus (ubah lewat `BACKUP_KEEP`). Kalau ada langkah yang gagal, cadangan lama tidak disentuh dan Settings menampilkan pesan gagalnya.
+
+Di Settings > Umum > Cadangan dan pulihkan data (Admin) ada daftar cadangan otomatis dengan tombol **Unduh**, **Pulihkan** (klik dua kali), **Cadangkan sekarang**, dan status cadangan terakhir.
+
+Pengaturan di Vercel (sekali saja):
+
+1. Project > **Storage** > **Create** > **Blob**. Pilih akses **Private**, beri nama, lalu **Connect** ke project ini (centang Production). Vercel otomatis menambah `BLOB_READ_WRITE_TOKEN`.
+2. Project > **Settings** > **Environment Variables** > tambah `CRON_SECRET` berisi teks acak (mis. `openssl rand -base64 32`), environment Production.
+3. **Redeploy** supaya variabel terbaca. Jadwal terdaftar otomatis dari `vercel.json` (cek di Settings > **Cron Jobs**).
+4. Uji: masuk sebagai Admin > Settings > **Cadangkan sekarang**.
+
 ## Fork dan pasang sendiri
 
 1. Di GitHub buka repo ini, klik **Fork** > Create fork. Anda mendapat salinan di akun sendiri.

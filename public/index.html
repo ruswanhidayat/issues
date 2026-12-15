@@ -541,7 +541,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261214.4';
+const APP_VERSION='rel.20261215';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1773,8 +1773,8 @@ ${verCard()}
 ${fileBtn('ref_file','reffile','.csv,.txt,text/csv','Unggah referensi (kolom: kode, nama; alias, level, dan kapasitas opsional)')}
 ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 <p class="rule">File referensi berisi nama asli. Simpan di tempat yang aman dan jangan dikirim ke repo atau server. Cadangan data tidak memuat nama, jadi referensi harus dimuat ulang setelah pulihkan atau hapus cache.</p></div>
-<div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala. ${Store.ok?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
-<h3>Cadangan</h3><div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>
+<div class="card"><h2>Cadangan dan pulihkan data</h2><p class="sub">${Remote.on?'Data tersimpan di server. Cadangan hanya berisi kode petugas, bukan nama.':'Data tersimpan hanya di browser ini, tidak dikirim ke mana pun. Cadangan hanya berisi kode petugas, bukan nama. Simpan cadangan secara berkala.'} ${Store.ok||Remote.on?'':'<b>Penyimpanan browser tidak tersedia di tampilan ini.</b>'}</p>
+<h3>Cadangan</h3><div class="bar"><button class="btn pri" data-a="bkdl">Unduh cadangan</button><button class="btn" data-a="bkcopy">Salin ke clipboard</button></div>${autoBkHtml()}
 <hr class="dv"><h3 class="h3i">Pulihkan<span class="inf onm" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></h3>
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
@@ -1828,6 +1828,38 @@ ACT.nowset=()=>{const v=val('now_in');if(v&&!isDate(v)){flash('','Tanggal tidak 
 function backupText(){return JSON.stringify({v:1,at:new Date().toISOString(),meta:{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,hol:DB.hol||{}},tickets:DB.tickets,history:DB.history})}
 ACT.bkdl=async()=>{const ok=await saveFile('cadangan-ticket-ops-'+fmtD(new Date())+'.json',backupText(),'application/json');S.master.bkmsg=ok?'Cadangan disiapkan ('+DB.tickets.length+' tiket).':'Browser menolak mengunduh. Pakai Salin ke clipboard.';render()};
 ACT.bkcopy=async()=>{const ok=await copyText(backupText());S.master.bkmsg=ok?'Cadangan disalin ke clipboard. Tempel ke file teks dan simpan.':'Clipboard ditolak browser. Pakai Unduh cadangan.';render()};
+/* cadangan otomatis harian (mode server, Admin): disimpan di Vercel Blob, dijalankan Vercel Cron */
+const ABK={loaded:false,busy:'',err:'',d:null,confirm:''};
+async function loadAutoBk(){if(ABK.busy==='load')return;ABK.busy='load';ABK.err='';
+ try{const r=await Remote.api('backup');if(r.status===200&&r.j)ABK.d=r.j;else ABK.err=(r.j&&r.j.error)||'Daftar cadangan tidak bisa dimuat.'}catch(e){ABK.err='Tidak bisa menghubungi server.'}
+ ABK.loaded=true;ABK.busy='';if(S.page==='master')render()}
+const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const wib=(iso,y)=>{const d=new Date(iso);if(isNaN(d))return '–';const o={timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'};if(y)o.year='numeric';return d.toLocaleString('id-ID',o).replace(/\s*pukul\s*/,', ')};
+function autoBkHtml(){
+ if(!(Remote.on&&Remote.role==='admin'))return '';
+ if(!ABK.loaded&&!ABK.busy)setTimeout(loadAutoBk,0);
+ const d=ABK.d,st=d&&d.status;let h='<hr class="dv"><h3>Cadangan otomatis harian</h3><p class="sub">Dibuat server setiap hari sekitar pukul 02.00 WIB ke Vercel Blob (private). Cadangan lama baru dihapus setelah cadangan baru berhasil disimpan dan diperiksa.</p>';
+ if(!d){h+=`<p class="sub">${ABK.err?'<span class="err">'+esc(ABK.err)+'</span>':'Memuat...'}</p>`;return h}
+ if(!d.blob)h+='<p class="rule">Blob store belum terhubung. Di Vercel buka Storage, buat Blob store (private), lalu Connect ke project ini dan Redeploy.</p>';
+ if(!d.cron)h+='<p class="rule">CRON_SECRET belum diatur di Environment Variables Vercel, jadi jadwal harian belum berjalan.</p>';
+ if(st)h+=st.ok?`<p class="sub"><span class="tag ok">Terakhir berhasil</span> ${esc(wib(st.at,1))} WIB, ${st.tickets} tiket${st.by==='manual'?' (manual)':''}.</p>`:`<p class="sub"><span class="tag warn">Terakhir gagal</span> ${esc(wib(st.at,1))} WIB: ${esc(st.error||'')}${st.lastOk?' Cadangan berhasil terakhir: '+esc(wib(st.lastOk.at))+'.':''}</p>`;
+ else if(d.blob)h+='<p class="sub">Belum ada cadangan otomatis.</p>';
+ if(d.items&&d.items.length)h+=`<p class="sub" style="margin-top:6px">Disimpan ${d.items.length} dari maksimal ${d.keep} cadangan terakhir.</p><table class="mt" style="margin-top:6px"><tr><th>Waktu (WIB)</th><th>Tiket</th><th>Ukuran</th><th></th></tr>${d.items.map((x,i)=>`<tr><td style="white-space:nowrap">${esc(wib(x.at))}</td><td>${x.tickets==null?'–':x.tickets}</td><td style="white-space:nowrap">${kb(x.size)}</td><td style="white-space:nowrap"><button class="lnk" data-a="abkdl" data-i2="${i}"${ABK.busy?' disabled':''}>Unduh</button> <button class="lnk${ABK.confirm===x.file?' dng':''}" data-a="abkrs" data-i2="${i}"${ABK.busy?' disabled':''}>${ABK.confirm===x.file?'Klik lagi untuk memulihkan':'Pulihkan'}</button></td></tr>`).join('')}</table>`;
+ if(ABK.err)h+=`<div class="err" style="margin-top:8px">${esc(ABK.err)}</div>`;
+ h+=`<div class="bar" style="margin-top:8px"><button class="btn" data-a="abknow"${ABK.busy||!d.blob?' disabled':''}>${ABK.busy==='run'?'Membuat cadangan...':'Cadangkan sekarang'}</button><button class="btn" data-a="abkload"${ABK.busy?' disabled':''}>Muat ulang daftar</button></div>`;
+ return h}
+async function abkFetch(file){const r=await fetch('/api/backup?file='+encodeURIComponent(file),{credentials:'same-origin'});if(!r.ok){let j=null;try{j=await r.json()}catch(e){}throw new Error((j&&j.error)||'Cadangan tidak bisa diunduh.')}return r.text()}
+ACT.abkload=()=>{ABK.confirm='';loadAutoBk()};
+ACT.abknow=async()=>{if(ABK.busy)return;if(Remote.hasPending()||Remote.busy)await Remote.flush();ABK.busy='run';ABK.err='';render();
+ try{const r=await Remote.api('backup',{});if(r.status===200)toast('Cadangan dibuat: '+r.j.tickets+' tiket.');else ABK.err=(r.j&&r.j.error)||'Cadangan gagal.'}catch(e){ABK.err='Tidak bisa menghubungi server.'}
+ ABK.busy='';ABK.loaded=false;loadAutoBk()};
+ACT.abkdl=async a=>{const x=ABK.d&&ABK.d.items[+a.dataset.i2];if(!x||ABK.busy)return;ABK.busy='dl';render();
+ try{const t=await abkFetch(x.file);const ok=await saveFile(x.file.replace(/^backup\//,''),t,'application/json');if(!ok)ABK.err='Browser menolak mengunduh.'}catch(e){ABK.err=e.message}
+ ABK.busy='';render()};
+ACT.abkrs=async a=>{const x=ABK.d&&ABK.d.items[+a.dataset.i2];if(!x||ABK.busy)return;
+ if(ABK.confirm!==x.file){ABK.confirm=x.file;render();setTimeout(()=>{if(ABK.confirm===x.file){ABK.confirm='';if(S.page==='master')render()}},5000);return}
+ ABK.confirm='';ABK.busy='rs';render();
+ try{const t=await abkFetch(x.file);ABK.busy='';await restoreFrom(t);toast(S.master.bkmsg||'Data dipulihkan.')}catch(e){ABK.busy='';ABK.err=e.message;render()}};
 async function restoreFrom(text){
  let d;try{d=JSON.parse(text)}catch(e){S.master.bkmsg='Isi bukan JSON yang valid.';render();return}
  if(!d||!d.meta||!Array.isArray(d.tickets)){S.master.bkmsg='Format cadangan tidak dikenali.';render();return}
