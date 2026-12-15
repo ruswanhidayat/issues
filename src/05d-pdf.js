@@ -64,6 +64,8 @@ class PdfDoc{
   if(f)p+=f+' rg ';if(s)p+=s+' RG '+pdfN(o.lw||1)+' w ';p+=(o.dash?'['+o.dash.map(pdfN).join(' ')+'] 0 d ':'[] 0 d ');
   for(const [nums,op] of cmds){const v=nums.map(Number);p+=v.map((q,i)=>pdfN(i%2?this.h-q:q)).join(' ')+' '+op+' '}
   this._(p+(f&&s?'B':f?'f':'S'))}
+ sq(cx,cy,sz,ang,fill){const f=pdfCol(fill);if(this.dry||!f)return;const c=Math.cos(ang),n=Math.sin(ang); // persegi diputar di titik tengahnya (dipakai pola cover)
+  this._(`q ${f} rg ${pdfN(c)} ${pdfN(-n)} ${pdfN(n)} ${pdfN(c)} ${pdfN(cx)} ${pdfN(this.h-cy)} cm ${pdfN(-sz/2)} ${pdfN(-sz/2)} ${pdfN(sz)} ${pdfN(sz)} re f Q`)}
  build(title){
   const objs=[];const np=this.pages.length;
   objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
@@ -83,74 +85,109 @@ class PdfDoc{
 }
 
 function rpPdfBuild(){
- const PW=841.89,PH=595.28,M=28,CW=PW-2*M,G=10,INK='#03045E',GR='#6B7A8C',LN='#D5DDE5';
- const P=new PdfDoc(PW,PH);P.addPage();let y=M;
- const D=rpData(),N=rpNotes(D),u=D.unit;
-
- const bpRows=D.bp.slice(0,14).map(g=>({label:g.k,v:[g.c.cot,g.c.cl,g.c.act,g.c.od,g.c.np],tot:g.n}));
+ // A4 lanskap: cover, ringkasan (kartu angka), lalu satu halaman per bagian yang dicentang di Report
+ const PW=841.89,PH=595.28,M=34,CW=PW-2*M,INK='#03045E',TX='#1B2A41',GR='#6B7A8C',LN='#D5DDE5',BOT=PH-M-8;
+ const P=new PdfDoc(PW,PH);
+ const D=rpData(),N=rpNotes(D),u=D.unit,W=D.W,asof=impAsOf()||'belum ada impor',made=dshow(today(),1);
+ const per=W.all?'Semua periode':W.label,secs=RPSEC.filter(x=>rpOn(x[0]));
  const t1=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r1,b:x.a1}));
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
- const W=D.W,rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
- RPDESK=1;let svg;try{svg={
-  mon:rpVGroup(D.mons,rpMonSer(D).map(x=>Object.assign({},x,{k:''}))),
-  don:rpDonut(rpDonParts(D),D.tot.n),
-  rate:rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),
-  bp:rpHStack(bpRows,RPSEG),t1:t1.length?rpHPair(t1,'Rencana','Nyata'):'',t2:t2.length?rpHPair(t2,'Rencana','Nyata'):''}}finally{RPDESK=0}
- const need=h=>{if(y+h>PH-M){P.addPage();y=M}};
- const card=(title,legend,svgStr,note,extra)=>(dry,x,yy,w,maxH)=>{
-  P.dry=dry;const ix=x+12,iw=w-24;let cy=yy+12;
-  P.text(title,ix,cy+9,{size:10.5,bold:1,color:INK});cy+=19;
-  if(legend)cy+=P.legend(legend,ix,cy,iw)+2;
-  if(extra)cy+=extra(ix,cy,iw);
-  if(svgStr)cy+=P.svg(svgStr,ix,cy,iw,maxH)+6;
-  if(note)cy+=P.para(note,ix,cy,iw,{size:7.4,color:GR});
-  return cy+10-yy};
- const row=(blocks,maxH)=>{
-  const w=(CW-G*(blocks.length-1))/blocks.length;
-  const hs=blocks.map(b=>b(true,0,0,w,maxH));const h=Math.max(...hs);need(h);
-  blocks.forEach((b,i)=>{const x=M+i*(w+G);P.dry=false;P.rect(x,y,w,h,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:9});b(false,x,y,w,maxH)});
-  y+=h+G};
- // header
- P.dry=false;
- P.text('Report realisasi pekerjaan',M,y+13,{size:15,bold:1,color:INK});P.text(dshow(today(),1)+(impAsOf()?'  ·  Data per '+impAsOf():''),PW-M,y+13,{size:9,color:GR,anchor:'end'});y+=22;
- y+=P.para('Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU. '+(W.all?'Rentang: seluruh tiket.':'Periode: '+W.label+' (tiket yang direkam pada periode ini).'),M,y,CW,{size:7.6,color:GR})+6;
- // tiles
- const tiles=rpTileList(D,u).map(x=>[x[0],x[1],x[2],x[3]||INK]);
- const tw=(CW-7*6)/8;tiles.forEach((t,i)=>{const x=M+i*(tw+6);P.rect(x,y,tw,46,{fill:'#FFFFFF',stroke:LN,lw:0.8,r:8});P.text(t[0],x+9,y+13,{size:7.2,color:GR});P.text(String(t[1]),x+9,y+31,{size:t[0]==='Average Delay'?11:15,bold:1,color:t[3]});if(t[2])P.text(t[2],x+9,y+41,{size:6.2,color:GR})});
- y+=52;
- y+=P.para(N.tot,M,y,CW,{size:7.6,color:GR})+6;
- // tabel performa
- const tbl=(rows,nameFn,lim)=>(ix,cy,iw)=>{
-  const cols=[0.25,0.09,0.10,0.25,0.17,0.14].map(v=>v*iw);const xs=[];let a=ix;for(const c of cols){xs.push(a);a+=c}
-  const hd=['Nama','Total','Completed','On-Time Rate','Average Delay','Not Proceeded'];
-  hd.forEach((h,i)=>{if(i===4){P.text('Average',xs[i],cy+6,{size:6.6,color:GR});P.text('Delay',xs[i],cy+13,{size:6.6,color:GR})}else if(i===5){P.text('Not',xs[i],cy+6,{size:6.6,color:GR});P.text('Proceeded',xs[i],cy+13,{size:6.6,color:GR})}else P.text(h,xs[i],cy+13,{size:6.8,color:GR})});
-  let ry=cy+17;P.line(ix,ry,ix+iw,ry,{stroke:'#E3EAF1',lw:0.6});
-  for(const r of (lim?rows.slice(0,lim):rows)){const c=rpCells(r,nameFn);
-   P.text(rpTr(c.name,22),xs[0],ry+10,{size:7.2,color:INK});P.text(String(c.n),xs[1],ry+10,{size:7.2,color:INK});P.text(String(c.done),xs[2],ry+10,{size:7.2,color:INK});
-   if(c.ont!=null){P.rect(xs[3],ry+4.5,28,4,{fill:'#E3EAF1',r:2});P.rect(xs[3],ry+4.5,28*c.ont,4,{fill:'#0077B6',r:2});P.text(c.ontTxt,xs[3]+32,ry+10,{size:7.2,color:INK})}else P.text('–',xs[3],ry+10,{size:7.2,color:INK});
-   P.text(c.late,xs[4],ry+10,{size:7.2,color:INK});P.text(c.cx,xs[5],ry+10,{size:7.2,color:INK});
-   ry+=13.5;P.line(ix,ry,ix+iw,ry,{stroke:'#E3EAF1',lw:0.6})}
-  return ry-cy+4};
- const NR=Math.min(10,Math.max(D.bp.length,D.pic.length));
- const tblH=17+NR*13.5+4;
- const spacer=(ix,cy,iw)=>0;
- // baris 1 dan 2
- row([card('Penyelesaian per bulan',RPLEG.mon,svg.mon,N.mon),card('Completion rate per bulan',rateSer.map(x=>[x.c,x.name]),svg.rate,N.rate)]);
- row([card('Sebaran per business process',RPLEG.bp,svg.bp,(N.bp||'')+(D.bp.length>14?' Hanya 14 BP terbesar yang ditampilkan dari '+D.bp.length+'.':'')),card('Status tiket',null,svg.don,N.don)]);
- const tb=(rows,fn)=>{const f=tbl(rows,fn,10);return (ix,cy,iw)=>{const h=f(ix,cy,iw);return Math.max(h,tblH)}};
- row([card('Performa per business process',null,null,'On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.'+(D.bp.length>10?' Menampilkan 10 BP terbesar dari '+D.bp.length+'.':''),tb(D.bp,r=>r.k)),
-      card('Performa per personil',null,null,N.pic+(D.pic.length>10?' Menampilkan 10 personil teratas dari '+D.pic.length+'.':''),tb(D.pic,r=>nm(r.k)))]);
- // waktu penyelesaian
- row([card('Waktu penyelesaian: mulai sampai selesai',RPLEG.t1,svg.t1,N.t1),card('Waktu penyelesaian: rekam sampai selesai',RPLEG.t2,svg.t2,N.t2+(miss.length?' Belum ada tiket selesai untuk: '+miss.join(', ')+'.':''))]);
- // nomor halaman
- P.pages.forEach((ops,i)=>{ops.push(`BT ${pdfCol(GR)} rg /F1 7 Tf ${pdfN(PW-M-40)} ${pdfN(14)} Td (Halaman ${i+1} dari ${P.pages.length}) Tj ET`)});
- return P.build('Report realisasi pekerjaan '+today());
+ const rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
+ const vb=str=>{const m=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(str);return m?[+m[1],+m[2]]:[640,230]};
+
+ /* ----- cover ----- */
+ P.addPage();P.dry=false;
+ {let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+  const pal=['#03045E','#0077B6','#0077B6','#00B4D8','#90E0EF','#90E0EF','#CAF0F8','#BFD9EA','#BFD9EA','#D5DDE5','#D5DDE5','#8794A3',ST.od.c];
+  const cx=-30,cy=PH/2;
+  for(let R=60;R<=372;R+=26){const sz=5+(R-60)/312*19,step=sz*1.75,a0=-1.42,a1=1.42,n=Math.floor((a1-a0)*R/step);
+   for(let k=0;k<=n;k++){if(rnd()<0.34)continue;const a=a0+(a1-a0)*k/Math.max(1,n)+(rnd()-0.5)*0.03,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    if(x>395||y<-20||y>PH+20)continue;P.sq(x,y,sz*(0.82+rnd()*0.3),a+(rnd()-0.5)*0.25,pal[Math.floor(rnd()*pal.length)])}}}
+ const X0=455;
+ P.text('TICKET OPS',X0,M+14,{size:10,bold:1,color:INK});P.text('Realisasi pekerjaan',PW-M,M+14,{size:10,color:GR,anchor:'end'});
+ let cy0=178;
+ const big=W.all?'SEMUA PERIODE':String(W.yr);P.text(big,X0,cy0,{size:W.all?30:46,bold:1,color:'#8FA9C4'});cy0+=50;
+ P.text('ISSUES',X0,cy0,{size:46,color:'#3A4A5E'});cy0+=48;
+ P.text('REPORT',X0,cy0,{size:46,bold:1,color:INK});cy0+=18;
+ P.line(X0,cy0,X0+170,cy0,{stroke:'#00B4D8',lw:1.6});cy0+=26;
+ for(const [l,v] of [['PERIODE',per],['DATA PER',asof],['DIBUAT',made]]){P.text(l,X0,cy0,{size:7.5,color:GR});P.text(v,X0+70,cy0,{size:11,bold:1,color:TX});cy0+=19}
+ cy0+=14;P.text('ISI LAPORAN',X0,cy0,{size:7.5,color:GR});cy0+=6;
+ const toc=['Ringkasan'].concat(secs.map(x=>x[1].replace(' sampai ','–')));const half=Math.ceil(toc.length/2);
+ toc.forEach((t,i)=>{const col=toc.length>4&&i>=half?1:0,r=col?i-half:i;P.text((i+1)+'. '+rpTr(t,34),X0+col*175,cy0+12+r*13,{size:8,color:TX})});
+ P.text('Ticket Ops  ·  Issues Report  ·  '+per,X0,PH-M,{size:8,bold:1,color:INK});
+
+ /* ----- halaman isi ----- */
+ let y=0;
+ const page=(title,grp,cont)=>{P.addPage();P.dry=false;
+  P.text('Issues Report',M,M+4,{size:8,bold:1,color:INK});P.text('  ·  '+per,M+pdfW('Issues Report',8,1),M+4,{size:8,color:GR});
+  P.text('Data per '+asof,PW-M,M+4,{size:8,color:GR,anchor:'end'});P.line(M,M+11,PW-M,M+11,{stroke:LN,lw:0.7});
+  y=M+30;if(grp){P.text(grp.toUpperCase(),M,y,{size:7.5,color:GR});y+=19}
+  P.text(title+(cont?' (lanjutan)':''),M,y,{size:17,bold:1,color:INK});y+=14};
+ const NS={size:9.2,color:GR,lh:1.45};
+ const noteH=t=>{if(!t)return 0;P.dry=true;const h=P.para(t,M,0,CW,NS);P.dry=false;return h+8};
+ const legend=it=>{if(it){y+=4;y+=P.legend(it,M,y,CW)+4}};
+ const chartPage=(title,grp,leg,svgStr,note,o)=>{o=o||{};page(title,grp,o.cont);legend(leg);y+=6;
+  const nh=noteH(note);
+  if(svgStr){const [vw,vh]=vb(svgStr);const avail=BOT-y-nh;const sc=o.sc||Math.min(CW/vw,avail/vh);const w=vw*sc;
+   y+=P.svg(svgStr,M+(CW-w)/2,y,w,avail,sc)+10}
+  else if(o.empty){P.text(o.empty,M,y+12,{size:10,color:GR});y+=26}
+  if(note)P.para(note,M,y,CW,NS)};
+
+ // ringkasan: kartu angka selalu ada
+ page('Ringkasan',null);y+=10;
+ const tiles=rpTileList(D,u),gap=12,tw=(CW-3*gap)/4,th=104;
+ tiles.forEach((t,i)=>{const x=M+(i%4)*(tw+gap),yy=y+Math.floor(i/4)*(th+gap),c=t[3]||INK;
+  P.rect(x,yy,tw,th,{fill:'#F7FAFD',stroke:LN,lw:0.8,r:10});P.rect(x,yy+14,3,28,{fill:c,r:1.5});
+  P.text(t[0],x+16,yy+24,{size:10.5,color:GR});
+  const v=String(t[1]);let fs=34;while(fs>14&&pdfW(v,fs,1)>tw-32)fs-=1;P.text(v,x+16,yy+68,{size:fs,bold:1,color:c});
+  if(t[2])P.text(t[2],x+16,yy+88,{size:8.5,color:GR})});
+ y+=2*th+gap+22;
+ y+=P.para(N.tot,M,y,CW,{size:10.5,color:TX,lh:1.5})+10;
+ P.para('Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU. '+(W.all?'Rentang: seluruh tiket.':'Periode: '+W.label+' (tiket yang direkam pada periode ini).'),M,y,CW,NS);
+
+ RPDESK=1;try{
+  for(const [k,title,grp] of secs){
+   if(k==='mon')chartPage(title,grp,RPLEG.mon,rpVGroup(D.mons,rpMonSer(D).map(x=>Object.assign({},x,{k:''}))),N.mon);
+   else if(k==='rate')chartPage(title,grp,rateSer.map(x=>[x.c,x.name]),rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),N.rate);
+   else if(k==='don')chartPage(title,grp,null,rpDonut(rpDonParts(D),D.tot.n),N.don);
+   else if(k==='bp'){ // semua BP, dipecah per halaman dengan skala yang sama
+    const rows=D.bp.map(g=>({label:g.k,v:[g.c.cot,g.c.cl,g.c.act,g.c.od,g.c.np],tot:g.n})),mx=Math.max(1,...rows.map(r=>r.tot)),PER=16;
+    const note=(N.bp||'')+(rows.length>PER?' Menampilkan semua '+rows.length+' BP.':'');
+    if(!rows.length){chartPage(title,grp,null,'',note,{empty:'Belum ada tiket.'});continue}
+    const chunks=[];for(let i=0;i<rows.length;i+=PER)chunks.push(rows.slice(i,i+PER));
+    P.dry=true;const avail=BOT-(M+30+19+14+4+12+4+6)-noteH(note);const sc=Math.min(CW/640,avail/(PER*26+4));
+    chunks.forEach((c,i)=>chartPage(title,grp,RPLEG.bp,rpHStack(c,RPSEG,mx),i===chunks.length-1?note:'',{cont:i>0,sc}))}
+   else if(k==='t1')chartPage(title,grp,RPLEG.t1,t1.length?rpHPair(t1,'Rencana','Nyata'):'',N.t1,{empty:'Belum ada tiket selesai.'});
+   else if(k==='t2')chartPage(title,grp,RPLEG.t2,t2.length?rpHPair(t2,'Rencana','Nyata'):'',N.t2+(miss.length?' Belum ada tiket selesai untuk: '+miss.join(', ')+'.':''),{empty:'Belum ada tiket selesai.'});
+   else if(k==='pbp'||k==='ppic'){
+    const rows=k==='pbp'?D.bp:D.pic,fn=k==='pbp'?(r=>r.k):(r=>nm(r.k));
+    const note=k==='pbp'?'On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.':N.pic;
+    const cols=[0.28,0.1,0.11,0.21,0.16,0.14].map(v=>v*CW),xs=[];{let a=M;for(const c of cols){xs.push(a);a+=c}}
+    const hd=['Nama','Total','Completed','On-Time Rate','Average Delay','Not Proceeded'],RH=19,nh=noteH(note);
+    let i=0,first=true;
+    do{page(title,grp,!first);y+=8;
+     const room=Math.max(1,Math.floor((BOT-y-22-nh)/RH)),end=Math.min(rows.length,i+room);
+     if(rows.length)P.text('Baris '+(i+1)+'–'+end+' dari '+rows.length,PW-M,y-22,{size:8.5,color:GR,anchor:'end'});
+     P.rect(M,y,CW,22,{fill:'#F2F6FA',r:5});hd.forEach((h,j)=>P.text(h,xs[j]+8,y+14.5,{size:8.8,bold:1,color:GR}));y+=22;
+     for(;i<end;i++){const r=rows[i],c=rpCells(r,fn),ty=y+12.8;
+      let nmT=c.name;if(pdfW(nmT,9.5)>cols[0]-14){while(nmT.length>1&&pdfW(nmT+'…',9.5)>cols[0]-14)nmT=nmT.slice(0,-1);nmT+='…'}
+      P.text(nmT,xs[0]+8,ty,{size:9.5,color:TX});P.text(String(c.n),xs[1]+8,ty,{size:9.5,bold:1,color:TX});P.text(String(c.done),xs[2]+8,ty,{size:9.5,color:TX});
+      if(c.ont!=null){P.rect(xs[3]+8,ty-6,46,5,{fill:'#E3EAF1',r:2.5});if(c.ont>0)P.rect(xs[3]+8,ty-6,Math.max(5,46*c.ont),5,{fill:'#0077B6',r:2.5});P.text(c.ontTxt,xs[3]+62,ty,{size:9.5,color:TX})}else P.text('–',xs[3]+8,ty,{size:9.5,color:TX});
+      P.text(c.late,xs[4]+8,ty,{size:9.5,color:TX});P.text(String(c.cx),xs[5]+8,ty,{size:9.5,color:TX});
+      y+=RH;P.line(M,y,M+CW,y,{stroke:'#E3EAF1',lw:0.6})}
+     if(!rows.length){P.text('Belum ada data.',M+8,y+14,{size:9.5,color:GR});y+=RH}
+     first=false}while(i<rows.length);
+    y+=10;P.para(note,M,y,CW,NS)}
+  }}finally{RPDESK=0;P.dry=false}
+ // nomor halaman (cover tanpa nomor)
+ P.pages.forEach((ops,i)=>{if(i)ops.push(`BT ${pdfCol(GR)} rg /F1 7.5 Tf ${pdfN(PW-M-58)} ${pdfN(18)} Td (Halaman ${i+1} dari ${P.pages.length}) Tj ET`)});
+ return P.build('Issues Report '+per);
 }
 ACT.reppdf=()=>{
  try{
   const u8=rpPdfBuild();const blob=new Blob([u8],{type:'application/pdf'});const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='Report-realisasi-'+today()+'.pdf';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=url;a.download='Issues-Report-'+today()+'.pdf';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);toast('PDF diunduh.');
  }catch(e){console.error(e);toast('Gagal membuat PDF.','err')}
 };

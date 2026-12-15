@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261215",
+  "version": "rel.20261215.2",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -38,6 +38,7 @@
     "Header: di lebar 700 sampai 1320 px tampilan logo dan tombol info halaman disamakan dengan mobile (logo di atas, info sejajar judul), dan tombol info kembali bisa diklik.",
     "Report bisa dibuka di mobile dan tablet (menu Report di menu mobile). Filter, kartu angka, dan grafik menyesuaikan lebar layar, tabel performa tampil sebagai kartu per baris, dan PDF juga bisa diunduh dari layar kecil.",
     "Report: waktu penyelesaian (mulai sampai selesai dan rekam sampai selesai) tidak lagi bernilai minus. Tiket yang selesai sebelum tanggal mulai atau rekam dihitung 0 Hari Kerja, termasuk di rata-rata, grafik, dan PDF.",
-    "Cadangan otomatis harian (sekitar 02.00 WIB) ke Vercel Blob private: simpan, periksa, baru hapus yang lama (7 terakhir disimpan). Daftar cadangan dengan Unduh, Pulihkan, dan Cadangkan sekarang di Settings."
+    "Cadangan otomatis harian (sekitar 02.00 WIB) ke Vercel Blob private: simpan, periksa, baru hapus yang lama (7 terakhir disimpan). Daftar cadangan dengan Unduh, Pulihkan, dan Cadangkan sekarang di Settings.",
+    "Report: tombol Tampilkan untuk memilih bagian yang tampil (checklist, disimpan di browser), kartu angka selalu tampil. PDF baru (A4 lanskap) dengan halaman cover Issues Report (periode, Data per, daftar isi), kartu angka satu halaman, lalu satu halaman per grafik, performa, dan waktu penyelesaian. Sebaran per BP dan tabel performa per BP dan personil memuat semua data, bersambung ke halaman berikutnya bila perlu."
   ]
 }

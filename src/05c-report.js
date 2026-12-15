@@ -6,6 +6,11 @@ const rpTileList=(D,u)=>[['Total tiket',D.tot.n,'',null],['Completed On Time',D.
 const rpTr=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s};
 const rpNice=m=>{const q=Math.max(1,m/4);const b=Math.pow(10,Math.floor(Math.log10(q)));const st=[1,2,5,10].map(x=>x*b).find(x=>x>=q);return st*4};
 const NOBP='(BP kosong)';
+// bagian Report yang bisa disembunyikan (kartu angka selalu tampil); pilihan disimpan di browser dan menentukan isi PDF
+const RPSEC=[['mon','Penyelesaian per bulan','Grafik'],['rate','Completion rate per bulan','Grafik'],['bp','Sebaran per business process','Grafik'],['don','Status tiket','Grafik'],['pbp','Performa per business process','Performa'],['ppic','Performa per personil','Performa'],['t1','Waktu penyelesaian: mulai sampai selesai','Waktu penyelesaian'],['t2','Waktu penyelesaian: rekam sampai selesai','Waktu penyelesaian']];
+function rpHid(){if(!S.rep.hide){let a=[];try{a=JSON.parse(localStorage.getItem('tops_rphide')||'[]')}catch(e){}S.rep.hide=Array.isArray(a)?a.filter(k=>RPSEC.some(x=>x[0]===k)):[]}return S.rep.hide}
+const rpOn=k=>!rpHid().includes(k);
+const rpSecCnt=()=>RPSEC.filter(x=>rpOn(x[0])).length+'/'+RPSEC.length;
 const RPSEG=[{c:ST.cot.c,name:'Completed On Time',g:'cot'},{c:ST.cl.c,name:'Completed Late',g:'cl'},{c:'#90E0EF',name:'Active',g:'act'},{c:ST.od.c,name:'Overdue',g:'od'},{c:ST.np.c,name:'Not Proceeded',g:'np'}];
 const RPLEG={mon:[['#90E0EF','Recorded'],['#0077B6','Completed'],['#03045E','Same-Month Completion']],bp:RPSEG.map(x=>[x.c,x.name]),
  t1:[['#BFD9EA','Rencana (start sampai end)'],['#0077B6','Nyata (start sampai selesai)']],t2:[['#BFD9EA','Rencana (rekam sampai end)'],['#0077B6','Nyata (rekam sampai selesai)']]};
@@ -91,8 +96,8 @@ function rpVGroup(mons,series){
 }
 const rpMonFull=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4);
 function rpMonLbl(m){return MON[+m.slice(5)-1]+(m.slice(5)==='01'?' '+m.slice(2,4):'')}
-function rpHStack(rows,segs){
- const W=rpCW(),mb=rpMB(),lw=mb?118:150,tr=mb?14:22,rh=26,bwMax=W-lw-(mb?34:48);const mx=Math.max(1,...rows.map(r=>r.tot));let g='';
+function rpHStack(rows,segs,mx0){
+ const W=rpCW(),mb=rpMB(),lw=mb?118:150,tr=mb?14:22,rh=26,bwMax=W-lw-(mb?34:48);const mx=mx0||Math.max(1,...rows.map(r=>r.tot));let g='';
  rows.forEach((r,i)=>{const y=i*rh+3;let x=lw;
   g+=`<text x="${lw-8}" y="${y+14}" font-size="${mb?11:11.5}" text-anchor="end" fill="#1B2A41"${r.j?rpGo(Object.assign({},r.j,{l:'BP '+r.label+(r.j.w?' · '+r.wl:'')})):''}>${esc(rpTr(r.label,tr))}<title>${esc(r.label)}</title></text>`;
   const vis=segs.map((s,j)=>j).filter(j=>r.v[j]>0),fi=vis[0],la=vis[vis.length-1];
@@ -193,24 +198,18 @@ PAGES.report=()=>{
  const rateLeg=rateSer.map(x=>[x.c,x.name]);
  return `<div class="rptpg"><h1>Report</h1>
 <p class="sub rpsub">Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU.${(()=>{const x=DB.tickets.filter(t=>!counted(t)).length;return DB.tickets.some(isExt)?` Tiket yang PIC dan BP-nya sama-sama eksternal${x?' ('+x+')':''} tidak dihitung. Sebaran per BP hanya memuat BP milik unit dan performa personil hanya memuat personil unit.`:''})()}</p>
-<div class="bar rpctl rpflt"><label class="f">Rentang<select data-c="repm">${opts([{v:3,l:'3 bulan'},{v:6,l:'6 bulan'},{v:12,l:'12 bulan'},{v:0,l:'Semua'}],S.rep.m)}</select></label><label class="f">Periode<select data-c="repp"${W.all?' disabled':''}>${W.all?'<option>Semua</option>':opts(rpPeriods(W.m),W.p)}</select></label><label class="f">Tahun<select data-c="repy"${W.all?' disabled':''}>${W.all?'<option>Semua</option>':opts([{v:0,l:String(cy)},{v:1,l:String(cy-1)}],S.rep.y?1:0)}</select></label><label class="sw${W.all?' off':''}" title="${W.all?'Tidak tersedia untuk rentang Semua':'Tampilkan garis tahun sebelumnya di grafik completion rate'}"><input type="checkbox" data-c="repcmp"${S.rep.cmp&&!W.all?' checked':''}${W.all?' disabled':''}><i></i>Bandingkan dengan tahun sebelumnya</label><button class="btn pri" data-a="reppdf">Unduh PDF</button></div>
+<div class="bar rpctl rpflt"><label class="f">Rentang<select data-c="repm">${opts([{v:3,l:'3 bulan'},{v:6,l:'6 bulan'},{v:12,l:'12 bulan'},{v:0,l:'Semua'}],S.rep.m)}</select></label><label class="f">Periode<select data-c="repp"${W.all?' disabled':''}>${W.all?'<option>Semua</option>':opts(rpPeriods(W.m),W.p)}</select></label><label class="f">Tahun<select data-c="repy"${W.all?' disabled':''}>${W.all?'<option>Semua</option>':opts([{v:0,l:String(cy)},{v:1,l:String(cy-1)}],S.rep.y?1:0)}</select></label><label class="sw${W.all?' off':''}" title="${W.all?'Tidak tersedia untuk rentang Semua':'Tampilkan garis tahun sebelumnya di grafik completion rate'}"><input type="checkbox" data-c="repcmp"${S.rep.cmp&&!W.all?' checked':''}${W.all?' disabled':''}><i></i>Bandingkan dengan tahun sebelumnya</label><button class="btn rpsecb" data-a="repsec" aria-haspopup="dialog" title="Pilih bagian yang tampil di halaman dan di PDF">Tampilkan <b class="rpsc">${rpSecCnt()}</b></button><button class="btn pri" data-a="reppdf">Unduh PDF</button></div>
 <div class="rpks">${rpTileList(D,u).map(x=>tile(x[0],x[1],x[2],x[3])).join('')}</div>
 <p class="rn" style="margin:10px 2px 14px">${esc(N.tot)}</p>
-<div class="rpg rpst">
-<div class="card"><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,rpMonSer(D))}<p class="rn">${esc(N.mon)}</p></div>
-<div class="card"><h2>Completion rate per bulan</h2>${rpLeg(rateLeg)}${rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12)}<p class="rn">${esc(N.rate)}</p></div>
-</div>
-<div class="rpg rpst" style="margin-top:16px">
-<div class="card"><h2>Sebaran per business process</h2>${rpLeg(RPLEG.bp)}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Hanya 14 BP terbesar yang ditampilkan dari ${D.bp.length}.`:''}</p></div>
-<div class="card" style="display:flex;flex-direction:column"><h2>Status tiket</h2><div style="flex:1;display:flex;align-items:center">${donut}</div><p class="rn">${esc(N.don)}</p></div>
-</div>
-<div class="rpg" style="margin-top:16px">
-<div class="card"><h2>Performa per business process</h2>${rpTable(D.bp,r=>r.k,S.rep.allbp?0:10,r=>({b:r.k}))}<p class="rn">On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.${D.bp.length>10?` <button class="lnk rpctl" data-a="repallbp">${S.rep.allbp?'Tampilkan 10 teratas':'Tampilkan semua ('+D.bp.length+')'}</button>`:''}</p></div>
-<div class="card"><h2>Performa per personil</h2>${rpTable(D.pic,r=>nm(r.k),lim,r=>({p:r.k}))}<p class="rn">${esc(N.pic)}${D.pic.length>10?` <button class="lnk rpctl" data-a="repall">${S.rep.all?'Tampilkan 10 teratas':'Tampilkan semua ('+D.pic.length+')'}</button>`:''}</p></div>
-</div>
-<div class="rpg" style="margin-top:16px">
-<div class="card"><h2>Waktu penyelesaian: mulai sampai selesai</h2>${rpLeg(RPLEG.t1)}${t1.length?rpHPair(t1,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t1)}</p></div>
-<div class="card"><h2>Waktu penyelesaian: rekam sampai selesai</h2>${rpLeg(RPLEG.t2)}${t2.length?rpHPair(t2,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t2)}${miss.length?' Belum ada tiket selesai untuk: '+esc(miss.join(', '))+'.':''}</p></div>
+<div class="rpg rpst rpcards">
+<div class="card" data-sec="mon"${rpOn('mon')?'':' hidden'}><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,rpMonSer(D))}<p class="rn">${esc(N.mon)}</p></div>
+<div class="card" data-sec="rate"${rpOn('rate')?'':' hidden'}><h2>Completion rate per bulan</h2>${rpLeg(rateLeg)}${rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12)}<p class="rn">${esc(N.rate)}</p></div>
+<div class="card" data-sec="bp"${rpOn('bp')?'':' hidden'}><h2>Sebaran per business process</h2>${rpLeg(RPLEG.bp)}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Hanya 14 BP terbesar yang ditampilkan dari ${D.bp.length}. PDF memuat semua BP.`:''}</p></div>
+<div class="card" data-sec="don"${rpOn('don')?'':' hidden'} style="display:flex;flex-direction:column"><h2>Status tiket</h2><div style="flex:1;display:flex;align-items:center">${donut}</div><p class="rn">${esc(N.don)}</p></div>
+<div class="card" data-sec="pbp"${rpOn('pbp')?'':' hidden'}><h2>Performa per business process</h2>${rpTable(D.bp,r=>r.k,S.rep.allbp?0:10,r=>({b:r.k}))}<p class="rn">On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.${D.bp.length>10?` <button class="lnk rpctl" data-a="repallbp">${S.rep.allbp?'Tampilkan 10 teratas':'Tampilkan semua ('+D.bp.length+')'}</button>`:''}</p></div>
+<div class="card" data-sec="ppic"${rpOn('ppic')?'':' hidden'}><h2>Performa per personil</h2>${rpTable(D.pic,r=>nm(r.k),lim,r=>({p:r.k}))}<p class="rn">${esc(N.pic)}${D.pic.length>10?` <button class="lnk rpctl" data-a="repall">${S.rep.all?'Tampilkan 10 teratas':'Tampilkan semua ('+D.pic.length+')'}</button>`:''}</p></div>
+<div class="card" data-sec="t1"${rpOn('t1')?'':' hidden'}><h2>Waktu penyelesaian: mulai sampai selesai</h2>${rpLeg(RPLEG.t1)}${t1.length?rpHPair(t1,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t1)}</p></div>
+<div class="card" data-sec="t2"${rpOn('t2')?'':' hidden'}><h2>Waktu penyelesaian: rekam sampai selesai</h2>${rpLeg(RPLEG.t2)}${t2.length?rpHPair(t2,'Rencana','Nyata'):'<p class="sub">Belum ada tiket selesai.</p>'}<p class="rn">${esc(N.t2)}${miss.length?' Belum ada tiket selesai untuk: '+esc(miss.join(', '))+'.':''}</p></div>
 </div>
 </div>`;
 };
@@ -218,6 +217,24 @@ CHG.repm=a=>{S.rep.m=+a.value;const m=S.rep.m;S.rep.p=m&&!S.rep.y?Math.floor((+t
 CHG.repp=a=>{S.rep.p=+a.value;render()};
 CHG.repy=a=>{S.rep.y=+a.value;const m=S.rep.m;if(m)S.rep.p=Math.min(S.rep.p,12/m-1);render()};
 CHG.repcmp=a=>{S.rep.cmp=a.checked;render()};
+ACT.repsec=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
+ const grp=[...new Set(RPSEC.map(x=>x[2]))];
+ const el=document.createElement('div');el.className='cpop rpsp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bagian yang tampil');
+ el.innerHTML=`<header><b>Bagian yang tampil</b><button class="cx" aria-label="Tutup" data-x>✕</button></header><p class="rpsn">Berlaku untuk halaman ini dan PDF. Kartu angka (ringkasan) selalu tampil.</p><div class="rpsa"><button class="lnk" data-a="repsecall" data-v="1">Pilih semua</button><button class="lnk" data-a="repsecall" data-v="0">Kosongkan</button></div>${grp.map(g=>`<section><small>${esc(g)}</small>${RPSEC.filter(x=>x[2]===g).map(x=>`<label class="chk"><input type="checkbox" data-c="repsec" data-k="${x[0]}"${rpOn(x[0])?' checked':''}>${esc(x[1])}</label>`).join('')}</section>`).join('')}`;
+ document.body.appendChild(el);const r=btn.getBoundingClientRect();
+ el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.right-el.offsetWidth))+'px';
+ const below=innerHeight-r.bottom-12;el.style.maxHeight=Math.max(200,below>260?below:r.top-12)+'px';
+ if(below>=260||below>=r.top)el.style.top=(r.bottom+6)+'px';else el.style.bottom=(innerHeight-r.top+6)+'px';
+ btn.setAttribute('aria-expanded','true');DD={el,sel:btn};
+ el.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
+function rpSecApply(){ // tanpa render ulang agar panel pilihan tetap terbuka
+ try{localStorage.setItem('tops_rphide',JSON.stringify(rpHid()))}catch(e){}
+ document.querySelectorAll('#app .rpcards>[data-sec]').forEach(c=>{c.hidden=!rpOn(c.dataset.sec)});
+ document.querySelectorAll('#app .rpsc').forEach(b=>b.textContent=rpSecCnt());
+ if(DD&&DD.el.classList.contains('rpsp'))DD.el.querySelectorAll('input[data-k]').forEach(i=>{i.checked=rpOn(i.dataset.k)});
+}
+CHG.repsec=a=>{const k=a.dataset.k,h=rpHid().filter(x=>x!==k);if(!a.checked)h.push(k);S.rep.hide=h;rpSecApply()};
+ACT.repsecall=a=>{S.rep.hide=a.dataset.v==='1'?[]:RPSEC.map(x=>x[0]);rpSecApply()};
 ACT.repall=()=>{S.rep.all=!S.rep.all;render()};
 ACT.repallbp=()=>{S.rep.allbp=!S.rep.allbp;render()};
 
