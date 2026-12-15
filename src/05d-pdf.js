@@ -148,12 +148,12 @@ function rpPdfBuild(){
    else if(k==='rate')chartPage(title,grp,rateSer.map(x=>[x.c,x.name]),rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),N.rate);
    else if(k==='don')chartPage(title,grp,null,rpDonut(rpDonParts(D),D.tot.n),N.don);
    else if(k==='bp'){ // semua BP, dipecah per halaman dengan skala yang sama
-    const rows=D.bp.map(g=>({label:g.k,v:[g.c.cot,g.c.cl,g.c.act,g.c.od,g.c.np],tot:g.n})),mx=Math.max(1,...rows.map(r=>r.tot)),PER=16;
+    const rows=D.bp.map(g=>({label:g.k,v:rpSegV(D,g.c),tot:g.n})),mx=Math.max(1,...rows.map(r=>r.tot)),PER=16;
     const note=(N.bp||'')+(rows.length>PER?' Menampilkan semua '+rows.length+' BP.':'');
     if(!rows.length){chartPage(title,grp,null,'',note,{empty:'Belum ada tiket.'});continue}
     const chunks=[];for(let i=0;i<rows.length;i+=PER)chunks.push(rows.slice(i,i+PER));
     P.dry=true;const avail=BOT-(M+30+19+14+4+12+4+6)-noteH(note);const sc=Math.min(CW/640,avail/(PER*26+4));
-    chunks.forEach((c,i)=>chartPage(title,grp,RPLEG.bp,rpHStack(c,RPSEG,mx),i===chunks.length-1?note:'',{cont:i>0,sc}))}
+    chunks.forEach((c,i)=>chartPage(title,grp,rpSeg(D).map(x=>[x.c,x.name]),rpHStack(c,rpSeg(D),mx),i===chunks.length-1?note:'',{cont:i>0,sc}))}
    else if(k==='t1')chartPage(title,grp,RPLEG.t1,t1.length?rpHPair(t1,'Rencana','Nyata'):'',N.t1,{empty:'Belum ada tiket selesai.'});
    else if(k==='t2')chartPage(title,grp,RPLEG.t2,t2.length?rpHPair(t2,'Rencana','Nyata'):'',N.t2+(miss.length?' Belum ada tiket selesai untuk: '+miss.join(', ')+'.':''),{empty:'Belum ada tiket selesai.'});
    else if(k==='pbp'||k==='ppic'){

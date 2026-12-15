@@ -226,6 +226,13 @@ Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan indu
   Nilai Resolution lain dan `Done` tanpa tanggal Resolved ditandai Bermasalah. Syarat tiket tetap sama (BP, PIC, tanggal lengkap).
   Tiket anak tidak ikut dibatalkan, mengikuti data aslinya. Untuk tiket yang sudah ada, kolom **Status Not Proceeded** membatalkan tiket aktif;
   tiket yang sudah selesai di aplikasi tidak bisa dibatalkan, dan tiket Not Proceeded tidak bisa ditandai selesai (baris Bermasalah).
+- **Impor data tidak lengkap (untuk statistik).** Sakelar di Settings > Aturan pemantauan, bawaannya mati. Saat mati, impor dan semua menu berjalan seperti biasa. Saat menyala, impor menerima tiket **baru** yang datanya tidak lengkap (tiket lama tetap diperbarui dengan aturan biasa):
+  - Tanggal rekam kosong diisi dari tanggal mulai atau tanggal selesai. Tanggal mulai kosong diisi dari tanggal rekam atau tanggal selesai.
+  - End date kosong dibiarkan kosong. Tiket aktif tanpa End date tidak pernah Overdue atau Due Soon. Tiket selesai tanpa End date berstatus **Completed (tanpa End date)** dan tidak ikut On-Time Rate, Average Delay, maupun Completion rate. Di Report kelompok ini tampil terpisah di donat dan Sebaran per BP, hanya kalau ada datanya.
+  - BP kosong dibiarkan kosong dan tampil sebagai "(BP kosong)" di Report.
+  - PIC kosong diisi personil **Tidak diketahui** (kode `UNK`, bertanda Eksternal), jadi tidak masuk Workload, Rekomendasi, dan performa personil.
+  - Yang wajib hanya kolom ID, Judul, dan Tipe. Pratinjau menandai barisnya **Baru, data tidak lengkap** beserta apa saja yang diisi otomatis, dan catatannya ikut tercatat di History.
+  - Filter Status di Issues punya pilihan **Data tidak lengkap** (tanpa End date, tanpa BP, atau PIC Tidak diketahui). Untuk melengkapinya, buka Edit tiket. Form edit tetap mewajibkan semua isian.
 - Setiap perubahan lewat impor tercatat di History (alasan "Via impor CSV"), dan ringkasan tiap impor ada di Settings > Umum > **Log impor** (50 terakhir).
 
 

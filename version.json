@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261215.3",
+  "version": "rel.20261215.4",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -40,6 +40,7 @@
     "Report: waktu penyelesaian (mulai sampai selesai dan rekam sampai selesai) tidak lagi bernilai minus. Tiket yang selesai sebelum tanggal mulai atau rekam dihitung 0 Hari Kerja, termasuk di rata-rata, grafik, dan PDF.",
     "Cadangan otomatis harian (sekitar 02.00 WIB) ke Vercel Blob private: simpan, periksa, baru hapus yang lama (7 terakhir disimpan). Daftar cadangan dengan Unduh, Pulihkan, dan Cadangkan sekarang di Settings.",
     "Report: tombol Tampilkan untuk memilih bagian yang tampil (checklist, disimpan di browser), kartu angka selalu tampil. PDF baru (A4 lanskap) dengan halaman cover Issues Report (periode, Data per, daftar isi), kartu angka satu halaman, lalu satu halaman per grafik, performa, dan waktu penyelesaian. Sebaran per BP dan tabel performa per BP dan personil memuat semua data, bersambung ke halaman berikutnya bila perlu.",
-    "PDF Report: ukuran halaman 16:9 untuk presentasi. Cover dirampingkan: tanpa tulisan Ticket Ops, Realisasi pekerjaan, dan daftar isi."
+    "PDF Report: ukuran halaman 16:9 untuk presentasi. Cover dirampingkan: tanpa tulisan Ticket Ops, Realisasi pekerjaan, dan daftar isi.",
+    "Impor data tidak lengkap (untuk statistik): sakelar di Settings > Aturan pemantauan. Saat aktif, tiket baru tanpa Mulai, End date, BP, atau PIC tetap bisa diimpor (Mulai dari tanggal rekam, PIC jadi Tidak diketahui). Tiket selesai tanpa End date berstatus Completed (tanpa End date) dan tidak ikut On-Time Rate maupun Average Delay. Filter Data tidak lengkap di Issues."
   ]
 }

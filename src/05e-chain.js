@@ -1,6 +1,6 @@
 /* ============ Rantai tiket: modal diagram induk, anak, dan tiket terkait (desktop) ============ */
 const FLOW='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 12h3V6h3M12 12v6h3"/></svg>';
-const CHLEG=[['#8FA3B5','Induk ke anak (garis)'],['#E08A00','Tiket terkait (garis putus-putus)'],...STK.map(k=>[ST[k].c,ST[k].n])];
+const CHLEG=[['#8FA3B5','Induk ke anak (garis)'],['#E08A00','Tiket terkait (garis putus-putus)'],...STK.filter(k=>k!=='cu').map(k=>[ST[k].c,ST[k].n])];
 function rpSize(id,g){g=g||0;if(g>8)return 1;let n=1;for(const k of kids(id))n+=rpSize(k.id,g+1);return n}
 function rpDefault(){
  if(S.rep.sel&&byId(S.rep.sel))return S.rep.sel;

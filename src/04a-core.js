@@ -161,7 +161,7 @@ ACT.nav=a=>go(a.dataset.p);
 ACT.pg=a=>{const [o,k]=a.dataset.k.split('.');const go=a.dataset.go,pg=+a.dataset.pages||1;S[o][k]=go==='first'?1:go==='last'?pg:Math.max(1,Math.min(pg,S[o][k]+(go==='prev'?-1:1)));render()};
 const cardNames={late:'Overdue',today:'Due Today',week:'Due This Week',run:'In Progress',soon:'Upcoming'};
 function weekRange(){const td=today();const dw=dow(td);if(dw===6||dw===0){const ws=addDays(td,dw===6?2:1);return {ws,we:addDays(ws,4),next:true}}return {ws:td,we:addDays(td,5-dw),next:false}}
-function cardTest(t,k){const td=today();if(k==='late')return t.end<td;if(k==='today')return t.end===td;if(k==='week'){const w=weekRange();return t.end>=w.ws&&t.end<=w.we}if(k==='run')return t.start<=td&&t.end>=td;if(k==='soon')return t.start>td;return true}
+function cardTest(t,k){const td=today();if(k==='late')return lateT(t,td);if(k==='today')return t.end===td;if(k==='week'){const w=weekRange();return t.end>=w.ws&&t.end<=w.we}if(k==='run')return t.start<=td&&t.end>=td;if(k==='soon')return t.start>td;return true}
 
 /* ============ Ringkasan ============ */
 function ringSvg(p,t){
@@ -190,11 +190,11 @@ PAGES.ringkasan=()=>{
  const unitsB=units.filter(bpOk);
  const c={late:0,today:0,week:0,run:0,soon:0};
  for(const t of units)for(const k in c)if(cardTest(t,k))c[k]++;
- const bpc=new Map();for(const t of unitsB){const o=bpc.get(t.bp)||{n:0,late:0};o.n++;if(t.end<td)o.late++;bpc.set(t.bp,o)}
+ const bpc=new Map();for(const t of unitsB){const o=bpc.get(t.bp)||{n:0,late:0};o.n++;if(lateT(t,td))o.late++;bpc.set(t.bp,o)}
  const arr=[...bpc.entries()].sort((a,b)=>b[1].n-a[1].n);
  const mxl=Math.max(1,...arr.map(e=>e[1].n)),TRC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];
  const tree=arr.map(([n,o])=>{const c=TRC[Math.max(0,Math.ceil(4*o.n/mxl)-1)];return `<button class="bx" data-n="${o.n}" style="background:${c[0]};color:${c[1]}" data-a="openbp" data-bp="${esc(n)}"><b>${o.n}</b><span>${n?esc(n):'(BP belum diisi)'}</span>${o.late?`<span class="ltd" role="img" aria-label="${o.late} terlambat" title="${o.late} terlambat">${o.late}</span>`:''}</button>`}).join('');
- const od=DB.tickets.filter(t=>counted(t)&&!t.done&&!t.cx&&t.end<td).sort((a,b)=>a.end<b.end?1:-1);
+ const od=DB.tickets.filter(t=>counted(t)&&!t.done&&!t.cx&&lateT(t,td)).sort((a,b)=>a.end<b.end?1:-1);
  const ny=DB.tickets.filter(t=>counted(t)&&!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  const bpBadges=(L,kind)=>{const m=new Map();for(const t of L)m.set(t.bp,(m.get(t.bp)||0)+1);
   return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>{const p=bpColor(n);return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attbp" data-k="${kind}" data-bp="${n?esc(n):'__none'}"><span>${n?esc(n):'(BP kosong)'}</span>${bpIsExt(n)?'<i class="exb" title="BP eksternal, hanya tiket personil unit yang dihitung">ex</i>':''}<b>${v}</b></button>`}).join('')};

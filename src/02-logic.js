@@ -77,12 +77,22 @@ const counted=t=>!(extP(t)&&extB(t));
 const bpOk=t=>!extB(t);
 const extWhy=t=>extP(t)&&extB(t)?'PIC dan BP eksternal, tidak dihitung di capaian unit':extP(t)?'PIC eksternal, tidak masuk capaian personil unit':extB(t)?'BP eksternal, tidak masuk capaian BP unit':'';
 const exMark=w=>`<sup class="exb" title="${esc(w)}">ex</sup>`;
-const exPic=t=>t&&extP(t)?exMark('PIC eksternal, tidak masuk capaian personil unit'):'';
+const exPic=t=>t&&extP(t)?exMark(t.pic===UNK?'PIC tidak diketahui, tidak masuk capaian personil unit':'PIC eksternal, tidak masuk capaian personil unit'):'';
 const exBp=n=>bpIsExt(n)?exMark('BP eksternal, tidak masuk capaian BP unit'):'';
 const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup>`:'';
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
 let REF={},ALIAS={};
-const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c;
+const UNK='UNK';
+const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c===UNK?'Tidak diketahui':c;
+const looseOn=()=>!!(DB.rules&&DB.rules.loose);
+function ensureUnk(){if(!personOf(UNK)){DB.people.push({name:UNK,level:'Staff',cap:0,teams:[],ext:true});return true}return false}
+/* impor data tidak lengkap: isi otomatis yang aman dan catat apa saja yang diisi */
+function looseFill(t){const n=[];if(!looseOn())return n;
+ if(!isDate(t.rec)){const v=isDate(t.start)?t.start:isDate(t.done)?t.done:'';if(v){t.rec=v;n.push('Tanggal rekam diisi dari '+(v===t.start?'tanggal mulai':'tanggal selesai'))}}
+ if(!isDate(t.start)){const v=isDate(t.rec)?t.rec:isDate(t.done)?t.done:'';if(v){t.start=v;n.push('Tanggal mulai diisi dari '+(v===t.rec?'tanggal rekam':'tanggal selesai'));if(isDate(t.end)&&t.end<t.start){t.start=t.end;n.push('Tanggal mulai disamakan dengan End date')}}}
+ if(!t.end)n.push('Tanpa End date');
+ if(picEmpty(t.pic)){t.pic=UNK;n.push('PIC tidak diketahui')}
+ return n}
 const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name),ex:!!p.ext}));
 const bpList=()=>DB.bps.map(b=>({v:b.name,l:b.name,ex:!!b.ext}));
 const bpIsExt=n=>!!n&&DB.bps.some(b=>b.name===n&&b.ext);
@@ -123,14 +133,18 @@ async function loadAll(){
 }
 
 /* ============ status & validation ============ */
-const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'}};
-const STK=['ns','ip','ds','od','cot','cl','np'];
+const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'},cu:{n:'Completed (tanpa End date)',c:'#7BB89A',bg:'#E4F1EA',fg:'#2F6B4A'}};
+const STK=['ns','ip','ds','od','cot','cl','np','cu'];
+/* tiket tanpa End date hanya bisa masuk lewat impor data tidak lengkap (Settings): tidak pernah Overdue/Due Soon dan tidak ikut On-Time Rate */
+const lateT=(t,td)=>!!t.end&&t.end<td;
+const incT=t=>!t.end||t.pic===UNK||(!t.bp&&!bpOpt(t.type));
 const stLog=v=>({'Batal/Ditolak':'Not Proceeded','Aktif':'Active'}[v]||v);
 function status(t){
  if(t.cx)return {k:'np',label:ST.np.n};
- if(t.done){const k=t.end&&t.done>t.end?'cl':'cot';return {k,label:ST[k].n,date:t.done}}
+ if(t.done){const k=!t.end?'cu':t.done>t.end?'cl':'cot';return {k,label:ST[k].n,date:t.done}}
  const td=today();
  if(td<t.start)return {k:'ns',label:ST.ns.n};
+ if(!t.end)return {k:'ip',label:ST.ip.n};
  if(td>t.end){const n=workBetween(t.end,td);return {k:'od',label:n>0?'Overdue '+n+' Hari Kerja':'Overdue',n}}
  if(workBetween(td,t.end)<=(+DB.rules.soon||0))return {k:'ds',label:ST.ds.n};
  return {k:'ip',label:ST.ip.n};
@@ -141,9 +155,10 @@ function validateTicket(t,isNew,len){
  else if(isNew&&byId(t.id))e.push('ID '+t.id+' sudah ada. Pakai Edit untuk mengubahnya.');
  if(!t.title)e.push('Judul wajib diisi.');
  if(!TYPEMAP.has(t.type))e.push('Tipe tiket tidak dikenal.');
- if(!(len&&bpOpt(t.type)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
+ const lz=len&&looseOn();
+ if(!((len&&bpOpt(t.type)||lz)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
  if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" belum ada di Settings.');
- ['rec','start','end'].forEach(k=>{if(!isDate(t[k]))e.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' wajib diisi dengan tanggal yang valid.')});
+ ['rec','start','end'].forEach(k=>{if(k==='end'&&lz&&!t.end)return;if(!isDate(t[k]))e.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' wajib diisi dengan tanggal yang valid.')});
  if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date tidak boleh sebelum tanggal mulai.');
  if(TYPEMAP.has(t.type)){
   const ty=T(t.type);
@@ -315,11 +330,12 @@ const resCls=v=>{v=String(v||'').toLowerCase().replace(/[’'`]/g,'').replace(/\
 const impHas=(map,k)=>k==='cx'?map.resolution>=0:k==='related'?(map.related>=0||map.related2>=0):map[k]>=0;
 const IMPCOLS=Object.keys(IMPLB);
 function importRows(rows,map,opts){
- const res={added:0,updated:0,skipped:0,failed:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0,newBpList:[],newPeopleList:[]};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
+ const res={added:0,updated:0,skipped:0,failed:0,loose:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0,newBpList:[],newPeopleList:[]};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
  const recs=rows.map((r,i)=>{const rs=map.resolution>=0?resCls(get(r,'resolution')):null;return {rs,rraw:get(r,'resolution'),np:rs==='np',npd:rs==='np'?(normDate(get(r,'done'))||today()):'',line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:rs===null||rs==='done'?normDate(get(r,'done')):''}}});
  if(opts.picFn)recs.forEach((x,i)=>{x.t.pic=opts.picFn(rows[i],x.t.type)});
+ if(looseOn()){for(const x of recs)if(x.t.id&&!byId(x.t.id))x.lz=looseFill(x.t);if(recs.some(x=>x.t.pic===UNK)&&ensureUnk())saveMeta()}
  if(opts.auto){
   for(const x of recs){
    if(x.t.bp&&!DB.bps.some(b=>b.name===x.t.bp)){DB.bps.push({name:x.t.bp});res.newBps++;res.newBpList.push(x.t.bp)}
@@ -356,21 +372,21 @@ function importRows(rows,map,opts){
     progress=true;continue;
    }
    if(x.t.parent&&!byId(x.t.parent)&&!recs.some(y=>y.t.id===x.t.parent)){res.warns.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ada di data, dikosongkan.');x.t.parent=''}
-   fillBp(x.t);const e=validateTicket(x.t,true,true);
+   fillBp(x.t);if(x.lz&&!x.t.bp&&!bpOpt(x.t.type))x.lz.push('Tanpa BP');const e=validateTicket(x.t,true,true);
    if(x.rs==='bad')e.push('Resolution "'+x.rraw+'" tidak dikenali (yang dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled, Unresolved)');
    else if(x.rs==='done'&&!x.t.done)e.push('Resolution Done tapi tanggal Resolved kosong');
    const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
    if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}
    if(x.np){x.t.cx=x.npd;x.t.done=''}
-   addTicket(x.t,true);logChange(x.t.id,'Tiket','','Dibuat',why+(x.np?' (Not Proceeded)':''),false);res.added++;progress=true;
+   addTicket(x.t,true);logChange(x.t.id,'Tiket','','Dibuat',why+(x.np?' (Not Proceeded)':'')+(x.lz&&x.lz.length?'. Data tidak lengkap: '+x.lz.join(', '):''),false);res.added++;if(x.lz&&x.lz.length)res.loose++;progress=true;
   }
   pending=next;
  }
  for(const x of pending){res.errors.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ditemukan.');res.skipped++}
  for(const t of BATCH)if(t.related&&!byId(t.related)){res.warns.push(t.id+': tiket terkait '+t.related+' tidak ada di data, dikosongkan.');t.related=''}
  const b=BATCH;BATCH=null;if(res.updated)reindex();Store.many('tickets',b);
- DB.impLog=[{ts:new Date().toISOString(),file:opts.name||'(tempel)',update:!!opts.update,cols:(opts.cols||[]).map(k=>IMPLB[k]),added:res.added,updated:res.updated,skipped:res.skipped,failed:res.failed,colCount:res.cols,errors:res.errors.slice(0,100),warns:res.warns.slice(0,50),newBps:res.newBpList.slice(0,50),newPeople:res.newPeopleList.slice(0,50)}].concat(DB.impLog||[]).slice(0,50);
+ DB.impLog=[{ts:new Date().toISOString(),file:opts.name||'(tempel)',update:!!opts.update,cols:(opts.cols||[]).map(k=>IMPLB[k]),added:res.added,loose:res.loose,updated:res.updated,skipped:res.skipped,failed:res.failed,colCount:res.cols,errors:res.errors.slice(0,100),warns:res.warns.slice(0,50),newBps:res.newBpList.slice(0,50),newPeople:res.newPeopleList.slice(0,50)}].concat(DB.impLog||[]).slice(0,50);
  saveMeta();return res;
 }
 
