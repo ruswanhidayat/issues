@@ -542,7 +542,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261215.2';
+const APP_VERSION='rel.20261215.3';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2587,7 +2587,7 @@ class PdfDoc{
   this.pages.forEach((ops,i)=>{const body=ops.join('\n');
    objs[5+i*2]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfN(this.w)} ${pdfN(this.h)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+i*2} 0 R >>`;
    objs[6+i*2]=`<< /Length ${body.length} >>\nstream\n${body}\nendstream`});
-  const info=5+np*2;objs[info]=`<< /Title (${pdfEsc(title)}) /Producer (Ticket Ops) >>`;
+  const info=5+np*2;objs[info]=`<< /Title (${pdfEsc(title)}) >>`;
   let out='%PDF-1.4\n%âãÏÓ\n';const off=[];
   for(let i=1;i<=info;i++){off[i]=out.length;out+=`${i} 0 obj\n${objs[i]}\nendobj\n`}
   const xr=out.length;out+=`xref\n0 ${info+1}\n0000000000 65535 f \n`;
@@ -2597,8 +2597,8 @@ class PdfDoc{
 }
 
 function rpPdfBuild(){
- // A4 lanskap: cover, ringkasan (kartu angka), lalu satu halaman per bagian yang dicentang di Report
- const PW=841.89,PH=595.28,M=34,CW=PW-2*M,INK='#03045E',TX='#1B2A41',GR='#6B7A8C',LN='#D5DDE5',BOT=PH-M-8;
+ // 16:9 (960x540 pt, cocok untuk presentasi): cover, ringkasan (kartu angka), lalu satu halaman per bagian yang dicentang di Report
+ const PW=960,PH=540,M=34,CW=PW-2*M,INK='#03045E',TX='#1B2A41',GR='#6B7A8C',LN='#D5DDE5',BOT=PH-M-8;
  const P=new PdfDoc(PW,PH);
  const D=rpData(),N=rpNotes(D),u=D.unit,W=D.W,asof=impAsOf()||'belum ada impor',made=dshow(today(),1);
  const per=W.all?'Semua periode':W.label,secs=RPSEC.filter(x=>rpOn(x[0]));
@@ -2615,19 +2615,15 @@ function rpPdfBuild(){
   const cx=-30,cy=PH/2;
   for(let R=60;R<=372;R+=26){const sz=5+(R-60)/312*19,step=sz*1.75,a0=-1.42,a1=1.42,n=Math.floor((a1-a0)*R/step);
    for(let k=0;k<=n;k++){if(rnd()<0.34)continue;const a=a0+(a1-a0)*k/Math.max(1,n)+(rnd()-0.5)*0.03,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
-    if(x>395||y<-20||y>PH+20)continue;P.sq(x,y,sz*(0.82+rnd()*0.3),a+(rnd()-0.5)*0.25,pal[Math.floor(rnd()*pal.length)])}}}
- const X0=455;
- P.text('TICKET OPS',X0,M+14,{size:10,bold:1,color:INK});P.text('Realisasi pekerjaan',PW-M,M+14,{size:10,color:GR,anchor:'end'});
- let cy0=178;
+    if(x>430||y<-20||y>PH+20)continue;P.sq(x,y,sz*(0.82+rnd()*0.3),a+(rnd()-0.5)*0.25,pal[Math.floor(rnd()*pal.length)])}}}
+ const X0=PW*0.52;
+
+ let cy0=PH/2-82;
  const big=W.all?'SEMUA PERIODE':String(W.yr);P.text(big,X0,cy0,{size:W.all?30:46,bold:1,color:'#8FA9C4'});cy0+=50;
  P.text('ISSUES',X0,cy0,{size:46,color:'#3A4A5E'});cy0+=48;
  P.text('REPORT',X0,cy0,{size:46,bold:1,color:INK});cy0+=18;
  P.line(X0,cy0,X0+170,cy0,{stroke:'#00B4D8',lw:1.6});cy0+=26;
  for(const [l,v] of [['PERIODE',per],['DATA PER',asof],['DIBUAT',made]]){P.text(l,X0,cy0,{size:7.5,color:GR});P.text(v,X0+70,cy0,{size:11,bold:1,color:TX});cy0+=19}
- cy0+=14;P.text('ISI LAPORAN',X0,cy0,{size:7.5,color:GR});cy0+=6;
- const toc=['Ringkasan'].concat(secs.map(x=>x[1].replace(' sampai ','–')));const half=Math.ceil(toc.length/2);
- toc.forEach((t,i)=>{const col=toc.length>4&&i>=half?1:0,r=col?i-half:i;P.text((i+1)+'. '+rpTr(t,34),X0+col*175,cy0+12+r*13,{size:8,color:TX})});
- P.text('Ticket Ops  ·  Issues Report  ·  '+per,X0,PH-M,{size:8,bold:1,color:INK});
 
  /* ----- halaman isi ----- */
  let y=0;
