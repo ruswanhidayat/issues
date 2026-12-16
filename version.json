@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261215.4",
+  "version": "rel.20261216",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -41,6 +41,7 @@
     "Cadangan otomatis harian (sekitar 02.00 WIB) ke Vercel Blob private: simpan, periksa, baru hapus yang lama (7 terakhir disimpan). Daftar cadangan dengan Unduh, Pulihkan, dan Cadangkan sekarang di Settings.",
     "Report: tombol Tampilkan untuk memilih bagian yang tampil (checklist, disimpan di browser), kartu angka selalu tampil. PDF baru (A4 lanskap) dengan halaman cover Issues Report (periode, Data per, daftar isi), kartu angka satu halaman, lalu satu halaman per grafik, performa, dan waktu penyelesaian. Sebaran per BP dan tabel performa per BP dan personil memuat semua data, bersambung ke halaman berikutnya bila perlu.",
     "PDF Report: ukuran halaman 16:9 untuk presentasi. Cover dirampingkan: tanpa tulisan Ticket Ops, Realisasi pekerjaan, dan daftar isi.",
-    "Impor data tidak lengkap (untuk statistik): sakelar di Settings > Aturan pemantauan. Saat aktif, tiket baru tanpa Mulai, End date, BP, atau PIC tetap bisa diimpor (Mulai dari tanggal rekam, PIC jadi Tidak diketahui). Tiket selesai tanpa End date berstatus Completed (tanpa End date) dan tidak ikut On-Time Rate maupun Average Delay. Filter Data tidak lengkap di Issues."
+    "Impor data tidak lengkap (untuk statistik): sakelar di Settings > Aturan pemantauan. Saat aktif, tiket baru tanpa Mulai, End date, BP, atau PIC tetap bisa diimpor (Mulai dari tanggal rekam, PIC jadi Tidak diketahui). Tiket selesai tanpa End date berstatus Completed (tanpa End date) dan tidak ikut On-Time Rate maupun Average Delay. Filter Data tidak lengkap di Issues.",
+    "Issues: switch filter diringkas jadi Tahun IKU dan Eksternal (penjelasan di tooltip) dan ditumpuk dua baris, sehingga tombol Reset filter tetap sebaris saat panel tiket terbuka."
   ]
 }
