@@ -256,7 +256,7 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .clx:hover{background:var(--tint);color:var(--ink)}.clx[hidden]{display:none}
 .idf{font-size:12px;color:var(--mute);margin-top:10px}.idr{display:flex;gap:8px;margin-top:4px}.idr select{width:112px;flex:none}.idr input{flex:1;min-width:0}
 .bar .again{display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
-.bar .tsw{display:inline-grid;grid-template-columns:auto auto auto;align-items:center;gap:4px 8px;flex:none;margin-left:4px;white-space:nowrap}.tsw .sw{display:contents}.tsw .sw>span{font-size:13px}.tkl>.tb>.bar:not(.b1){flex-wrap:nowrap}.tkl>.tb>.bar:not(.b1)>select{flex:0 1 auto;min-width:128px}.tkl>.tb>.bar:not(.b1)>.rst{flex:none;white-space:nowrap}
+.bar .tsw{display:inline-grid;grid-template-columns:repeat(6,auto);align-items:center;gap:8px;flex:none;margin-left:4px;white-space:nowrap}.tsw .sw{display:contents}.tsw .sw>span{font-size:13px}.tsw .sw+.inf+.sw>span{margin-left:8px}.tkl>.tb>.bar:not(.b1)>select{flex:1 1 128px;min-width:128px;max-width:max-content}.tkl>.tb>.bar:not(.b1)>.rst{flex:none;white-space:nowrap}
 .bdgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bdgs p{margin:0}
 .bdg{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 5px 0 12px;border-radius:999px;border:0;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;transition:filter .15s}
 .bdg:hover{filter:brightness(.95)}.bdg:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
@@ -543,7 +543,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261216';
+const APP_VERSION='rel.20261216.2';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
