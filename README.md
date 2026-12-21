@@ -21,7 +21,7 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 
 - **Dashboard**: ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Need Attention. Tata letaknya bento dan responsif: lima kartu angka, treemap, capaian unit, beban kerja, Need Attention, dan pita triwulan ditata ulang menurut lebar layar (1 sampai 5 kolom). Di layar lebar dan cukup tinggi semuanya muat satu halaman, selain itu halaman bisa digulir. Tidak ada gulir di dalam kartu: Beban kerja memotong baris sesuai tinggi kartu, Need Attention memakai badge Lainnya, dan huruf treemap menyesuaikan ukuran kotak.
 - **Workload**: beban per personil per hari, dengan kolom Libur, plus **Rekomendasi** PIC untuk pekerjaan baru (lihat bagian Workload).
-- **Issues**: daftar tiket dengan filter, 7 status, tombol Impor, dan diagram rantai tiket.
+- **Issues**: daftar tiket dengan filter, 8 status, tombol Impor, dan diagram rantai tiket.
 - **Import** (Admin): impor CSV dengan pratinjau per baris dan ekspor CSV.
 - **History**: riwayat perubahan tiket.
 - **Report** (desktop saja): realisasi pekerjaan dan PDF.
@@ -60,7 +60,7 @@ Isi halaman:
 - **Penyelesaian per bulan**: tiga batang per bulan. **Recorded** (tanggal rekam), **Completed** (tanggal selesai, tidak termasuk batal), dan **Same-Month Completion** (direkam dan selesai di bulan yang sama).
 - **Klik ke Issues**: batang bulanan, titik Completion rate (per bulan End date, tidak termasuk batal), irisan donat, segmen dan nama BP di Sebaran per BP, serta nama dan angka Total, Completed, Not Proceeded di tabel Performa per BP dan per personil bisa diklik. Issues terbuka dengan filter yang sama persis dengan angka di grafik, lengkap dengan keterangan "Filter Report", tombol Hapus filter, dan Kembali ke Report. Kartu angka di atas tidak dibuat bisa diklik.
 - **Completion rate per bulan** (garis, bisa dibandingkan dengan tahun sebelumnya): dari tiket yang end date-nya jatuh di bulan itu, berapa persen selesai tidak melewati end date.
-- **Sebaran per business process** dan **Status tiket** (donat). Keduanya memakai lima kelompok: Completed On Time, Completed Late, Active (Not Started, In Progress, Due Soon), Overdue, Not Proceeded.
+- **Sebaran per business process** dan **Status tiket** (donat). Keduanya memakai lima kelompok: Completed On Time, Completed Late, Active (Not Started, In Progress, Due Today, Due Soon), Overdue, Not Proceeded.
 - Performa per BP dan per personil (Completed, On-Time Rate, Average Delay, Not Proceeded), 10 teratas atau semua.
 - Rata-rata waktu penyelesaian per jenis tiket (rencana dibanding nyata, dari mulai dan dari rekam).
 
@@ -98,9 +98,9 @@ Tahun IKU dihitung otomatis dari tanggal rekam dan End date menurut aturan di Se
 
 ## Status tiket
 
-Tujuh status yang sama di semua halaman: Not Started, In Progress, Due Soon (N Hari Kerja sebelum end date, diatur di Settings), Overdue, Completed On Time, Completed Late, dan Not Proceeded. Badge diberi warna per status. Report dan PDF mengelompokkan Not Started, In Progress, dan Due Soon sebagai Active.
+Delapan status yang sama di semua halaman: Not Started, In Progress, Due Today (end date hari ini), Due Soon (N Hari Kerja sebelum end date, diatur di Settings, tidak termasuk hari ini), Overdue, Completed On Time, Completed Late, dan Not Proceeded. Badge diberi warna per status. Report dan PDF mengelompokkan Not Started, In Progress, Due Today, dan Due Soon sebagai Active.
 
-Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue** dan In Progress di Dashboard hanya menghitung tipe tiket yang dicentang tampil di Dashboard (bawaan: User Requirement), sedangkan panel Need Attention dan filter Issues menghitung semua tipe, jadi angkanya bisa berbeda. Kartu In Progress juga masih mencakup tiket Due Soon.
+Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue** dan In Progress di Dashboard hanya menghitung tipe tiket yang dicentang tampil di Dashboard (bawaan: User Requirement), sedangkan panel Need Attention dan filter Issues menghitung semua tipe, jadi angkanya bisa berbeda. Kartu In Progress juga masih mencakup tiket Due Today dan Due Soon.
 
 ## Pasang di Vercel dan Neon
 
@@ -228,7 +228,7 @@ Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan indu
   tiket yang sudah selesai di aplikasi tidak bisa dibatalkan, dan tiket Not Proceeded tidak bisa ditandai selesai (baris Bermasalah).
 - **Impor data tidak lengkap (untuk statistik).** Sakelar di Settings > Aturan pemantauan, bawaannya mati. Saat mati, impor dan semua menu berjalan seperti biasa. Saat menyala, impor menerima tiket **baru** yang datanya tidak lengkap (tiket lama tetap diperbarui dengan aturan biasa):
   - Tanggal rekam kosong diisi dari tanggal mulai atau tanggal selesai. Tanggal mulai kosong diisi dari tanggal rekam atau tanggal selesai.
-  - End date kosong dibiarkan kosong. Tiket aktif tanpa End date tidak pernah Overdue atau Due Soon. Tiket selesai tanpa End date berstatus **Completed (tanpa End date)** dan tidak ikut On-Time Rate, Average Delay, maupun Completion rate. Di Report kelompok ini tampil terpisah di donat dan Sebaran per BP, hanya kalau ada datanya.
+  - End date kosong dibiarkan kosong. Tiket aktif tanpa End date tidak pernah Overdue, Due Today, atau Due Soon. Tiket selesai tanpa End date berstatus **Completed (tanpa End date)** dan tidak ikut On-Time Rate, Average Delay, maupun Completion rate. Di Report kelompok ini tampil terpisah di donat dan Sebaran per BP, hanya kalau ada datanya.
   - BP kosong dibiarkan kosong dan tampil sebagai "(BP kosong)" di Report.
   - PIC kosong diisi personil **Tidak diketahui** (kode `UNK`, bertanda Eksternal), jadi tidak masuk Workload, Rekomendasi, dan performa personil.
   - Yang wajib hanya kolom ID, Judul, dan Tipe. Pratinjau menandai barisnya **Baru, data tidak lengkap** beserta apa saja yang diisi otomatis, dan catatannya ikut tercatat di History.

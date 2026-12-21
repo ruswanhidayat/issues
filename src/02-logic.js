@@ -133,9 +133,9 @@ async function loadAll(){
 }
 
 /* ============ status & validation ============ */
-const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'},cu:{n:'Completed (tanpa End date)',c:'#7BB89A',bg:'#E4F1EA',fg:'#2F6B4A'}};
-const STK=['ns','ip','ds','od','cot','cl','np','cu'];
-/* tiket tanpa End date hanya bisa masuk lewat impor data tidak lengkap (Settings): tidak pernah Overdue/Due Soon dan tidak ikut On-Time Rate */
+const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},dt:{n:'Due Today',c:'#DD2590',bg:'#FCE7F6',fg:'#9E165F'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'},cu:{n:'Completed (tanpa End date)',c:'#7BB89A',bg:'#E4F1EA',fg:'#2F6B4A'}};
+const STK=['ns','ip','dt','ds','od','cot','cl','np','cu'];
+/* tiket tanpa End date hanya bisa masuk lewat impor data tidak lengkap (Settings): tidak pernah Overdue/Due Today/Due Soon dan tidak ikut On-Time Rate */
 const lateT=(t,td)=>!!t.end&&t.end<td;
 const incT=t=>!t.end||t.pic===UNK||(!t.bp&&!bpOpt(t.type));
 const stLog=v=>({'Batal/Ditolak':'Not Proceeded','Aktif':'Active'}[v]||v);
@@ -146,6 +146,7 @@ function status(t){
  if(td<t.start)return {k:'ns',label:ST.ns.n};
  if(!t.end)return {k:'ip',label:ST.ip.n};
  if(td>t.end){const n=workBetween(t.end,td);return {k:'od',label:n>0?'Overdue '+n+' Hari Kerja':'Overdue',n}}
+ if(td===t.end)return {k:'dt',label:ST.dt.n};
  if(workBetween(td,t.end)<=(+DB.rules.soon||0))return {k:'ds',label:ST.ds.n};
  return {k:'ip',label:ST.ip.n};
 }

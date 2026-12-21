@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261221",
+  "version": "rel.20261221.2",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -44,6 +44,7 @@
     "Impor data tidak lengkap (untuk statistik): sakelar di Settings > Aturan pemantauan. Saat aktif, tiket baru tanpa Mulai, End date, BP, atau PIC tetap bisa diimpor (Mulai dari tanggal rekam, PIC jadi Tidak diketahui). Tiket selesai tanpa End date berstatus Completed (tanpa End date) dan tidak ikut On-Time Rate maupun Average Delay. Filter Data tidak lengkap di Issues.",
     "Issues: switch filter diringkas jadi Tahun IKU dan Eksternal (penjelasan di tooltip) dan ditumpuk dua baris, sehingga tombol Reset filter tetap sebaris saat panel tiket terbuka.",
     "Issues: switch Tahun IKU dan Eksternal kembali sebaris (label, switch, tooltip) dengan label pendek.",
-    "Settings: Log impor dipaging 10 baris per halaman. Kartu Data contoh dan Reset ke setelan awal dipindah ke kolom kanan di bawah Hapus data per jenis."
+    "Settings: Log impor dipaging 10 baris per halaman. Kartu Data contoh dan Reset ke setelan awal dipindah ke kolom kanan di bawah Hapus data per jenis.",
+    "Status baru Due Today (end date hari ini, badge merah muda) agar tidak tertukar dengan Due Soon. Due Soon kini hanya untuk tiket yang jatuh tempo setelah hari ini. Ada di filter Issues, urutan status, legenda rantai, dan dihitung sebagai Active di Report dan PDF."
   ]
 }
