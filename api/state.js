@@ -9,15 +9,17 @@ module.exports = handler({ method: 'GET', role: 'any' }, async (req, send) => {
   const since = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(raw) ? raw : null;
   const at = (await q('SELECT now() AS at'))[0].at;
 
-  let tickets, history, meta;
+  let tickets, history, meta, defs;
   if (since) {
     tickets = await q('SELECT data FROM tickets WHERE updated_at > $1::timestamptz', [since]);
     history = await q('SELECT data FROM history WHERE created_at > $1::timestamptz', [since]);
     meta = await q("SELECT data FROM kv WHERE key = 'meta' AND updated_at > $1::timestamptz", [since]);
+    defs = await q("SELECT data FROM kv WHERE key = 'defaults' AND updated_at > $1::timestamptz", [since]);
   } else {
     tickets = await q('SELECT data FROM tickets');
     history = await q('SELECT data FROM history');
     meta = await q("SELECT data FROM kv WHERE key = 'meta'");
+    defs = await q("SELECT data FROM kv WHERE key = 'defaults'");
   }
   send(200, {
     at: new Date(at).toISOString(),
@@ -25,5 +27,7 @@ module.exports = handler({ method: 'GET', role: 'any' }, async (req, send) => {
     tickets: tickets.map((r) => r.data),
     history: history.map((r) => r.data),
     meta: meta[0] ? meta[0].data : null,
+    // setelan awal: selalu ada di muatan penuh (null = bawaan aplikasi), di muatan ?since hanya kalau berubah
+    defaults: defs[0] ? defs[0].data : (since ? undefined : null),
   });
 });

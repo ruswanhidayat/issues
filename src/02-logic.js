@@ -54,7 +54,11 @@ const defFormula=()=>({children:[{w:40,children:[{el:'plan',w:30},{el:'handover'
 function defKpi(y){return {recFrom:(y-1)+'-10-01',recTo:y+'-09-30',endYear:y,targets:{unit:[70,75,78,80],org:[72,76,80,82]},formula:defFormula()}}
 
 /* ============ state ============ */
-const DB={tickets:[],history:[],bps:[],people:[],types:JSON.parse(JSON.stringify(DEFAULT_TYPES)),rules:{soon:2,weekend:false},kpi:{},now:'',hol:{}};
+const DB={tickets:[],history:[],bps:[],people:[],types:JSON.parse(JSON.stringify(DEFAULT_TYPES)),rules:{soon:2,weekend:false},kpi:{},now:'',hol:{},defs:null};
+/* setelan awal: tipe tiket dan hari libur yang dijadikan default oleh admin (kv 'defaults'); kalau belum ada, pakai bawaan aplikasi */
+const clone=x=>JSON.parse(JSON.stringify(x));
+const defTypes=()=>clone(DB.defs&&Array.isArray(DB.defs.types)&&DB.defs.types.length?DB.defs.types:DEFAULT_TYPES);
+const defHolN=h=>Object.values(h||{}).reduce((s,a)=>s+(a||[]).length,0);
 let IDX=new Map(),KIDS=new Map(),BYPIC=new Map(),TYPEMAP=new Map();
 function reindex(){
  for(const t of DB.types)if(t.pic===undefined){const d=DEFAULT_TYPES.find(x=>x.name===t.name);t.pic=d&&d.pic||'';t.picAlt=d&&d.picAlt||''}
@@ -113,20 +117,21 @@ const Store={
   r.onsuccess=()=>{this.db=r.result;this.ok=true;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false);
  }catch(e){res(false)}})},
  all(s){return new Promise(res=>{if(!this.ok)return res([]);try{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}})},
- put(s,v,k){if(Remote.on&&(s==='tickets'||s==='history'||(s==='kv'&&k==='meta')))return Remote.up(s,[v],k);if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');k===undefined?tx.objectStore(s).put(v):tx.objectStore(s).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
+ put(s,v,k){if(Remote.on&&(s==='tickets'||s==='history'||(s==='kv'&&(k==='meta'||k==='defaults'))))return Remote.up(s,[v],k);if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');k===undefined?tx.objectStore(s).put(v):tx.objectStore(s).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
  many(s,arr){if(Remote.on&&(s==='tickets'||s==='history'))return Remote.up(s,arr);if(!this.ok||!arr.length)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');const o=tx.objectStore(s);arr.forEach(v=>o.put(v));tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
  del(s,id){if(Remote.on&&s==='tickets')return Remote.up(s,[{id,del:true}]);if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
  clear(s){if(Remote.on&&(s==='tickets'||s==='history')){Remote.clr(s);return Promise.resolve()}if(!this.ok)return Promise.resolve();return new Promise(res=>{try{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).clear();tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})},
  async kv(k){if(!this.ok)return undefined;return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch(e){res()}})}
 };
 const saveMeta=()=>Store.put('kv',{bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[],hol:DB.hol||{}},'meta');
+const saveDefs=()=>Store.put('kv',DB.defs,'defaults');
 const saveTicket=t=>Store.put('tickets',t);
 async function loadAll(){
  const ok=await Store.open();
  if(ok){
   const meta=await Store.kv('meta');
   if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[],hol:meta.hol||{}});holDirty()}
-  DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};ALIAS=(await Store.kv('refalias'))||{};
+  DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};DB.defs=(await Store.kv('defaults'))||null;ALIAS=(await Store.kv('refalias'))||{};
   DB.history=(await Store.all('history')).sort((a,b)=>b.ts<a.ts?-1:1);
  }
  fixLv();ensureYears();NOW_OVERRIDE=DB.now||'';reindex();return ok;

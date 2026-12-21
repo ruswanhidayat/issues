@@ -14,7 +14,7 @@ function rows(v, name, keyField, maxKey) {
   return v;
 }
 
-// POST /api/save  { clear?: ['tickets','history'], tickets?: [...], history?: [...], meta?: {...} }
+// POST /api/save  { clear?: ['tickets','history'], tickets?: [...], history?: [...], meta?: {...}, defaults?: {...}|null }
 // Urutan: hapus dulu (admin), lalu upsert. Hanya admin yang boleh menulis (User hanya melihat).
 module.exports = handler({ method: 'POST', role: 'admin' }, async (req, send, role) => {
   const b = req.body || {};
@@ -26,7 +26,13 @@ module.exports = handler({ method: 'POST', role: 'admin' }, async (req, send, ro
     if (!b.meta || typeof b.meta !== 'object' || Array.isArray(b.meta)) throw new HttpError(400, 'Meta tidak valid.');
     meta = b.meta;
   }
-  if ((clear.length || meta) && role !== 'admin') throw new HttpError(403, 'Hanya admin yang boleh mengubah master data atau menghapus data.');
+  // setelan awal (tipe tiket dan hari libur); null berarti kembali ke bawaan aplikasi
+  let defaults;
+  if (b.defaults !== undefined) {
+    if (b.defaults !== null && (typeof b.defaults !== 'object' || Array.isArray(b.defaults))) throw new HttpError(400, 'Setelan awal tidak valid.');
+    defaults = b.defaults;
+  }
+  if ((clear.length || meta || defaults !== undefined) && role !== 'admin') throw new HttpError(403, 'Hanya admin yang boleh mengubah master data atau menghapus data.');
 
   await schema();
   if (clear.includes('tickets')) await q('DELETE FROM tickets');
@@ -52,6 +58,13 @@ module.exports = handler({ method: 'POST', role: 'admin' }, async (req, send, ro
       `INSERT INTO kv (key, data, updated_at) VALUES ('meta', $1::jsonb, now())
        ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
       [JSON.stringify(meta)]
+    );
+  }
+  if (defaults !== undefined) {
+    await q(
+      `INSERT INTO kv (key, data, updated_at) VALUES ('defaults', $1::jsonb, now())
+       ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+      [JSON.stringify(defaults)]
     );
   }
   send(200, { ok: true });

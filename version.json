@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261221.3",
+  "version": "rel.20261221.4",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -46,6 +46,7 @@
     "Issues: switch Tahun IKU dan Eksternal kembali sebaris (label, switch, tooltip) dengan label pendek.",
     "Settings: Log impor dipaging 10 baris per halaman. Kartu Data contoh dan Reset ke setelan awal dipindah ke kolom kanan di bawah Hapus data per jenis.",
     "Status baru Due Today (end date hari ini, badge merah muda) agar tidak tertukar dengan Due Soon. Due Soon kini hanya untuk tiket yang jatuh tempo setelah hari ini. Ada di filter Issues, urutan status, legenda rantai, dan dihitung sebagai Active di Report dan PDF.",
-    "Capaian specialist untuk Hotfix: pemegang tiket anak dinilai (skor Hotfix + skor tiketnya) ÷ 2, pemegang Hotfix dinilai rata-rata nilai pasangan itu dari semua anaknya (skor Hotfix sendiri kalau tanpa anak). Staff tetap dinilai per tiket."
+    "Capaian specialist untuk Hotfix: pemegang tiket anak dinilai (skor Hotfix + skor tiketnya) ÷ 2, pemegang Hotfix dinilai rata-rata nilai pasangan itu dari semua anaknya (skor Hotfix sendiri kalau tanpa anak). Staff tetap dinilai per tiket.",
+    "Settings: tombol Jadikan setelan awal (kartu Reset ke setelan awal) menyimpan tipe tiket dan aturannya (termasuk aturan PIC untuk impor) serta hari libur yang sekarang sebagai default. Reset ke setelan awal dan hapus Tipe tiket memakai pengaturan itu, bukan bawaan aplikasi. Tombol Kembali ke bawaan aplikasi membatalkannya."
   ]
 }

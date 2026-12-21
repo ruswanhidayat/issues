@@ -3,7 +3,7 @@ const metaObj=()=>({bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kp
 function applyMeta(m){Object.assign(DB,{bps:m.bps||[],people:m.people||[],types:m.types||DB.types,rules:m.rules||DB.rules,kpi:m.kpi||{},now:m.now||'',impLog:m.impLog||[],hol:m.hol||{}});holDirty();fixLv();ensureYears();NOW_OVERRIDE=DB.now||''}
 const Remote={
  on:false,authed:false,role:'',cursor:'',busy:false,err:'',timer:null,
- pend:{t:new Map(),h:[],m:false,clr:{}},
+ pend:{t:new Map(),h:[],m:false,d:false,clr:{}},
  async api(path,body){
   const o=body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'ticketops'},body:JSON.stringify(body)};
   const r=await fetch('/api/'+path,o);let j=null;try{j=await r.json()}catch(e){}
@@ -20,15 +20,15 @@ const Remote={
  },
  up(s,arr,k){
   const p=this.pend;
-  if(s==='tickets')arr.forEach(t=>p.t.set(t.id,t));else if(s==='history')p.h.push(...arr);else if(k==='meta')p.m=true;
+  if(s==='tickets')arr.forEach(t=>p.t.set(t.id,t));else if(s==='history')p.h.push(...arr);else if(k==='meta')p.m=true;else if(k==='defaults')p.d=true;
   this.sched();return Promise.resolve();
  },
  clr(s){const p=this.pend;p.clr[s]=true;if(s==='tickets')p.t=new Map();else p.h=[];this.sched()},
- hasPending(){const p=this.pend;return p.t.size>0||p.h.length>0||p.m||Object.keys(p.clr).length>0},
+ hasPending(){const p=this.pend;return p.t.size>0||p.h.length>0||p.m||p.d||Object.keys(p.clr).length>0},
  sched(ms){clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),ms||400);setSync()},
  async flush(){
   if(this.busy||!this.hasPending()){setSync();return}
-  this.busy=true;const p=this.pend;this.pend={t:new Map(),h:[],m:false,clr:{}};setSync();
+  this.busy=true;const p=this.pend;this.pend={t:new Map(),h:[],m:false,d:false,clr:{}};setSync();
   let retry=false;
   try{
    const send=async body=>{const r=await this.api('save',body);if(r.status===401){this.lost();const e=new Error('Sesi berakhir. Masuk lagi.');e.fatal=true;throw e}
@@ -39,12 +39,13 @@ const Remote={
    for(let i=0;i<tix.length;i+=800)await send({tickets:tix.slice(i,i+800)});
    for(let i=0;i<hist.length;i+=800)await send({history:hist.slice(i,i+800)});
    if(p.m)await send({meta:metaObj()});
+   if(p.d)await send({defaults:DB.defs||null});
    this.err='';
   }catch(e){
    this.err=e.message||'Gagal menyimpan.';
    if(!e.fatal){ // kembalikan ke antrean supaya dicoba lagi
     const n=this.pend;for(const t of p.t.values())if(!n.t.has(t.id))n.t.set(t.id,t);
-    n.h=p.h.concat(n.h);n.m=n.m||p.m;Object.assign(n.clr,p.clr);retry=true;
+    n.h=p.h.concat(n.h);n.m=n.m||p.m;n.d=n.d||p.d;Object.assign(n.clr,p.clr);retry=true;
    }else{toast(this.err)}
   }
   this.busy=false;
@@ -58,6 +59,7 @@ const Remote={
   if(r.status===401){this.lost();return false}
   if(r.status!==200||!r.j)return false;
   const j=r.j;this.cursor=j.at;let changed=false;const pt=this.pend.t;
+  if(j.defaults!==undefined&&!this.pend.d)DB.defs=j.defaults||null;
   if(j.full){
    DB.tickets=j.tickets.filter(t=>!pt.has(t.id)&&!t.del).concat([...pt.values()].filter(t=>!t.del));
    DB.history=j.history.sort((a,b)=>a.ts<b.ts?1:-1);
