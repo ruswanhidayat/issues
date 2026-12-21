@@ -39,13 +39,14 @@ function verCard(){
  return `<div class="card vc"><div class="vl"><h2>Versi aplikasi</h2><p class="sub">Terpasang: <b>${esc(APP_VERSION)}</b></p></div><div class="vr">${st}${bt?`<div class="bar" style="margin-top:10px">${bt}</div>`:''}</div></div>`}
 function impLogCard(){
  const L=DB.impLog||[];const fm=ts=>{const d=new Date(ts);return isNaN(d)?ts:pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
- const rows=L.map(e=>`<details class="il"><summary><span class="ilt">${esc(fm(e.ts))}</span><span class="ilf" title="${esc(e.file)}">${esc(e.file)}</span><span class="ils"><span class="tag ok">${e.added} baru</span> <span class="tag">${e.updated} diperbarui</span> <span class="tag">${e.skipped} dilewati</span>${e.failed?` <span class="tag warn">${e.failed} gagal</span>`:''}</span></summary>
+ const M=S.master,PP=10,pages=Math.max(1,Math.ceil(L.length/PP));if(!(M.lpage>=1))M.lpage=1;if(M.lpage>pages)M.lpage=pages;
+ const rows=L.slice((M.lpage-1)*PP,M.lpage*PP).map(e=>`<details class="il"><summary><span class="ilt">${esc(fm(e.ts))}</span><span class="ilf" title="${esc(e.file)}">${esc(e.file)}</span><span class="ils"><span class="tag ok">${e.added} baru</span> <span class="tag">${e.updated} diperbarui</span> <span class="tag">${e.skipped} dilewati</span>${e.failed?` <span class="tag warn">${e.failed} gagal</span>`:''}</span></summary>
 <div class="ild"><p><b>Mode:</b> ${e.update?'Tiket baru ditambahkan dan tiket lama diperbarui pada kolom: '+(e.cols&&e.cols.length?esc(e.cols.join(', ')):'-'):'Hanya tiket baru, tiket lama dilewati'}.</p>
 ${e.colCount&&Object.keys(e.colCount).length?`<p><b>Jumlah tiket berubah per kolom:</b> ${Object.keys(e.colCount).map(k=>esc(IMPLB[k]||k)+' '+e.colCount[k]).join(', ')}.</p>`:''}
 ${(e.newBps&&e.newBps.length)||(e.newPeople&&e.newPeople.length)?`<p><b>Baru dibuat dari file ini:</b> ${e.newBps&&e.newBps.length?'business process '+e.newBps.map(esc).join(', '):''}${e.newBps&&e.newBps.length&&e.newPeople&&e.newPeople.length?'; ':''}${e.newPeople&&e.newPeople.length?'personil '+e.newPeople.map(esc).join(', '):''}. Tandai Eksternal di Settings kalau bukan milik unitmu.</p>`:''}
 ${e.errors&&e.errors.length?`<p style="margin-bottom:2px"><b>Error (${e.errors.length}${e.errors.length>=100?'+':''}):</b></p><div class="err" style="margin:0 0 8px">${e.errors.slice(0,30).map(esc).join('<br>')}${e.errors.length>30?`<br>Dan ${e.errors.length-30} lainnya.`:''}</div>`:''}
 ${e.warns&&e.warns.length?`<p style="margin-bottom:2px"><b>Perlu dilengkapi (${e.warns.length}):</b></p><div class="okm" style="margin:0">${e.warns.slice(0,20).map(esc).join('<br>')}${e.warns.length>20?`<br>Dan ${e.warns.length-20} lainnya.`:''}</div>`:''}</div></details>`).join('');
- return `<div class="card" style="grid-column:span 2"><h2>Log impor</h2><p class="sub">50 impor CSV terakhir. Perubahan per tiket juga tercatat di History dengan alasan "Via impor CSV". Log baru mulai terisi dari impor berikutnya.</p>${rows||'<p class="sub">Belum ada impor.</p>'}</div>`}
+ return `<div class="card" style="grid-column:span 2"><h2>Log impor</h2><p class="sub">50 impor CSV terakhir. Perubahan per tiket juga tercatat di History dengan alasan "Via impor CSV". Log baru mulai terisi dari impor berikutnya.</p>${rows||'<p class="sub">Belum ada impor.</p>'}${L.length>PP?pager(L.length,M.lpage,PP,'master.lpage',1):''}</div>`}
 function chipsHtml(i){const p=DB.people[i];const cs=(p.teams||[]).map(n=>{const c=bpColor(n);return `<span class="chp" style="--bg:${c[0]};--fg:${c[1]}"><span class="ct">${esc(n)}</span><button type="button" aria-label="Hapus ${esc(n)}" data-a="chipdel" data-i2="${i}" data-bp="${esc(n)}">×</button></span>`}).join('');
  return `<div class="chips" data-i2="${i}">${cs}<input class="chin" data-sg="team" data-i2="${i}" aria-label="Tambah tim business process" autocomplete="off" placeholder="${cs?'':'Tidak terikat'}"></div>`}
 function tColor(n){const k=DB.types.findIndex(t=>t.name===n);return BDGP[(k<0?0:k)%BDGP.length]}
@@ -102,14 +103,13 @@ ${M.refmsg?`<p class="sub" style="margin-top:8px">${esc(M.refmsg)}</p>`:''}
 ${fileBtn('bk_file','bkfile','.json,application/json','Pulihkan dari file cadangan')}
 <label class="f">Atau tempel isi cadangan<textarea id="bk_text" placeholder="Tempel JSON cadangan di sini">${esc(M.bk)}</textarea></label>
 ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div class="bar" style="margin-top:8px"><button class="btn" data-a="bkrestore">Pulihkan data</button><span class="inf ond" tabindex="0" role="img" aria-label="Info" data-tip="Memulihkan data mengganti semua data yang ada di browser ini. Unduh cadangan dulu kalau ragu.">i</span></div></div>
-<div class="card"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}
+<div class="gcol"><div class="card"><h2>Hapus data per jenis</h2><p class="sub">Centang jenis data yang mau dibersihkan. Jenis lain tidak disentuh. Unduh cadangan dulu kalau ragu.</p>${delTree()}
 <div class="bar" style="margin-top:12px"><button class="btn${M.confirm==='del'?' pri':''}" data-a="delrun">${M.confirm==='del'?'Klik lagi untuk menghapus yang dicentang':'Hapus yang dicentang'}</button></div></div>
 <div class="card"><h2>Data contoh</h2><p class="sub">Data contoh dipakai untuk mencoba aplikasi dan mengganti semua data yang ada. Tanggal simulasi diatur ke 15 Jun 2027 supaya capaian Triwulan II 2027 terlihat.</p>${Remote.on?'<p class="rule">Data contoh dimatikan di mode server supaya data asli tidak tertimpa.</p>':'<div class="bar"><button class="btn" data-a="seed" data-n="12">Muat contoh kecil (sekitar 200 tiket)</button><button class="btn" data-a="seed" data-n="215">Muat contoh besar (3.200 tiket)</button></div>'}
 </div>
-
 <div class="card"><h2>Reset ke setelan awal</h2><p class="sub">Mengosongkan semua data dan mengembalikan semua pengaturan ke bawaan, seperti aplikasi baru. Dilakukan sekaligus untuk semua jenis data di atas.</p>
 <div class="bar"><button class="btn${M.confirm==='wipe'?' pri':''}" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk reset ke setelan awal':'Reset ke setelan awal'}</button></div></div>
-</div></div></div>`;
+</div></div></div></div>`;
 }
 const flash=(ok,err)=>{S.master.ok=ok||'';S.master.err=err||'';render()};
 async function renameAll(field,from,to){const ch=[];for(const t of DB.tickets)if(t[field]===from){t[field]=to;ch.push(t)}reindex();await Store.many('tickets',ch)}
