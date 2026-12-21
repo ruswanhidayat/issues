@@ -543,7 +543,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261221.7';
+const APP_VERSION='rel.20261221.8';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -824,11 +824,17 @@ function addTicket(t,len){
  DB.tickets.push(t);indexAdd(t);if(BATCH)BATCH.push(t);else saveTicket(t);return [];
 }
 function descOf(id,acc){acc=acc||[];for(const k of kids(id)){if(acc.includes(k))continue;acc.push(k);descOf(k.id,acc)}return acc}
-function cancelTicket(id,reason){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+function cancelTicket(id,reason,date){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+ const d=date||today();if(!isDate(d))return ['Tanggal Not Proceeded tidak valid.'];
  if(t.cx)return ['Tiket sudah berstatus Not Proceeded.'];
  if(t.done)return ['Tiket sudah ditandai selesai. Batalkan tanda selesainya dulu.'];
- const d=today();const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
+ const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
  for(const x of list){x.cx=d;if(x!==t)x.cxBy=id;else delete x.cxBy;logChange(x.id,'Status','Active','Not Proceeded',x===t?reason:('Ikut induk '+id+(reason?': '+reason:'')),false)}
+ if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
+// ubah tanggal Not Proceeded (tanggal tiket ditolak/dibatalkan); anak yang ikut dibatalkan oleh tiket ini ikut berubah
+function setCxDate(id,date,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];if(!isDate(date))return ['Tanggal Not Proceeded tidak valid.'];
+ if(t.cx===date)return [];const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
+ for(const x of list){logChange(x.id,'Tanggal Not Proceeded',x.cx,date,x===t?(reason||''):('Ikut induk '+id),false);x.cx=date}
  if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
 function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];
  const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
@@ -928,7 +934,7 @@ function importRows(rows,map,opts){
  const res={added:0,updated:0,skipped:0,failed:0,loose:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0,newBpList:[],newPeopleList:[]};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
- const recs=rows.map((r,i)=>{const rs=map.resolution>=0?resCls(get(r,'resolution')):null;return {rs,rraw:get(r,'resolution'),np:rs==='np',npd:rs==='np'?(normDate(get(r,'done'))||today()):'',line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:rs===null||rs==='done'?normDate(get(r,'done')):''}}});
+ const recs=rows.map((r,i)=>{const rs=map.resolution>=0?resCls(get(r,'resolution')):null;return {rs,rraw:get(r,'resolution'),np:rs==='np',npd:rs==='np'?(normDate(get(r,'done'))||today()):'',npr:rs==='np'?normDate(get(r,'done')):'',line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:rs===null||rs==='done'?normDate(get(r,'done')):''}}});
  if(opts.picFn)recs.forEach((x,i)=>{x.t.pic=opts.picFn(rows[i],x.t.type)});
  if(looseOn()){for(const x of recs)if(x.t.id&&!byId(x.t.id))x.lz=looseFill(x.t);if(recs.some(x=>x.t.pic===UNK)&&ensureUnk())saveMeta()}
  if(opts.auto){
@@ -950,20 +956,21 @@ function importRows(rows,map,opts){
    if(ex){
     if(!opts.update){res.skipped++;progress=true;continue}
     const cols=opts.cols||[],patch={},bad=[];
-    let toCx=false;
+    let toCx=false,cxd='';
     if(x.rs==='bad'&&(cols.includes('cx')||cols.includes('done')))bad.push('Resolution "'+x.rraw+'" tidak dikenali');
     if(x.rs==='done'&&cols.includes('done')&&!x.t.done)bad.push('Resolution Done tapi tanggal Resolved kosong');
-    for(const k of cols){if(k==='cx'){if(x.np&&!ex.cx){if(ex.done)bad.push('Tiket sudah selesai, tidak bisa diubah jadi Not Proceeded');else toCx=true}continue}const v=x.t[k]||'';
+    for(const k of cols){if(k==='cx'){if(x.np&&!ex.cx){if(ex.done)bad.push('Tiket sudah selesai, tidak bisa diubah jadi Not Proceeded');else toCx=true}else if(x.np&&ex.cx&&x.npr&&x.npr!==ex.cx)cxd=x.npr;continue}const v=x.t[k]||'';
      if(!v){if(ex[k])bad.push(IMPLB[k]+' dicentang tapi kosong di file, akan menimpa data menjadi kosong');continue}
      if(v!==(ex[k]||''))patch[k]=v}
     if(patch.parent&&!byId(patch.parent)&&recs.some(y=>y.t.id===patch.parent&&!byId(y.t.id))){next.push(x);continue}
     if(patch.done&&ex.cx)bad.push('Tiket Not Proceeded tidak bisa ditandai selesai');
     if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+String(bad[0]).replace(/\.$/,'')+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
-    const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0||toCx;
+    const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0||toCx||!!cxd;
     if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+String(er[0]).replace(/\.$/,'')+'. Baris ini tidak diubah.');res.failed++;ok=false}}
     if(ok&&done){logChange(ex.id,'Tanggal selesai',ex.done,done,why,false);markDone(ex.id,done);ch=true}
     if(ok&&toCx){ex.cx=x.npd;delete ex.cxBy;logChange(ex.id,'Status','Active','Not Proceeded',why,false);saveTicket(ex)}
-    if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[],ok&&toCx?['cx']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
+    if(ok&&cxd)setCxDate(ex.id,cxd,why);
+    if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[],ok&&(toCx||cxd)?['cx']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
     progress=true;continue;
    }
    if(x.t.parent&&!byId(x.t.parent)&&!recs.some(y=>y.t.id===x.t.parent)){res.warns.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ada di data, dikosongkan.');x.t.parent=''}
@@ -1585,8 +1592,8 @@ ${vw?'<div class="bar" style="margin:12px 0 0"><button class="btn" data-a="close
 <hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Tandai selesai<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Selesai hanya jika kamu tandai. Tanggalnya dipakai untuk penilaian IKU. Setiap perubahan dicatat di History. Kalau end date berubah, Tahun IKU dihitung ulang otomatis.">i</span></h3>
 <div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Tanggal selesai<input id="e_done" type="date" value="${t.done||''}"></label><button class="btn" data-a="markdone">${t.done?'Ubah tanggal':'Tandai selesai'}</button></div>
 ${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button class="lnk" data-a="undone">Batalkan tanda selesai</button></p>':''}
-<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">${t.cx?'Status: Batal/Ditolak':'Batal / ditolak'}<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tiket batal atau ditolak tidak dihitung di beban kerja, keterlambatan, dan IKU, tapi datanya tetap tersimpan. Anak-anak tiketnya ikut dibatalkan. Bisa diaktifkan kembali.">i</span></h3>
-${t.cx?`<p class="sub" style="font-size:12px;margin:0 0 8px">Sejak ${dshow(t.cx,1)}${t.cxBy?', ikut induk '+esc(t.cxBy):''}.</p><button class="btn" data-a="cxundo">Aktifkan kembali</button>`:`<label class="f" style="margin:0 0 8px">Alasan (opsional)<input id="e_cxr" placeholder="Misalnya ditolak pemilik proses"></label><button class="btn" data-a="cxrun">Batalkan tiket</button>`}
+<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">${t.cx?'Status: Batal/Ditolak':'Batal / ditolak'}<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tiket batal atau ditolak tidak dihitung di beban kerja, keterlambatan, dan IKU, tapi datanya tetap tersimpan. Anak-anak tiketnya ikut dibatalkan. Isi tanggal keputusannya (ditolak atau dibatalkan), sama seperti tanggal selesai; tanggal ini dipakai di grafik Report untuk Not Proceeded dan Outstanding. Bisa diaktifkan kembali.">i</span></h3>
+${t.cx?`${t.cxBy?`<p class="sub" style="font-size:12px;margin:0 0 8px">Ikut induk ${esc(t.cxBy)}. Tanggalnya mengikuti induk, tapi bisa diubah sendiri.</p>`:''}<div class="r2" style="align-items:flex-end;margin-bottom:8px"><label class="f" style="margin:0">Tanggal keputusan<input id="e_cxd" type="date" value="${t.cx}"></label><button class="btn" data-a="cxdate">Ubah tanggal</button></div><button class="btn" data-a="cxundo">Aktifkan kembali</button>`:`<div class="r2" style="margin:0 0 8px"><label class="f" style="margin:0">Tanggal keputusan<input id="e_cxd" type="date" value="${today()}"></label><label class="f" style="margin:0">Alasan (opsional)<input id="e_cxr" placeholder="Misalnya ditolak pemilik proses"></label></div><button class="btn" data-a="cxrun">Batalkan tiket</button>`}
 <hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Hapus tiket<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Menghapus tiket ini dari data. Tidak bisa dibatalkan, tapi tercatat di History. Tiket yang masih punya anak atau tiket terkait tidak bisa dihapus.">i</span></h3>
 <button class="btn" data-a="deltiket">Hapus tiket</button>
 `}`;
@@ -1616,8 +1623,9 @@ ACT.newtiket=()=>{if(Remote.on&&Remote.role!=='admin')return;Object.assign(S.tik
 ACT.cxrun=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const n=descOf(t.id).filter(x=>!x.cx&&!x.done).length;
  if(!delGuard(a,'cx:'+t.id,n?t.id+' dan '+n+' anaknya':t.id))return;
- const e=cancelTicket(t.id,val('e_cxr'));if(e.length){toast(e[0]);return}
+ const e=cancelTicket(t.id,val('e_cxr'),val('e_cxd')||today());if(e.length){toast(e[0]);return}
  toast('Tiket '+t.id+(n?' dan '+n+' anaknya':'')+' dibatalkan, tercatat di History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
+ACT.cxdate=()=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;const d=val('e_cxd');const e=setCxDate(t.id,d,'');if(e.length){toast(e[0]);return}toast('Tanggal Not Proceeded '+t.id+' jadi '+dshow(d,1)+'.');render()};
 ACT.cxundo=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;const e=restoreTicket(t.id,'');if(e.length){toast(e[0]);return}toast('Tiket '+t.id+' diaktifkan kembali.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.deltiket=async a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const ch=kids(t.id).length,rl=DB.tickets.filter(x=>x.related===t.id).length;
@@ -2005,7 +2013,7 @@ function impPreview(){
  const m=S.imp,map=m.map,get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));const pfn=impPicFn();
  const recs=m.rows.map((r,i)=>{const t={id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))};
-  t.rs=map.resolution>=0?resCls(get(r,'resolution')):null;t.rraw=get(r,'resolution');if(t.rs!==null&&t.rs!=='done')t.done='';
+  t.rs=map.resolution>=0?resCls(get(r,'resolution')):null;t.rraw=get(r,'resolution');t.npr=t.rs==='np'?t.done:'';if(t.rs!==null&&t.rs!=='done')t.done='';
   if(t.type&&tmap.has(t.type.toLowerCase()))t.type=tmap.get(t.type.toLowerCase());
   if(pfn)t.pic=pfn(r,t.type);
   t.pc=t.pic?resolvePic(t.pic):'';
@@ -2018,7 +2026,7 @@ function impPreview(){
   const ex=t.id?byId(t.id):null;
   if(ex){
    for(const k of IMPCOLS){if(!impHas(map,k))continue;
-    if(k==='cx'){if(t.rs==='np'&&!ex.cx){const on=cols.includes('cx');if(on&&ex.done)x.bad.push('Tiket sudah selesai di aplikasi, tidak bisa diubah jadi Not Proceeded');else x.diff.push({k,o:'Aktif',n:'Not Proceeded',on})}continue}
+    if(k==='cx'){if(t.rs==='np'&&!ex.cx){const on=cols.includes('cx');if(on&&ex.done)x.bad.push('Tiket sudah selesai di aplikasi, tidak bisa diubah jadi Not Proceeded');else x.diff.push({k,o:'Aktif',n:'Not Proceeded'+(t.npr?' ('+dshow(t.npr,1)+')':''),on})}else if(t.rs==='np'&&ex.cx&&t.npr&&t.npr!==ex.cx)x.diff.push({k,o:'Not Proceeded ('+dshow(ex.cx,1)+')',n:'Not Proceeded ('+dshow(t.npr,1)+')',on:cols.includes('cx')});continue}
     const v=k==='pic'?(t.pc||t.pic):(t[k]||'');if(!v){if(cols.includes(k)&&ex[k])x.bad.push(IMPLB[k]+' dicentang tapi kosong di file');continue}
     const old=ex[k]||'';if(v!==old)x.diff.push({k,o:old,n:v,on:cols.includes(k)})}
    if(t.rs==='bad'&&(cols.includes('cx')||cols.includes('done')))x.bad.push('Resolution "'+t.rraw+'" tidak dikenali');

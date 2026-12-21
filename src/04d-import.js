@@ -20,7 +20,7 @@ function impPreview(){
  const m=S.imp,map=m.map,get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  const tmap=new Map(DB.types.map(t=>[t.name.toLowerCase(),t.name]));const pfn=impPicFn();
  const recs=m.rows.map((r,i)=>{const t={id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:normDate(get(r,'done'))};
-  t.rs=map.resolution>=0?resCls(get(r,'resolution')):null;t.rraw=get(r,'resolution');if(t.rs!==null&&t.rs!=='done')t.done='';
+  t.rs=map.resolution>=0?resCls(get(r,'resolution')):null;t.rraw=get(r,'resolution');t.npr=t.rs==='np'?t.done:'';if(t.rs!==null&&t.rs!=='done')t.done='';
   if(t.type&&tmap.has(t.type.toLowerCase()))t.type=tmap.get(t.type.toLowerCase());
   if(pfn)t.pic=pfn(r,t.type);
   t.pc=t.pic?resolvePic(t.pic):'';
@@ -33,7 +33,7 @@ function impPreview(){
   const ex=t.id?byId(t.id):null;
   if(ex){
    for(const k of IMPCOLS){if(!impHas(map,k))continue;
-    if(k==='cx'){if(t.rs==='np'&&!ex.cx){const on=cols.includes('cx');if(on&&ex.done)x.bad.push('Tiket sudah selesai di aplikasi, tidak bisa diubah jadi Not Proceeded');else x.diff.push({k,o:'Aktif',n:'Not Proceeded',on})}continue}
+    if(k==='cx'){if(t.rs==='np'&&!ex.cx){const on=cols.includes('cx');if(on&&ex.done)x.bad.push('Tiket sudah selesai di aplikasi, tidak bisa diubah jadi Not Proceeded');else x.diff.push({k,o:'Aktif',n:'Not Proceeded'+(t.npr?' ('+dshow(t.npr,1)+')':''),on})}else if(t.rs==='np'&&ex.cx&&t.npr&&t.npr!==ex.cx)x.diff.push({k,o:'Not Proceeded ('+dshow(ex.cx,1)+')',n:'Not Proceeded ('+dshow(t.npr,1)+')',on:cols.includes('cx')});continue}
     const v=k==='pic'?(t.pc||t.pic):(t[k]||'');if(!v){if(cols.includes(k)&&ex[k])x.bad.push(IMPLB[k]+' dicentang tapi kosong di file');continue}
     const old=ex[k]||'';if(v!==old)x.diff.push({k,o:old,n:v,on:cols.includes(k)})}
    if(t.rs==='bad'&&(cols.includes('cx')||cols.includes('done')))x.bad.push('Resolution "'+t.rraw+'" tidak dikenali');

@@ -280,11 +280,17 @@ function addTicket(t,len){
  DB.tickets.push(t);indexAdd(t);if(BATCH)BATCH.push(t);else saveTicket(t);return [];
 }
 function descOf(id,acc){acc=acc||[];for(const k of kids(id)){if(acc.includes(k))continue;acc.push(k);descOf(k.id,acc)}return acc}
-function cancelTicket(id,reason){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+function cancelTicket(id,reason,date){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+ const d=date||today();if(!isDate(d))return ['Tanggal Not Proceeded tidak valid.'];
  if(t.cx)return ['Tiket sudah berstatus Not Proceeded.'];
  if(t.done)return ['Tiket sudah ditandai selesai. Batalkan tanda selesainya dulu.'];
- const d=today();const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
+ const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
  for(const x of list){x.cx=d;if(x!==t)x.cxBy=id;else delete x.cxBy;logChange(x.id,'Status','Active','Not Proceeded',x===t?reason:('Ikut induk '+id+(reason?': '+reason:'')),false)}
+ if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
+// ubah tanggal Not Proceeded (tanggal tiket ditolak/dibatalkan); anak yang ikut dibatalkan oleh tiket ini ikut berubah
+function setCxDate(id,date,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];if(!isDate(date))return ['Tanggal Not Proceeded tidak valid.'];
+ if(t.cx===date)return [];const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
+ for(const x of list){logChange(x.id,'Tanggal Not Proceeded',x.cx,date,x===t?(reason||''):('Ikut induk '+id),false);x.cx=date}
  if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
 function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];
  const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
@@ -384,7 +390,7 @@ function importRows(rows,map,opts){
  const res={added:0,updated:0,skipped:0,failed:0,loose:0,cols:{},errors:[],warns:[],newBps:0,newPeople:0,newBpList:[],newPeopleList:[]};const why='Via impor CSV'+(opts.name?' ('+opts.name+')':'');
  const get=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
  BATCH=[];
- const recs=rows.map((r,i)=>{const rs=map.resolution>=0?resCls(get(r,'resolution')):null;return {rs,rraw:get(r,'resolution'),np:rs==='np',npd:rs==='np'?(normDate(get(r,'done'))||today()):'',line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:rs===null||rs==='done'?normDate(get(r,'done')):''}}});
+ const recs=rows.map((r,i)=>{const rs=map.resolution>=0?resCls(get(r,'resolution')):null;return {rs,rraw:get(r,'resolution'),np:rs==='np',npd:rs==='np'?(normDate(get(r,'done'))||today()):'',npr:rs==='np'?normDate(get(r,'done')):'',line:opts.lines?opts.lines[i]:i+2,t:{id:get(r,'id'),title:get(r,'title'),type:get(r,'type'),parent:bpNorm(get(r,'parent')),related:bpNorm(get(r,'related')||get(r,'related2')),bp:bpNorm(get(r,'bp')),pic:get(r,'pic'),rec:normDate(get(r,'rec')),start:normDate(get(r,'start')),end:normDate(get(r,'end')),done:rs===null||rs==='done'?normDate(get(r,'done')):''}}});
  if(opts.picFn)recs.forEach((x,i)=>{x.t.pic=opts.picFn(rows[i],x.t.type)});
  if(looseOn()){for(const x of recs)if(x.t.id&&!byId(x.t.id))x.lz=looseFill(x.t);if(recs.some(x=>x.t.pic===UNK)&&ensureUnk())saveMeta()}
  if(opts.auto){
@@ -406,20 +412,21 @@ function importRows(rows,map,opts){
    if(ex){
     if(!opts.update){res.skipped++;progress=true;continue}
     const cols=opts.cols||[],patch={},bad=[];
-    let toCx=false;
+    let toCx=false,cxd='';
     if(x.rs==='bad'&&(cols.includes('cx')||cols.includes('done')))bad.push('Resolution "'+x.rraw+'" tidak dikenali');
     if(x.rs==='done'&&cols.includes('done')&&!x.t.done)bad.push('Resolution Done tapi tanggal Resolved kosong');
-    for(const k of cols){if(k==='cx'){if(x.np&&!ex.cx){if(ex.done)bad.push('Tiket sudah selesai, tidak bisa diubah jadi Not Proceeded');else toCx=true}continue}const v=x.t[k]||'';
+    for(const k of cols){if(k==='cx'){if(x.np&&!ex.cx){if(ex.done)bad.push('Tiket sudah selesai, tidak bisa diubah jadi Not Proceeded');else toCx=true}else if(x.np&&ex.cx&&x.npr&&x.npr!==ex.cx)cxd=x.npr;continue}const v=x.t[k]||'';
      if(!v){if(ex[k])bad.push(IMPLB[k]+' dicentang tapi kosong di file, akan menimpa data menjadi kosong');continue}
      if(v!==(ex[k]||''))patch[k]=v}
     if(patch.parent&&!byId(patch.parent)&&recs.some(y=>y.t.id===patch.parent&&!byId(y.t.id))){next.push(x);continue}
     if(patch.done&&ex.cx)bad.push('Tiket Not Proceeded tidak bisa ditandai selesai');
     if(bad.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+String(bad[0]).replace(/\.$/,'')+'. Baris ini tidak diubah.');res.failed++;progress=true;continue}
-    const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0||toCx;
+    const done=patch.done;delete patch.done;let ok=true,ch=Object.keys(patch).length>0||toCx||!!cxd;
     if(ch){const er=applyEdit(ex.id,patch,why);if(er.length){res.errors.push('Baris '+x.line+' ('+x.t.id+'): '+String(er[0]).replace(/\.$/,'')+'. Baris ini tidak diubah.');res.failed++;ok=false}}
     if(ok&&done){logChange(ex.id,'Tanggal selesai',ex.done,done,why,false);markDone(ex.id,done);ch=true}
     if(ok&&toCx){ex.cx=x.npd;delete ex.cxBy;logChange(ex.id,'Status','Active','Not Proceeded',why,false);saveTicket(ex)}
-    if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[],ok&&toCx?['cx']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
+    if(ok&&cxd)setCxDate(ex.id,cxd,why);
+    if(ok){if(ch){res.updated++;for(const k of Object.keys(patch).concat(done?['done']:[],ok&&(toCx||cxd)?['cx']:[]))res.cols[k]=(res.cols[k]||0)+1}else res.skipped++}
     progress=true;continue;
    }
    if(x.t.parent&&!byId(x.t.parent)&&!recs.some(y=>y.t.id===x.t.parent)){res.warns.push('Baris '+x.line+' ('+x.t.id+'): induk '+x.t.parent+' tidak ada di data, dikosongkan.');x.t.parent=''}
