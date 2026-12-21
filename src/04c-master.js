@@ -110,7 +110,7 @@ ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div cl
 <div class="card"><h2>Reset ke setelan awal</h2><p class="sub">Mengosongkan semua data dan mengembalikan semua pengaturan ke setelan awal, seperti aplikasi baru. Dilakukan sekaligus untuk semua jenis data di atas.</p>
 <div class="bar"><button class="btn${M.confirm==='wipe'?' pri':''}" data-a="wipe">${M.confirm==='wipe'?'Klik lagi untuk reset ke setelan awal':'Reset ke setelan awal'}</button></div>
 <hr class="dv"><h3>Setelan awal tipe tiket dan hari libur</h3><p class="sub">Tipe tiket dan aturannya (termasuk aturan PIC untuk impor) serta hari libur yang dipakai saat reset ke setelan awal atau saat Tipe tiket dihapus.</p>
-<p class="sub" style="margin-top:6px">${DB.defs?'Memakai pengaturan yang disimpan '+esc(dshow(String(DB.defs.at||'').slice(0,10),1))+': '+(DB.defs.types||[]).length+' tipe tiket, '+defHolN(DB.defs.hol)+' hari libur.':'Memakai bawaan aplikasi ('+DEFAULT_TYPES.length+' tipe tiket, tanpa hari libur).'}</p>
+<p class="sub" style="margin-top:6px">${DB.defs?'Memakai pengaturan yang disimpan '+esc(dshow(String(DB.defs.at||'').slice(0,10),1))+': '+(DB.defs.types||[]).length+' tipe tiket, '+defHolN(DB.defs.hol)+' hari libur.':'Memakai bawaan aplikasi ('+DEFAULT_TYPES.length+' tipe tiket, '+defHolN(DEFAULT_HOL)+' hari libur).'}</p>
 <div class="bar"><button class="btn" data-a="defsave">Jadikan setelan awal</button>${DB.defs?'<button class="btn" data-a="defclear">Kembali ke bawaan aplikasi</button>':''}</div></div>
 </div></div></div></div>`;
 }
@@ -147,7 +147,7 @@ ACT.holadd=()=>{const y=+S.master.hy,d=val('hol_d'),n=(val('hol_n')||'').trim();
  DB.hol=DB.hol||{};const L=DB.hol[y]=DB.hol[y]||[];
  if(L.some(h=>h.d===d)){flash('','Tanggal '+dshow(d,1)+' sudah ada di daftar libur.');return}
  L.push({d,n:n||'Libur'});L.sort((a,b)=>a.d<b.d?-1:1);holDirty();saveMeta();flash('Hari libur ditambahkan.')};
-ACT.holdel=a=>{const y=+S.master.hy,L=(DB.hol&&DB.hol[y])||[];const i=L.findIndex(h=>h.d===a.dataset.d);if(i<0)return;L.splice(i,1);if(!L.length)delete DB.hol[y];holDirty();saveMeta();flash('Hari libur dihapus.')};
+ACT.holdel=a=>{const y=+S.master.hy,L=(DB.hol&&DB.hol[y])||[];const i=L.findIndex(h=>h.d===a.dataset.d);if(i<0)return;L.splice(i,1);holDirty();saveMeta();flash('Hari libur dihapus.')};
 CHG.rsoon=a=>{DB.rules.soon=Math.max(0,+a.value||0);saveMeta();toast('Disimpan.')};
 CHG.rloose=a=>{DB.rules.loose=a.checked;saveMeta();toast(a.checked?'Impor data tidak lengkap aktif.':'Impor data tidak lengkap dimatikan.')};
 CHG.rweek=a=>{DB.rules.weekend=a.checked;saveMeta();toast('Disimpan.')};
@@ -190,7 +190,7 @@ ACT.abkrs=async a=>{const x=ABK.d&&ABK.d.items[+a.dataset.i2];if(!x||ABK.busy)re
 async function restoreFrom(text){
  let d;try{d=JSON.parse(text)}catch(e){S.master.bkmsg='Isi bukan JSON yang valid.';render();return}
  if(!d||!d.meta||!Array.isArray(d.tickets)){S.master.bkmsg='Format cadangan tidak dikenali.';render();return}
- Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||'',hol:d.meta.hol||{}});holDirty();
+ Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||'',hol:d.meta.hol||{}});holFill();
  DB.tickets=d.tickets;DB.history=d.history||[];fixLv();ensureYears();NOW_OVERRIDE=DB.now;reindex();
  await Store.clear('tickets');await Store.clear('history');await Store.many('tickets',DB.tickets);await Store.many('history',DB.history.slice().reverse());await saveMeta();
  S.master.bk='';S.master.bkmsg='Data dipulihkan: '+DB.tickets.length+' tiket.';render();

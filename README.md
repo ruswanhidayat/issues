@@ -27,7 +27,7 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 - **Report** (desktop saja): realisasi pekerjaan dan PDF.
 - **Performance**: capaian IKU per triwulan (unit, BP, personil).
 - **Assignment** (Admin): penandaan tiket ke IKU dan penilaian.
-- **Settings** (Admin): business process, personil, tipe tiket, hari libur, aturan pemantauan (Due Soon), IKU, tautan tiket, referensi petugas, cadangan, log impor, hapus atau reset data, setelan awal (tipe tiket dan hari libur yang dipakai saat reset), dan versi aplikasi.
+- **Settings** (Admin): business process, personil, tipe tiket, hari libur, aturan pemantauan (Due Soon), IKU, tautan tiket, referensi petugas, cadangan, log impor, hapus atau reset data, setelan awal (tipe tiket dan hari libur yang dipakai saat reset; bawaannya diambil dari instance master di `DEFAULT_TYPES` dan `DEFAULT_HOL` di `src/02-logic.js`, dan tahun libur yang belum ada di sebuah instance diisi otomatis dari sana), dan versi aplikasi.
 
 Detail BP dibuka dari Dashboard dan Performance.
 

@@ -32,29 +32,65 @@ function qOfDate(s){return Math.floor((+s.slice(5,7)-1)/3)+1}
 const fixLv=()=>{for(const p of DB.people){if(p.level==='Staf General')p.level='Staff';if(p.level==='Eksternal'){p.level='Staff';p.ext=true}}};
 const LEVELS=['Staff','Specialist','Lead Specialist','Manager'];
 const DEFCAP={Staff:2,Specialist:4,'Lead Specialist':6,Manager:25};const defCap=lv=>DEFCAP[lv]||8;
+/* bawaan aplikasi: tipe tiket dan hari libur dari instance master (ikut ke fork lewat Sync fork) */
 const DEFAULT_TYPES=[
- {name:'AD Request',parents:[],req:false,dash:false,kpi:'',pic:'Project Manager'},
- {name:'RFC Request',parents:[],req:false,dash:false,kpi:'',pic:'Project Manager'},
- {name:'Work Package',parents:['AD Request','RFC Request'],req:true,dash:false,kpi:'wp',pic:'Lead System Analyst',picAlt:'System Analyst'},
+ {name:'AD Request',parents:[],req:false,dash:true,kpi:'',pic:'Project Manager',picAlt:'Application Manager'},
+ {name:'RFC Request',parents:[],req:false,dash:true,kpi:'',pic:'Project Manager',picAlt:'Application Manager'},
+ {name:'Work Package',parents:['AD Request','RFC Request'],req:true,dash:true,kpi:'wp',pic:'Lead System Analyst',picAlt:'System Analyst'},
  {name:'User Requirement',parents:['Work Package'],req:true,dash:true,kpi:'',pic:'Lead System Analyst',picAlt:'System Analyst'},
- {name:'Task',parents:['User Requirement'],req:true,dash:false,kpi:'',pic:'Developer'},
- {name:'Non Code Task',parents:['User Requirement','Hotfix'],req:true,dash:false,kpi:'',pic:'Developer'},
- {name:'Infra Task',parents:['User Requirement','Infra Change Request'],req:true,dash:false,kpi:'',pic:'Developer'},
- {name:'Bugfix',parents:['Work Package'],req:false,dash:false,kpi:'',pic:'Developer'},
- {name:'Deploy Task',parents:[],req:false,dash:false,kpi:''},
+ {name:'Task',parents:['User Requirement'],req:true,dash:true,kpi:'',pic:'Developer',picAlt:''},
+ {name:'Non Code Task',parents:['User Requirement','Hotfix'],req:true,dash:true,kpi:'',pic:'Developer',picAlt:''},
+ {name:'Infra Task',parents:['User Requirement','Infra Change Request'],req:true,dash:false,kpi:'',pic:'',picAlt:''},
+ {name:'Bugfix',parents:['Work Package'],req:true,dash:true,kpi:'',pic:'Developer',picAlt:''},
+ {name:'Deploy Task',parents:[],req:false,dash:false,kpi:'',pic:'',picAlt:''},
  {name:'Hotfix',parents:[],req:false,dash:true,kpi:'ticket',pic:'Lead System Analyst',picAlt:'System Analyst'},
- {name:'Hotfix Task',parents:['Hotfix'],req:true,dash:false,kpi:'',pic:'Developer'},
- {name:'Infra Change Request',parents:[],req:false,dash:true,kpi:'ticket'},
- {name:'Rollback Task',parents:[],req:false,dash:true,kpi:'ticket'},
- {name:'General Task',parents:[],req:false,dash:true,kpi:'ticket',pic:'Nama Pegawai'},
- {name:'Emergency',parents:[],req:false,dash:true,kpi:'ticket'}
+ {name:'Hotfix Task',parents:['Hotfix'],req:true,dash:true,kpi:'',pic:'Developer',picAlt:''},
+ {name:'Infra Change Request',parents:[],req:false,dash:false,kpi:'ticket',pic:'',picAlt:''},
+ {name:'Rollback Task',parents:[],req:false,dash:false,kpi:'ticket',pic:'',picAlt:''},
+ {name:'General Task',parents:[],req:false,dash:false,kpi:'ticket',pic:'Nama Pegawai',picAlt:''},
+ {name:'Emergency',parents:[],req:false,dash:false,kpi:'ticket',pic:'',picAlt:''}
 ];
+/* hari libur bawaan per tahun. Tahun yang belum ada di data instance diisi otomatis dari sini, tahun yang sudah ada tidak disentuh. */
+const DEFAULT_HOL={
+ 2026:[
+  {d:'2026-12-24',n:'Cuti Bersama Natal 2026'},
+  {d:'2026-12-25',n:'Natal 2026'}],
+ 2027:[
+  {d:'2027-01-01',n:'Tahun Baru 2027'},
+  {d:'2027-01-05',n:'Isra Miraj 1448H'},
+  {d:'2027-02-05',n:'Tahun Baru Imlek 2578 Kongzili'},
+  {d:'2027-02-06',n:'Tahun Baru Imlek 2578 Kongzili'},
+  {d:'2027-03-08',n:'Hari Suci Nyepi (Tahun Baru Saka 1949)'},
+  {d:'2027-03-09',n:'Hari Raya Idul Fitri 1448 Hijriah'},
+  {d:'2027-03-10',n:'Idul Fitri 1448 Hijriah'},
+  {d:'2027-03-11',n:'Idul Fitri 1448 Hijriah'},
+  {d:'2027-03-12',n:'Hari Raya Idul Fitri 1448 Hijriah'},
+  {d:'2027-03-15',n:'Hari Raya Idul Fitri 1448 Hijriah'},
+  {d:'2027-03-25',n:'Wafat Yesus Kristus'},
+  {d:'2027-03-26',n:'Wafat Yesus Kristus'},
+  {d:'2027-03-28',n:'Hari Kebangkitan Yesus Kristus (Paskah)'},
+  {d:'2027-05-01',n:'Hari Buruh Internasional'},
+  {d:'2027-05-06',n:'Kenaikan Yesus Kristus'},
+  {d:'2027-05-17',n:'Idul Adha 1448 Hijriah'},
+  {d:'2027-05-18',n:'Idul Adha 1448 Hijriah'},
+  {d:'2027-05-19',n:'Hari Raya Waisak 2571 BE'},
+  {d:'2027-05-20',n:'Hari Raya Waisak 2571 BE'},
+  {d:'2027-06-01',n:'Hari Lahir Pancasila'},
+  {d:'2027-06-06',n:'1 Muharam Tahun Baru Islam 1449 Hijriah'},
+  {d:'2027-08-15',n:'Maulid Nabi Muhammad SAW'},
+  {d:'2027-08-17',n:'Proklamasi Kemerdekaan'},
+  {d:'2027-12-24',n:'Kelahiran Yesus Kristus (Natal)'},
+  {d:'2027-12-25',n:'Kelahiran Yesus Kristus (Natal)'},
+  {d:'2027-12-26',n:'Isra Mikraj Nabi Muhammad SAW'}]
+};
 const EL_META={plan:{n:'Perencanaan',d:'Proporsi dari User Requirement'},handover:{n:'Penyerahan',d:'Tanggal dan tepat waktu'},test:{n:'Pengujian',d:'Tanggal dan tepat waktu'},survey:{n:'Survei',d:'Nilai 0 sampai 100'}};
 const defFormula=()=>({children:[{w:40,children:[{el:'plan',w:30},{el:'handover',w:40},{el:'test',w:30}]},{el:'survey',w:60}]});
 function defKpi(y){return {recFrom:(y-1)+'-10-01',recTo:y+'-09-30',endYear:y,targets:{unit:[70,75,78,80],org:[72,76,80,82]},formula:defFormula()}}
 
 /* ============ state ============ */
 const DB={tickets:[],history:[],bps:[],people:[],types:JSON.parse(JSON.stringify(DEFAULT_TYPES)),rules:{soon:2,weekend:false},kpi:{},now:'',hol:{},defs:null};
+function holFill(){DB.hol=DB.hol||{};for(const y of Object.keys(DEFAULT_HOL))if(!DB.hol[y])DB.hol[y]=JSON.parse(JSON.stringify(DEFAULT_HOL[y]));holDirty()}
+holFill();
 /* setelan awal: tipe tiket dan hari libur yang dijadikan default oleh admin (kv 'defaults'); kalau belum ada, pakai bawaan aplikasi */
 const clone=x=>JSON.parse(JSON.stringify(x));
 const defTypes=()=>clone(DB.defs&&Array.isArray(DB.defs.types)&&DB.defs.types.length?DB.defs.types:DEFAULT_TYPES);
@@ -130,7 +166,7 @@ async function loadAll(){
  const ok=await Store.open();
  if(ok){
   const meta=await Store.kv('meta');
-  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[],hol:meta.hol||{}});holDirty()}
+  if(meta){Object.assign(DB,{bps:meta.bps||[],people:meta.people||[],types:meta.types||DB.types,rules:meta.rules||DB.rules,kpi:meta.kpi||{},now:meta.now||'',impLog:meta.impLog||[],hol:meta.hol||{}});holFill()}
   DB.tickets=await Store.all('tickets');REF=(await Store.kv('ref'))||{};DB.defs=(await Store.kv('defaults'))||null;ALIAS=(await Store.kv('refalias'))||{};
   DB.history=(await Store.all('history')).sort((a,b)=>b.ts<a.ts?-1:1);
  }
