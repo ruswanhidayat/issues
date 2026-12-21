@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261221.6",
+  "version": "rel.20261221.7",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -49,6 +49,7 @@
     "Capaian specialist untuk Hotfix: pemegang tiket anak dinilai (skor Hotfix + skor tiketnya) ÷ 2, pemegang Hotfix dinilai rata-rata nilai pasangan itu dari semua anaknya (skor Hotfix sendiri kalau tanpa anak). Staff tetap dinilai per tiket.",
     "Settings: tombol Jadikan setelan awal (kartu Reset ke setelan awal) menyimpan tipe tiket dan aturannya (termasuk aturan PIC untuk impor) serta hari libur yang sekarang sebagai default. Reset ke setelan awal dan hapus Tipe tiket memakai pengaturan itu, bukan bawaan aplikasi. Tombol Kembali ke bawaan aplikasi membatalkannya.",
     "Bawaan aplikasi diambil dari instance master: tipe tiket dan aturannya (termasuk aturan PIC untuk impor) serta hari libur 2026 dan 2027. Ikut ke fork lewat Sync fork. Tahun libur yang belum ada di data sebuah instance diisi otomatis dari bawaan, tahun yang sudah diisi tidak disentuh. Reset ke setelan awal kini juga mengembalikan hari libur.",
-    "Master KPI: penjelasan Rumus 1 ditulis ulang (aturan dasar, pengecualian specialist pada Hotfix dalam poin, dan contoh perhitungan langkah demi langkah)."
+    "Master KPI: penjelasan Rumus 1 ditulis ulang (aturan dasar, pengecualian specialist pada Hotfix dalam poin, dan contoh perhitungan langkah demi langkah).",
+    "Report: grafik Penyelesaian per bulan kini punya garis Outstanding (sisa tiket belum selesai di akhir bulan, tidak termasuk Not Proceeded) dan garis putus-putus Not Proceeded per bulan, ikut di PDF. Titiknya bisa diklik untuk membuka daftar tiket, dan kalimat ringkasan menyebut keduanya."
   ]
 }
