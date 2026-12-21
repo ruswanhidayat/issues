@@ -543,7 +543,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261221.2';
+const APP_VERSION='rel.20261221.3';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -807,18 +807,27 @@ function formulaOk(n){if(n.el)return true;if(!n.children.length)return false;con
 function formulaText(n,top){if(n.el)return EL_META[n.el].n;const parts=n.children.map(c=>(c.w)+'% × '+(c.children?'('+formulaText(c)+')':EL_META[c.el].n));return parts.join(' + ')}
 function formulaFlat(n,mult,out){mult=mult==null?1:mult;out=out||[];if(n.el){out.push({el:n.el,w:mult});return out}n.children.forEach(c=>formulaFlat(c,mult*(n.w!=null?n.w/100:1)*(c.w/100),out));return out}
 
+/* Hotfix untuk specialist: pemegang tiket anak dinilai (skor Hotfix + skor tiketnya) / 2.
+   Pemegang Hotfix dinilai rata-rata nilai pasangan semua anaknya, atau skor Hotfix sendiri kalau tanpa anak. */
+function hotfixKids(){const m=new Map();for(const x of DB.tickets){if(x.cx||T(x.type).kpi)continue;const o=owner(x);if(!o||o.type!=='Hotfix')continue;if(!m.has(o.id))m.set(o.id,[]);m.get(o.id).push(x)}return m}
+function hotfixVal(o,t,asOf,hk){const h=ticketScore(o,asOf);
+ if(t!==o){const c=ticketScore(t,asOf);return {v:(h+c)/2,h,c}}
+ const ks=(hk||hotfixKids()).get(o.id)||[];
+ if(!ks.length)return {v:h,h,n:0};
+ return {v:mean(ks.map(k=>(h+ticketScore(k,asOf))/2)),h,n:ks.length,ok:ks.filter(k=>ticketScore(k,asOf)).length}}
 function itemsFor(year,mode,q){ // rows per person
- const [qs,qe]=qRange(year,q);const rows=new Map();
+ const [qs,qe]=qRange(year,q);const rows=new Map();const hk=hotfixKids();
  for(const p of DB.people){
   if(p.ext||!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
   const list=[];
   for(const t of (BYPIC.get(p.name)||[])){
    if(t.cx)continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
-   let s0,e0,score,subject=o;
+   let s0,e0,score,subject=o,hf=null;
    if(p.level==='Staff'||extP(o)){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
+   else if(o.type==='Hotfix'){s0=o.start;e0=o.end;hf=hotfixVal(o,t,qe,hk);score=hf.v}
    else{s0=o.start;e0=o.end;score=T(o.type).kpi==='wp'?wpScore(o,year,qe):ticketScore(o,qe)}
    const inc=mode==='saja'?(e0>=qs&&e0<=qe):(s0<=qe);
-   if(inc)list.push({t,o,score,s0,e0,own:p.level!=='Staff'&&extP(o)});
+   if(inc)list.push({t,o,score,s0,e0,own:p.level!=='Staff'&&extP(o),hf});
   }
   rows.set(p.name,list);
  }
@@ -2125,7 +2134,7 @@ ${free.length?free.map(e=>`<div class="blk ${e==='survey'?'bs':'bt'}" draggable=
 <div class="bar" style="margin-top:14px"><button class="btn pri" data-a="fsave"${ok&&dirty?'':' disabled'}>Simpan rumus ${y}</button><button class="btn" data-a="freset"${dirty?'':' disabled'}>Batalkan perubahan</button>${!ok?'<span class="chip2 bad">Total bobot belum 100% atau ada kelompok kosong</span>':''}</div></div></div></div>
 <div class="row"><div class="card"><h2>Pratinjau dengan contoh nilai</h2><p class="sub">Perhitungan memakai rumus di atas dan contoh nilai: Perencanaan 0,80 (4 dari 5 User Requirement), Penyerahan 1, Pengujian 1, Survei 85.</p>
 ${ok?`<table class="prv"><tr><th>Elemen</th><th>Nilai contoh</th><th>Bobot efektif</th><th>Kontribusi</th></tr>${flat.map(f=>`<tr><td>${EL_META[f.el].n}</td><td>${num1(sample[f.el]*(f.el==='survey'?100:1)).replace(/,0$/,'')}${f.el==='survey'?' (nilai 85)':''}</td><td>${num1(f.w*100)}%</td><td>${num1(sample[f.el]*f.w*100)}</td></tr>`).join('')}<tr class="t"><td>Nilai kegiatan</td><td></td><td>${num1(flat.reduce((a,f)=>a+f.w,0)*100)}%</td><td>${num1(total*100)}</td></tr></table>`:'<p class="sub">Lengkapi rumus untuk melihat pratinjau.</p>'}</div>
-<div class="card"><h2>Rumus 1 dan rumus 3</h2><p class="sub">Strukturnya tetap, hanya parameter yang ditampilkan.</p><h3 style="margin-top:6px">Rumus 1, per tiket</h3><p class="sub" style="margin:0">Skor 1 kalau tanggal selesai tidak melewati end date tiket, selain itu 0. Dipakai untuk staf, Hotfix, Infra Change Request, dan tiket mandiri.</p>
+<div class="card"><h2>Rumus 1 dan rumus 3</h2><p class="sub">Strukturnya tetap, hanya parameter yang ditampilkan.</p><h3 style="margin-top:6px">Rumus 1, per tiket</h3><p class="sub" style="margin:0">Skor 1 kalau tanggal selesai tidak melewati end date tiket, selain itu 0. Dipakai untuk staf, Hotfix, Infra Change Request, dan tiket mandiri. Khusus specialist di Hotfix: tiket anak bernilai (skor Hotfix + skor anak) ÷ 2, Hotfix bernilai rata-rata nilai itu dari semua anaknya. Contoh: H 0, HT1 1, HT2 1, HT3 0 memberi HT1 0,5, HT2 0,5, HT3 0, dan H 0,33.</p>
 <h3>Rumus 3, unit</h3><p class="sub" style="margin:0">Capaian unit = (jumlah staf ÷ total personil) × capaian staf + (jumlah specialist ÷ total personil) × capaian specialist. Capaian tiap level adalah rata-rata per orang, tiap orang berbobot sama.</p><div class="rule">Yang masuk total personil: Staff dan Specialist. Tidak masuk: Lead Specialist dan Manager, yang mengikuti capaian unit.</div></div></div></div>`;
 };
 CHG.kyear2=a=>{S.master.year=+a.value;S.master.fb=null;render()};
@@ -2181,7 +2190,7 @@ PAGES.penandaan=()=>{
 <table class="pto"><tr><th>Induk teratas</th><th>Tipe</th><th>Business process</th><th>Work Package di bawahnya</th><th>Target organisasi</th></tr>${topsH||'<tr><td colspan="5" class="mut">Belum ada AD atau RFC Request dengan Work Package pada filter ini.</td></tr>'}</table>${pager(tops.length,P.p1,PP,'pen.p1')}</div>
 <div class="row" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="card" style="margin-bottom:16px"><h2>Kegiatan Work Package</h2><p class="sub">Tiket diinput di Issues, di sini hanya ditandai. Kegiatan adalah Work Package beserta tiket di bawah dan terkaitnya. Klik baris untuk menandai.</p>
 <table class="pwp"><tr><th>Kegiatan</th><th>Target</th><th>Tahun IKU</th><th>Perencanaan</th><th>Penyerahan</th><th>Pengujian</th><th>Survei</th></tr>${wpH||'<tr><td colspan="7" class="mut">Tidak ada Work Package pada filter ini.</td></tr>'}</table>${pager(wps.length,P.p2,PP,'pen.p2')}</div>
-<div class="card" style="margin-bottom:16px"><h2>Hotfix, Infra Change Request, dan tiket mandiri</h2><p class="sub">Tidak punya User Requirement, jadi tidak ada penandaan tahap. Yang dilihat hanya tiket induknya: tanggal selesai dibanding end date, tepat waktu 1 dan tidak 0. Tiket anaknya tidak dinilai sebagai kegiatan.</p>
+<div class="card" style="margin-bottom:16px"><h2>Hotfix, Infra Change Request, dan tiket mandiri</h2><p class="sub">Tidak punya User Requirement, jadi tidak ada penandaan tahap. Skor tiap tiket: tanggal selesai dibanding end date, tepat waktu 1 dan tidak 0. Infra Change Request dan tiket mandiri hanya melihat tiket induknya. Untuk specialist di Hotfix, pemegang tiket anak dinilai (skor Hotfix + skor anak) ÷ 2, pemegang Hotfix dinilai rata-rata nilai pasangan itu dari semua anaknya. Staff tetap dinilai per tiket sendiri.</p>
 <table class="tx"><tr><th><span class="thq">Tiket<input id="pen_tq" class="tq" data-i="ptq" type="search" autocomplete="off" placeholder="Cari nomor" aria-label="Cari nomor tiket" value="${esc(P.tq||'')}"></span></th><th>Tipe</th><th>Tahun IKU</th><th>End date</th><th>Tanggal selesai</th><th>Skor</th></tr>${tixH||'<tr><td colspan="6" class="mut">Tidak ada tiket pada filter ini.</td></tr>'}</table>${pager(tix.length,P.p3,PP,'pen.p3')}
 <p class="rule">Penilaian personil: staf per tiketnya sendiri, specialist mengikuti skor tiket induk di atas untuk semua tiket yang dia pegang di dalamnya. Tanggal selesai diisi di Issues.</p></div>
 <div class="card"><h2>Tiket staf</h2><p class="sub" style="margin:0">Tiket staf tidak ditandai di sini. Skornya diambil dari tanggal selesai yang diisi di Issues, dibandingkan dengan end date tiket. Tahun IKU-nya mengikuti tiket induk teratas.</p></div></div>
@@ -2241,10 +2250,14 @@ PAGES.capaian=()=>{
 <table class="pq"><tr><th>Triwulan</th><th>Triwulan itu saja</th><th>Akumulatif sampai triwulan itu</th><th>Target triwulan itu</th><th>Status akumulatif</th></tr>${qrows}</table></div>`;
  return `<div class="pfm"><h1>Performance</h1><div class="sep">Angka dihitung otomatis dari penandaan di halaman Assignment dan tanggal selesai di Issues. Target dan rumus diatur di Settings tab IKU. Hanya menampilkan sisi unitmu, populasi mengikuti Tahun IKU ${y}. Personil bercentang Eksternal tidak dihitung.${(()=>{const n=DB.people.filter(p=>p.ext).length;return n?' ('+n+' personil)':''})()}</div>${tabs}${top}${unit?capUnit(y,q):capOrg(y,q)}</div>`;
 };
+function hfNote(r){const f=r.hf,o=r.o,t=r.t;const st=x=>x.done?'selesai '+dshow(x.done)+', end date '+dshow(x.end):'belum selesai, end date '+dshow(x.end);
+ if(t!==o)return 'Rata-rata Hotfix ('+f.h+') dan tiket ini ('+f.c+'). Hotfix '+st(o)+'. Tiket '+st(t);
+ if(!f.n)return 'Tanpa tiket anak, skor Hotfix sendiri. Hotfix '+st(o);
+ return 'Rata-rata (Hotfix + anak) ÷ 2 dari '+f.n+' tiket anak, '+f.ok+' tepat waktu. Hotfix '+st(o)+' (skor '+f.h+')'}
 function scoreLine(r){ // row for specialist/lead
  const o=r.o,t=r.t;const wp=T(o.type).kpi==='wp';
  if(r.own)return `<tr><td>Induk eksternal <b>${tkLink(o.id)}</b><small>Dinilai dari tiketnya sendiri</small></td><td><b>${tkLink(t.id)}</b> ${esc(t.title)}</td><td>${esc(t.type)}</td><td>${pct(r.score)}<small>${t.done?'Selesai '+dshow(t.done)+', end date '+dshow(t.end):'Belum selesai, end date '+dshow(t.end)}</small></td></tr>`;
- return `<tr><td>${o===t&&!wp?'Tiket mandiri':`<b>${tkLink(o.id)}</b> ${esc(o.title)}`}</td><td><b>${tkLink(t.id)}</b> ${esc(t.title)}</td><td>${esc(t.type)}</td><td>${wp?`<button class="lnk" data-a="gopen" data-id="${esc(o.id)}">${pct(r.score)}</button>`:`${pct(r.score)}<small>${o.done?'Selesai '+dshow(o.done)+', end date '+dshow(o.end):'Belum selesai, end date '+dshow(o.end)}</small>`}</td></tr>`;
+ return `<tr><td>${o===t&&!wp?'Tiket mandiri':`<b>${tkLink(o.id)}</b> ${esc(o.title)}`}</td><td><b>${tkLink(t.id)}</b> ${esc(t.title)}</td><td>${esc(t.type)}</td><td>${wp?`<button class="lnk" data-a="gopen" data-id="${esc(o.id)}">${pct(r.score)}</button>`:`${pct(r.score)}<small>${r.hf?hfNote(r):(o.done?'Selesai '+dshow(o.done)+', end date '+dshow(o.end):'Belum selesai, end date '+dshow(o.end))}</small>`}</td></tr>`;
 }
 function capUnit(y,q){
  const C=S.cap;const r=unitCapaian(y,C.mode,q);const N=r.N||1;
@@ -2258,7 +2271,7 @@ function capUnit(y,q){
  return `<div class="card" style="margin-bottom:16px"><h2>Rincian unit, ${C.mode==='saja'?'Triwulan '+['I','II','III','IV'][q-1]+' saja':'akumulatif sampai Triwulan '+['I','II','III','IV'][q-1]}</h2><p class="sub">Rumus 3, proporsi jumlah personil. Manager dan Lead Specialist tidak masuk total personil. Ganti tampilan di tombol atas halaman.</p><div class="hd"><span class="big">${pct(r.unit)}</span></div>
 <table class="plv"><tr><th>Level</th><th>Jumlah personil</th><th>Proporsi</th><th>Capaian (rata-rata per orang)</th><th>Kontribusi</th></tr>${lvRow('Staff',r.staf)}${lvRow('Specialist',r.spec)}<tr class="t"><td>Total</td><td>${r.N}</td><td>100%</td><td></td><td>${num1(r.unit*100)}</td></tr></table>
 <p class="rule">Capaian unit = (jumlah staf ÷ total personil) × capaian staf + (jumlah specialist ÷ total personil) × capaian specialist. Capaian manager adalah capaian unit ini${manager?' ('+esc(nm(manager.name))+')':''}.</p></div>
-<div class="cap2"><div><div class="card"><h2>Specialist, per personil</h2><p class="sub">Tiket di dalam Work Package mengikuti nilai kegiatannya (rumus 2). Tiket di dalam Hotfix atau Infra Change Request mengikuti skor tiket induknya (1 atau 0). Kalau induknya milik personil eksternal, tiket dinilai dari tiketnya sendiri. Tiket mandiri dinilai per tiket. Nilai personil adalah rata-rata semua tiket yang dipegang, jadi peran yang lebih besar terlihat dari jumlah barisnya.</p><div class="hd"><span class="big" style="font-size:28px">${r.spec.hasData?pct(r.spec.avg):'–'}</span><span class="no">rata-rata ${r.spec.persons.filter(p=>p.avg!=null).length} specialist</span></div>
+<div class="cap2"><div><div class="card"><h2>Specialist, per personil</h2><p class="sub">Tiket di dalam Work Package mengikuti nilai kegiatannya (rumus 2). Tiket di dalam Hotfix dinilai rata-rata skor Hotfix dan skor tiketnya sendiri ((H + HT) ÷ 2), sedangkan pemegang Hotfix dinilai rata-rata nilai pasangan itu dari semua tiket anaknya (skor Hotfix sendiri kalau tanpa anak). Tiket di dalam Infra Change Request mengikuti skor tiket induknya (1 atau 0). Kalau induknya milik personil eksternal, tiket dinilai dari tiketnya sendiri. Tiket mandiri dinilai per tiket. Nilai personil adalah rata-rata semua tiket yang dipegang, jadi peran yang lebih besar terlihat dari jumlah barisnya.</p><div class="hd"><span class="big" style="font-size:28px">${r.spec.hasData?pct(r.spec.avg):'–'}</span><span class="no">rata-rata ${r.spec.persons.filter(p=>p.avg!=null).length} specialist</span></div>
 <table><tr><th>Specialist</th><th>Tiket dipegang</th><th>Capaian</th></tr>${pRows(r.spec.persons,'pSpec',specP&&specP.name)?pRows(r.spec.persons,'pSpec',specP&&specP.name)+totRow(r.spec.persons):'<tr><td colspan="3" class="mut">Belum ada specialist di Settings.</td></tr>'}</table>${specDetail(specP,'pSpec','pgP')}<p class="rule">Skor kegiatan adalah tautan ke halaman Assignment, tempat semua penandaan tahapnya. Nilai kegiatan dipakai untuk setiap tiket yang dipegang di kegiatan itu, termasuk Bugfix dan Deploy Task yang berelasi.</p></div></div>
 <div><div class="card"><h2>Manager</h2><p class="sub" style="margin:0 0 10px">Tidak ada rincian terpisah. Capaian manager adalah capaian unit.</p><div class="hd"><span class="big" style="font-size:28px">${pct(unitCapaian(y,'saja',q).unit)}</span><span class="no">Triwulan ${['I','II','III','IV'][q-1]} saja</span></div><div class="hd"><span class="big" style="font-size:28px">${pct(unitCapaian(y,'akum',q).unit)}</span><span class="no">Akumulatif sampai Triwulan ${['I','II','III','IV'][q-1]}</span></div></div>
 <div class="card"><h2>Staff, per personil</h2><p class="sub">Rumus 1. Skor 1 jika tanggal selesai tidak melewati end date tiket, selain itu 0. Nilai personil adalah rata-rata tiketnya. Klik nama untuk melihat rincian.</p><div class="hd"><span class="big" style="font-size:28px">${r.staf.hasData?pct(r.staf.avg):'–'}</span><span class="no">rata-rata ${r.staf.persons.filter(p=>p.avg!=null).length} staf</span></div>

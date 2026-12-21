@@ -263,18 +263,27 @@ function formulaOk(n){if(n.el)return true;if(!n.children.length)return false;con
 function formulaText(n,top){if(n.el)return EL_META[n.el].n;const parts=n.children.map(c=>(c.w)+'% × '+(c.children?'('+formulaText(c)+')':EL_META[c.el].n));return parts.join(' + ')}
 function formulaFlat(n,mult,out){mult=mult==null?1:mult;out=out||[];if(n.el){out.push({el:n.el,w:mult});return out}n.children.forEach(c=>formulaFlat(c,mult*(n.w!=null?n.w/100:1)*(c.w/100),out));return out}
 
+/* Hotfix untuk specialist: pemegang tiket anak dinilai (skor Hotfix + skor tiketnya) / 2.
+   Pemegang Hotfix dinilai rata-rata nilai pasangan semua anaknya, atau skor Hotfix sendiri kalau tanpa anak. */
+function hotfixKids(){const m=new Map();for(const x of DB.tickets){if(x.cx||T(x.type).kpi)continue;const o=owner(x);if(!o||o.type!=='Hotfix')continue;if(!m.has(o.id))m.set(o.id,[]);m.get(o.id).push(x)}return m}
+function hotfixVal(o,t,asOf,hk){const h=ticketScore(o,asOf);
+ if(t!==o){const c=ticketScore(t,asOf);return {v:(h+c)/2,h,c}}
+ const ks=(hk||hotfixKids()).get(o.id)||[];
+ if(!ks.length)return {v:h,h,n:0};
+ return {v:mean(ks.map(k=>(h+ticketScore(k,asOf))/2)),h,n:ks.length,ok:ks.filter(k=>ticketScore(k,asOf)).length}}
 function itemsFor(year,mode,q){ // rows per person
- const [qs,qe]=qRange(year,q);const rows=new Map();
+ const [qs,qe]=qRange(year,q);const rows=new Map();const hk=hotfixKids();
  for(const p of DB.people){
   if(p.ext||!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
   const list=[];
   for(const t of (BYPIC.get(p.name)||[])){
    if(t.cx)continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
-   let s0,e0,score,subject=o;
+   let s0,e0,score,subject=o,hf=null;
    if(p.level==='Staff'||extP(o)){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
+   else if(o.type==='Hotfix'){s0=o.start;e0=o.end;hf=hotfixVal(o,t,qe,hk);score=hf.v}
    else{s0=o.start;e0=o.end;score=T(o.type).kpi==='wp'?wpScore(o,year,qe):ticketScore(o,qe)}
    const inc=mode==='saja'?(e0>=qs&&e0<=qe):(s0<=qe);
-   if(inc)list.push({t,o,score,s0,e0,own:p.level!=='Staff'&&extP(o)});
+   if(inc)list.push({t,o,score,s0,e0,own:p.level!=='Staff'&&extP(o),hf});
   }
   rows.set(p.name,list);
  }
