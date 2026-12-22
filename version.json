@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261221.8",
+  "version": "rel.20261222",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -51,6 +51,7 @@
     "Bawaan aplikasi diambil dari instance master: tipe tiket dan aturannya (termasuk aturan PIC untuk impor) serta hari libur 2026 dan 2027. Ikut ke fork lewat Sync fork. Tahun libur yang belum ada di data sebuah instance diisi otomatis dari bawaan, tahun yang sudah diisi tidak disentuh. Reset ke setelan awal kini juga mengembalikan hari libur.",
     "Master KPI: penjelasan Rumus 1 ditulis ulang (aturan dasar, pengecualian specialist pada Hotfix dalam poin, dan contoh perhitungan langkah demi langkah).",
     "Report: grafik Penyelesaian per bulan kini punya garis Outstanding (sisa tiket belum selesai di akhir bulan, tidak termasuk Not Proceeded) dan garis putus-putus Not Proceeded per bulan, ikut di PDF. Titiknya bisa diklik untuk membuka daftar tiket, dan kalimat ringkasan menyebut keduanya.",
-    "Not Proceeded punya tanggal keputusan seperti tanggal selesai: diisi saat membatalkan tiket di Issues (bawaan hari ini), bisa diubah lewat tombol Ubah tanggal, dan anak yang ikut dibatalkan ikut berubah. Impor ulang dengan kolom Status Not Proceeded memperbarui tanggal itu dari kolom Resolved. Perubahan tercatat di History."
+    "Not Proceeded punya tanggal keputusan seperti tanggal selesai: diisi saat membatalkan tiket di Issues (bawaan hari ini), bisa diubah lewat tombol Ubah tanggal, dan anak yang ikut dibatalkan ikut berubah. Impor ulang dengan kolom Status Not Proceeded memperbarui tanggal itu dari kolom Resolved. Perubahan tercatat di History.",
+    "Report: grafik Penyelesaian per bulan diganti jadi dua batang bertumpuk (Recorded: tuntas dan outstanding bulan itu; tiket keluar: Same-Month Completion, Completed tiket bulan sebelumnya, Not Proceeded) dan garis Outstanding akumulatif. Tiap bagian bisa diklik, kalimat ringkasan dan PDF ikut menyesuaikan."
   ]
 }

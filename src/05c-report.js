@@ -15,7 +15,7 @@ const RPSEG=[{c:ST.cot.c,name:'Completed On Time',g:'cot'},{c:ST.cl.c,name:'Comp
 // kelompok Completed (tanpa End date) hanya tampil bila ada datanya (impor data tidak lengkap)
 const rpSeg=D=>D.tot.cu?RPSEG.concat([{c:ST.cu.c,name:ST.cu.n,g:'cu'}]):RPSEG;
 const rpSegV=(D,c)=>[c.cot,c.cl,c.act,c.od,c.np].concat(D.tot.cu?[c.cu]:[]);
-const RPLEG={mon:[['#90E0EF','Recorded'],['#0077B6','Completed'],['#03045E','Same-Month Completion'],['#E8761C','Outstanding (akhir bulan)'],['#5A6775','Not Proceeded']],bp:RPSEG.map(x=>[x.c,x.name]),
+const RPLEG={mon:[['#90E0EF','Recorded: tuntas'],['#F4B183','Recorded: outstanding bulan itu'],['#03045E','Same-Month Completion'],['#0077B6','Completed tiket bulan sebelumnya'],[ST.np.c,'Not Proceeded'],['#E8761C','Outstanding akumulatif']],bp:RPSEG.map(x=>[x.c,x.name]),
  t1:[['#BFD9EA','Rencana (start sampai end)'],['#0077B6','Nyata (start sampai selesai)']],t2:[['#BFD9EA','Rencana (rekam sampai end)'],['#0077B6','Nyata (rekam sampai selesai)']]};
 
 function rpAllMonths(){
@@ -48,6 +48,9 @@ function rpData(){
  // Outstanding = tiket yang sudah direkam tetapi belum selesai dan belum Not Proceeded pada akhir bulan (bulan berjalan: per hari ini)
  const curM0=today().slice(0,7),cuts=mons.map(m=>m>curM0?null:rpCut(m)),out=cuts.map(c=>c?0:null);
  mons.forEach((m,i)=>{if(m>curM0)npm[i]=null});
+ // bar Recorded dipecah: tuntas (selesai atau Not Proceeded sampai akhir bulan rekam) dan outstanding bulan itu (masih tersisa di akhir bulan rekam)
+ const ro=mons.map(()=>0),rt=mons.map(()=>0);
+ for(const t of AA){if(!isDate(t.rec))continue;const i=ix.get(t.rec.slice(0,7));if(i==null)continue;if(rpOutAt(t,rpCut(mons[i])))ro[i]++;else rt[i]++}
  const tot={n:A.length,cot:0,cl:0,act:0,od:0,np:0,cu:0,done:0,run:0,late:0,cx:0};
  const grp=(f,S0)=>{const m=new Map();for(const t of (S0||A)){const k=f(t);if(!m.has(k))m.set(k,[]);m.get(k).push(t)}return [...m].map(([k,l])=>Object.assign({k,l},rpPerf(l))).sort((a,b)=>b.n-a.n)};
  for(const t of AA){if(t.cx){const i=ix.get(String(t.cx).slice(0,7));if(i!=null&&npm[i]!=null)npm[i]++}cuts.forEach((c,i)=>{if(c&&rpOutAt(t,c))out[i]++})}
@@ -70,7 +73,7 @@ function rpData(){
  const curM=today().slice(0,7),rate=m=>{const c=dn.get(m);return c&&m<=curM?{v:c.o/c.d,o:c.o,d:c.d}:null};
  const rc=mons.map(rate),rp=(!W.all&&S.rep.cmp)?mons.map(m=>rate((W.yr-1)+m.slice(4))):null;
  const avg=a=>{let o=0,d=0;for(const x of a)if(x){o+=x.o;d+=x.d}return d?o/d:null};
- return {W,norec,mons,masuk,sel,same,npm,out,rc,rp,rAvg:avg(rc),rpAvg:rp?avg(rp):null,tot,ty,bp,pic:grp(t=>t.pic,A.filter(t=>{const p=personOf(t.pic);return !extP(t)&&!(p&&p.level==='Manager')})),unit:rpPerf(A)};
+ return {W,norec,mons,masuk,sel,same,npm,out,ro,rt,rc,rp,rAvg:avg(rc),rpAvg:rp?avg(rp):null,tot,ty,bp,pic:grp(t=>t.pic,A.filter(t=>{const p=personOf(t.pic);return !extP(t)&&!(p&&p.level==='Manager')})),unit:rpPerf(A)};
 }
 
 /* ----- grafik SVG ----- */
@@ -91,6 +94,37 @@ const rpMonLines=D=>[{name:'Outstanding',c:'#E8761C',v:D.out,k:'o',w:2.4,lbl:1,f
 const rpWarr=()=>{const W=rpWin();return W.all?null:[W.first,W.last]};
 const rpGo=j=>j?` data-a="rpgo" data-j="${esc(JSON.stringify(j))}"`:'';
 const rpBar=(x,y,w,h,r,fill,c,tip,j)=>`<path d="${rpRR(x,y,w,h,r,c)}" fill="${fill}"${rpGo(j)}>${tip?`<title>${esc(tip)}</title>`:''}</path>`;
+/* Penyelesaian per bulan: bar kiri = Recorded (tuntas + outstanding bulan itu), bar kanan = tiket keluar (same-month, completed tiket lama, Not Proceeded), garis = outstanding akumulatif */
+function rpMonChart(D,link){
+ const mons=D.mons,cm=today().slice(0,7),z=v=>v||0;
+ const bars=[{name:'Recorded',segs:[{name:'Tuntas di bulan itu',c:'#90E0EF',t:'#03045E',v:D.rt,k:'rt'},{name:'Outstanding bulan itu',c:'#F4B183',t:'#7A3A00',v:D.ro,k:'ro'}]},
+  {name:'Tiket keluar',segs:[{name:'Same-Month Completion',c:'#03045E',t:'#FFFFFF',v:D.same,k:'s'},{name:'Completed tiket bulan sebelumnya',c:'#0077B6',t:'#FFFFFF',v:D.sel.map((v,i)=>v-D.same[i]),k:'dp'},{name:'Not Proceeded',c:ST.np.c,t:'#FFFFFF',v:D.npm.map(z),k:'x'}]}];
+ const tot=bars.map(b=>mons.map((m,i)=>b.segs.reduce((a,s)=>a+z(s.v[i]),0)));
+ const W=rpCW(),H=rpMB()?220:250,pl=30,pr=6,pt=18,pb=24,n=mons.length;
+ const mx=rpNice(Math.max(1,...tot.flat(),...D.out.filter(v=>v!=null)));const gw=(W-pl-pr)/n;const bw=Math.max(3,Math.min(24,(gw-6)/2));
+ const y=v=>pt+(H-pt-pb)*(1-v/mx),hh=v=>(H-pt-pb)*v/mx;let g='';
+ for(let i=0;i<=4;i++){const v=mx*i/4,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#E3EAF1"/><text x="${pl-5}" y="${yy+3}" font-size="9.5" text-anchor="end" fill="#6B7A8C">${Math.round(v)}</text>`}
+ let every=n>24?4:n>14?2:1;while(gw*every<30)every++;const vl=n<=12&&gw>=40;
+ const X=i=>pl+gw*(i+0.5),bx=(i,j)=>pl+gw*i+(gw-bw*2)/2+bw*j,box=mons.map(()=>[]); // box: kotak angka per bulan, agar label garis tidak menimpanya
+ mons.forEach((m,i)=>{
+  bars.forEach((b,j)=>{let acc=0;const vis=b.segs.filter(s=>z(s.v[i])>0),x=bx(i,j);
+   vis.forEach((s,q)=>{const v=s.v[i],top=q===vis.length-1,bot=q===0,h=hh(v),yy=y(acc+v);
+    g+=rpBar(x,yy,bw-1.5,h,3,s.c,[top,top,bot,bot].map(Number),rpMonLbl(m)+' · '+b.name+' '+tot[j][i]+' · '+s.name+': '+v,link?{[s.k]:m,l:s.name+' · '+rpMonFull(m)}:null);
+    if(vl&&h>=12){const cx=x+(bw-1.5)/2,w2=String(v).length*2.6+1;box[i].push([cx-w2,cx+w2,yy+h/2-4,yy+h/2+4])}
+    if(vl&&h>=12)g+=`<text x="${_f(x+(bw-1.5)/2)}" y="${_f(yy+h/2+3.2)}" font-size="8.5" text-anchor="middle" fill="${s.t}" pointer-events="none">${v}</text>`;acc+=v});
+   if(vl&&tot[j][i]>0){const cx=x+(bw-1.5)/2,w2=String(tot[j][i]).length*2.8+1;box[i].push([cx-w2,cx+w2,y(tot[j][i])-11,y(tot[j][i])-1])}
+   if(vl&&tot[j][i]>0)g+=`<text x="${_f(x+(bw-1.5)/2)}" y="${_f(y(tot[j][i])-3)}" font-size="9" font-weight="600" text-anchor="middle" fill="#3A4A5E">${tot[j][i]}</text>`});
+  if(i%every===0)g+=`<text x="${X(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#6B7A8C">${rpMonLbl(m)}</text>`;
+ });
+ // garis outstanding akumulatif
+ const c='#E8761C',O=D.out;let seg=[];const flush=()=>{if(seg.length>1)g+=`<path d="${seg.map((i,k)=>(k?'L':'M')+_f(X(i))+' '+_f(y(O[i]))).join(' ')}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;seg=[]};
+ mons.forEach((m,i)=>{if(O[i]!=null)seg.push(i);else flush()});flush();
+ mons.forEach((m,i)=>{const v=O[i];if(v==null)return;
+  g+=`<rect x="${_f(X(i)-3.4)}" y="${_f(y(v)-3.4)}" width="6.8" height="6.8" rx="3.4" fill="#FFFFFF" stroke="${c}" stroke-width="2"${link&&v>0?rpGo({o:m,l:'Outstanding akumulatif · '+rpMonFull(m)}):''}><title>${esc(rpMonLbl(m)+' · Outstanding akumulatif'+(m===cm?' (per hari ini)':' (akhir bulan)')+': '+v)}</title></rect>`;
+  if(vl){const t=String(v),tw=t.length*5.6+6;let ly=y(v)-17;const ov=ly=>ly<0||ly+11>y(0)-1?1e9:box[i].reduce((a,B)=>a+Math.max(0,Math.min(B[1],X(i)+tw/2)-Math.max(B[0],X(i)-tw/2))*Math.max(0,Math.min(B[3],ly+11)-Math.max(B[2],ly)),0);let best=1e18;for(const c of [y(v)-17,y(v)+6,y(v)-30,y(v)+19,y(v)-43,y(v)+32]){const o=ov(c);if(o<best){best=o;ly=c}if(!o)break} // cari posisi label yang tidak menimpa angka batang
+   g+=`<rect x="${_f(X(i)-tw/2)}" y="${_f(ly)}" width="${_f(tw)}" height="11" rx="3" fill="#FFFFFF" stroke="${c}" stroke-width="0.8"/><text x="${_f(X(i))}" y="${_f(ly+8.5)}" font-size="9" font-weight="600" text-anchor="middle" fill="${c}">${t}</text>`}});
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Penyelesaian per bulan">${g}</svg>`;
+}
 function rpVGroup(mons,series,lines){
  lines=lines||[];const W=rpCW(),H=rpMB()?200:230,pl=30,pr=6,pt=14,pb=24,n=mons.length;
  const mx=rpNice(Math.max(1,...series.flatMap(s=>s.v),...lines.flatMap(s=>s.v.filter(v=>v!=null))));const gw=(W-pl-pr)/n;const bw=Math.max(2,Math.min(18,(gw-4)/series.length));
@@ -180,12 +214,13 @@ function rpNotes(D){
  const N={},u=D.unit,ti=D.mons.indexOf(today().slice(0,7));
  N.tot=`${D.W.all?'Per '+dshow(today(),1):'Periode '+D.W.label+', dari tiket yang direkam pada periode ini'} ada ${D.tot.n} tiket: ${D.tot.cot} Completed On Time, ${D.tot.cl} Completed Late, ${D.tot.act} Active, ${D.tot.od} Overdue, dan ${D.tot.np} Not Proceeded${D.tot.cu?`, ditambah ${D.tot.cu} selesai tanpa End date (tidak ikut On-Time Rate dan Average Delay)`:''}. ${u.ont==null?'':`Dari tiket Completed, ${pct(u.ont)} selesai tepat waktu`}${u.lateAvg==null?'.':`, dan yang terlambat rata-rata lewat ${num1(u.lateAvg)} Hari Kerja.`}${D.norec?` ${D.norec} tiket tanpa tanggal rekam tidak ikut dihitung.`:''}`;
  const sm=a=>a.reduce((x,y)=>x+y,0);
- const oNote='Outstanding adalah tiket yang belum selesai di akhir bulan, tidak termasuk Not Proceeded. Not Proceeded dihitung dari tanggal tiket ditandai tidak diproses.';
- if(ti>=1){const a=D.sel[ti],b=D.sel[ti-1];const ch=b?Math.round((a-b)/b*100):null;
+ const oNote='Bar kiri: tiket Recorded bulan itu, dipecah jadi yang sudah tuntas (selesai atau Not Proceeded) dan yang masih outstanding di akhir bulan. Bar kanan: tiket keluar bulan itu, yaitu Same-Month Completion, Completed dari tiket bulan sebelumnya, dan Not Proceeded (menurut tanggal keputusan). Garis: outstanding akumulatif, semua tiket yang belum selesai dan belum Not Proceeded di akhir bulan.';
+ const kel=i=>D.sel[i]+(D.npm[i]||0);
+ if(ti>=1){const a=kel(ti),b=kel(ti-1);const ch=b?Math.round((a-b)/b*100):null;
   const o=D.out[ti],ob=D.out[ti-1],od=o-ob;
-  const oT=`Outstanding per hari ini ${o} tiket${od===0?', sama dengan akhir bulan lalu':`, ${od>0?'naik':'turun'} ${Math.abs(od)} dari ${ob} di akhir bulan lalu`}, dan ${D.npm[ti]} tiket Not Proceeded bulan ini (bulan lalu ${D.npm[ti-1]}). ${oNote}`;
-  N.mon=`Bulan ${rpMonLbl(D.mons[ti])} (berjalan) sudah ${D.masuk[ti]} tiket Recorded, ${a} Completed, dan ${D.same[ti]} Same-Month Completion. Bulan sebelumnya ${b} Completed${ch==null?'':ch===0?', sama dengan bulan ini':`, jadi bulan ini ${ch>0?'naik':'turun'} ${Math.abs(ch)}%`}. Recorded dihitung dari tanggal rekam, Completed dari tanggal selesai, dan Same-Month Completion dari tiket yang direkam dan selesai di bulan yang sama. ${oT} Bulan berjalan belum lengkap.`}
- else N.mon=`Selama ${D.W.label} ada ${sm(D.masuk)} tiket Recorded (tanggal rekam), ${sm(D.sel)} Completed (tanggal selesai), dan ${sm(D.same)} Same-Month Completion (direkam dan selesai di bulan yang sama). ${(()=>{const L=D.out.map((v,i)=>[v,i]).filter(x=>x[0]!=null);if(!L.length)return '';const [v,i]=L[L.length-1],[v0,i0]=L[0];return `Outstanding ${D.mons[i]===today().slice(0,7)?'per hari ini':'di akhir '+rpMonFull(D.mons[i])} ${v} tiket${i>i0?` (di akhir ${rpMonFull(D.mons[i0])} ${v0} tiket)`:''}, dan ada ${sm(D.npm.map(v=>v||0))} tiket Not Proceeded. `})()}${oNote}`;
+  N.mon=`Bulan ${rpMonLbl(D.mons[ti])} (berjalan): ${D.masuk[ti]} tiket Recorded, ${D.rt[ti]} sudah tuntas dan ${D.ro[ti]} masih outstanding. Tiket keluar ${a}: ${D.same[ti]} Same-Month Completion, ${D.sel[ti]-D.same[ti]} Completed dari tiket bulan sebelumnya, dan ${D.npm[ti]||0} Not Proceeded${ch==null?'':ch===0?', sama dengan bulan lalu':`, ${ch>0?'naik':'turun'} ${Math.abs(ch)}% dari ${b} bulan lalu`}. Outstanding akumulatif per hari ini ${o} tiket${od===0?', sama dengan akhir bulan lalu':`, ${od>0?'naik':'turun'} ${Math.abs(od)} dari ${ob} di akhir bulan lalu`}. ${oNote} Bulan berjalan belum lengkap.`}
+ else{const L=D.out.map((v,i)=>[v,i]).filter(x=>x[0]!=null),nx=sm(D.npm.map(v=>v||0));
+  N.mon=`Selama ${D.W.label} ada ${sm(D.masuk)} tiket Recorded (${sm(D.rt)} tuntas di bulan rekamnya, ${sm(D.ro)} tersisa di akhir bulan rekamnya). Tiket keluar ${sm(D.sel)+nx}: ${sm(D.same)} Same-Month Completion, ${sm(D.sel)-sm(D.same)} Completed dari tiket bulan sebelumnya, dan ${nx} Not Proceeded. ${L.length?(()=>{const [v,i]=L[L.length-1];return `Outstanding akumulatif ${D.mons[i]===today().slice(0,7)?'per hari ini':'di akhir '+rpMonFull(D.mons[i])} ${v} tiket. `})():''}${oNote}`}
  const tn=Math.max(1,D.tot.n),pc=x=>pct(x/tn);
  N.don=D.tot.n?`Dari ${D.tot.n} tiket, ${D.tot.cot} Completed On Time (${pc(D.tot.cot)}), ${D.tot.cl} Completed Late (${pc(D.tot.cl)}), ${D.tot.act} Active (${pc(D.tot.act)}), ${D.tot.od} Overdue (${pc(D.tot.od)}), dan ${D.tot.np} Not Proceeded (${pc(D.tot.np)})${D.tot.cu?`, serta ${D.tot.cu} Completed tanpa End date (${pc(D.tot.cu)})`:''}. Active mencakup Not Started, In Progress, Due Today, dan Due Soon.`:'Belum ada tiket pada periode ini.';
  N.rate=D.rAvg==null?'Belum ada tiket dengan end date pada periode ini.':`Rata-rata completion rate ${D.W.all?'seluruh periode':D.W.label} adalah ${pct(D.rAvg)}${D.rp?(D.rpAvg==null?', tahun sebelumnya belum punya data pembanding':`, dibanding ${pct(D.rpAvg)} pada ${D.W.yr-1}`):''}. Dihitung dari tiket yang end date-nya jatuh di bulan itu (tidak termasuk batal), dianggap berhasil bila selesai tidak melewati end date. Bulan tanpa tiket jatuh tempo dibiarkan kosong. Bulan berjalan belum lengkap.`;
@@ -223,7 +258,7 @@ PAGES.report=()=>{
 <div class="rpks">${rpTileList(D,u).map(x=>tile(x[0],x[1],x[2],x[3])).join('')}</div>
 <p class="rn" style="margin:10px 2px 14px">${esc(N.tot)}</p>
 <div class="rpg rpst rpcards">
-<div class="card" data-sec="mon"${rpOn('mon')?'':' hidden'}><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpVGroup(D.mons,rpMonSer(D),rpMonLines(D))}<p class="rn">${esc(N.mon)}</p></div>
+<div class="card" data-sec="mon"${rpOn('mon')?'':' hidden'}><h2>Penyelesaian per bulan</h2>${rpLeg(RPLEG.mon)}${rpMonChart(D,1)}<p class="rn">${esc(N.mon)}</p></div>
 <div class="card" data-sec="rate"${rpOn('rate')?'':' hidden'}><h2>Completion rate per bulan</h2>${rpLeg(rateLeg)}${rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12)}<p class="rn">${esc(N.rate)}</p></div>
 <div class="card" data-sec="bp"${rpOn('bp')?'':' hidden'}><h2>Sebaran per business process</h2>${rpLeg(BPS.map(x=>[x.c,x.name]))}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Hanya 14 BP terbesar yang ditampilkan dari ${D.bp.length}. PDF memuat semua BP.`:''}</p></div>
 <div class="card" data-sec="don"${rpOn('don')?'':' hidden'} style="display:flex;flex-direction:column"><h2>Status tiket</h2><div style="flex:1;display:flex;align-items:center">${donut}</div><p class="rn">${esc(N.don)}</p></div>
@@ -266,6 +301,9 @@ function rpMatch(t,p){
  if(p.r&&ym(t.rec)!==p.r)return false;
  if(p.d&&!(t.done&&!t.cx&&ym(t.done)===p.d))return false;
  if(p.s&&!(t.done&&!t.cx&&ym(t.done)===p.s&&ym(t.rec)===p.s))return false;
+ if(p.rt&&!(isDate(t.rec)&&ym(t.rec)===p.rt&&!rpOutAt(t,rpCut(p.rt))))return false;
+ if(p.ro&&!(isDate(t.rec)&&ym(t.rec)===p.ro&&rpOutAt(t,rpCut(p.ro))))return false;
+ if(p.dp&&!(t.done&&!t.cx&&ym(t.done)===p.dp&&ym(t.rec)!==p.dp))return false;
  if(p.x&&!(t.cx&&ym(t.cx)===p.x))return false;
  if(p.o&&!rpOutAt(t,rpCut(p.o)))return false;
  if(p.e&&!(!t.cx&&isDate(t.end)&&ym(t.end)===p.e))return false;
