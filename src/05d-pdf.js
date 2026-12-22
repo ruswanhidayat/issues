@@ -144,7 +144,7 @@ function rpPdfBuild(){
 
  RPDESK=1;try{
   for(const [k,title,grp] of secs){
-   if(k==='mon')chartPage(title,grp,RPLEG.mon,rpMonChart(D,0,1),N.mon);
+   if(k==='mon')chartPage(title,grp,RPLEG.mon,rpMonChart(D,0,1),N.mon.replace(/ Arahkan kursor.*$/,'')+' '+RPMONDEF.map(d=>d[0]+': '+d[1]+'.').join(' ')+' Tanda * pada Not Proceeded: sebagian dari tiket bulan sebelumnya.');
    else if(k==='rate')chartPage(title,grp,rateSer.map(x=>[x.c,x.name]),rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),N.rate);
    else if(k==='don')chartPage(title,grp,null,rpDonut(rpDonParts(D),D.tot.n),N.don);
    else if(k==='bp'){ // semua BP, dipecah per halaman dengan skala yang sama
