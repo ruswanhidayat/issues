@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261222.2",
+  "version": "rel.20261222.3",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -53,6 +53,7 @@
     "Report: grafik Penyelesaian per bulan kini punya garis Outstanding (sisa tiket belum selesai di akhir bulan, tidak termasuk Not Proceeded) dan garis putus-putus Not Proceeded per bulan, ikut di PDF. Titiknya bisa diklik untuk membuka daftar tiket, dan kalimat ringkasan menyebut keduanya.",
     "Not Proceeded punya tanggal keputusan seperti tanggal selesai: diisi saat membatalkan tiket di Issues (bawaan hari ini), bisa diubah lewat tombol Ubah tanggal, dan anak yang ikut dibatalkan ikut berubah. Impor ulang dengan kolom Status Not Proceeded memperbarui tanggal itu dari kolom Resolved. Perubahan tercatat di History.",
     "Report: grafik Penyelesaian per bulan diganti jadi dua batang bertumpuk (Recorded: tuntas dan outstanding bulan itu; tiket keluar: Same-Month Completion, Completed tiket bulan sebelumnya, Not Proceeded) dan garis Outstanding akumulatif. Tiap bagian bisa diklik, kalimat ringkasan dan PDF ikut menyesuaikan.",
-    "Report: grafik Penyelesaian per bulan jadi tiga batang (Recorded; Completed Within Period + Completed Beyond Period + Not Proceeded; Outstanding) dan garis Cumulative Outstanding tanpa label (angka saat hover dan di kalimat ringkasan). Istilah Inggris seragam di legenda, tooltip, ringkasan, dan PDF."
+    "Report: grafik Penyelesaian per bulan jadi tiga batang (Recorded; Completed Within Period + Completed Beyond Period + Not Proceeded; Outstanding) dan garis Cumulative Outstanding tanpa label (angka saat hover dan di kalimat ringkasan). Istilah Inggris seragam di legenda, tooltip, ringkasan, dan PDF.",
+    "Report: grafik Penyelesaian per bulan kini memakai bar di bawah sumbu untuk Outstanding dan Cumulative Outstanding (berdampingan, angka tanpa minus), tanpa garis. Angka di bagian batang yang tipis muncul saat hover, tooltip merinci Not Proceeded dan Cumulative Outstanding per bulan asal tiket, bulan kosong sebelum data pertama disembunyikan, dan PDF mendapat tabel angka."
   ]
 }
