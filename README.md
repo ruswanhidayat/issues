@@ -26,7 +26,7 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 - **History**: riwayat perubahan tiket.
 - **Report** (desktop saja): realisasi pekerjaan dan PDF.
 - **Performance**: capaian IKU per triwulan (unit, BP, personil).
-- **Assignment** (Admin): penandaan tiket ke IKU dan penilaian. Di Perencanaan, tanggal selesai tiket User Requirement (dari Issues) tampil di bawah isian Tanggal realisasi sebagai info saja. User Requirement yang Not Proceeded tidak ikut hitungan Perencanaan, sama dengan Performance.
+- **Assignment** (Admin): penandaan tiket ke IKU dan penilaian. Di Perencanaan, tanggal selesai tiket User Requirement (dari Issues) tampil di bawah isian Tanggal realisasi sebagai info saja. User Requirement yang Not Proceeded tidak ikut hitungan Perencanaan, sama dengan Performance. Nilai survei (0 sampai 100) hanya untuk Work Package yang AD/RFC induknya target organisasi. Untuk target unit cukup checklist **Berhasil deploy**, yang mengisi elemen Survei di rumus dengan 100% atau 0%. Data lama target unit yang surveinya sudah dilakukan dianggap sudah deploy.
 - **Settings** (Admin): business process, personil, tipe tiket, hari libur, aturan pemantauan (Due Soon), IKU, tautan tiket, referensi petugas, cadangan, log impor, hapus atau reset data, setelan awal (tipe tiket dan hari libur yang dipakai saat reset; bawaannya diambil dari instance master di `DEFAULT_TYPES` dan `DEFAULT_HOL` di `src/02-logic.js`, dan tahun libur yang belum ada di sebuah instance diisi otomatis dari sana), dan versi aplikasi.
 
 Detail BP dibuka dari Dashboard dan Performance.

@@ -83,7 +83,7 @@ const DEFAULT_HOL={
   {d:'2027-12-25',n:'Kelahiran Yesus Kristus (Natal)'},
   {d:'2027-12-26',n:'Isra Mikraj Nabi Muhammad SAW'}]
 };
-const EL_META={plan:{n:'Perencanaan',d:'Proporsi dari User Requirement'},handover:{n:'Penyerahan',d:'Tanggal dan tepat waktu'},test:{n:'Pengujian',d:'Tanggal dan tepat waktu'},survey:{n:'Survei',d:'Nilai 0 sampai 100'}};
+const EL_META={plan:{n:'Perencanaan',d:'Proporsi dari User Requirement'},handover:{n:'Penyerahan',d:'Tanggal dan tepat waktu'},test:{n:'Pengujian',d:'Tanggal dan tepat waktu'},survey:{n:'Survei',d:'Target organisasi: nilai 0 sampai 100. Target unit: berhasil deploy'}};
 const defFormula=()=>({children:[{w:40,children:[{el:'plan',w:30},{el:'handover',w:40},{el:'test',w:30}]},{el:'survey',w:60}]});
 function defKpi(y){return {recFrom:(y-1)+'-10-01',recTo:y+'-09-30',endYear:y,targets:{unit:[70,75,78,80],org:[72,76,80,82]},formula:defFormula()}}
 
@@ -303,8 +303,11 @@ function ticketScore(t,asOf){return t.done&&t.done<=t.end&&(!asOf||t.done<=asOf)
 function stageVal(o,k,asOf){const s=o.kpi&&o.kpi[k];if(!s||!s.date)return 0;if(asOf&&s.date>asOf)return 0;return s.ok?1:0}
 function planVal(wp,asOf){const u=kids(wp.id).filter(c=>c.type==='User Requirement'&&!c.cx);if(!u.length)return 0;let n=0;for(const x of u){const s=x.kpi&&x.kpi.plan;if(s&&s.date&&(!asOf||s.date<=asOf)&&s.ok)n++}return n/u.length}
 function surveyVal(wp){const s=wp.kpi&&wp.kpi.survey;if(s&&s.ok&&s.score!==''&&s.score!=null)return Math.max(0,Math.min(100,+s.score))/100;return 0}
+// target unit tidak disurvei: elemen Survei diisi checklist Berhasil deploy (1 atau 0). Data lama yang surveinya sudah dilakukan dianggap sudah deploy
+function deployOk(wp){const k=wp.kpi||{};return !!(k.deploy?k.deploy.ok:k.survey&&k.survey.ok)}
+function outcomeVal(wp){return isOrg(wp)?surveyVal(wp):deployOk(wp)?1:0}
 function evalNode(n,v){if(n.el)return v[n.el]||0;return n.children.reduce((a,c)=>a+(c.w/100)*evalNode(c,v),0)}
-function wpVals(wp,asOf){return {plan:planVal(wp,asOf),handover:stageVal(wp,'handover',asOf),test:stageVal(wp,'test',asOf),survey:surveyVal(wp)}}
+function wpVals(wp,asOf){return {plan:planVal(wp,asOf),handover:stageVal(wp,'handover',asOf),test:stageVal(wp,'test',asOf),survey:outcomeVal(wp)}}
 function wpScore(wp,year,asOf){return evalNode(kcfg(year).formula,wpVals(wp,asOf))}
 function formulaOk(n){if(n.el)return true;if(!n.children.length)return false;const s=n.children.reduce((a,c)=>a+(+c.w||0),0);if(n.children.length&&Math.abs(s-100)>0.001)return false;return n.children.every(formulaOk)}
 function formulaText(n,top){if(n.el)return EL_META[n.el].n;const parts=n.children.map(c=>(c.w)+'% × '+(c.children?'('+formulaText(c)+')':EL_META[c.el].n));return parts.join(' + ')}
