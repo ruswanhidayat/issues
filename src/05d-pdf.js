@@ -35,8 +35,9 @@ class PdfDoc{
   for(const wd of words){const t=cur?cur+' '+wd:wd;if(cur&&pdfW(t,size,o.bold)>w){lines.push(cur);cur=wd}else cur=t}
   if(cur)lines.push(cur);lines.forEach((l,i)=>this.text(l,x,y+size+i*lh-size*0.15,o));return lines.length*lh}
  legend(items,x,y,w){let cx=x,cy=y;const size=7.2;
-  for(const [c,l] of items){const iw=11+pdfW(l,size)+10;if(cx>x&&cx+iw>x+w){cx=x;cy+=11}
-   this.rect(cx,cy+1,7,7,{fill:c,r:1.5});this.text(l,cx+11,cy+7.4,{size,color:'#6B7A8C'});cx+=iw}
+  for(const [c,l,,h] of items){const iw=11+pdfW(l,size)+10;if(cx>x&&cx+iw>x+w){cx=x;cy+=11}
+   if(h){this.rect(cx+.3,cy+1.3,6.4,6.4,{fill:RPHAT.bg,stroke:RPHAT.ln,lw:.6,r:1.5});for(const d of [3.5,7,10.5]){const a=Math.max(.6,d-6.4),b=Math.min(6.4,d-.6);this.line(cx+a,cy+1+d-a,cx+b,cy+1+d-b,{stroke:RPHAT.ln,lw:.6})}}
+   else this.rect(cx,cy+1,7,7,{fill:c,r:1.5});this.text(l,cx+11,cy+7.4,{size,color:'#6B7A8C'});cx+=iw}
   return cy-y+12}
  svg(str,x,y,w,maxH,maxSc){
   const doc=new DOMParser().parseFromString(str.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '),'image/svg+xml');const root=doc.documentElement;
