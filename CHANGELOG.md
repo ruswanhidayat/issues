@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261223.5**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261223.6**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,12 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261223.6
+
+23 Desember 2026
+
+- Settings IKU: penjelasan Tahun IKU diringkas dan disesuaikan. Tahun IKU yang diisi manual tidak ikut berubah saat End date berubah.
 
 ### rel.20261223.5
 
