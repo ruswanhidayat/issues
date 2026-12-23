@@ -1,0 +1,378 @@
+# Riwayat versi
+
+<!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
+
+Versi terbaru: **rel.20261223.5**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+
+## Aturan versi
+
+Versi berbentuk tanggal rilis, `rel.YYYYMMDD`. Rilis kedua dan seterusnya di hari yang sama memakai akhiran, misalnya `rel.20261208.2`.
+
+Untuk membuat rilis baru:
+
+1. Jalankan `node build.js --release`. Versi diisi tanggal hari ini, dan entri kosong ditambahkan di `releases` paling atas `version.json`.
+2. Isi `notes` di entri itu dengan catatan singkat. Kolom `notes` di luar `releases` diisi otomatis.
+3. Jalankan `node build.js` lagi, lalu commit semua file yang berubah.
+
+Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
+
+## Daftar versi
+
+Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261223.5
+
+23 Desember 2026
+
+- Dokumentasi: README dipisah jadi informasi umum, panduan fitur, panduan pasang dan fork, dan riwayat versi. Isinya disesuaikan dengan perilaku aplikasi terbaru. Tidak ada perubahan di aplikasi.
+
+### rel.20261223.4
+
+23 Desember 2026
+
+- Settings: kartu Update tersedia hanya menampilkan catatan versi di antara yang terpasang dan yang terbaru, dikelompokkan per versi.
+
+### rel.20261223.3
+
+23 Desember 2026
+
+- Settings: setelah Sync dari repo asli, halaman menunggu deploy selesai lalu memuat ulang sendiri ke versi baru, tanpa refresh manual. Berlaku mulai update berikutnya setelah versi ini terpasang.
+
+### rel.20261223.2
+
+23 Desember 2026
+
+- Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu.
+
+### rel.20261223
+
+23 Desember 2026
+
+- Assignment: badge diseragamkan (Manual, On Time, Late, nilai Perencanaan dalam persen). Survei bernilai hanya untuk target organisasi, target unit cukup checklist Berhasil deploy (100% atau 0% di rumus).
+
+### rel.20261222.6
+
+22 Desember 2026
+
+- Assignment: hitungan dan nilai Perencanaan tidak lagi menghitung User Requirement yang Not Proceeded, sama dengan Performance.
+
+### rel.20261222.5
+
+22 Desember 2026
+
+- Assignment: tanggal selesai tiket User Requirement (dari Issues) tampil di bawah Tanggal realisasi pada Perencanaan, sebagai info saja.
+
+### rel.20261222.4
+
+22 Desember 2026
+
+- Report: grafik Penyelesaian per bulan kembali menampilkan semua bulan, tingginya disamakan dengan Completion rate per bulan, dan kalimat ringkasannya dipersingkat. Penjelasan istilah pindah ke hover legenda (PDF tetap menuliskannya).
+
+### rel.20261222.3
+
+22 Desember 2026
+
+- Report: grafik Penyelesaian per bulan kini memakai bar di bawah sumbu untuk Outstanding dan Cumulative Outstanding (berdampingan, angka tanpa minus), tanpa garis. Angka di bagian batang yang tipis muncul saat hover, tooltip merinci Not Proceeded dan Cumulative Outstanding per bulan asal tiket, bulan kosong sebelum data pertama disembunyikan, dan PDF mendapat tabel angka.
+
+### rel.20261222.2
+
+22 Desember 2026
+
+- Report: grafik Penyelesaian per bulan jadi tiga batang (Recorded; Completed Within Period + Completed Beyond Period + Not Proceeded; Outstanding) dan garis Cumulative Outstanding tanpa label (angka saat hover dan di kalimat ringkasan). Istilah Inggris seragam di legenda, tooltip, ringkasan, dan PDF.
+
+### rel.20261222
+
+22 Desember 2026
+
+- Report: grafik Penyelesaian per bulan diganti jadi dua batang bertumpuk (Recorded: tuntas dan outstanding bulan itu; tiket keluar: Same-Month Completion, Completed tiket bulan sebelumnya, Not Proceeded) dan garis Outstanding akumulatif. Tiap bagian bisa diklik, kalimat ringkasan dan PDF ikut menyesuaikan.
+
+### rel.20261221.8
+
+21 Desember 2026
+
+- Not Proceeded punya tanggal keputusan seperti tanggal selesai: diisi saat membatalkan tiket di Issues (bawaan hari ini), bisa diubah lewat tombol Ubah tanggal, dan anak yang ikut dibatalkan ikut berubah. Impor ulang dengan kolom Status Not Proceeded memperbarui tanggal itu dari kolom Resolved. Perubahan tercatat di History.
+
+### rel.20261221.7
+
+21 Desember 2026
+
+- Report: grafik Penyelesaian per bulan kini punya garis Outstanding (sisa tiket belum selesai di akhir bulan, tidak termasuk Not Proceeded) dan garis putus-putus Not Proceeded per bulan, ikut di PDF. Titiknya bisa diklik untuk membuka daftar tiket, dan kalimat ringkasan menyebut keduanya.
+
+### rel.20261221.6
+
+21 Desember 2026
+
+- Master KPI: penjelasan Rumus 1 ditulis ulang (aturan dasar, pengecualian specialist pada Hotfix dalam poin, dan contoh perhitungan langkah demi langkah).
+
+### rel.20261221.5
+
+21 Desember 2026
+
+- Bawaan aplikasi diambil dari instance master: tipe tiket dan aturannya (termasuk aturan PIC untuk impor) serta hari libur 2026 dan 2027. Ikut ke fork lewat Sync fork. Tahun libur yang belum ada di data sebuah instance diisi otomatis dari bawaan, tahun yang sudah diisi tidak disentuh. Reset ke setelan awal kini juga mengembalikan hari libur.
+
+### rel.20261221.4
+
+21 Desember 2026
+
+- Settings: tombol Jadikan setelan awal (kartu Reset ke setelan awal) menyimpan tipe tiket dan aturannya (termasuk aturan PIC untuk impor) serta hari libur yang sekarang sebagai default. Reset ke setelan awal dan hapus Tipe tiket memakai pengaturan itu, bukan bawaan aplikasi. Tombol Kembali ke bawaan aplikasi membatalkannya.
+
+### rel.20261221.3
+
+21 Desember 2026
+
+- Capaian specialist untuk Hotfix: pemegang tiket anak dinilai (skor Hotfix + skor tiketnya) ÷ 2, pemegang Hotfix dinilai rata-rata nilai pasangan itu dari semua anaknya (skor Hotfix sendiri kalau tanpa anak). Staff tetap dinilai per tiket.
+
+### rel.20261221.2
+
+21 Desember 2026
+
+- Status baru Due Today (end date hari ini, badge merah muda) agar tidak tertukar dengan Due Soon. Due Soon kini hanya untuk tiket yang jatuh tempo setelah hari ini. Ada di filter Issues, urutan status, legenda rantai, dan dihitung sebagai Active di Report dan PDF.
+
+### rel.20261221
+
+21 Desember 2026
+
+- Settings: Log impor dipaging 10 baris per halaman. Kartu Data contoh dan Reset ke setelan awal dipindah ke kolom kanan di bawah Hapus data per jenis.
+
+### rel.20261216.2
+
+16 Desember 2026
+
+- Issues: switch Tahun IKU dan Eksternal kembali sebaris (label, switch, tooltip) dengan label pendek.
+
+### rel.20261216
+
+16 Desember 2026
+
+- Issues: switch filter diringkas jadi Tahun IKU dan Eksternal (penjelasan di tooltip) dan ditumpuk dua baris, sehingga tombol Reset filter tetap sebaris saat panel tiket terbuka.
+
+### rel.20261215.4
+
+15 Desember 2026
+
+- Impor data tidak lengkap (untuk statistik): sakelar di Settings > Aturan pemantauan. Saat aktif, tiket baru tanpa Mulai, End date, BP, atau PIC tetap bisa diimpor (Mulai dari tanggal rekam, PIC jadi Tidak diketahui). Tiket selesai tanpa End date berstatus Completed (tanpa End date) dan tidak ikut On-Time Rate maupun Average Delay. Filter Data tidak lengkap di Issues.
+
+### rel.20261215.3
+
+15 Desember 2026
+
+- PDF Report: ukuran halaman 16:9 untuk presentasi. Cover dirampingkan: tanpa tulisan Ticket Ops, Realisasi pekerjaan, dan daftar isi.
+
+### rel.20261215.2
+
+15 Desember 2026
+
+- Report: tombol Tampilkan untuk memilih bagian yang tampil (checklist, disimpan di browser), kartu angka selalu tampil. PDF baru (A4 lanskap) dengan halaman cover Issues Report (periode, Data per, daftar isi), kartu angka satu halaman, lalu satu halaman per grafik, performa, dan waktu penyelesaian. Sebaran per BP dan tabel performa per BP dan personil memuat semua data, bersambung ke halaman berikutnya bila perlu.
+
+### rel.20261215
+
+15 Desember 2026
+
+- Cadangan otomatis harian (sekitar 02.00 WIB) ke Vercel Blob private: simpan, periksa, baru hapus yang lama (7 terakhir disimpan). Daftar cadangan dengan Unduh, Pulihkan, dan Cadangkan sekarang di Settings.
+
+### rel.20261214.4
+
+14 Desember 2026
+
+- Report: waktu penyelesaian (mulai sampai selesai dan rekam sampai selesai) tidak lagi bernilai minus. Tiket yang selesai sebelum tanggal mulai atau rekam dihitung 0 Hari Kerja, termasuk di rata-rata, grafik, dan PDF.
+
+### rel.20261214.3
+
+14 Desember 2026
+
+- Report bisa dibuka di mobile dan tablet (menu Report di menu mobile). Filter, kartu angka, dan grafik menyesuaikan lebar layar, tabel performa tampil sebagai kartu per baris, dan PDF juga bisa diunduh dari layar kecil.
+
+### rel.20261214.2
+
+14 Desember 2026
+
+- Header: di lebar 700 sampai 1320 px tampilan logo dan tombol info halaman disamakan dengan mobile (logo di atas, info sejajar judul), dan tombol info kembali bisa diklik.
+
+### rel.20261214
+
+14 Desember 2026
+
+- Header: di lebar 700 sampai 1320 px tombol info halaman sejajar di kiri logo, tidak lagi menumpuk di bawahnya.
+
+### rel.20261213
+
+13 Desember 2026
+
+- Dashboard: tata letak bento yang benar-benar responsif (satu grid, area ditata ulang per lebar layar, tanpa kunci tinggi dan tanpa gulir di dalam kartu). Treemap dihitung dari ukuran kartu, ukuran huruf menyesuaikan kotak (minimal 10px) dan tinggi treemap bertambah bila BP banyak. Beban kerja menampilkan baris sebanyak yang muat, Need Attention memakai badge Lainnya.
+- Header: tidak lagi bertabrakan di lebar 1321 sampai 1860 px (tombol dan penanda dirapatkan bertahap), tinggi header tablet dan layar sempit dikurangi.
+
+### rel.20261211.3
+
+11 Desember 2026
+
+- Import: baris yang tidak diproses dan yang perlu dilengkapi juga lewat toast (10 detik), kotak di atas halaman dihapus. Titik ganda di pesan error diperbaiki.
+
+### rel.20261211.2
+
+11 Desember 2026
+
+- Import: aturan PIC per tipe tidak lagi mati diam-diam setelah Pilih file lain atau impor selesai (sebelumnya kembali membaca kolom Assignee).
+
+### rel.20261211
+
+11 Desember 2026
+
+- Muat nama (akun User) juga menyimpan kolom alias di browser itu (lokal saja).
+
+### rel.20261210.6
+
+10 Desember 2026
+
+- Rantai tiket: lebar jendela mengikuti lebar diagram (jarak antarkolom dirapatkan) dan diagram rata tengah. Legenda dipaksa satu baris dan lebar jendela minimal selebar legenda.
+
+### rel.20261210.4
+
+10 Desember 2026
+
+- Tahun IKU yang diatur manual atau Tidak diukur tidak lagi tertimpa saat End date berubah (edit maupun impor). Hanya yang hasil otomatis atau masih kosong yang dihitung ulang.
+
+### rel.20261210.3
+
+10 Desember 2026
+
+- Akun User: tombol Muat nama di header (dan di menu mobile) untuk memuat nama petugas dari CSV kode dan nama, disimpan di browser itu saja.
+
+### rel.20261210.2
+
+10 Desember 2026
+
+- Header: penanda Data per (waktu impor terakhir yang menambah atau memperbarui tiket) di kiri pill user, di menu mobile, dan di PDF Report.
+
+### rel.20261210
+
+10 Desember 2026
+
+- Report: tiga batang bulanan (Recorded, Completed, Same-Month Completion) dan grafik/tabel bisa diklik untuk membuka daftar tiketnya di Issues.
+
+### rel.20261209.16
+
+9 Desember 2026
+
+- Capaian: baris Total tiket di tabel per personil Specialist, Staff, dan Lead Specialist.
+
+### rel.20261209.15
+
+9 Desember 2026
+
+- Report: card Waktu penyelesaian menampilkan total tiket yang terhitung.
+
+### rel.20261209.14
+
+9 Desember 2026
+
+- Import: hasil impor dan pesan CSV kosong memakai toast seperti halaman lain, kotak detail hanya muncul untuk baris bermasalah dan yang perlu dilengkapi.
+
+### rel.20261209.13
+
+9 Desember 2026
+
+- Import: kotak PIC di Cocokkan kolom menampilkan (ikut aturan tipe tiket) saat aturan PIC aktif, tidak lagi menampilkan tebakan kolom Assignee.
+
+### rel.20261209.12
+
+9 Desember 2026
+
+- Import: Resolution Unresolved dikenali sebagai belum selesai.
+
+### rel.20261209.11
+
+9 Desember 2026
+
+- Settings: card Tipe tiket dan aturan induk digabung dengan Aturan PIC untuk impor jadi satu tabel dengan dua bagian judul (Aturan tiket, Aturan PIC untuk impor).
+
+### rel.20261209.10
+
+9 Desember 2026
+
+- Import: kolom Resolution menentukan status akhir (Done jadi selesai, Won't Do, Rejected, Reject, Cancel jadi Not Proceeded) dengan kolom Status akhir di pratinjau.
+
+### rel.20261209.5
+
+9 Desember 2026
+
+- Import: PIC mengikuti aturan tipe tiket (Settings > Aturan PIC untuk impor). Alias kode pengguna (JIRAUSER) kini kolom di tabel Personil: Kode, Alias, Nama.
+
+### rel.20261209.3
+
+9 Desember 2026
+
+- Halaman baru Import: pratinjau per baris, validasi nomor tiket yang sudah ada, pilih tiket yang diimpor, Induk dan Tiket terkait dari kolom file. Tombol Impor di Issues mengarah ke halaman ini dan Ekspor CSV pindah ke sana.
+
+### rel.20261208.21
+
+8 Desember 2026
+
+- Tujuh status tiket seragam di semua halaman (Not Started, In Progress, Due Soon, Overdue, Completed On Time, Completed Late, Not Proceeded) dengan badge berwarna; Dashboard memakai label Overdue, Due Today, Due This Week, In Progress, Upcoming.
+
+### rel.20261208.20
+
+8 Desember 2026
+
+- Settings: Hari libur di kiri (2/4), kartu lain di kanan dalam dua kolom. Versi aplikasi dipindah ke bawah Hari libur dengan tata letak mendatar.
+
+### rel.20261208.18
+
+8 Desember 2026
+
+- Settings: urutan dan lebar kartu diatur ulang (baris 1 empat kartu, baris 2 dan 3 dengan kartu 2 kolom). Jarak di kartu Hari libur dilonggarkan.
+
+### rel.20261208.16
+
+8 Desember 2026
+
+- Workload: rekomendasi diurutkan berdasarkan level, tanggal mulai, lalu beban, dengan satu jendela terbaik per PIC.
+
+### rel.20261208.15
+
+8 Desember 2026
+
+- Header: nomor versi aplikasi ditampilkan di bawah status simpan, area user lebih tinggi.
+
+### rel.20261208.14
+
+8 Desember 2026
+
+- Perbaikan: posisi gulir panel samping tidak lagi kembali ke atas saat kotak centang atau pilihan diubah. Opsi Perbarui semua kolom diratakan dengan teks induknya.
+
+### rel.20261208.12
+
+8 Desember 2026
+
+- Impor CSV: label kolom tanpa centang rata kiri dan jarak antar baris dilonggarkan.
+
+### rel.20261208.11
+
+8 Desember 2026
+
+- Settings: kartu disusun dalam grid 4 kolom yang konsisten.
+
+### rel.20261208.9
+
+8 Desember 2026
+
+- Report: filter rentang/periode/tahun untuk seluruh data, grafik donat status tiket, completion rate per bulan dengan perbandingan tahun lalu, bar bulanan tanpa batal, dan bar yang seragam. Kartu sejajar, donat lebih besar, performa per BP bisa menampilkan semua. Filter Report dirapikan dengan switch.
+
+### rel.20261208.4
+
+8 Desember 2026
+
+- Hari libur: kartu di Settings, keterlambatan dan waktu penyelesaian dalam HK, kolom libur ditandai di Workload dan Dashboard.
+
+### rel.20261208.2
+
+8 Desember 2026
+
+- Tiket dan personil unit lain: level Eksternal untuk personil, centang Eksternal untuk BP, badge ex, dan sakelar Sembunyikan eksternal di Issues.
+
+### rel.20261208
+
+8 Desember 2026
+
+- Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.
+- Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.
+- Versi aplikasi, cek pembaruan, dan sync fork dari Settings.

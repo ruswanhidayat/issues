@@ -22,4 +22,30 @@ fs.mkdirSync(path.join(__dirname, 'public'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'public', 'index.html'), out);
 // dibaca halaman yang sedang terbuka untuk tahu kapan deploy versi baru sudah aktif
 fs.writeFileSync(path.join(__dirname, 'public', 'version.json'), JSON.stringify({ version: ver }) + '\n');
+// Riwayat versi untuk dibaca di GitHub, dari sumber yang sama dengan catatan di aplikasi.
+const tgl = (v) => { const [, y, m, d] = /^rel\.(\d{4})(\d\d)(\d\d)/.exec(v); return +d + ' ' + ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][m - 1] + ' ' + y; };
+fs.writeFileSync(path.join(__dirname, 'CHANGELOG.md'), `# Riwayat versi
+
+<!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
+
+Versi terbaru: **${ver}**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+
+## Aturan versi
+
+Versi berbentuk tanggal rilis, \`rel.YYYYMMDD\`. Rilis kedua dan seterusnya di hari yang sama memakai akhiran, misalnya \`rel.20261208.2\`.
+
+Untuk membuat rilis baru:
+
+1. Jalankan \`node build.js --release\`. Versi diisi tanggal hari ini, dan entri kosong ditambahkan di \`releases\` paling atas \`version.json\`.
+2. Isi \`notes\` di entri itu dengan catatan singkat. Kolom \`notes\` di luar \`releases\` diisi otomatis.
+3. Jalankan \`node build.js\` lagi, lalu commit semua file yang berubah.
+
+Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
+
+## Daftar versi
+
+Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+${vj.releases.filter((r) => r.notes.length).map((r) => '### ' + r.version + '\n\n' + tgl(r.version) + '\n\n' + r.notes.map((n) => '- ' + n).join('\n')).join('\n\n')}
+`);
 console.log('public/index.html', out.length, 'byte');

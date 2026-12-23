@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261223.4",
+  "version": "rel.20261223.5",
   "notes": [
+    "Dokumentasi: README dipisah jadi informasi umum, panduan fitur, panduan pasang dan fork, dan riwayat versi. Isinya disesuaikan dengan perilaku aplikasi terbaru. Tidak ada perubahan di aplikasi.",
     "Settings: kartu Update tersedia hanya menampilkan catatan versi di antara yang terpasang dan yang terbaru, dikelompokkan per versi.",
     "Settings: setelah Sync dari repo asli, halaman menunggu deploy selesai lalu memuat ulang sendiri ke versi baru, tanpa refresh manual. Berlaku mulai update berikutnya setelah versi ini terpasang.",
     "Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu.",
@@ -9,10 +10,15 @@
     "Assignment: tanggal selesai tiket User Requirement (dari Issues) tampil di bawah Tanggal realisasi pada Perencanaan, sebagai info saja.",
     "Report: grafik Penyelesaian per bulan kembali menampilkan semua bulan, tingginya disamakan dengan Completion rate per bulan, dan kalimat ringkasannya dipersingkat. Penjelasan istilah pindah ke hover legenda (PDF tetap menuliskannya).",
     "Report: grafik Penyelesaian per bulan kini memakai bar di bawah sumbu untuk Outstanding dan Cumulative Outstanding (berdampingan, angka tanpa minus), tanpa garis. Angka di bagian batang yang tipis muncul saat hover, tooltip merinci Not Proceeded dan Cumulative Outstanding per bulan asal tiket, bulan kosong sebelum data pertama disembunyikan, dan PDF mendapat tabel angka.",
-    "Report: grafik Penyelesaian per bulan jadi tiga batang (Recorded; Completed Within Period + Completed Beyond Period + Not Proceeded; Outstanding) dan garis Cumulative Outstanding tanpa label (angka saat hover dan di kalimat ringkasan). Istilah Inggris seragam di legenda, tooltip, ringkasan, dan PDF.",
-    "Report: grafik Penyelesaian per bulan diganti jadi dua batang bertumpuk (Recorded: tuntas dan outstanding bulan itu; tiket keluar: Same-Month Completion, Completed tiket bulan sebelumnya, Not Proceeded) dan garis Outstanding akumulatif. Tiap bagian bisa diklik, kalimat ringkasan dan PDF ikut menyesuaikan."
+    "Report: grafik Penyelesaian per bulan jadi tiga batang (Recorded; Completed Within Period + Completed Beyond Period + Not Proceeded; Outstanding) dan garis Cumulative Outstanding tanpa label (angka saat hover dan di kalimat ringkasan). Istilah Inggris seragam di legenda, tooltip, ringkasan, dan PDF."
   ],
   "releases": [
+    {
+      "version": "rel.20261223.5",
+      "notes": [
+        "Dokumentasi: README dipisah jadi informasi umum, panduan fitur, panduan pasang dan fork, dan riwayat versi. Isinya disesuaikan dengan perilaku aplikasi terbaru. Tidak ada perubahan di aplikasi."
+      ]
+    },
     {
       "version": "rel.20261223.4",
       "notes": [
