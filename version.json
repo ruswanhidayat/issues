@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261223.7",
+  "version": "rel.20261223.8",
   "notes": [
+    "Report: batang grafik Penyelesaian per bulan kini berupa blok bersudut bulat dengan celah kecil, dan Outstanding diarsir. Tinggi blok tetap sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit tanpa mengubah total batang. Tampilan yang sama dipakai di PDF.",
     "Dashboard: ring Capaian unit diganti busur setengah lingkaran yang lebih besar: angka realisasi di tengah, selisih ke target di bawahnya (Gap to Target atau Exceeded by, dalam pp), penanda target triwulan di luar busur, dan animasi isian mengalir dari nol ke realisasi. Baris Beban kerja menyesuaikan tinggi kartunya.",
     "Settings IKU: penjelasan Tahun IKU diringkas dan disesuaikan. Tahun IKU yang diisi manual tidak ikut berubah saat End date berubah.",
     "Dokumentasi: README dipisah jadi informasi umum, panduan fitur, panduan pasang dan fork, dan riwayat versi. Isinya disesuaikan dengan perilaku aplikasi terbaru. Tidak ada perubahan di aplikasi.",
@@ -9,10 +10,15 @@
     "Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu.",
     "Assignment: badge diseragamkan (Manual, On Time, Late, nilai Perencanaan dalam persen). Survei bernilai hanya untuk target organisasi, target unit cukup checklist Berhasil deploy (100% atau 0% di rumus).",
     "Assignment: hitungan dan nilai Perencanaan tidak lagi menghitung User Requirement yang Not Proceeded, sama dengan Performance.",
-    "Assignment: tanggal selesai tiket User Requirement (dari Issues) tampil di bawah Tanggal realisasi pada Perencanaan, sebagai info saja.",
-    "Report: grafik Penyelesaian per bulan kembali menampilkan semua bulan, tingginya disamakan dengan Completion rate per bulan, dan kalimat ringkasannya dipersingkat. Penjelasan istilah pindah ke hover legenda (PDF tetap menuliskannya)."
+    "Assignment: tanggal selesai tiket User Requirement (dari Issues) tampil di bawah Tanggal realisasi pada Perencanaan, sebagai info saja."
   ],
   "releases": [
+    {
+      "version": "rel.20261223.8",
+      "notes": [
+        "Report: batang grafik Penyelesaian per bulan kini berupa blok bersudut bulat dengan celah kecil, dan Outstanding diarsir. Tinggi blok tetap sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit tanpa mengubah total batang. Tampilan yang sama dipakai di PDF."
+      ]
+    },
     {
       "version": "rel.20261223.7",
       "notes": [
