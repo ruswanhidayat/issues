@@ -169,8 +169,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .dk .sub{color:#9CC3DC}
 .attw{flex:1;min-width:300px;position:relative;min-height:300px}
 .att{position:absolute;inset:0;overflow-y:auto;margin:0}
-.rg{display:flex;align-items:center;gap:20px}
-.rg .nm{font-size:28px;font-weight:300;line-height:1;color:#fff}
+.rg{display:flex;align-items:center}
 .hm th.hol,.hm td.hol{background:repeating-linear-gradient(45deg,#E9EDF2,#E9EDF2 5px,#F4F6F9 5px,#F4F6F9 10px);color:var(--mute)}.hm th.hol small{color:var(--mute)}.lhd{background:repeating-linear-gradient(45deg,#E9EDF2,#E9EDF2 4px,#F4F6F9 4px,#F4F6F9 8px)}
 .hm td.c{text-align:center;font-variant-numeric:tabular-nums;min-width:34px;padding:6px 2px}
 .l0{background:#EAF6FA}.l1{background:#CAF0F8}.l2{background:#FFE2C4}.l3{background:#F5A892}.l9{background:#fff;color:var(--mute)}
@@ -337,7 +336,6 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .fitpg .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .fitpg .right{width:360px;gap:14px;min-height:0}
 .fitpg .dk{padding:16px 20px}
-.fitpg .rg svg{width:112px;height:112px}
 .fitpg .attw{min-height:0}
 .fitpg>.ckg{flex:1;min-height:0;align-items:stretch}
 .fitpg .ckl,.fitpg .ckr{min-height:0}
@@ -513,7 +511,12 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 .dsh .bx.sm{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding:6px 8px}
 .dsh .bx.sm:has(.ltd){padding-bottom:24px}
 .dsh .bx.sm span:not(.ltd){margin-top:0;flex:1 1 56px;min-width:0}
-.dsh .rg{gap:10px 14px;flex-wrap:wrap;margin-top:8px!important}.dsh .rg svg{width:96px;height:96px}
+.bento>.dk{container-type:inline-size}
+.dsh .rg{justify-content:center;margin-top:4px}.rgs{display:block;width:100%;max-width:312px;height:auto;overflow:visible;font-family:Inter,sans-serif}.rgt{font-size:13px;font-weight:600}.rgc{font-size:13px}
+@container (max-width:270px){.rgt{font-size:16px}.rgc{font-size:16px}}
+.rgan .rgf{stroke-dasharray:1 2;animation:rgf 1.8s cubic-bezier(.35,0,.2,1) var(--rd) both}.rgan .rgk{transform-origin:156px 140px;animation:rgk 1.8s cubic-bezier(.35,0,.2,1) var(--rd) both}
+@keyframes rgf{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes rgk{from{transform:rotate(var(--ra))}to{transform:none}}
+.hrow{display:flex;align-items:center;gap:8px;margin-bottom:5px}
 .dsh .att2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .dsh .att2 .ah{grid-column:1/-1;margin:0}
 .dsh .att2 .ib{margin:0;min-height:0;display:flex;flex-direction:column}
@@ -526,6 +529,8 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 @media (min-width:1360px){
  .bento{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"k1 k2 k3 k4 k5" "tm tm tm rg at" "tm tm tm bb at" "q q q q q";grid-template-rows:auto auto minmax(270px,1fr) auto}
  .bento>.beban,.bento>.att2{contain:size;overflow:hidden}
+ /* baris Beban kerja menyusut kalau tinggi kartunya kurang */
+ .bento>.beban{display:flex;flex-direction:column}.bento>.beban>*{flex:none}.bento>.beban>.hrow{flex:0 1 27px;min-height:15px;margin:0;padding-bottom:5px;align-items:stretch;line-height:1;box-sizing:border-box}.bento>.beban>.hrow>span:first-child{align-self:center;line-height:1.2}.bento>.beban>.hrow>span>span{height:auto!important}
  .dsh .att2{display:flex;flex-direction:column;gap:0}
  .dsh .att2 .ib{flex:1 1 0;min-height:0;margin-top:8px}.dsh .att2 .ib:last-child{flex:0 0 auto}
  .dsh .att2 .bdgs{flex:1 1 0;max-height:none}.dsh .att2 .ib:last-child .bdgs{flex:none;max-height:55px}

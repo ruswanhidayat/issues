@@ -53,7 +53,9 @@ Kode pengguna yang tampil sebagai JIRAUSERxxxxx diisi di tabel **Personil** (Set
 
 ## Dashboard
 
-Ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Need Attention. Tata letaknya bento dan responsif: lima kartu angka, treemap, capaian unit, beban kerja, Need Attention, dan pita triwulan ditata ulang menurut lebar layar (1 sampai 5 kolom). Di layar lebar dan cukup tinggi semuanya muat satu halaman, selain itu halaman bisa digulir. Tidak ada gulir di dalam kartu: Beban kerja memotong baris sesuai tinggi kartu, Need Attention memakai badge Lainnya, dan huruf treemap menyesuaikan ukuran kotak.
+Ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Need Attention. Tata letaknya bento dan responsif: lima kartu angka, treemap, capaian unit, beban kerja, Need Attention, dan pita triwulan ditata ulang menurut lebar layar (1 sampai 5 kolom). Di layar lebar dan cukup tinggi semuanya muat satu halaman, selain itu halaman bisa digulir. Tidak ada gulir di dalam kartu: baris Beban kerja menyusut mengikuti tinggi kartu (dan dipotong kalau tetap tidak muat), Need Attention memakai badge Lainnya, dan huruf treemap menyesuaikan ukuran kotak.
+
+Busur Capaian unit menampilkan realisasi akumulatif sampai triwulan berjalan. Garis berlabel di luar busur adalah target triwulan. Teks di bawah angka adalah selisihnya dalam poin persen (pp): Gap to Target kalau masih kurang, Exceeded by kalau sudah lebih.
 
 ## Workload dan rekomendasi
 
