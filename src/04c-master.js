@@ -6,7 +6,7 @@ PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
 function vcmp(a,b){const k=v=>{const m=/^rel\.(\d{8})(?:\.(\d+))?$/.exec(String(v));return m?[+m[1],+m[2]||1]:[0,0]};const x=k(a),y=k(b);for(let i=0;i<2;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1}return 0}
 const updAvail=()=>!!(Remote.on&&Remote.role==='admin'&&S.upd&&S.upd.v&&vcmp(S.upd.v,APP_VERSION)>0);
 async function checkUpd(){if(!(Remote.on&&Remote.role==='admin')||S.upd.busy)return;S.upd.busy='cek';S.upd.msg='';if(S.page==='master')render();
- try{const r=await Remote.api('update');if(r.status===200&&r.j){const j=r.j;Object.assign(S.upd,{v:j.version||'',notes:j.notes||[],repo:j.repo||'',canSync:!!j.canSync,hasToken:!!j.hasToken,isUp:!!j.isUpstream,err:j.error||'',at:Date.now()})}
+ try{const r=await Remote.api('update');if(r.status===200&&r.j){const j=r.j;Object.assign(S.upd,{v:j.version||'',notes:j.notes||[],rels:j.releases||[],repo:j.repo||'',canSync:!!j.canSync,hasToken:!!j.hasToken,isUp:!!j.isUpstream,err:j.error||'',at:Date.now()})}
   else S.upd.err=(r.j&&r.j.error)||'Tidak bisa memeriksa update.'}catch(e){S.upd.err='Tidak bisa menghubungi server.'}
  S.upd.busy='';if(S.page==='master'||updAvail())render()}
 ACT.updcheck=()=>{S.upd.confirm=false;checkUpd()};
@@ -44,6 +44,12 @@ function updResume(){let p=null;try{p=JSON.parse(sessionStorage.getItem(UPDKEY)|
  if(!p||!p.want)return;
  if(vcmp(APP_VERSION,p.want)>=0){updStore(null);toast('Aplikasi sudah diperbarui ke '+APP_VERSION+'.','',6000)}
  else if(Date.now()-p.at<UPDMAX)updWatch(p.want,p.at);else updStore(null)}
+/* catatan versi di antara yang terpasang dan yang terbaru; notes hanya cadangan kalau repo asli belum punya releases */
+function updNotes(u){
+ const ul=L=>`<ul style="margin:4px 0 0 18px;padding:0">${L.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>`,rs=u.rels||[];
+ const L=rs.filter(r=>r.notes.length&&vcmp(r.version,APP_VERSION)>0&&vcmp(r.version,u.v)<=0);
+ const h=L.length?L.map(r=>`<div style="margin-top:10px"><b>${esc(r.version)}</b>${ul(r.notes)}</div>`).join(''):!rs.length&&u.notes&&u.notes.length?ul(u.notes):'';
+ return h&&`<div tabindex="0" role="region" aria-label="Catatan pembaruan" style="font-size:13px;max-height:320px;overflow-y:auto">${h}</div>`}
 function verCard(){
  const u=S.upd,adm=Remote.on&&Remote.role==='admin';
  let st='',bt='';
@@ -52,7 +58,7 @@ function verCard(){
  else if(u.busy==='sync')st='<p class="sub">Menyinkronkan dari repo asli...</p>';
  else if(u.synced)st=u.ready?'<div class="okm">Versi baru sudah siap. Halaman dimuat ulang otomatis setelah isian yang terbuka disimpan atau ditutup.</div>':'<div class="okm">Sinkron berhasil. Vercel sedang membangun ulang, biasanya 1 sampai 2 menit. Biarkan halaman ini terbuka, nanti dimuat ulang otomatis ke versi baru.</div>';
  else if(u.err&&!u.v)st=`<div class="err">${esc(u.err)}</div>`;
- else if(u.v&&vcmp(u.v,APP_VERSION)>0)st=`<p class="sub" style="color:var(--ink)"><span class="tag warn">Update tersedia</span> <b>${esc(u.v)}</b></p>${u.notes&&u.notes.length?`<ul style="margin:6px 0 0 18px;padding:0;font-size:13px">${u.notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>`:''}`;
+ else if(u.v&&vcmp(u.v,APP_VERSION)>0)st=`<p class="sub" style="color:var(--ink)"><span class="tag warn">Update tersedia</span> <b>${esc(u.v)}</b></p>${updNotes(u)}`;
  else if(u.v)st=`<p class="sub"><span class="tag ok">Sudah terbaru</span> Repo asli ada di ${esc(u.v)}.</p>`;
  else st='<p class="sub">Belum diperiksa.</p>';
  if(u.err&&u.v&&!u.synced)st+=`<div class="err" style="margin-top:8px">${esc(u.err)}</div>`;
