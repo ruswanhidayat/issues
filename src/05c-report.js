@@ -1,4 +1,5 @@
 /* ============ Report: realisasi pekerjaan ============ */
+const RPHAT={bg:'#FDEEE2',ln:'#EE9A5C'},RPHATB={bg:'#EAF4FA',ln:'#86B4CF'}; // warna blok arsir: Outstanding (oranye) dan Rencana (biru)
 S.rep={q:'',sel:'',m:12,p:0,y:0,cmp:false,all:false,allbp:false};
 const RPST=Object.fromEntries(STK.map(k=>[k,[ST[k].n,ST[k].c]]));
 const rpDonParts=D=>[{g:'cot',name:'Completed On Time',v:D.tot.cot,c:ST.cot.c,t:'#FFFFFF'},{g:'cl',name:'Completed Late',v:D.tot.cl,c:ST.cl.c,t:'#FFFFFF'},{g:'act',name:'Active',v:D.tot.act,c:'#90E0EF',t:'#1B2A41'},{g:'od',name:'Overdue',v:D.tot.od,c:ST.od.c,t:'#FFFFFF'},{g:'np',name:'Not Proceeded',v:D.tot.np,c:ST.np.c,t:'#1B2A41'}].concat(D.tot.cu?[{g:'cu',name:ST.cu.n,v:D.tot.cu,c:ST.cu.c,t:'#1B2A41'}]:[]);
@@ -11,13 +12,13 @@ const RPSEC=[['mon','Penyelesaian per bulan','Grafik'],['rate','Completion rate 
 function rpHid(){if(!S.rep.hide){let a=[];try{a=JSON.parse(localStorage.getItem('tops_rphide')||'[]')}catch(e){}S.rep.hide=Array.isArray(a)?a.filter(k=>RPSEC.some(x=>x[0]===k)):[]}return S.rep.hide}
 const rpOn=k=>!rpHid().includes(k);
 const rpSecCnt=()=>RPSEC.filter(x=>rpOn(x[0])).length+'/'+RPSEC.length;
-const RPSEG=[{c:ST.cot.c,name:'Completed On Time',g:'cot'},{c:ST.cl.c,name:'Completed Late',g:'cl'},{c:'#90E0EF',name:'Active',g:'act'},{c:ST.od.c,name:'Overdue',g:'od'},{c:ST.np.c,name:'Not Proceeded',g:'np'}];
+const RPSEG=[{c:ST.cot.c,name:'Completed On Time',g:'cot',t:'#FFFFFF'},{c:ST.cl.c,name:'Completed Late',g:'cl',t:'#FFFFFF'},{c:'#90E0EF',name:'Active',g:'act',t:'#1B2A41'},{c:ST.od.c,name:'Overdue',g:'od',t:'#FFFFFF'},{c:ST.np.c,name:'Not Proceeded',g:'np',t:'#1B2A41'}];
 // kelompok Completed (tanpa End date) hanya tampil bila ada datanya (impor data tidak lengkap)
-const rpSeg=D=>D.tot.cu?RPSEG.concat([{c:ST.cu.c,name:ST.cu.n,g:'cu'}]):RPSEG;
+const rpSeg=D=>D.tot.cu?RPSEG.concat([{c:ST.cu.c,name:ST.cu.n,g:'cu',t:'#1B2A41'}]):RPSEG;
 const rpSegV=(D,c)=>[c.cot,c.cl,c.act,c.od,c.np].concat(D.tot.cu?[c.cu]:[]);
 const RPMONDEF=[['Recorded','tiket yang direkam di bulan itu (tanggal rekam)'],['Completed Within Period','selesai di bulan yang sama dengan bulan rekamnya'],['Completed Beyond Period','selesai di bulan itu, untuk tiket yang direkam di bulan sebelumnya'],['Not Proceeded','tiket yang ditolak atau dibatalkan, menurut tanggal keputusannya'],['Outstanding','tiket yang direkam di bulan itu dan belum selesai di akhir bulan'],['Cumulative Outstanding','semua tiket yang belum selesai dan belum Not Proceeded di akhir bulan, termasuk dari bulan sebelumnya']];
-const RPLEG={mon:[['#90E0EF','Recorded'],['#03045E','Completed Within Period'],['#0077B6','Completed Beyond Period'],[ST.np.c,'Not Proceeded'],['#F4B183','Outstanding',1],['#E8761C','Cumulative Outstanding']].map(([c,l,h])=>[c,l,l+': '+RPMONDEF.find(d=>d[0]===l)[1]+'.',h]),bp:RPSEG.map(x=>[x.c,x.name]),
- t1:[['#BFD9EA','Rencana (start sampai end)'],['#0077B6','Nyata (start sampai selesai)']],t2:[['#BFD9EA','Rencana (rekam sampai end)'],['#0077B6','Nyata (rekam sampai selesai)']]};
+const RPLEG={mon:[['#90E0EF','Recorded'],['#03045E','Completed Within Period'],['#0077B6','Completed Beyond Period'],[ST.np.c,'Not Proceeded'],['#F4B183','Outstanding',RPHAT],['#E8761C','Cumulative Outstanding']].map(([c,l,h])=>[c,l,l+': '+RPMONDEF.find(d=>d[0]===l)[1]+'.',h]),bp:RPSEG.map(x=>[x.c,x.name]),
+ t1:[['#BFD9EA','Rencana (start sampai end)','',RPHATB],['#0077B6','Nyata (start sampai selesai)']],t2:[['#BFD9EA','Rencana (rekam sampai end)','',RPHATB],['#0077B6','Nyata (rekam sampai selesai)']]};
 
 function rpAllMonths(){
  const cur=today().slice(0,7);let mn=cur;for(const t of DB.tickets)for(const d of [t.rec,t.done]){if(d&&d.length>=7&&d.slice(0,7)<mn)mn=d.slice(0,7)}
@@ -99,29 +100,28 @@ const rpGo=j=>j?` data-a="rpgo" data-j="${esc(JSON.stringify(j))}"`:'';
 const rpBar=(x,y,w,h,r,fill,c,tip,j)=>`<path d="${rpRR(x,y,w,h,r,c)}" fill="${fill}"${rpGo(j)}>${tip?`<title>${esc(tip)}</title>`:''}</path>`;
 /* Tinggi blok dalam satu batang bertumpuk (px). Jumlah tinggi blok + celah selalu sama dengan T (tinggi sebenarnya), dan perbandingan antar blok mengikuti nilainya.
    Hanya blok yang nyaris tak terlihat dinaikkan sedikit (paling tinggi 1,6px), diambil dari blok terbesar supaya total batang tidak berubah */
-function rpStackH(vals,T){
+function rpStackH(vals,T,G){
  const n=vals.length,sum=vals.reduce((a,b)=>a+b,0);if(!n||!sum)return {h:[],gap:0};
- const gap=n>1?Math.min(2,T*0.2/(n-1)):0,U=T-gap*(n-1),min=Math.min(1.6,U*0.08),h=vals.map(v=>U*v/sum);
+ const gap=n>1?Math.min(G||2,T*0.2/(n-1)):0,U=T-gap*(n-1),min=Math.min(1.6,U*0.08),h=vals.map(v=>U*v/sum);
  h.forEach((x,i)=>{if(x<min){h[h.indexOf(Math.max(...h))]-=min-x;h[i]=min}});
  return {h,gap};
 }
 // blok arsir: isi muda, garis tepi, dan garis miring yang dipotong mengikuti sudut bulat (tanpa <pattern>, supaya ikut tergambar di PDF)
-const RPHAT={bg:'#FDEEE2',ln:'#EE9A5C'};
-function rpHatch(x,y,w,h,r){
+function rpHatch(x,y,w,h,r,H){
  r=Math.max(0,Math.min(r,w/2,h/2));let d='';
  const ins=(a,b)=>{const dx=Math.max(x+r-a,0,a-(x+w-r)),dy=Math.max(y+r-b,0,b-(y+h-r));return dx*dx+dy*dy<=r*r+1e-6};
  for(let c=4;c<w+h;c+=4){const a0=Math.max(0,c-h),a1=Math.min(w,c),am=(a0+a1)/2,pt=a=>[x+a,y+c-a];
   if(!ins(...pt(am)))continue;
   const end=e=>{if(ins(...pt(e)))return e;let i=am,o=e;for(let k=0;k<10;k++){const q=(i+o)/2;if(ins(...pt(q)))i=q;else o=q}return i};
   const p=pt(end(a0)),q=pt(end(a1));d+=`M${_f(p[0])} ${_f(p[1])} L${_f(q[0])} ${_f(q[1])} `}
- return d?`<path d="${d.trim()}" fill="none" stroke="${RPHAT.ln}" stroke-width="0.9" pointer-events="none"/>`:'';
+ return d?`<path d="${d.trim()}" fill="none" stroke="${H.ln}" stroke-width="0.9" pointer-events="none"/>`:'';
 }
-// satu blok bersudut bulat. Blok tipis diberi area kursor lebih tinggi (tidak terlihat) agar tetap mudah diarahkan dan diklik
-function rpBlock(x,y,w,h,s,tip,j){
- const r=Math.min(4.5,w*0.24),all=[1,1,1,1];let g;
- if(s.hat&&w>=6&&h>=5)g=rpBar(x,y,w,h,r,RPHAT.bg,all,tip,j)+rpHatch(x,y,w,h,r)+`<path d="${rpRR(x+.45,y+.45,w-.9,h-.9,r-.45,all)}" fill="none" stroke="${RPHAT.ln}" stroke-width="0.9" pointer-events="none"/>`;
+// satu blok bersudut bulat. Blok tipis diberi area kursor lebih besar (tidak terlihat) agar tetap mudah diarahkan dan diklik. hz: batang mendatar
+function rpBlock(x,y,w,h,s,tip,j,hz){
+ const r=Math.min(4.5,(hz?h:w)*0.26),all=[1,1,1,1],H=s.hat;let g;
+ if(H&&w>=6&&h>=5)g=rpBar(x,y,w,h,r,H.bg,all,tip,j)+rpHatch(x,y,w,h,r,H)+`<path d="${rpRR(x+.45,y+.45,w-.9,h-.9,r-.45,all)}" fill="none" stroke="${H.ln}" stroke-width="0.9" pointer-events="none"/>`;
  else g=rpBar(x,y,w,h,r,s.c,all,tip,j);
- if(h<7)g+=`<rect x="${_f(x)}" y="${_f(y+h/2-3.5)}" width="${_f(w)}" height="7" fill="none" pointer-events="all"${rpGo(j)}><title>${esc(tip)}</title></rect>`;
+ if((hz?w:h)<5){const hw=hz?5:w,hh=hz?h:5;g+=`<rect x="${_f(x+(w-hw)/2)}" y="${_f(y+(h-hh)/2)}" width="${_f(hw)}" height="${_f(hh)}" fill="none" pointer-events="all"${rpGo(j)}><title>${esc(tip)}</title></rect>`}
  return g;
 }
 /* Penyelesaian per bulan: di atas sumbu bar Recorded dan bar tumpuk Completed Within Period + Completed Beyond Period + Not Proceeded;
@@ -135,7 +135,7 @@ function rpMonChart(D,link,pdf){
  const cumTip=i=>{const L=[...outBy[i]].sort((a,b)=>a[0]<b[0]?1:-1).map(([k,n])=>rpMonLbl(k)+' '+n);return L.length?' ('+L.join(', ')+')':''};
  const up=[[{name:'Recorded',c:'#90E0EF',v:masuk,k:'r'}],
   [{name:'Completed Within Period',c:'#03045E',t:'#FFFFFF',v:same,k:'s'},{name:'Completed Beyond Period',c:'#0077B6',t:'#FFFFFF',v:beyond,k:'dp'},{name:'Not Proceeded',c:ST.np.c,t:'#FFFFFF',v:npm,k:'x',tip:npTip}]];
- const dn=[{name:'Outstanding',c:'#F4B183',hat:1,v:ro,k:'ro'},{name:'Cumulative Outstanding',c:'#E8761C',v:out.map(z),k:'o',tip:i=>(mons[i]===cm?' (per hari ini)':'')+cumTip(i)}];
+ const dn=[{name:'Outstanding',c:'#F4B183',hat:RPHAT,v:ro,k:'ro'},{name:'Cumulative Outstanding',c:'#E8761C',v:out.map(z),k:'o',tip:i=>(mons[i]===cm?' (per hari ini)':'')+cumTip(i)}];
  const tot=up.map(b=>mons.map((m,i)=>b.reduce((a,s)=>a+z(s.v[i]),0)));
  const P=Math.max(1,...tot.flat()),N=Math.max(1,...dn.flatMap(s=>s.v));
  const raw=(P+N)/6,b10=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,5,10].map(x=>x*b10).find(x=>x>=raw);
@@ -192,18 +192,22 @@ function rpHStack(rows,segs,mx0){
  const W=rpCW(),mb=rpMB(),lw=mb?118:150,tr=mb?14:22,rh=26,bwMax=W-lw-(mb?34:48);const mx=mx0||Math.max(1,...rows.map(r=>r.tot));let g='';
  rows.forEach((r,i)=>{const y=i*rh+3;let x=lw;
   g+=`<text x="${lw-8}" y="${y+14}" font-size="${mb?11:11.5}" text-anchor="end" fill="#1B2A41"${r.j?rpGo(Object.assign({},r.j,{l:'BP '+r.label+(r.j.w?' · '+r.wl:'')})):''}>${esc(rpTr(r.label,tr))}<title>${esc(r.label)}</title></text>`;
-  const vis=segs.map((s,j)=>j).filter(j=>r.v[j]>0),fi=vis[0],la=vis[vis.length-1];
-  segs.forEach((s,j)=>{const v=r.v[j],w=bwMax*v/mx;if(v>0){const L=j===fi?1:0,R=j===la?1:0;g+=rpBar(x,y,w,18,4,s.c,[L,R,R,L],r.label+' · '+s.name+': '+v,r.j?Object.assign({},r.j,{g:s.g,l:'BP '+r.label+' · '+s.name+(r.j.w?' · '+r.wl:'')}):null);x+=w}});
-  g+=`<text x="${x+6}" y="${y+13}" font-size="11" font-weight="600" fill="#3A4A5E">${r.tot}</text>`});
+  const vis=segs.map((s,j)=>j).filter(j=>r.v[j]>0),K=rpStackH(vis.map(j=>r.v[j]),Math.max(1,bwMax*r.tot/mx));
+  vis.forEach((j,q)=>{const s=segs[j],v=r.v[j],w=K.h[q];
+   g+=rpBlock(x,y,w,18,s,r.label+' · '+s.name+': '+v,r.j?Object.assign({},r.j,{g:s.g,l:'BP '+r.label+' · '+s.name+(r.j.w?' · '+r.wl:'')}):null,1);
+   if(vis.length>1&&w>=String(v).length*5.2+7)g+=`<text x="${_f(x+w/2)}" y="${y+12.2}" font-size="9" text-anchor="middle" fill="${s.t}" pointer-events="none">${v}</text>`;
+   x+=w+(q<vis.length-1?K.gap:0)});
+  g+=`<text x="${_f(x+6)}" y="${y+13}" font-size="11" font-weight="600" fill="#3A4A5E">${r.tot}</text>`});
  return `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Sebaran per business process">${g}</svg>`;
 }
+const RPPLAN={c:'#BFD9EA',hat:RPHATB},RPREAL={c:'#0077B6'};
 function rpHPair(rows,la,lb){
  if(rpMB())return rpHPairM(rows,la,lb);
  const W=640,lw=150,rh=38,bwMax=W-lw-132;const mx=Math.max(1,...rows.flatMap(r=>[r.a,r.b]));let g='';
  rows.forEach((r,i)=>{const y=i*rh+3,d=r.b-r.a;
   g+=`<text x="${lw-8}" y="${y+17}" font-size="11.5" text-anchor="end" fill="#1B2A41">${esc(rpTr(r.label,22))}<title>${esc(r.label)}</title></text>`;
-  g+=rpBar(lw,y,Math.max(1,bwMax*r.a/mx),13,3.5,'#BFD9EA',[1,1,1,1],la+': '+num1(r.a)+' Hari Kerja')+`<text x="${lw+bwMax*r.a/mx+5}" y="${y+10.5}" font-size="10.5" fill="#3A4A5E">${num1(r.a)}</text>`;
-  g+=rpBar(lw,y+16,Math.max(1,bwMax*r.b/mx),13,3.5,'#0077B6',[1,1,1,1],lb+': '+num1(r.b)+' Hari Kerja')+`<text x="${lw+bwMax*r.b/mx+5}" y="${y+26.5}" font-size="10.5" fill="#3A4A5E">${num1(r.b)}</text>`;
+  g+=rpBlock(lw,y,Math.max(1,bwMax*r.a/mx),13,RPPLAN,r.label+' · '+la+': '+num1(r.a)+' Hari Kerja',null,1)+`<text x="${lw+bwMax*r.a/mx+5}" y="${y+10.5}" font-size="10.5" fill="#3A4A5E">${num1(r.a)}</text>`;
+  g+=rpBlock(lw,y+16,Math.max(1,bwMax*r.b/mx),13,RPREAL,r.label+' · '+lb+': '+num1(r.b)+' Hari Kerja',null,1)+`<text x="${lw+bwMax*r.b/mx+5}" y="${y+26.5}" font-size="10.5" fill="#3A4A5E">${num1(r.b)}</text>`;
   g+=`<text x="${W-4}" y="${y+21}" font-size="11.5" font-weight="700" text-anchor="end" fill="${d>0.05?'#D92D20':d<-0.05?'#2E9E5B':'#6B7A8C'}">${d>0.05?'+':d<-0.05?'−':''}${num1(Math.abs(d))} Hari Kerja</text>`});
  return `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Rencana dibanding nyata">${g}</svg>`;
 }
@@ -212,18 +216,30 @@ function rpHPairM(rows,la,lb){ // versi layar kecil: nama dan selisih di atas, d
  rows.forEach((r,i)=>{const y=i*rh+2,d=r.b-r.a;
   g+=`<text x="0" y="${y+12}" font-size="12" fill="#1B2A41">${esc(rpTr(r.label,Math.floor((W-110)/6.5)))}<title>${esc(r.label)}</title></text>`;
   g+=`<text x="${W}" y="${y+12}" font-size="11.5" font-weight="700" text-anchor="end" fill="${d>0.05?'#D92D20':d<-0.05?'#2E9E5B':'#6B7A8C'}">${d>0.05?'+':d<-0.05?'−':''}${num1(Math.abs(d))} HK</text>`;
-  g+=rpBar(0,y+19,Math.max(1,bwMax*r.a/mx),12,3,'#BFD9EA',[1,1,1,1],la+': '+num1(r.a)+' Hari Kerja')+`<text x="${bwMax*r.a/mx+5}" y="${y+29}" font-size="10.5" fill="#3A4A5E">${num1(r.a)}</text>`;
-  g+=rpBar(0,y+34,Math.max(1,bwMax*r.b/mx),12,3,'#0077B6',[1,1,1,1],lb+': '+num1(r.b)+' Hari Kerja')+`<text x="${bwMax*r.b/mx+5}" y="${y+44}" font-size="10.5" fill="#3A4A5E">${num1(r.b)}</text>`});
+  g+=rpBlock(0,y+19,Math.max(1,bwMax*r.a/mx),12,RPPLAN,r.label+' · '+la+': '+num1(r.a)+' Hari Kerja',null,1)+`<text x="${bwMax*r.a/mx+5}" y="${y+29}" font-size="10.5" fill="#3A4A5E">${num1(r.a)}</text>`;
+  g+=rpBlock(0,y+34,Math.max(1,bwMax*r.b/mx),12,RPREAL,r.label+' · '+lb+': '+num1(r.b)+' Hari Kerja',null,1)+`<text x="${bwMax*r.b/mx+5}" y="${y+44}" font-size="10.5" fill="#3A4A5E">${num1(r.b)}</text>`});
  return `<svg viewBox="0 0 ${W} ${rows.length*rh}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Rencana dibanding nyata">${g}</svg>`;
 }
 function rpArc(cx,cy,R,a0,a1){const n=Math.max(1,Math.ceil(Math.abs(a1-a0)/(Math.PI/2)-1e-9)),t=(a1-a0)/n,k=4/3*Math.tan(t/4);let o='';
  for(let i=0;i<n;i++){const s=a0+t*i,e=s+t;o+=`C${_f(cx+R*Math.cos(s)-k*R*Math.sin(s))} ${_f(cy+R*Math.sin(s)+k*R*Math.cos(s))} ${_f(cx+R*Math.cos(e)+k*R*Math.sin(e))} ${_f(cy+R*Math.sin(e)-k*R*Math.cos(e))} ${_f(cx+R*Math.cos(e))} ${_f(cy+R*Math.sin(e))} `}return o}
+// potongan ring bersudut bulat dari sudut a0 sampai a1; g: celah sejajar antar potongan, q: radius sudut
+function rpSector(cx,cy,R,r,a0,a1,g,q){
+ const P=(d,a)=>[cx+d*Math.cos(a),cy+d*Math.sin(a)],F=p=>_f(p[0])+' '+_f(p[1]),off=d=>g/2/d;
+ const wd=d=>Math.max(0.3,(a1-a0)*d-g),qo=Math.min(q,(R-r)/2,wd(R)/2),qi=Math.min(q,(R-r)/2,wd(r)/2);
+ const co=(p,c,e)=>{const m=u=>[u[0]+(c[0]-u[0])*0.5523,u[1]+(c[1]-u[1])*0.5523];return `C${F(m(p))} ${F(m(e))} ${F(e)} `};
+ const o0=a0+off(R),o1=a1-off(R),i0=a0+off(r),i1=a1-off(r),s0=o0+qo/R,s1=Math.max(s0,o1-qo/R),t1=i1-qi/r,t0=Math.min(t1,i0+qi/r);
+ const A=P(R-qo,a1-off(R-qo)),B=P(r+qi,a1-off(r+qi)),C=P(r+qi,a0+off(r+qi)),D=P(R-qo,a0+off(R-qo));
+ return `M${F(P(R,s0))} ${rpArc(cx,cy,R,s0,s1)}${co(P(R,s1),P(R,o1),A)}L${F(B)} ${co(B,P(r,i1),P(r,t1))}${rpArc(cx,cy,r,t1,t0)}${co(P(r,t0),P(r,i0),C)}L${F(D)} ${co(D,P(R,o0),P(R,s0))}`;
+}
 function rpDonut(parts,total,W0){
- const mb=rpMB(),W=mb?320:640,H=mb?440:330,cx=mb?160:170,cy=mb?150:165,R=mb?140:154,r=mb?92:100;let g='',a=-Math.PI/2;
+ const mb=rpMB(),W=mb?320:640,H=mb?440:330,cx=mb?160:170,cy=mb?150:165,R=mb?140:154,r=mb?92:100;let g='';
  if(total<=0)g+=`<path d="M${cx+R} ${cy} ${rpArc(cx,cy,R,0,Math.PI*2)}L${cx+r} ${cy} ${rpArc(cx,cy,r,Math.PI*2,0)}" fill="#E3EAF1"/>`;
- for(const p of parts){if(p.v<=0)continue;const a1=a+Math.PI*2*p.v/total,mid=(a+a1)/2;
-  g+=`<path d="M${_f(cx+R*Math.cos(a))} ${_f(cy+R*Math.sin(a))} ${rpArc(cx,cy,R,a,a1)}L${_f(cx+r*Math.cos(a1))} ${_f(cy+r*Math.sin(a1))} ${rpArc(cx,cy,r,a1,a)}" fill="${p.c}" stroke="#FFFFFF" stroke-width="3"${p.g&&W0?rpGo(Object.assign({g:p.g,l:'Status '+p.name+(W0.w?' · '+W0.l:'')},W0.w?{w:W0.w}:{})):''}><title>${esc(p.name+': '+p.v)}</title></path>`;
-  if(a1-a>0.3)g+=`<text x="${_f(cx+(R+r)/2*Math.cos(mid))}" y="${_f(cy+(R+r)/2*Math.sin(mid)+5)}" font-size="15" font-weight="700" text-anchor="middle" fill="${p.t}">${p.v}</text>`;a=a1}
+ // panjang potongan dihitung di tengah ketebalan ring, celah sudah dikurangkan lebih dulu supaya perbandingannya tetap benar
+ const vis=parts.filter(p=>p.v>0),Rm=(R+r)/2,G=vis.length>1?4:0,K=rpStackH(vis.map(p=>p.v),Math.PI*2*Rm-G,G);let a=-Math.PI/2;
+ vis.forEach((p,i)=>{const a1=a+(K.h[i]+G)/Rm,mid=(a+a1)/2,at=(p.g&&W0?rpGo(Object.assign({g:p.g,l:'Status '+p.name+(W0.w?' · '+W0.l:'')},W0.w?{w:W0.w}:{})):''),tt=`<title>${esc(p.name+': '+p.v)}</title>`;
+  g+=`<path d="${G?rpSector(cx,cy,R,r,a,a1,G,9):`M${cx+R} ${cy} ${rpArc(cx,cy,R,0,Math.PI*2)}L${cx+r} ${cy} ${rpArc(cx,cy,r,Math.PI*2,0)}`}" fill="${p.c}"${at}>${tt}</path>`;
+  if(G&&K.h[i]<5)g+=`<path d="${rpSector(cx,cy,R,r,a,a1,0,0)}" fill="none" pointer-events="all"${at}>${tt}</path>`; // area kursor potongan tipis
+  if(a1-a>0.3)g+=`<text x="${_f(cx+Rm*Math.cos(mid))}" y="${_f(cy+Rm*Math.sin(mid)+5)}" font-size="15" font-weight="700" text-anchor="middle" fill="${p.t}" pointer-events="none">${p.v}</text>`;a=a1});
  g+=`<text x="${cx}" y="${cy+11}" font-size="46" font-weight="700" text-anchor="middle" fill="#03045E">${total}</text><text x="${cx}" y="${cy+32}" font-size="13" text-anchor="middle" fill="#6B7A8C">tiket</text>`;
  parts.forEach((p,i)=>{if(mb){const lx=8+(i%2)*160,ly=316+Math.floor(i/2)*42;g+=`<rect x="${lx}" y="${ly}" width="11" height="11" rx="3" fill="${p.c}"/><text x="${lx+17}" y="${ly+10}" font-size="12.5" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="${lx+17}" y="${ly+26}" font-size="11.5" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`;return}const yy=72+i*40;g+=`<rect x="370" y="${yy}" width="12" height="12" rx="3" fill="${p.c}"/><text x="390" y="${yy+11}" font-size="14" font-weight="600" fill="#1B2A41">${esc(p.name)}</text><text x="390" y="${yy+28}" font-size="12" fill="#6B7A8C">${p.v} tiket · ${total?pct(p.v/total):'0,0%'}</text>`});
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block;margin:0 auto" font-family="inherit" role="img" aria-label="Status tiket">${g}</svg>`;
@@ -239,7 +255,7 @@ function rpLine(mons,series,labels){
   mons.forEach((m,i)=>{const o=s.v[i];if(!o)return;g+=`<rect x="${_f(X(i)-3.2)}" y="${_f(Y(o.v)-3.2)}" width="6.4" height="6.4" rx="3.2" fill="#FFFFFF" stroke="${s.c}" stroke-width="2"${s.em?rpGo({e:s.em(m),l:'End date '+rpMonFull(s.em(m))+' · tidak batal'}):''}><title>${esc(rpMonLbl(m)+' '+s.name+': '+Math.round(o.v*100)+'% ('+o.o+' dari '+o.d+' tiket)')}</title></rect>`+(labels?`<text x="${_f(X(i))}" y="${_f(Y(o.v)-8)}" font-size="9" text-anchor="middle" fill="#3A4A5E">${Math.round(o.v*100)}%</text>`:'')})}
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Completion rate per bulan">${g}</svg>`;
 }
-const rpLeg=a=>`<div class="rlg">${a.map(([c,l,t,h])=>`<span${t?` title="${esc(t)}" style="cursor:help"`:''}><i${h?' class="hat"':` style="background:${c}"`}></i>${esc(l)}</span>`).join('')}</div>`;
+const rpLeg=a=>`<div class="rlg">${a.map(([c,l,t,h])=>`<span${t?` title="${esc(t)}" style="cursor:help"`:''}><i${h?` class="hat" style="--hb:${h.bg};--hl:${h.ln}"`:` style="background:${c}"`}></i>${esc(l)}</span>`).join('')}</div>`;
 
 /* ----- tabel performa ----- */
 function rpCells(r,nameFn){return {name:nameFn(r),n:r.n,done:r.done,ont:r.ont,ontTxt:r.ont==null?'–':pct(r.ont),late:r.lateAvg==null?'–':num1(r.lateAvg)+' Hari Kerja',cx:r.cx?r.cx+' ('+pct(r.cxp)+')':'0'}}
