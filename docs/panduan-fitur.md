@@ -1,0 +1,173 @@
+# Panduan fitur
+
+Cara kerja tiap menu dan aturan hitungnya. Informasi umum ada di [README](../README.md), pemasangan di [Panduan pasang dan fork](panduan-fork.md).
+
+- [Status tiket](#status-tiket)
+- [Hari libur dan hari kerja](#hari-libur-dan-hari-kerja)
+- [Tiket dan personil dari unit lain (Eksternal)](#tiket-dan-personil-dari-unit-lain-eksternal)
+- [Nama dan alias petugas](#nama-dan-alias-petugas)
+- [Dashboard](#dashboard)
+- [Workload dan rekomendasi](#workload-dan-rekomendasi)
+- [Issues dan rantai tiket](#issues-dan-rantai-tiket)
+- [Report](#report)
+- [Import](#import)
+- [Assignment dan penilaian IKU](#assignment-dan-penilaian-iku)
+- [Settings](#settings)
+
+## Status tiket
+
+Delapan status yang sama di semua halaman: Not Started, In Progress, Due Today (end date hari ini), Due Soon (N Hari Kerja sebelum end date, diatur di Settings, tidak termasuk hari ini), Overdue, Completed On Time, Completed Late, dan Not Proceeded. Badge diberi warna per status. Status tambahan **Completed (tanpa End date)** hanya muncul kalau [impor data tidak lengkap](#impor-data-tidak-lengkap) dipakai. Report dan PDF mengelompokkan Not Started, In Progress, Due Today, dan Due Soon sebagai Active.
+
+Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue** dan In Progress di Dashboard hanya menghitung tipe tiket yang dicentang sebagai satuan hitung di Settings > Tipe tiket, sedangkan panel Need Attention dan filter Issues menghitung semua tipe, jadi angkanya bisa berbeda. Kartu In Progress juga masih mencakup tiket Due Today dan Due Soon.
+
+**Tanggal keputusan Not Proceeded** diisi saat membatalkan tiket di panel detail Issues (bawaannya hari ini) dan bisa diubah kemudian; anak yang ikut dibatalkan ikut berubah. Impor memakai kolom Resolved sebagai tanggal itu, dan impor ulang dengan kolom Status Not Proceeded dicentang memperbarui tanggal tiket yang sudah Not Proceeded.
+
+## Hari libur dan hari kerja
+
+Di Settings ada kartu **Hari libur**: daftar tanggal dan keterangan, dipisah per tahun (dropdown tahun berisi tahun depan, tahun ini, dan tahun lalu). Tahun yang belum diisi dianggap tidak ada libur. Sabtu dan Minggu otomatis bukan hari kerja, kecuali opsi "Akhir pekan dihitung sebagai hari kerja" dinyalakan.
+
+- **Keterlambatan dan waktu penyelesaian** dihitung dalam Hari Kerja: jumlah hari kerja setelah tanggal awal sampai tanggal akhir (tanggal awal tidak dihitung, tanggal akhir dihitung). Contoh: end date Jumat dan hari ini Senin berarti "Overdue 1 Hari Kerja". Berlaku untuk label status, Average Delay dan waktu penyelesaian di Report, termasuk PDF.
+- **Workload dan Dashboard** menandai hari libur sebagai kolom abu-abu bertulisan "Libur". Kolom libur tidak ikut rata-rata beban dan tidak ikut hitungan rekomendasi (durasi dihitung dalam hari kerja biasa). Sabtu dan Minggu tetap tidak muncul sebagai kolom.
+- **Penilaian IKU tidak berubah.** Skor hanya membandingkan tanggal selesai dengan end date, tanpa menghitung hari.
+- Daftar libur ikut tersimpan di data meta (sinkron di mode server) dan di cadangan.
+
+## Tiket dan personil dari unit lain (Eksternal)
+
+Tiket induk, anak, atau tiket lain milik unit lain boleh ikut diimpor supaya rantainya utuh. Pemisahannya lewat dua penanda di Settings:
+
+- **Personil dengan centang Eksternal.** Tidak tampil di Workload, tidak ikut capaian dan rata-rata Staff, tidak ada di performa personil Report.
+- **Business process dengan centang Eksternal.** Tiketnya tidak masuk sebaran dan capaian per BP (Dashboard, Detail BP, Report).
+
+Kedua sumbu ini berdiri sendiri. Tiket dengan PIC milik unitmu tetap masuk capaian personil walaupun BP-nya eksternal, dan tiket dengan BP milikmu tetap masuk capaian BP walaupun PIC-nya eksternal. Tiket keluar dari angka keseluruhan hanya kalau PIC dan BP-nya sama-sama eksternal.
+
+Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (Issues, Assignment, diagram rantai), dan Issues punya sakelar **Eksternal** untuk menyembunyikannya. Specialist dan Lead Specialist yang tiketnya berinduk tiket milik personil eksternal dinilai dari tiket miliknya sendiri, bukan dari induk. Impor tidak menandai apa pun otomatis: personil dan BP baru dibuat seperti biasa dan namanya dicatat di log impor, lalu kamu yang menandai Eksternal.
+
+## Nama dan alias petugas
+
+Nama asli dan alias hanya disimpan di browser (lihat [Privasi data petugas](../README.md#privasi-data-petugas)), jadi perlu dimuat di tiap browser.
+
+- **Admin:** Settings > Umum > Referensi nama petugas.
+- **User:** Akun User tidak punya akses Settings, jadi di header (dan di menu pada mobile) ada tombol **Muat nama**. Pilih file CSV referensi (kolom kode, nama, dan alias; boleh file unduhan dari Settings). Hanya kode yang sudah ada yang dimuat. Nama dan alias disimpan di browser itu saja (IndexedDB), sedangkan level dan kapasitas diabaikan karena itu data bersama. Jadi setelah login sebagai Admin di browser yang sama, alias sudah ada dan tidak perlu unggah ulang.
+
+Kode pengguna yang tampil sebagai JIRAUSERxxxxx diisi di tabel **Personil** (Settings), kolom **Alias** di antara Kode dan Nama. Satu personil boleh punya beberapa alias (pisahkan dengan titik koma), dan satu alias hanya boleh milik satu kode. Alias juga bisa ikut diunggah lewat kolom `alias` di file referensi petugas. Seperti nama, alias hanya tersimpan di browser dan tidak masuk server atau cadangan.
+
+## Dashboard
+
+Ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Need Attention. Tata letaknya bento dan responsif: lima kartu angka, treemap, capaian unit, beban kerja, Need Attention, dan pita triwulan ditata ulang menurut lebar layar (1 sampai 5 kolom). Di layar lebar dan cukup tinggi semuanya muat satu halaman, selain itu halaman bisa digulir. Tidak ada gulir di dalam kartu: Beban kerja memotong baris sesuai tinggi kartu, Need Attention memakai badge Lainnya, dan huruf treemap menyesuaikan ukuran kotak.
+
+## Workload dan rekomendasi
+
+Tabel beban per personil per hari, dengan kolom Libur untuk hari libur.
+
+Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC. Tiap PIC diambil satu jendela dengan rata-rata beban terendah (kalau sama, yang paling awal). Urutan daftar: level (Lead Specialist, Specialist, Staff), lalu tanggal mulai, lalu beban. PIC yang jendelanya mulai lebih dari satu durasi setelah yang paling awal ditaruh di bawah. Hari libur tidak dihitung, dan personil Eksternal tidak ikut.
+
+## Issues dan rantai tiket
+
+Daftar tiket dengan pencarian dan filter status, BP, tipe, dan PIC. Sakelar **Tahun IKU** hanya menampilkan tiket yang Tahun IKU-nya belum ditentukan, dan sakelar **Eksternal** menyembunyikan tiket eksternal. Tombol **Lihat** membuka detail tiket, dan Admin mengubahnya lewat ikon pensil.
+
+### Rantai tiket (desktop saja)
+
+Di tabel Issues, tiket yang punya induk, anak, atau tiket terkait memiliki ikon diagram di samping ikon mata. Klik untuk membuka modal berisi
+seluruh rantai dari tiket paling atas (induk ke anak dengan garis, tiket terkait dengan garis putus-putus), lengkap dengan tanggal mulai dan end serta warna status.
+Klik kartu untuk membuka tiketnya di tab baru (alamat `#tiket/NOMOR`, bisa juga di-bookmark). Tutup dengan tombol ×, klik di luar modal, atau Esc.
+Diagram menampilkan paling banyak 40 kartu. Kalau rantainya lebih besar, jumlah tiket yang tidak tampil ditulis di bawah diagram.
+
+## Report
+
+Menu ini menampilkan realisasi pekerjaan dari seluruh tiket (bukan penilaian IKU; tiket yang dihapus tidak dihitung, tiket Not Proceeded ikut dihitung di status tetapi tidak di penyelesaian dan completion rate).
+
+**Filter** (semua isi halaman, termasuk PDF, mengikuti pilihan ini): rentang 3, 6, atau 12 bulan atau semua data, periode di dalam rentang itu, tahun, dan sakelar **Bandingkan dengan tahun sebelumnya**.
+
+Tombol **Tampilkan** memilih bagian yang tampil. Pilihannya disimpan di browser dan juga menentukan isi PDF. Kartu angka selalu tampil.
+
+Isi halaman:
+
+- Kartu angka: Total tiket, Completed On Time, Completed Late, Active, Overdue, Not Proceeded, **On-Time Rate**, dan **Average Delay** (Hari Kerja).
+- **Penyelesaian per bulan**: di atas sumbu, batang **Recorded** (semua tiket yang direkam, tanggal rekam) dan batang bertumpuk **Completed Within Period** (selesai di bulan rekamnya), **Completed Beyond Period** (selesai di bulan itu untuk tiket bulan sebelumnya), dan **Not Proceeded** (tanggal keputusan). Di bawah sumbu, dua batang berdampingan tanpa tanda minus: **Outstanding** (tiket yang direkam bulan itu dan belum selesai di akhir bulan) dan **Cumulative Outstanding** (semua tiket yang belum selesai dan belum Not Proceeded di akhir bulan, bulan berjalan per hari ini). Angka yang tidak muat di bagian batang yang tipis muncul saat hover; tooltip merinci Not Proceeded dan Cumulative Outstanding menurut bulan asal tiket. Semua bulan dalam periode tetap ditampilkan, dan tinggi grafiknya sama dengan Completion rate per bulan. Penjelasan tiap istilah muncul saat kursor diarahkan ke legenda (di PDF ditulis di bawah grafik). PDF menambahkan tabel angka per bulan di bawah grafik. Bagian batang bisa diklik untuk membuka daftar tiketnya di Issues.
+- **Klik ke Issues**: batang bulanan, titik Completion rate (per bulan End date, tidak termasuk batal), irisan donat, segmen dan nama BP di Sebaran per BP, serta nama dan angka Total, Completed, Not Proceeded di tabel Performa per BP dan per personil bisa diklik. Issues terbuka dengan filter yang sama persis dengan angka di grafik, lengkap dengan keterangan "Filter Report", tombol Hapus filter, dan Kembali ke Report. Kartu angka di atas tidak dibuat bisa diklik.
+- **Completion rate per bulan** (garis, bisa dibandingkan dengan tahun sebelumnya): dari tiket yang end date-nya jatuh di bulan itu, berapa persen selesai tidak melewati end date.
+- **Sebaran per business process** dan **Status tiket** (donat). Keduanya memakai lima kelompok: Completed On Time, Completed Late, Active (Not Started, In Progress, Due Today, Due Soon), Overdue, Not Proceeded.
+- Performa per BP dan per personil (Completed, On-Time Rate, Average Delay, Not Proceeded), 10 teratas atau semua.
+- Rata-rata waktu penyelesaian per jenis tiket (rencana dibanding nyata, dari mulai dan dari rekam).
+
+Waktu penyelesaian tidak pernah minus: tiket yang selesai sebelum tanggal mulai atau tanggal rekamnya dihitung 0 Hari Kerja.
+
+Tiap grafik punya ringkasan teks otomatis. Di layar kecil, filter, kartu angka, dan grafik menyesuaikan lebar layar, dan tabel performa tampil sebagai kartu per baris.
+
+**PDF.** Tombol **Unduh PDF** langsung mengunduh `Issues-Report-<tanggal>.pdf` tanpa dialog cetak, juga dari layar kecil. Ukurannya 16:9 untuk presentasi: cover (periode, Data per, dan tanggal dibuat), kartu angka satu halaman, lalu halaman untuk tiap bagian yang dipilih di **Tampilkan**. Sebaran per BP dan tabel performa memuat semua data dan bersambung ke halaman berikutnya bila perlu. PDF dibuat di browser oleh `src/05d-pdf.js` tanpa library.
+
+## Import
+
+Header menampilkan **Data per** (di kiri pill user, di menu pada mobile, dan di PDF Report): waktu impor terakhir yang menambah atau memperbarui tiket. Impor yang semuanya dilewati atau gagal tidak mengubahnya. Kalau belum ada impor tertulis "Belum ada impor".
+
+Hanya untuk Admin, di desktop. Tombol **Impor** di Issues juga membuka halaman ini. Ekspor CSV ada di sini (semua tiket atau sesuai filter Issues).
+
+Alur impor:
+
+1. Pilih file CSV (atau tempel isinya). File dibaca di browser dan **belum disimpan** sampai tombol Impor ditekan.
+2. **Cocokkan kolom**. Secara bawaan **PIC mengikuti aturan tipe tiket**: tiap tipe punya kolom utama dan kolom cadangan di Settings > **Tipe tiket** (bagian **Aturan PIC untuk impor**; bawaan: Project Manager lalu Application Manager untuk AD dan RFC Request; Lead System Analyst lalu System Analyst untuk Work Package, User Requirement, dan Hotfix; Developer untuk Task, Non Code Task, Bugfix, dan Hotfix Task; Nama Pegawai untuk General Task). Nilai None dan - dianggap kosong. Tipe tanpa aturan, misalnya Deploy Task dan Infra Task, tampil Bermasalah sampai aturannya diisi. Kalau aturan dimatikan, PIC dibaca dari satu kolom pilihan. Nama kolom umum dikenali otomatis: Key, Summary, T, Domain / Probis yang Diubah, Parent Issue (Induk), Items Included dan Fix For (Tiket terkait), Created, Start Date, End Date, Resolved.
+3. **Pratinjau** per baris dengan status: Baru, Sudah ada (tidak berubah), Berbeda (kolom yang beda ditampilkan lama → baru), Bermasalah (alasan ditulis), dan Dilewati (tanpa business process). Baris valid tercentang bawaan dan bisa diubah per baris; kotak centang di judul tabel memilih atau mengosongkan semua baris yang tampil (semua halaman, sesuai tab dan pencarian). Klik di mana saja pada baris untuk mencentang atau menghapus centang, dan **Shift+klik** memilih rentang dari baris yang diklik terakhir sampai baris ini (mengikuti urutan yang tampil). Ada pencarian, filter status, urutan per kolom (klik judul kolom, termasuk Catatan), dan paging 50 baris.
+4. **Impor N tiket** hanya memproses baris yang tercentang. Induk dan Tiket terkait yang nomornya tidak ada dikosongkan dan dilaporkan.
+
+Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan induk lebih dulu. Kalau induknya tidak dicentang, induk dikosongkan.
+
+### Aturan baca file dan pembaruan
+
+- Pemisah kolom dikenali otomatis: koma, titik koma, tab, atau `|`.
+- Judul yang mengandung koma (tanpa tanda kutip) otomatis digabung kembali ke kolom Judul.
+- Saat impor, BP (untuk AD Request, RFC Request, Work Package), Induk, dan Tiket terkait boleh kosong. Nilai `None`, `-`, `null` dianggap kosong.
+  Induk atau tiket terkait yang tidak ditemukan dikosongkan dan dilaporkan, lalu dilengkapi lewat Edit tiket.
+- Input manual (Tambah tiket) tetap mewajibkan isian itu.
+- Tanggal dibaca sebagai `YYYY-MM-DD` atau `hari/bulan/tahun`.
+- Tiket yang nomornya sudah ada hanya diperbarui kalau opsi **Perbarui tiket yang nomornya sudah ada** dicentang, dan hanya pada
+  kolom yang dicentang (Induk, Tiket terkait, Business process, PIC, Mulai, End date, Tanggal selesai, Status Not Proceeded). **Perbarui semua kolom**
+  mencentang semuanya. Tanpa kolom tercentang, impor ditolak. ID dan Judul tidak bisa dicentang karena dipakai sebagai pengenal.
+- Kolom bercentang yang kosong di file sementara datanya di aplikasi terisi dianggap error: baris itu gagal dan tidak diubah sama sekali.
+- Tiket baru dari impor selalu memakai semua kolom.
+- **Kolom Resolution** (opsional) menentukan status akhir, ditampilkan di kolom **Status akhir** pada pratinjau:
+  `Done` berarti selesai (Completed On Time atau Late menurut End date, tanggalnya dari kolom Resolved);
+  `Won't Do`, `Rejected`, `Reject`, `Cancel`, `Cancelled` berarti Not Proceeded; kosong atau `Unresolved` berarti belum selesai (Resolved diabaikan). Huruf besar/kecil tidak berpengaruh.
+  Nilai Resolution lain dan `Done` tanpa tanggal Resolved ditandai Bermasalah. Syarat tiket tetap sama (BP, PIC, tanggal lengkap).
+  Tiket anak tidak ikut dibatalkan, mengikuti data aslinya. Untuk tiket yang sudah ada, kolom **Status Not Proceeded** membatalkan tiket aktif;
+  tiket yang sudah selesai di aplikasi tidak bisa dibatalkan, dan tiket Not Proceeded tidak bisa ditandai selesai (baris Bermasalah).
+- Setiap perubahan lewat impor tercatat di History (alasan "Via impor CSV"), dan ringkasan tiap impor ada di Settings > Umum > **Log impor** (50 terakhir).
+
+### Impor data tidak lengkap
+
+Sakelar di Settings > Aturan pemantauan, bawaannya mati. Saat mati, impor dan semua menu berjalan seperti biasa. Saat menyala, impor menerima tiket **baru** yang datanya tidak lengkap (tiket lama tetap diperbarui dengan aturan biasa):
+
+- Tanggal rekam kosong diisi dari tanggal mulai atau tanggal selesai. Tanggal mulai kosong diisi dari tanggal rekam atau tanggal selesai.
+- End date kosong dibiarkan kosong. Tiket aktif tanpa End date tidak pernah Overdue, Due Today, atau Due Soon. Tiket selesai tanpa End date berstatus **Completed (tanpa End date)** dan tidak ikut On-Time Rate, Average Delay, maupun Completion rate. Di Report kelompok ini tampil terpisah di donat dan Sebaran per BP, hanya kalau ada datanya.
+- BP kosong dibiarkan kosong dan tampil sebagai "(BP kosong)" di Report.
+- PIC kosong diisi personil **Tidak diketahui** (kode `UNK`, bertanda Eksternal), jadi tidak masuk Workload, Rekomendasi, dan performa personil.
+- Yang wajib hanya kolom ID, Judul, dan Tipe. Pratinjau menandai barisnya **Baru, data tidak lengkap** beserta apa saja yang diisi otomatis, dan catatannya ikut tercatat di History.
+- Filter Status di Issues punya pilihan **Data tidak lengkap** (tanpa End date, tanpa BP, atau PIC Tidak diketahui). Untuk melengkapinya, buka Edit tiket. Form edit tetap mewajibkan semua isian.
+
+## Assignment dan penilaian IKU
+
+Penandaan tahap (Perencanaan, Penyerahan, Pengujian, Survei atau Deploy) hanya untuk Work Package. Di Perencanaan, tanggal selesai tiket User Requirement (dari Issues) tampil di bawah isian Tanggal realisasi sebagai info saja. User Requirement yang Not Proceeded tidak ikut hitungan Perencanaan, sama dengan Performance. Nilai survei (0 sampai 100) hanya untuk Work Package yang AD/RFC induknya target organisasi. Untuk target unit cukup checklist **Berhasil deploy**, yang mengisi elemen Survei di rumus dengan 100% atau 0%. Data lama target unit yang surveinya sudah dilakukan dianggap sudah deploy.
+
+Cara menilai:
+
+- **Work Package**: nilai kegiatan dihitung dari bobot elemen di Settings > IKU, per Tahun IKU. Specialist mengikuti nilai kegiatannya.
+- **Per tiket** (tiket staf, Hotfix, Infra Change Request, tiket mandiri): skor 1 kalau selesai paling lambat pada End date, 0 kalau terlambat.
+- **Specialist pada Hotfix**: pemegang tiket anak dinilai (skor Hotfix + skor tiketnya) ÷ 2. Pemegang Hotfix dinilai rata-rata nilai pasangan itu dari semua anaknya, atau skor Hotfix sendiri kalau tanpa anak. Staff tetap dinilai per tiket.
+
+Penjelasan lengkap rumus beserta contohnya ada di aplikasi, Settings > IKU.
+
+### Tahun IKU saat End date berubah
+
+Tahun IKU dihitung otomatis dari tanggal rekam dan End date menurut aturan di Settings IKU. Saat End date berubah (edit atau impor), tahun itu dihitung ulang hanya kalau nilainya memang hasil otomatis atau masih kosong. Tahun yang kamu atur manual di Assignment, termasuk "Tidak diukur", tidak diubah. Kalau hasil hitungan otomatis kosong (misalnya End date pindah ke tahun yang tidak diatur), tahunnya jadi kosong dan tercatat di History.
+
+## Settings
+
+Tab **Umum**:
+
+- **Business process**, **Personil**, dan **Tipe tiket** (aturan induk, satuan hitung Dashboard, cara penilaian IKU, dan aturan PIC untuk impor).
+- **Hari libur** dan **Aturan pemantauan** (batas Due Soon, akhir pekan, impor data tidak lengkap, dan tautan tiket).
+- **Referensi nama petugas** (hanya di browser).
+- **Cadangan dan pulihkan data**, termasuk [cadangan otomatis harian](panduan-fork.md#cadangan-otomatis-harian).
+- **Log impor**, **Hapus data per jenis**, dan **Versi aplikasi** ([cara mengambil pembaruan](panduan-fork.md#mengambil-pembaruan)).
+- **Reset ke setelan awal**: mengosongkan data dan mengembalikan pengaturan. Tombol **Jadikan setelan awal** menyimpan tipe tiket dan hari libur yang sekarang sebagai setelan awal. Kalau belum pernah dipakai, yang berlaku adalah bawaan aplikasi (`DEFAULT_TYPES` dan `DEFAULT_HOL` di `src/02-logic.js`). Tahun libur yang belum ada di sebuah instance diisi otomatis dari bawaan itu.
+
+Tab **IKU** (per Tahun IKU): aturan Tahun IKU otomatis, target triwulan, dan rumus penilaian.
