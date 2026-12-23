@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261223.9",
+  "version": "rel.20261223.10",
   "notes": [
+    "Dashboard: busur Capaian unit langsung tampil di angka realisasi, dan isiannya punya gelombang air yang terus mengalir dari nol ke titik realisasi.",
     "Report: Sebaran per business process, Waktu penyelesaian, dan ring Status tiket kini memakai gaya blok bersudut bulat yang sama dengan Penyelesaian per bulan, juga di PDF. Ukuran blok tetap sebanding dengan angkanya, jumlah tiket tertulis di blok Sebaran yang cukup lebar, dan batang Rencana diarsir.",
     "Report: batang grafik Penyelesaian per bulan kini berupa blok bersudut bulat dengan celah kecil, dan Outstanding diarsir. Tinggi blok tetap sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit tanpa mengubah total batang. Tampilan yang sama dipakai di PDF.",
     "Dashboard: ring Capaian unit diganti busur setengah lingkaran yang lebih besar: angka realisasi di tengah, selisih ke target di bawahnya (Gap to Target atau Exceeded by, dalam pp), penanda target triwulan di luar busur, dan animasi isian mengalir dari nol ke realisasi. Baris Beban kerja menyesuaikan tinggi kartunya.",
@@ -9,10 +10,15 @@
     "Settings: kartu Update tersedia hanya menampilkan catatan versi di antara yang terpasang dan yang terbaru, dikelompokkan per versi.",
     "Settings: setelah Sync dari repo asli, halaman menunggu deploy selesai lalu memuat ulang sendiri ke versi baru, tanpa refresh manual. Berlaku mulai update berikutnya setelah versi ini terpasang.",
     "Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu.",
-    "Assignment: badge diseragamkan (Manual, On Time, Late, nilai Perencanaan dalam persen). Survei bernilai hanya untuk target organisasi, target unit cukup checklist Berhasil deploy (100% atau 0% di rumus).",
-    "Assignment: hitungan dan nilai Perencanaan tidak lagi menghitung User Requirement yang Not Proceeded, sama dengan Performance."
+    "Assignment: badge diseragamkan (Manual, On Time, Late, nilai Perencanaan dalam persen). Survei bernilai hanya untuk target organisasi, target unit cukup checklist Berhasil deploy (100% atau 0% di rumus)."
   ],
   "releases": [
+    {
+      "version": "rel.20261223.10",
+      "notes": [
+        "Dashboard: busur Capaian unit langsung tampil di angka realisasi, dan isiannya punya gelombang air yang terus mengalir dari nol ke titik realisasi."
+      ]
+    },
     {
       "version": "rel.20261223.9",
       "notes": [

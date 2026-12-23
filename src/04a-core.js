@@ -131,7 +131,6 @@ function introTip(){
  const ttl=mn.querySelector('.ttl');if(ttl)ttl.appendChild(ic)}
 function render(){
  try{ddClose()}catch(e){}
- if(S.page!=='ringkasan'||(Remote.on&&!Remote.authed))RING.k='';
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
  if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if(S.page==='impor'&&innerWidth<=1320)S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;
@@ -166,22 +165,25 @@ function cardTest(t,k){const td=today();if(k==='late')return lateT(t,td);if(k===
 
 /* ============ Ringkasan ============ */
 /* busur capaian: isian = realisasi, garis di luar busur = target triwulan.
-   Animasi isian hanya jalan saat Dashboard dibuka atau angkanya berubah. Render ulang di tengah animasi melanjutkan, bukan mengulang. */
-const RING={k:'',t0:0,ms:1800};
+   Gelombang air (.rgw) mengalir berulang dari nol ke titik realisasi. Fasenya ikut jam, jadi render ulang tidak membuatnya melompat. */
 function ringSvg(p,t,has){
  const SW=200,cx=156,cy=140,r=100,cl=x=>Math.max(0,Math.min(1,x)),v=has?cl(p):0,tv=cl(t/100);
  const at=(q,f)=>{const a=(f*SW-SW/2)*Math.PI/180;return [(cx+q*Math.sin(a)).toFixed(1),(cy-q*Math.cos(a)).toFixed(1)]};
  const arc=f=>`M${at(r,0)}A${r} ${r} 0 ${f*SW>180?1:0} 1 ${at(r,f)}`;
- const k=p+'|'+t+'|'+has,now=Date.now();if(RING.k!==k){RING.k=k;RING.t0=now}
- const el=now-RING.t0,an=v>0&&el<RING.ms?` rgan" style="--rd:-${el}ms;--ra:${(-v*SW).toFixed(1)}deg`:'';
+ /* gelombang: pita bergelombang sepanjang isian, digeser tepat satu panjang gelombang (w derajat) lalu berulang */
+ const wave=(w,a,q,o,ms,bub)=>{const deg=v*SW,pt=(R,d)=>{const x=(d-SW/2)*Math.PI/180;return (cx+R*Math.sin(x)).toFixed(1)+' '+(cy-R*Math.cos(x)).toFixed(1)};
+  const up=[],lo=[];for(let d=-w-8;d<=deg+8;d+=2){up.push(pt(q+a*Math.sin(d/w*2*Math.PI),d));lo.unshift(pt(88,d))}
+  let b='';if(bub)for(let d=-w;d<=deg;d+=w)b+=bub.map(([f,R,z])=>{const [x,y]=pt(R,d+f*w).split(' ');return `<circle cx="${x}" cy="${y}" r="${z}" fill-opacity=".6"/>`}).join('');
+  return `<g style="--w:${w}deg;--t:${ms}ms;--d:-${Date.now()%ms}ms" fill="#fff"><path d="M${up.join('L')}L${lo.join('L')}Z" fill-opacity="${o}"/>${b}</g>`};
+ const wv=v>0?wave(26,3.2,101,.2,2600)+wave(34,3.6,97,.26,2200,[[.2,104,1.5],[.55,99,1.1],[.8,105.5,1]]):'';
  let tk='';for(let i=0;i<=20;i++){const f=i/20;if(Math.abs(f-tv)>.02)tk+=`M${at(115,f)}L${at(119,f)}`}
  const [lx,ly]=at(129,tv),side=Math.abs(tv-.5)<.06?'middle':tv<.5?'end':'start';
  const g=t-p*100,n1=x=>Math.abs(x).toFixed(1).replace('.',','),z=n1(g)==='0,0';
  const cap=!has?'Belum ada data':z?'On target':g>0?`Gap to Target: ${n1(g)} pp`:`Exceeded by ${n1(g)} pp`;
- return `<svg class="rgs${an}" viewBox="0 0 312 172" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen. ${cap}"><defs><pattern id="rgh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#1B1C70"/><rect width="2" height="6" fill="#4A5A9C"/></pattern><linearGradient id="rgg" gradientUnits="userSpaceOnUse" x1="56" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#0096C7"/><stop offset="1" stop-color="#48CAE4"/></linearGradient></defs>
-<path d="${tk}" stroke="rgba(202,240,248,.35)" stroke-width="1.2" fill="none"/><path d="${arc(1)}" fill="none" stroke="url(#rgh)" stroke-width="18" stroke-linecap="round"/>${v>0?`<path class="rgf" d="${arc(v)}" pathLength="1" fill="none" stroke="url(#rgg)" stroke-width="18" stroke-linecap="round"/>`:''}
+ return `<svg class="rgs" viewBox="0 0 312 172" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen. ${cap}"><defs><pattern id="rgh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#1B1C70"/><rect width="2" height="6" fill="#4A5A9C"/></pattern><linearGradient id="rgg" gradientUnits="userSpaceOnUse" x1="56" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#0096C7"/><stop offset="1" stop-color="#48CAE4"/></linearGradient><mask id="rgm" maskUnits="userSpaceOnUse" x="0" y="0" width="312" height="172"><path d="${arc(v)}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/></mask></defs>
+<path d="${tk}" stroke="rgba(202,240,248,.35)" stroke-width="1.2" fill="none"/><path d="${arc(1)}" fill="none" stroke="url(#rgh)" stroke-width="18" stroke-linecap="round"/>${v>0?`<path d="${arc(v)}" fill="none" stroke="url(#rgg)" stroke-width="18" stroke-linecap="round"/><g class="rgw" mask="url(#rgm)">${wv}</g>`:''}
 <path d="M${at(112,tv)}L${at(123,tv)}" stroke="#F5A892" stroke-width="3" stroke-linecap="round"/><text class="rgt" x="${lx}" y="${(+ly+(side==='middle'?0:4)).toFixed(1)}" text-anchor="${side}" fill="#F5A892"><title>Target triwulan</title>${t}%</text>
-${has?`<circle class="rgk" cx="${at(r,v)[0]}" cy="${at(r,v)[1]}" r="8" fill="#03045E" stroke="#fff" stroke-width="4"/>`:''}<text x="${cx}" y="134" text-anchor="middle" font-size="48" font-weight="300" letter-spacing="-1.5" fill="#fff">${has?(p*100).toFixed(1).replace('.',','):'0'}<tspan font-size="21" dx="3" dy="-15">%</tspan></text><text class="rgc" x="${cx}" y="158" text-anchor="middle" fill="#CAF0F8">${cap}</text></svg>`;
+${has?`<circle cx="${at(r,v)[0]}" cy="${at(r,v)[1]}" r="8" fill="#03045E" stroke="#fff" stroke-width="4"/>`:''}<text x="${cx}" y="134" text-anchor="middle" font-size="48" font-weight="300" letter-spacing="-1.5" fill="#fff">${has?(p*100).toFixed(1).replace('.',','):'0'}<tspan font-size="21" dx="3" dy="-15">%</tspan></text><text class="rgc" x="${cx}" y="158" text-anchor="middle" fill="#CAF0F8">${cap}</text></svg>`;
 }
 const FIT=()=>innerWidth>=1321&&innerHeight>=800;
 /* paging bersama: mode satu layar = baris mengikuti tinggi area (5 sampai 40), mode scroll = 25 baris */
