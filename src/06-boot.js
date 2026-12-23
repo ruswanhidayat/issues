@@ -32,6 +32,7 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.d
  const rem=await Remote.detect();
  if(rem){try{await Store.open();REF=(await Store.kv('ref'))||{};ALIAS=(await Store.kv('refalias'))||{}}catch(x){console.error(x)}ensureYears();reindex();if(Remote.authed){await Remote.pull(true);Remote.startPolling();checkUpd()}}
  else{try{await loadAll()}catch(x){console.error(x);Store.ok=false;ensureYears();reindex()}}
+ if(Remote.on)updResume();
  routeHash();
  render();
 })();

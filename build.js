@@ -16,4 +16,6 @@ const ver = vj.version;
 const out = parts.map((f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8')).join('').replace('__APP_VERSION__', ver);
 fs.mkdirSync(path.join(__dirname, 'public'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'public', 'index.html'), out);
+// dibaca halaman yang sedang terbuka untuk tahu kapan deploy versi baru sudah aktif
+fs.writeFileSync(path.join(__dirname, 'public', 'version.json'), JSON.stringify({ version: ver }) + '\n');
 console.log('public/index.html', out.length, 'byte');
