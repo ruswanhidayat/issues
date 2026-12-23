@@ -131,6 +131,7 @@ function introTip(){
  const ttl=mn.querySelector('.ttl');if(ttl)ttl.appendChild(ic)}
 function render(){
  try{ddClose()}catch(e){}
+ if(S.page!=='ringkasan'||(Remote.on&&!Remote.authed))RING.k='';
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
  if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if(S.page==='impor'&&innerWidth<=1320)S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;
@@ -164,10 +165,23 @@ function weekRange(){const td=today();const dw=dow(td);if(dw===6||dw===0){const 
 function cardTest(t,k){const td=today();if(k==='late')return lateT(t,td);if(k==='today')return t.end===td;if(k==='week'){const w=weekRange();return t.end>=w.ws&&t.end<=w.we}if(k==='run')return t.start<=td&&t.end>=td;if(k==='soon')return t.start>td;return true}
 
 /* ============ Ringkasan ============ */
-function ringSvg(p,t){
- const r=68,c=2*Math.PI*r,arc=c*Math.min(1,p);const ang=t/100*2*Math.PI-Math.PI/2;
- const x1=85+(r-9)*Math.cos(ang),y1=85+(r-9)*Math.sin(ang),x2=85+(r+9)*Math.cos(ang),y2=85+(r+9)*Math.sin(ang);
- return `<svg width="150" height="150" viewBox="0 0 170 170" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen"><circle cx="85" cy="85" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="13"/><circle cx="85" cy="85" r="${r}" fill="none" stroke="#00B4D8" stroke-width="13" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 85 85)"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="85" y="97" text-anchor="middle" font-family="Inter,sans-serif" font-size="38" font-weight="300" fill="#fff">${(p*100).toFixed(1).replace('.',',')}<tspan font-size="19">%</tspan></text></svg>`;
+/* busur capaian: isian = realisasi, garis di luar busur = target triwulan.
+   Animasi isian hanya jalan saat Dashboard dibuka atau angkanya berubah. Render ulang di tengah animasi melanjutkan, bukan mengulang. */
+const RING={k:'',t0:0,ms:1800};
+function ringSvg(p,t,has){
+ const SW=200,cx=156,cy=140,r=100,cl=x=>Math.max(0,Math.min(1,x)),v=has?cl(p):0,tv=cl(t/100);
+ const at=(q,f)=>{const a=(f*SW-SW/2)*Math.PI/180;return [(cx+q*Math.sin(a)).toFixed(1),(cy-q*Math.cos(a)).toFixed(1)]};
+ const arc=f=>`M${at(r,0)}A${r} ${r} 0 ${f*SW>180?1:0} 1 ${at(r,f)}`;
+ const k=p+'|'+t+'|'+has,now=Date.now();if(RING.k!==k){RING.k=k;RING.t0=now}
+ const el=now-RING.t0,an=v>0&&el<RING.ms?` rgan" style="--rd:-${el}ms;--ra:${(-v*SW).toFixed(1)}deg`:'';
+ let tk='';for(let i=0;i<=20;i++){const f=i/20;if(Math.abs(f-tv)>.02)tk+=`M${at(115,f)}L${at(119,f)}`}
+ const [lx,ly]=at(129,tv),side=Math.abs(tv-.5)<.06?'middle':tv<.5?'end':'start';
+ const g=t-p*100,n1=x=>Math.abs(x).toFixed(1).replace('.',','),z=n1(g)==='0,0';
+ const cap=!has?'Belum ada data':z?'On target':g>0?`Gap to Target: ${n1(g)} pp`:`Exceeded by ${n1(g)} pp`;
+ return `<svg class="rgs${an}" viewBox="0 0 312 172" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen. ${cap}"><defs><pattern id="rgh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#1B1C70"/><rect width="2" height="6" fill="#4A5A9C"/></pattern><linearGradient id="rgg" gradientUnits="userSpaceOnUse" x1="56" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#0096C7"/><stop offset="1" stop-color="#48CAE4"/></linearGradient></defs>
+<path d="${tk}" stroke="rgba(202,240,248,.35)" stroke-width="1.2" fill="none"/><path d="${arc(1)}" fill="none" stroke="url(#rgh)" stroke-width="18" stroke-linecap="round"/>${v>0?`<path class="rgf" d="${arc(v)}" pathLength="1" fill="none" stroke="url(#rgg)" stroke-width="18" stroke-linecap="round"/>`:''}
+<path d="M${at(112,tv)}L${at(123,tv)}" stroke="#F5A892" stroke-width="3" stroke-linecap="round"/><text class="rgt" x="${lx}" y="${(+ly+(side==='middle'?0:4)).toFixed(1)}" text-anchor="${side}" fill="#F5A892"><title>Target triwulan</title>${t}%</text>
+${has?`<circle class="rgk" cx="${at(r,v)[0]}" cy="${at(r,v)[1]}" r="8" fill="#03045E" stroke="#fff" stroke-width="4"/>`:''}<text x="${cx}" y="134" text-anchor="middle" font-size="48" font-weight="300" letter-spacing="-1.5" fill="#fff">${has?(p*100).toFixed(1).replace('.',','):'0'}<tspan font-size="21" dx="3" dy="-15">%</tspan></text><text class="rgc" x="${cx}" y="158" text-anchor="middle" fill="#CAF0F8">${cap}</text></svg>`;
 }
 const FIT=()=>innerWidth>=1321&&innerHeight>=800;
 /* paging bersama: mode satu layar = baris mengikuti tinggi area (5 sampai 40), mode scroll = 25 baris */
@@ -203,15 +217,14 @@ PAGES.ringkasan=()=>{
  const nbH=[...nbm.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const p=BDGP[0];return `<button class="bdg" style="--bg:${p[0]};--fg:${p[1]}" data-a="attnobp" data-t="${esc(n)}"><span>${esc(n)}</span><b>${v}</b></button>`}).join('');
  /* capaian unit (ring) */
  const y=+td.slice(0,4);if(!DB.kpi[y])DB.kpi[y]=defKpi(y);const q=defQ(y),tg=kcfg(y).targets.unit[q-1];const U=unitCapaian(y,'akum',q);
- const gap=tg-U.unit*100;
  const ringCard=`<section class="dk"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 style="color:#fff">Capaian unit</h2><div class="sub" style="margin:0">Akumulatif sampai TW ${['I','II','III','IV'][q-1]} ${y}</div></div><button class="btn" data-a="nav" data-p="capaian" style="border-color:#CAF0F8;color:#CAF0F8;min-height:34px;padding:0 14px">Buka</button></div>
-<div class="rg" style="margin-top:12px">${ringSvg(U.unit,tg)}<div style="display:flex;flex-direction:column;gap:8px;font-size:13px"><span style="color:#9CC3DC">Target TW ${['I','II','III','IV'][q-1]}</span><span class="nm">${tg}%</span>${U.N?`<span class="tag ${gap>0?'bad':'ok'}">${gap>0?'Selisih '+gap.toFixed(1).replace('.',',')+' poin':'Tercapai'}</span>`:'<span class="tag">Belum ada data</span>'}</div></div></section>`;
+<div class="rg">${ringSvg(U.unit,tg,!!U.N)}</div></section>`;
  /* beban kerja 2 minggu */
  const days=workDays(td,addDays(td,9)).slice(0,5);const hol5=days.map(holName);
  const ppl=DB.people.filter(p=>p.level!=='Manager'&&!p.ext);
  const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a.filter((x,i)=>!hol5[i]))/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,10);
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
- const heat=hl.length?`<div style="display:flex;gap:8px;margin:10px 0 6px;align-items:flex-end"><span style="width:90px;flex:none;font-size:11px;color:var(--mute);line-height:1.2">5 hari ke depan</span><span style="flex:1;display:flex;gap:4px">${days.map((d,i)=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)"${hol5[i]?` title="Libur: ${esc(hol5[i])}"`:''}>${d.slice(8)}${hol5[i]?'<small style="display:block;font-size:9px;line-height:1">Libur</small>':''}</span>`).join('')}</span></div>${hl.map(h=>`<div class="hrow" style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="width:90px;flex:none;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map((n,i)=>hol5[i]?`<span class="lhd" title="Libur: ${esc(hol5[i])}" style="flex:1;height:22px;border-radius:7px"></span>`:`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Settings.</p>';
+ const heat=hl.length?`<div style="display:flex;gap:8px;margin:10px 0 6px;align-items:flex-end"><span style="width:90px;flex:none;font-size:11px;color:var(--mute);line-height:1.2">5 hari ke depan</span><span style="flex:1;display:flex;gap:4px">${days.map((d,i)=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)"${hol5[i]?` title="Libur: ${esc(hol5[i])}"`:''}>${d.slice(8)}${hol5[i]?'<small style="display:block;font-size:9px;line-height:1">Libur</small>':''}</span>`).join('')}</span></div>${hl.map(h=>`<div class="hrow"><span style="width:90px;flex:none;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map((n,i)=>hol5[i]?`<span class="lhd" title="Libur: ${esc(hol5[i])}" style="flex:1;height:22px;border-radius:7px"></span>`:`<span class="${cls(n/(h.p.cap||1))}" title="${n} tiket" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Ringan <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Penuh</div>`:'<p class="sub">Belum ada personil di Settings.</p>';
  const dueL=units.filter(t=>cardTest(t,'week')).sort((a,b)=>a.end<b.end?-1:1);
  const dm=new Map();for(const t of dueL)dm.set(t.end,(dm.get(t.end)||0)+1);const dmx=Math.max(1,...dm.values());
  const DUEC=[['#CAF0F8','#03045E'],['#90E0EF','#03045E'],['#0A86BE','#fff'],['#03045E','#fff']];

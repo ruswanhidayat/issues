@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261223.6",
+  "version": "rel.20261223.7",
   "notes": [
+    "Dashboard: ring Capaian unit diganti busur setengah lingkaran yang lebih besar: angka realisasi di tengah, selisih ke target di bawahnya (Gap to Target atau Exceeded by, dalam pp), penanda target triwulan di luar busur, dan animasi isian mengalir dari nol ke realisasi. Baris Beban kerja menyesuaikan tinggi kartunya.",
     "Settings IKU: penjelasan Tahun IKU diringkas dan disesuaikan. Tahun IKU yang diisi manual tidak ikut berubah saat End date berubah.",
     "Dokumentasi: README dipisah jadi informasi umum, panduan fitur, panduan pasang dan fork, dan riwayat versi. Isinya disesuaikan dengan perilaku aplikasi terbaru. Tidak ada perubahan di aplikasi.",
     "Settings: kartu Update tersedia hanya menampilkan catatan versi di antara yang terpasang dan yang terbaru, dikelompokkan per versi.",
@@ -9,10 +10,15 @@
     "Assignment: badge diseragamkan (Manual, On Time, Late, nilai Perencanaan dalam persen). Survei bernilai hanya untuk target organisasi, target unit cukup checklist Berhasil deploy (100% atau 0% di rumus).",
     "Assignment: hitungan dan nilai Perencanaan tidak lagi menghitung User Requirement yang Not Proceeded, sama dengan Performance.",
     "Assignment: tanggal selesai tiket User Requirement (dari Issues) tampil di bawah Tanggal realisasi pada Perencanaan, sebagai info saja.",
-    "Report: grafik Penyelesaian per bulan kembali menampilkan semua bulan, tingginya disamakan dengan Completion rate per bulan, dan kalimat ringkasannya dipersingkat. Penjelasan istilah pindah ke hover legenda (PDF tetap menuliskannya).",
-    "Report: grafik Penyelesaian per bulan kini memakai bar di bawah sumbu untuk Outstanding dan Cumulative Outstanding (berdampingan, angka tanpa minus), tanpa garis. Angka di bagian batang yang tipis muncul saat hover, tooltip merinci Not Proceeded dan Cumulative Outstanding per bulan asal tiket, bulan kosong sebelum data pertama disembunyikan, dan PDF mendapat tabel angka."
+    "Report: grafik Penyelesaian per bulan kembali menampilkan semua bulan, tingginya disamakan dengan Completion rate per bulan, dan kalimat ringkasannya dipersingkat. Penjelasan istilah pindah ke hover legenda (PDF tetap menuliskannya)."
   ],
   "releases": [
+    {
+      "version": "rel.20261223.7",
+      "notes": [
+        "Dashboard: ring Capaian unit diganti busur setengah lingkaran yang lebih besar: angka realisasi di tengah, selisih ke target di bawahnya (Gap to Target atau Exceeded by, dalam pp), penanda target triwulan di luar busur, dan animasi isian mengalir dari nol ke realisasi. Baris Beban kerja menyesuaikan tinggi kartunya."
+      ]
+    },
     {
       "version": "rel.20261223.6",
       "notes": [
