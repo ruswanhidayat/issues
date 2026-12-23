@@ -12,22 +12,53 @@ async function checkUpd(){if(!(Remote.on&&Remote.role==='admin')||S.upd.busy)ret
 ACT.updcheck=()=>{S.upd.confirm=false;checkUpd()};
 ACT.updsync=async()=>{if(S.upd.busy)return;if(!S.upd.confirm){S.upd.confirm=true;render();return}
  S.upd.confirm=false;S.upd.busy='sync';S.upd.msg='';render();
- try{const r=await Remote.api('sync',{});S.upd.msg=r.status===200?'ok':'';S.upd.err=r.status===200?'':((r.j&&r.j.error)||'Sync gagal.');if(r.status===200)S.upd.synced=true}catch(e){S.upd.err='Tidak bisa menghubungi server.'}
+ try{const r=await Remote.api('sync',{});S.upd.msg=r.status===200?'ok':'';S.upd.err=r.status===200?'':((r.j&&r.j.error)||'Sync gagal.');if(r.status===200)updWatch(S.upd.v,Date.now())}catch(e){S.upd.err='Tidak bisa menghubungi server.'}
  S.upd.busy='';render()};
+/* Setelah sync: pantau /version.json milik situs ini sampai deploy baru aktif, lalu segarkan cache halaman dan muat ulang.
+   Data di browser (nama petugas, alias, mode browser) tidak disentuh. Status disimpan di sessionStorage supaya pantauan lanjut kalau halaman dimuat ulang manual. */
+const UPDKEY='ticketops-upd',UPDMAX=10*60000,UPDINT=5000;
+function updStore(v){try{if(v)sessionStorage.setItem(UPDKEY,JSON.stringify(v));else sessionStorage.removeItem(UPDKEY)}catch(e){}}
+function updWatch(want,at){Object.assign(S.upd,{synced:true,ready:false,want,since:at,err:''});updStore({want,at});clearTimeout(S.upd.timer);S.upd.timer=setTimeout(updTick,UPDINT)}
+/* true kalau muat ulang sekarang bisa menghilangkan isian yang belum disimpan */
+function updHold(){const a=document.activeElement,typing=a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(checkbox|radio|file|button)$/.test(a.type)))&&a.value;
+ const M=S.master,yc=M.fb&&DB.kpi[M.fbYear],fbDirty=!!yc&&JSON.stringify(M.fb)!==JSON.stringify(yc.formula);
+ return !!(typing||S.tiket.mode==='add'||S.tiket.mode==='edit'||S.pen.draft||fbDirty||(S.imp.hdr&&!S.imp.res)||Remote.busy||Remote.hasPending())}
+async function updLive(){
+ const g=async u=>{const r=await fetch(u,{cache:'reload',credentials:'same-origin'});return r.ok?r.text():''};
+ const ok=v=>vcmp(v,S.upd.want)>=0;
+ if(!ok(JSON.parse(await g('/version.json')||'{}').version))return false;
+ /* cache:'reload' mengambil halaman dari server dan menimpa salinan lama di cache browser */
+ const m=/const APP_VERSION='([^']+)'/.exec(await g(location.pathname));return !!m&&ok(m[1])}
+async function updTick(){
+ const u=S.upd;if(!u.synced)return;
+ if(!u.ready){let live=false;try{live=await updLive()}catch(e){}
+  if(live)u.ready=true;
+  else if(Date.now()-u.since>UPDMAX){u.synced=false;u.err='Versi baru belum aktif setelah 10 menit. Cek menu Deployments di Vercel, lalu muat ulang halaman ini.';updStore(null);if(S.page==='master')softRender();return}}
+ if(u.ready){
+  if(!updHold()){location.reload();return}
+  if(!u.told){u.told=true;toast('Versi baru sudah siap. Halaman dimuat ulang otomatis setelah isian selesai disimpan atau ditutup.','',8000);if(S.page==='master')softRender()}}
+ u.timer=setTimeout(updTick,u.ready?2000:UPDINT)}
+ACT.updreload=()=>location.reload();
+/* dipanggil saat boot: beri tahu kalau update sudah terpasang, atau lanjutkan pantauan */
+function updResume(){let p=null;try{p=JSON.parse(sessionStorage.getItem(UPDKEY)||'null')}catch(e){}
+ if(!p||!p.want)return;
+ if(vcmp(APP_VERSION,p.want)>=0){updStore(null);toast('Aplikasi sudah diperbarui ke '+APP_VERSION+'.','',6000)}
+ else if(Date.now()-p.at<UPDMAX)updWatch(p.want,p.at);else updStore(null)}
 function verCard(){
  const u=S.upd,adm=Remote.on&&Remote.role==='admin';
  let st='',bt='';
  if(!Remote.on)st='<p class="sub">Mode browser: pemeriksaan pembaruan hanya tersedia saat terhubung ke server.</p>';
  else if(u.busy==='cek')st='<p class="sub">Memeriksa repo asli...</p>';
  else if(u.busy==='sync')st='<p class="sub">Menyinkronkan dari repo asli...</p>';
- else if(u.synced)st='<div class="okm">Sinkron berhasil. Vercel sedang membangun ulang, biasanya 1 sampai 2 menit. Muat ulang halaman setelah itu.</div>';
+ else if(u.synced)st=u.ready?'<div class="okm">Versi baru sudah siap. Halaman dimuat ulang otomatis setelah isian yang terbuka disimpan atau ditutup.</div>':'<div class="okm">Sinkron berhasil. Vercel sedang membangun ulang, biasanya 1 sampai 2 menit. Biarkan halaman ini terbuka, nanti dimuat ulang otomatis ke versi baru.</div>';
  else if(u.err&&!u.v)st=`<div class="err">${esc(u.err)}</div>`;
  else if(u.v&&vcmp(u.v,APP_VERSION)>0)st=`<p class="sub" style="color:var(--ink)"><span class="tag warn">Update tersedia</span> <b>${esc(u.v)}</b></p>${u.notes&&u.notes.length?`<ul style="margin:6px 0 0 18px;padding:0;font-size:13px">${u.notes.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>`:''}`;
  else if(u.v)st=`<p class="sub"><span class="tag ok">Sudah terbaru</span> Repo asli ada di ${esc(u.v)}.</p>`;
  else st='<p class="sub">Belum diperiksa.</p>';
  if(u.err&&u.v&&!u.synced)st+=`<div class="err" style="margin-top:8px">${esc(u.err)}</div>`;
  if(Remote.on&&adm){
-  bt=`<button class="btn" data-a="updcheck"${u.busy?' disabled':''}>Cek update</button>`;
+  if(u.synced)bt=u.ready?'<button class="btn" data-a="updreload">Muat ulang sekarang</button>':'';
+  else bt=`<button class="btn" data-a="updcheck"${u.busy?' disabled':''}>Cek update</button>`;
   if(updAvail()&&!u.synced){
    if(u.isUp)bt+='';
    else if(u.canSync)bt+=` <button class="btn${u.confirm?' pri':''}" data-a="updsync"${u.busy?' disabled':''}>${u.confirm?'Klik lagi untuk sinkron sekarang':'Sync dari repo asli'}</button>`;

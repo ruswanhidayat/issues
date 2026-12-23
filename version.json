@@ -1,5 +1,5 @@
 {
-  "version": "rel.20261223.2",
+  "version": "rel.20261223.3",
   "notes": [
     "Issues: tombol Lihat membuka detail tiket, admin masuk mode edit lewat ikon pensil.",
     "Impor: centang kolom yang boleh memperbarui tiket lama, log impor, dan riwayat via impor.",
@@ -59,6 +59,7 @@
     "Assignment: tanggal selesai tiket User Requirement (dari Issues) tampil di bawah Tanggal realisasi pada Perencanaan, sebagai info saja.",
     "Assignment: hitungan dan nilai Perencanaan tidak lagi menghitung User Requirement yang Not Proceeded, sama dengan Performance.",
     "Assignment: badge diseragamkan (Manual, On Time, Late, nilai Perencanaan dalam persen). Survei bernilai hanya untuk target organisasi, target unit cukup checklist Berhasil deploy (100% atau 0% di rumus).",
-    "Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu."
+    "Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu.",
+    "Settings: setelah Sync dari repo asli, halaman menunggu deploy selesai lalu memuat ulang sendiri ke versi baru, tanpa refresh manual. Berlaku mulai update berikutnya setelah versi ini terpasang."
   ]
 }

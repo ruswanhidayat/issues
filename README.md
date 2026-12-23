@@ -163,6 +163,8 @@ yang lebih baru, muncul titik merah di menu Settings dan kartu Versi menampilkan
 Pengecekan dilakukan server (bukan browser), jadi repo asli harus **public**.
 
 Tombol **Sync dari repo asli** menggabungkan repo asli ke cabang `main` fork Anda, lalu Vercel deploy ulang otomatis (sekitar 1 sampai 2 menit).
+Biarkan halaman terbuka: aplikasi memantau `/version.json` di situs Anda, lalu menyegarkan cache halaman dan memuat ulang sendiri begitu versi baru aktif.
+Kalau ada isian yang belum disimpan, muat ulang menunggu sampai isian itu selesai. Data di browser tidak dihapus. Kalau setelah 10 menit belum aktif, muncul pesan untuk mengecek Deployments di Vercel.
 Tombol ini butuh token GitHub milik Anda sendiri. Token dibuat sekali:
 
 1. GitHub > foto profil > **Settings** > **Developer settings** > **Personal access tokens** > **Fine-grained tokens** > **Generate new token**.
@@ -236,7 +238,7 @@ Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan indu
 - Setiap perubahan lewat impor tercatat di History (alasan "Via impor CSV"), dan ringkasan tiap impor ada di Settings > Umum > **Log impor** (50 terakhir).
 
 
-Sumber ada di `src/`. Setelah mengubahnya jalankan `node build.js` untuk membuat `public/index.html`
+Sumber ada di `src/`. Setelah mengubahnya jalankan `node build.js` untuk membuat `public/index.html` dan `public/version.json`
 (file hasil build ikut di-commit supaya Vercel tidak perlu build).
 
 ```
