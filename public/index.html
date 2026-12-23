@@ -132,7 +132,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .imtabs{max-width:100%}@media (max-width:760px){.imtabs{flex-wrap:wrap;border-radius:20px}.imtabs button{min-height:34px;padding:0 12px}}
 .imtb tr[data-a=improw]{cursor:pointer}.imtb tr[data-a=improw]:hover td{background:#EEF4FA}
 .imn .imb{color:var(--bad)}.imd.off{opacity:.55}.imn i{font-style:normal;color:var(--mute)}
-.tag.st-ns{background:#E6EEF7;color:#3D5A80}.tag.st-ip{background:#D6EFFA;color:#00678A}.tag.st-dt{background:#FCE7F6;color:#9E165F}.tag.st-ds{background:#FFF1C7;color:#8A6100}.tag.st-od{background:#FDE2DE;color:#B42318}.tag.st-cot{background:#DDF3E5;color:#1F7A45}.tag.st-cl{background:#FFE5D0;color:#A84A07}.tag.st-np{background:#E7E9EC;color:#5A6775}.tag.st-cu{background:#E4F1EA;color:#2F6B4A}
+.tag.st-ns{background:#E6EEF7;color:#3D5A80}.tag.st-ip{background:#D6EFFA;color:#00678A}.tag.st-dt{background:#FCE7F6;color:#9E165F}.tag.st-ds{background:#FFF1C7;color:#8A6100}.tag.st-od{background:#FDE2DE;color:#B42318}.tag.st-cot{background:#DDF3E5;color:#1F7A45}.tag.st-cl{background:#FFE5D0;color:#A84A07}.tag.st-np{background:#E7E9EC;color:#5A6775}.tag.st-cu{background:#E4F1EA;color:#2F6B4A}.tag.yr-auto{background:#DDF3E5;color:#1F7A45}.tag.yr-man{background:#E8DFFB;color:#5B359E}.tag.yr-none{background:#E7E9EC;color:#5A6775}
 .ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--bad)}.warn{background:var(--warnbg);color:var(--warn)}.done{background:var(--donebg);color:var(--done)}
 .org{background:var(--tint2);color:var(--ink)}
 .err{background:var(--badbg);border-radius:12px;padding:12px 16px;color:var(--bad);font-size:13px;margin:0 0 14px}
@@ -543,7 +543,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261223';
+const APP_VERSION='rel.20261223.2';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2218,7 +2218,7 @@ function fbDrop(payload,toPath){const fb=S.master.fb;
 }
 /* ============ Penandaan tiket IKU ============ */
 const PP=15;
-function yearTag(t){const v=t.kpiYear;if(v===''||v==null)return '<span class="tag warn">Belum ditentukan</span>';if(v==='none')return '<span class="tag">Tidak diukur</span>';return autoYear(t)===v?'<span class="tag">Otomatis</span>':'<span class="tag">Manual</span>'}
+function yearTag(t){const v=t.kpiYear;if(v===''||v==null)return '<span class="tag warn">Belum ditentukan</span>';if(v==='none')return '<span class="tag yr-none">Tidak diukur</span>';return autoYear(t)===v?'<span class="tag yr-auto">Otomatis</span>':'<span class="tag yr-man">Manual</span>'}
 const cut=(v,n)=>{v=String(v==null?'':v);return v.length>n?v.slice(0,n)+'...':v};
 function tkUrl(id){const u=(DB.rules.link||'').trim();if(!/^https?:\/\//i.test(u)||!u.includes('{nomor_tiket}'))return '';return u.split('{nomor_tiket}').join(encodeURIComponent(id))}
 function tkLink(id,nb){const h=tkUrl(id),b=nb?'':exBadge(byId(id));if(!h)return esc(id)+b;return `<a class="tl" href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="Buka ${esc(id)} di aplikasi utama">${esc(id)}</a>${b}`}
