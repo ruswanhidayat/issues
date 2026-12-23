@@ -9,9 +9,13 @@ if (process.argv.includes('--release')) {
   const d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }).replace(/-/g, '');
   const m = /^rel\.(\d{8})(?:\.(\d+))?$/.exec(vj.version || '');
   vj.version = m && m[1] === d ? 'rel.' + d + '.' + ((+m[2] || 1) + 1) : 'rel.' + d;
-  fs.writeFileSync(vf, JSON.stringify(vj, null, 2) + '\n');
-  console.log('versi:', vj.version);
+  vj.releases.unshift({ version: vj.version, notes: [] });
+  console.log('versi:', vj.version, '(isi catatannya di releases paling atas version.json, lalu jalankan node build.js)');
 }
+if (!vj.releases.length || vj.releases[0].version !== vj.version || !vj.releases[0].notes.length) console.warn('PERINGATAN: ' + vj.version + ' belum punya catatan di releases (version.json).');
+// notes diisi otomatis (10 catatan terbaru) untuk aplikasi lama yang belum membaca releases. Jangan diubah manual.
+vj.notes = vj.releases.flatMap((r) => r.notes).slice(0, 10);
+fs.writeFileSync(vf, JSON.stringify(vj, null, 2) + '\n');
 const ver = vj.version;
 const out = parts.map((f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8')).join('').replace('__APP_VERSION__', ver);
 fs.mkdirSync(path.join(__dirname, 'public'), { recursive: true });

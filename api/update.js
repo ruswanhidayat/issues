@@ -22,7 +22,10 @@ module.exports = handler({ method: 'GET', role: 'admin' }, async (req, send) => 
     const v = String(j.version || '');
     if (!/^rel\.\d{8}(\.\d+)?$/.test(v)) return send(200, Object.assign(info, { error: 'Format version.json repo asli tidak valid (terbaca: ' + v.slice(0, 30) + '). Harus berformat rel.YYYYMMDD.' }));
     const notes = Array.isArray(j.notes) ? j.notes.slice(0, 10).map((x) => String(x).slice(0, 200)) : [];
-    return send(200, Object.assign(info, { version: v, notes }));
+    // Catatan per versi, terbaru dulu. Browser menyaring hanya yang lebih baru dari versi terpasang.
+    const releases = (Array.isArray(j.releases) ? j.releases : []).filter((x) => x && /^rel\.\d{8}(\.\d+)?$/.test(x.version) && Array.isArray(x.notes)).slice(0, 200)
+      .map((x) => ({ version: x.version, notes: x.notes.slice(0, 20).map((n) => String(n).slice(0, 600)) }));
+    return send(200, Object.assign(info, { version: v, notes, releases }));
   } catch (e) {
     return send(200, Object.assign(info, { error: 'Tidak bisa menghubungi GitHub.' }));
   }
