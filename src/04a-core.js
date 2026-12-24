@@ -141,7 +141,7 @@ function render(){
  document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
 
  document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
- introTip();fitCk();fitTree();fitAtt();fitBeban();fitBp();if(typeof fitTk==='function')fitTk();
+ introTip();fitCk();fitTree();fitAtt();fitBeban();fitBp();rgAnim();if(typeof fitTk==='function')fitTk();
  if(S.pen&&S.pen.msg){toast(S.pen.msg,S.pen.merr?'err':'');S.pen.msg='';S.pen.merr=false}
  if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
@@ -164,27 +164,60 @@ function weekRange(){const td=today();const dw=dow(td);if(dw===6||dw===0){const 
 function cardTest(t,k){const td=today();if(k==='late')return lateT(t,td);if(k==='today')return t.end===td;if(k==='week'){const w=weekRange();return t.end>=w.ws&&t.end<=w.we}if(k==='run')return t.start<=td&&t.end>=td;if(k==='soon')return t.start>td;return true}
 
 /* ============ Ringkasan ============ */
-/* busur capaian: isian = realisasi, garis di luar busur = target triwulan.
-   Gelombang air (.rgw) mengalir berulang dari nol ke titik realisasi. Fasenya ikut jam, jadi render ulang tidak membuatnya melompat. */
+/* busur capaian: isian = realisasi, garis di luar busur = target triwulan */
+const RG={SW:200,W:312,H:172,cx:156,cy:140,r:98,w:24,kn:10};
 function ringSvg(p,t,has){
- const SW=200,cx=156,cy=140,r=100,cl=x=>Math.max(0,Math.min(1,x)),v=has?cl(p):0,tv=cl(t/100);
+ const {SW,cx,cy,r,w}=RG,cl=x=>Math.max(0,Math.min(1,x)),v=has?cl(p):0,tv=cl(t/100);
  const at=(q,f)=>{const a=(f*SW-SW/2)*Math.PI/180;return [(cx+q*Math.sin(a)).toFixed(1),(cy-q*Math.cos(a)).toFixed(1)]};
  const arc=f=>`M${at(r,0)}A${r} ${r} 0 ${f*SW>180?1:0} 1 ${at(r,f)}`;
- /* gelombang: pita bergelombang sepanjang isian, digeser tepat satu panjang gelombang (w derajat) lalu berulang */
- const wave=(w,a,q,o,ms,bub)=>{const deg=v*SW,pt=(R,d)=>{const x=(d-SW/2)*Math.PI/180;return (cx+R*Math.sin(x)).toFixed(1)+' '+(cy-R*Math.cos(x)).toFixed(1)};
-  const up=[],lo=[];for(let d=-w-8;d<=deg+8;d+=2){up.push(pt(q+a*Math.sin(d/w*2*Math.PI),d));lo.unshift(pt(88,d))}
-  let b='';if(bub)for(let d=-w;d<=deg;d+=w)b+=bub.map(([f,R,z])=>{const [x,y]=pt(R,d+f*w).split(' ');return `<circle cx="${x}" cy="${y}" r="${z}" fill-opacity=".6"/>`}).join('');
-  return `<g style="--w:${w}deg;--t:${ms}ms;--d:-${Date.now()%ms}ms" fill="#fff"><path d="M${up.join('L')}L${lo.join('L')}Z" fill-opacity="${o}"/>${b}</g>`};
- const wv=v>0?wave(26,3.2,101,.2,2600)+wave(34,3.6,97,.26,2200,[[.2,104,1.5],[.55,99,1.1],[.8,105.5,1]]):'';
- let tk='';for(let i=0;i<=20;i++){const f=i/20;if(Math.abs(f-tv)>.02)tk+=`M${at(115,f)}L${at(119,f)}`}
- const [lx,ly]=at(129,tv),side=Math.abs(tv-.5)<.06?'middle':tv<.5?'end':'start';
+ let tk='';for(let i=0;i<=20;i++){const f=i/20;if(Math.abs(f-tv)>.02)tk+=`M${at(116,f)}L${at(120,f)}`}
+ const [lx,ly]=at(130,tv),side=Math.abs(tv-.5)<.06?'middle':tv<.5?'end':'start';
  const g=t-p*100,n1=x=>Math.abs(x).toFixed(1).replace('.',','),z=n1(g)==='0,0';
  const cap=!has?'Belum ada data':z?'On target':g>0?`Gap to Target: ${n1(g)} pp`:`Exceeded by ${n1(g)} pp`;
- return `<svg class="rgs" viewBox="0 0 312 172" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen. ${cap}"><defs><pattern id="rgh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#1B1C70"/><rect width="2" height="6" fill="#4A5A9C"/></pattern><linearGradient id="rgg" gradientUnits="userSpaceOnUse" x1="56" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#0096C7"/><stop offset="1" stop-color="#48CAE4"/></linearGradient><mask id="rgm" maskUnits="userSpaceOnUse" x="0" y="0" width="312" height="172"><path d="${arc(v)}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/></mask></defs>
-<path d="${tk}" stroke="rgba(202,240,248,.35)" stroke-width="1.2" fill="none"/><path d="${arc(1)}" fill="none" stroke="url(#rgh)" stroke-width="18" stroke-linecap="round"/>${v>0?`<path d="${arc(v)}" fill="none" stroke="url(#rgg)" stroke-width="18" stroke-linecap="round"/><g class="rgw" mask="url(#rgm)">${wv}</g>`:''}
-<path d="M${at(112,tv)}L${at(123,tv)}" stroke="#F5A892" stroke-width="3" stroke-linecap="round"/><text class="rgt" x="${lx}" y="${(+ly+(side==='middle'?0:4)).toFixed(1)}" text-anchor="${side}" fill="#F5A892"><title>Target triwulan</title>${t}%</text>
-${has?`<circle cx="${at(r,v)[0]}" cy="${at(r,v)[1]}" r="8" fill="#03045E" stroke="#fff" stroke-width="4"/>`:''}<text x="${cx}" y="134" text-anchor="middle" font-size="48" font-weight="300" letter-spacing="-1.5" fill="#fff">${has?(p*100).toFixed(1).replace('.',','):'0'}<tspan font-size="21" dx="3" dy="-15">%</tspan></text><text class="rgc" x="${cx}" y="158" text-anchor="middle" fill="#CAF0F8">${cap}</text></svg>`;
+ return `<div class="rgs"><svg viewBox="0 0 312 172" role="img" aria-label="Capaian akumulatif ${pct(p)}, target ${t} persen. ${cap}"><defs><pattern id="rgh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#1B1C70"/><rect width="2" height="6" fill="#4A5A9C"/></pattern><linearGradient id="rgg" gradientUnits="userSpaceOnUse" x1="56" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#0096C7"/><stop offset="1" stop-color="#48CAE4"/></linearGradient></defs>
+<path d="${tk}" stroke="rgba(202,240,248,.35)" stroke-width="1.2" fill="none"/><path d="${arc(1)}" fill="none" stroke="url(#rgh)" stroke-width="${w}" stroke-linecap="round"/>${v>0?`<path d="${arc(v)}" fill="none" stroke="url(#rgg)" stroke-width="${w}" stroke-linecap="round"/>`:''}
+<path d="M${at(113,tv)}L${at(124,tv)}" stroke="#F5A892" stroke-width="3" stroke-linecap="round"/><text class="rgt" x="${lx}" y="${(+ly+(side==='middle'?0:4)).toFixed(1)}" text-anchor="${side}" fill="#F5A892"><title>Target triwulan</title>${t}%</text>
+${has?`<circle cx="${at(r,v)[0]}" cy="${at(r,v)[1]}" r="${RG.kn}" fill="#03045E" stroke="#fff" stroke-width="4"/>`:''}<text x="${cx}" y="134" text-anchor="middle" font-size="46" font-weight="300" letter-spacing="-1.5" fill="#fff">${has?(p*100).toFixed(1).replace('.',','):'0'}<tspan font-size="20" dx="3" dy="-15">%</tspan></text><text class="rgc" x="${cx}" y="158" text-anchor="middle" fill="#CAF0F8">${cap}</text></svg>${v>0?`<canvas class="rgw" data-v="${v}" aria-hidden="true"></canvas>`:''}</div>`;
 }
+/* Air di dalam isian: garis muka air yang meliuk bergerak dari nol ke titik realisasi dengan lipatan cahaya di belakangnya,
+   (RUN ms), diam sebentar di ujung (HOLD), memudar (OUT), lalu berulang dari nol. Digambar per piksel di canvas di atas isian SVG (isian SVG tetap ada kalau canvas tidak jalan).
+   Waktunya ikut jam, jadi render ulang tidak membuatnya melompat. */
+const RGA={raf:0,key:'',px:null,img:null,RUN:7000,HOLD:3000,OUT:1500,FOLD:[0,5,11,18,26,35,45],GAIN:[.48,.38,.34,.29,.23,.16,.1]};
+function rgPixels(W,H,v){
+ const {SW,cx,cy,r,w,kn}=RG,k=RG.W/W,out=[],hw=w/2,D=Math.PI/180,end=v*SW;
+ const cap=d=>{const a=(d-SW/2)*D;return [cx+r*Math.sin(a),cy-r*Math.cos(a)]},c0=cap(0),c1=cap(end);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const X=(x+.5)*k,Y=(y+.5)*k,dx=X-cx,dy=Y-cy,q=Math.hypot(dx,dy);if(Math.abs(q-r)>hw+18)continue;
+  const d=Math.atan2(dx,-dy)/D+SW/2;
+  let e;if(d>=0&&d<=end)e=hw-Math.abs(q-r);else e=hw-Math.min(Math.hypot(X-c0[0],Y-c0[1]),Math.hypot(X-c1[0],Y-c1[1]));
+  const cov=Math.min(1,Math.max(0,e/k+.5))*Math.min(1,Math.max(0,(Math.hypot(X-c1[0],Y-c1[1])-kn-1)/k+.5));
+  if(cov>0)out.push((y*W+x)*4,d,Math.max(0,Math.min(31,Math.round((q-r+hw)/w*31))),cov*255)}
+ return new Float32Array(out)}
+function rgDraw(cv,now){
+ const v=+cv.dataset.v,dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(W*RG.H/RG.W);if(!W)return;
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const g=cv.getContext('2d'),key=W+'|'+v;if(RGA.key!==key){RGA.key=key;RGA.px=rgPixels(W,H,v);RGA.img=g.createImageData(W,H)}
+ const px=RGA.px,o=RGA.img.data,end=v*RG.SW,sc=Math.min(1,end/70),F=RGA.FOLD,G=RGA.GAIN,n=F.length;
+ const {RUN,HOLD,OUT}=RGA,c=now%(RUN+HOLD+OUT),m=Math.min(1,c/RUN),ez=m*m*(3-2*m)*.6+m*.4;
+ const front=-8+(end+14)*ez,q=Math.max(0,(c-RUN-HOLD)/OUT),fade=1-q*q*(3-2*q),t=now/1000;
+ /* posisi tiap lipatan per baris melintang busur */
+ const L=[];for(let i=0;i<n;i++){const row=new Float32Array(32),amp=(3.6-i*.25)*sc;for(let j=0;j<32;j++){const u=j/31;row[j]=front-F[i]*sc+amp*Math.sin(u*3.6+t*.9-i*.42)+3*sc*(u-.5)*Math.sin(t*.6-i*.3)}L.push(row)}
+ const wd=5.5*sc+.8;
+ for(let a=0;a<px.length;a+=4){
+  const p=px[a],d=px[a+1],j=px[a+2],f=Math.max(0,Math.min(1,d/RG.SW));
+  /* di depan muka air: biru tua; di belakangnya: pucat di pangkal, makin pekat ke arah muka air */
+  let R=0,Gg=119+f*50,B=182+f*32;const e0=L[0][j]-d;
+  if(e0>-1){const on=Math.min(1,e0+1)*fade,h=front>1?Math.max(0,Math.min(1,d/Math.max(front,40))):0;
+   let l=0;for(let i=0;i<n;i++){const e=L[i][j]-d;if(e>=0)l+=G[i]*Math.exp(-e/wd);else if(e>-.6)l+=G[i]*(1+e/.6)}
+   const R1=178-h*178,G1=234-h*76,B1=246-h*34;
+   l=Math.min(.85,l);const ln=e0<1?Math.max(0,1-Math.abs(e0-.2)/.8)*.75:0;l=Math.max(l,ln);
+   R+=(R1+(255-R1)*l-R)*on;Gg+=(G1+(255-G1)*l-Gg)*on;B+=(B1+(255-B1)*l-B)*on}
+  o[p]=R;o[p+1]=Gg;o[p+2]=B;o[p+3]=px[a+3]}
+ g.putImageData(RGA.img,0,0)}
+function rgAnim(){
+ cancelAnimationFrame(RGA.raf);const cv=document.querySelector('.rgw');if(!cv)return;
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){rgDraw(cv,RGA.RUN);return}
+ const f=()=>{if(!cv.isConnected)return;rgDraw(cv,Date.now());RGA.raf=requestAnimationFrame(f)};f()}
 const FIT=()=>innerWidth>=1321&&innerHeight>=800;
 /* paging bersama: mode satu layar = baris mengikuti tinggi area (5 sampai 40), mode scroll = 25 baris */
 const PERS={tiket:12,riwayat:10,bp:12};
