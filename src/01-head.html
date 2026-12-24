@@ -512,9 +512,9 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 .dsh .bx.sm:has(.ltd){padding-bottom:24px}
 .dsh .bx.sm span:not(.ltd){margin-top:0;flex:1 1 56px;min-width:0}
 .bento>.dk{container-type:inline-size}
-.dsh .rg{justify-content:center;margin-top:4px}.rgs{display:block;width:100%;max-width:312px;height:auto;overflow:visible;font-family:Inter,sans-serif}.rgt{font-size:13px;font-weight:600}.rgc{font-size:13px}
+.dsh .rg{justify-content:center;margin-top:4px}.rgs{position:relative;width:100%;max-width:312px;font-family:Inter,sans-serif}.rgs>svg{display:block;width:100%;height:auto;overflow:visible}.rgt{font-size:13px;font-weight:600}.rgc{font-size:13px}
 @container (max-width:270px){.rgt{font-size:16px}.rgc{font-size:16px}}
-.rgw>g{transform-origin:156px 140px;animation:rgw var(--t) linear var(--d) infinite}@keyframes rgw{to{transform:rotate(var(--w))}}
+.rgw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hrow{display:flex;align-items:center;gap:8px;margin-bottom:5px}
 .dsh .att2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .dsh .att2 .ah{grid-column:1/-1;margin:0}

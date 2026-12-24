@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261223.10",
+  "version": "rel.20261224",
   "notes": [
+    "Dashboard: animasi air di busur Capaian unit diganti: muka air yang meliuk mengalir pelan dari nol ke titik realisasi, diam beberapa detik di ujung, lalu mengulang dari awal. Busurnya sedikit lebih tebal.",
     "Dashboard: busur Capaian unit langsung tampil di angka realisasi, dan isiannya punya gelombang air yang terus mengalir dari nol ke titik realisasi.",
     "Report: Sebaran per business process, Waktu penyelesaian, dan ring Status tiket kini memakai gaya blok bersudut bulat yang sama dengan Penyelesaian per bulan, juga di PDF. Ukuran blok tetap sebanding dengan angkanya, jumlah tiket tertulis di blok Sebaran yang cukup lebar, dan batang Rencana diarsir.",
     "Report: batang grafik Penyelesaian per bulan kini berupa blok bersudut bulat dengan celah kecil, dan Outstanding diarsir. Tinggi blok tetap sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit tanpa mengubah total batang. Tampilan yang sama dipakai di PDF.",
@@ -9,10 +10,15 @@
     "Dokumentasi: README dipisah jadi informasi umum, panduan fitur, panduan pasang dan fork, dan riwayat versi. Isinya disesuaikan dengan perilaku aplikasi terbaru. Tidak ada perubahan di aplikasi.",
     "Settings: kartu Update tersedia hanya menampilkan catatan versi di antara yang terpasang dan yang terbaru, dikelompokkan per versi.",
     "Settings: setelah Sync dari repo asli, halaman menunggu deploy selesai lalu memuat ulang sendiri ke versi baru, tanpa refresh manual. Berlaku mulai update berikutnya setelah versi ini terpasang.",
-    "Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu.",
-    "Assignment: badge diseragamkan (Manual, On Time, Late, nilai Perencanaan dalam persen). Survei bernilai hanya untuk target organisasi, target unit cukup checklist Berhasil deploy (100% atau 0% di rumus)."
+    "Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu."
   ],
   "releases": [
+    {
+      "version": "rel.20261224",
+      "notes": [
+        "Dashboard: animasi air di busur Capaian unit diganti: muka air yang meliuk mengalir pelan dari nol ke titik realisasi, diam beberapa detik di ujung, lalu mengulang dari awal. Busurnya sedikit lebih tebal."
+      ]
+    },
     {
       "version": "rel.20261223.10",
       "notes": [
