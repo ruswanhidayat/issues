@@ -65,7 +65,7 @@ Tata letaknya menyesuaikan lebar layar. Di layar lebar dan cukup tinggi semuanya
 
 ## Workload dan rekomendasi
 
-Teks di halaman ini berbahasa Inggris. Tabel **Load per person per day** berupa kotak per personil per hari: angkanya jumlah tiket terbuka, warnanya persentase dari kapasitas, dan hari libur diarsir. Arahkan kursor (atau tap di HP) ke sebuah kotak untuk melihat jumlah tiket dan persentasenya, lalu klik jumlah tiketnya untuk membuka Issues yang sudah difilter ke PIC dan tanggal itu. Rata-rata beban per orang (Average) hanya tampil di layar lebar, tidak di HP.
+Teks di halaman ini berbahasa Inggris. Tabel **Load per person per day** berupa kotak per personil per hari: angkanya jumlah tiket terbuka, warnanya persentase dari kapasitas, dan hari libur diarsir. Arahkan kursor (atau tap di HP) ke kotak yang ada tiketnya untuk melihat jumlah tiket dan persentasenya, lalu klik jumlah tiketnya untuk membuka Issues yang sudah difilter ke PIC dan tanggal itu. Rata-rata beban per orang (Average) hanya tampil di layar lebar, tidak di HP.
 
 Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC (**Best picks**). Tiap PIC diambil satu jendela dengan rata-rata beban terendah (kalau sama, yang paling awal). Urutan daftar: level (Lead Specialist, Specialist, Staff), lalu tanggal mulai, lalu beban. PIC yang jendelanya mulai lebih dari satu durasi setelah yang paling awal ditaruh di bawah. Hari libur tidak dihitung, dan personil Eksternal tidak ikut. Arahkan kursor ke baris rekomendasi untuk melihat beban di seluruh rentang. **Days to avoid** berisi hari dengan PIC yang sudah penuh. Tiap PIC punya warna avatar tetap, dan namanya muncul saat kursor diarahkan atau di-tap.
 

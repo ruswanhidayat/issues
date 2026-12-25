@@ -54,9 +54,9 @@ document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.close
 document.addEventListener('focusout',e=>{const t=e.target.closest&&e.target.closest('.inf,.av');if(t)tipHide()});
 window.addEventListener('scroll',tipHide,true);window.addEventListener('resize',tipHide);
 /* info kotak beban di Workload. Ada jeda sebelum hilang supaya kursor sempat pindah ke angkanya. Klik atau tap menahannya sampai menekan tempat lain */
-document.addEventListener('mouseover',e=>{const c=e.target.closest;if(!c)return;const b=e.target.closest('.hc');if(b)hpShow(b);else if(e.target.closest('.hpop'))clearTimeout(HPT);else if(HPOP&&!HPOP.pin){clearTimeout(HPT);HPT=setTimeout(hpHide,180)}});
-document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('.hc');if(b)hpShow(b);else if(HPOP&&!e.target.closest('.hpop'))hpHide()});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hc');if(b){hpShow(b);HPOP.pin=1;if(!e.detail){const l=HPOP.el.querySelector('button');if(l)l.focus()}}else if(!(e.target.closest&&e.target.closest('.hpop')))hpHide()});
+document.addEventListener('mouseover',e=>{const c=e.target.closest;if(!c)return;const b=e.target.closest('button.hc');if(b)hpShow(b);else if(e.target.closest('.hpop'))clearTimeout(HPT);else if(HPOP&&!HPOP.pin){clearTimeout(HPT);HPT=setTimeout(hpHide,180)}});
+document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('button.hc');if(b)hpShow(b);else if(HPOP&&!e.target.closest('.hpop'))hpHide()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.hc');if(b){hpShow(b);HPOP.pin=1;if(!e.detail){const l=HPOP.el.querySelector('button');if(l)l.focus()}}else if(!(e.target.closest&&e.target.closest('.hpop')))hpHide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HPOP){const b=HPOP.b;hpHide();if(b.isConnected){b.focus();hpHide()}}});
 document.addEventListener('scroll',()=>{if(HPOP&&Math.abs(HPOP.b.getBoundingClientRect().top-HPOP.y)>2)hpHide()},true);window.addEventListener('resize',hpHide);window.addEventListener('hashchange',hpHide);
 function sgClose(){if(SGV){SGV.el.remove();SGV=null}}

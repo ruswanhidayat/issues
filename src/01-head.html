@@ -242,18 +242,16 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .lvg .chk{flex:none;justify-content:flex-start;white-space:nowrap}
 .lvg{display:flex;flex-direction:column;gap:4px}.lvg>div{display:flex;gap:6px 20px;align-items:center;min-height:42px;flex-wrap:wrap}
 @media (max-width:1100px){.ckf{grid-template-columns:repeat(2,minmax(0,1fr))}.ckf .lvg>div{flex-wrap:wrap}.lvg{grid-column:1/-1}.ckf>.btn{justify-self:start}}
-/* tabel beban: kotak per orang per hari, tinggi baris mengisi kartu */
-.hg{display:grid;grid-template-columns:minmax(120px,300px) repeat(var(--n),minmax(0,62px)) 64px;grid-template-rows:auto;grid-auto-rows:minmax(38px,60px);align-content:start;gap:5px;margin-top:12px}
-@media (min-width:1700px){.hg{grid-template-columns:minmax(120px,300px) repeat(var(--n),minmax(0,72px)) 64px;grid-auto-rows:minmax(42px,60px)}}
+/* tabel beban: kolom nama selebar nama terpanjang, sisa lebar kartu dibagi rata ke kolom tanggal */
+.hg{display:grid;grid-template-columns:max-content repeat(var(--n),minmax(0,1fr)) max-content;grid-template-rows:auto;grid-auto-rows:minmax(38px,48px);align-content:start;gap:5px;margin-top:12px}
 .hgd{position:sticky;top:0;z-index:1;background:#fff;text-align:center;font-size:12.5px;line-height:1.15;padding:2px 0 4px;color:var(--mute)}.hgd small{display:block;font-size:10.5px}.hgd.l{text-align:left}.hgd.l,.hgd.r{align-self:stretch;display:flex;align-items:center}.hgd.r{justify-content:flex-end}
-.hn{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.25}.hn b{font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hn small{font-size:11px;color:var(--mute)}
-.ha{display:flex;align-items:center;justify-content:flex-end;font-size:13px;font-variant-numeric:tabular-nums}
-.hc{appearance:none;border:0;margin:0;padding:0;min-width:0;border-radius:9px;font-family:inherit;font-size:13px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer}
+.hn{padding-right:9px;display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.25}.hn b{font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hn small{font-size:11px;color:var(--mute)}
+.ha{padding-left:9px;display:flex;align-items:center;justify-content:flex-end;font-size:13px;font-variant-numeric:tabular-nums}
+.hc{appearance:none;border:0;margin:0;padding:0;min-width:0;border-radius:9px;font-family:inherit;font-size:13px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);display:flex;align-items:center;justify-content:center}button.hc{cursor:pointer}
 .hc.hol{background:repeating-linear-gradient(45deg,#E9EDF2,#E9EDF2 5px,#F4F6F9 5px,#F4F6F9 10px)}
 .hc.hon,.hc:focus-visible{outline:2px solid var(--ink);outline-offset:1px}.hgd.hon,.hgd.hon small,.hn.hon b{color:var(--ink);font-weight:600}
 .hpop{position:fixed;z-index:80;max-width:280px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 12px 10px;box-shadow:0 10px 28px rgba(3,4,94,.18)}
 .hph{display:flex;justify-content:space-between;gap:16px;font-size:12px;padding-bottom:7px;border-bottom:1px solid var(--line2)}.hph b{font-weight:500}.hph span{color:var(--mute);white-space:nowrap}
-.hps{margin-top:7px;font-size:12px;color:var(--mute)}
 .hpg{display:grid;grid-template-columns:auto auto;margin-top:8px}.hpg>div{min-width:0}.hpg>div+div{border-left:1px solid var(--line2);padding-left:12px;margin-left:12px}
 .hpg span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);white-space:nowrap}.hpg svg{flex:none;color:var(--cy)}.hpg i{width:11px;height:11px;border-radius:3.5px;flex:none;box-shadow:inset 0 0 0 1px rgba(3,4,94,.12)}
 .hpg b,.hpg .lnk{display:block;padding:0;margin-top:3px;font-size:14px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}
