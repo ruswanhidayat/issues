@@ -28,7 +28,7 @@ fs.writeFileSync(path.join(__dirname, 'CHANGELOG.md'), `# Riwayat versi
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **${ver}**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **${ver}**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -40,7 +40,7 @@ Untuk membuat rilis baru:
 2. Isi \`notes\` di entri itu dengan catatan singkat. Kolom \`notes\` di luar \`releases\` diisi otomatis.
 3. Jalankan \`node build.js\` lagi, lalu commit semua file yang berubah.
 
-Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
+Catatan yang sama tampil di file ini dan di kartu App version.
 
 ## Daftar versi
 
