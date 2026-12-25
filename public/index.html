@@ -570,7 +570,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.10';
+const APP_VERSION='rel.20261225.11';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2536,7 +2536,7 @@ const RPDEF={mon:'Completed: has a completion date, late tickets included. Shade
  rate:'Same month: tickets completed in the month they were recorded, out of all tickets recorded that month. On-time rate: tickets completed by their end date, out of all tickets due that month. Not Proceeded is excluded.',
  blg:'Tickets still open at the end of the month. Shades run dark to light by the month the ticket was recorded: this month, M-1, M-2, M-3 or earlier.'};
 const RPLEG={mon:[['#90E0EF','Recorded','Tickets recorded that month.'],[RPSH.d.map(x=>x[0]),'Completed',RPDEF.mon],[RPSH.x.map(x=>x[0]),'Not Proceeded','By decision date, same shades.']],
- blg:RPAGE.map((l,i)=>[RPSH.o[i][0],l,['Recorded that month.','Recorded one month earlier.','Recorded two months earlier.','Recorded three or more months earlier.'][i]]),
+ blg:[[RPSH.o.map(x=>x[0]),'Backlog',RPDEF.blg]],
  t1:[['#BFD9EA','Plan (start to end)','',RPHATB],['#0077B6','Actual (start to completion)']],t2:[['#BFD9EA','Plan (recorded to end)','',RPHATB],['#0077B6','Actual (recorded to completion)']]};
 
 function rpAllMonths(){
@@ -2676,13 +2676,16 @@ const rpBlgChart=(D,o)=>rpBars(D,[{name:'Backlog',k:'o',c:RPSH.o,v:D.out}],Objec
 /* Monthly rate: batang Same month dan garis On-time rate pada satu skala 0-100%. Saat perbandingan menyala, tahun lalu lebih pucat dan garisnya putus-putus */
 const rpRateSer=D=>[{y:rpYear(D),bar:D.sc,line:D.rc,bc:'#90E0EF',lc:'#03045E',m:m=>m}].concat(D.rp?[{y:String(D.W.yr-1),bar:D.sp,line:D.rp,bc:'#DCE3EA',lc:'#8794A3',dash:'5 4',m:m=>(D.W.yr-1)+m.slice(4)}]:[]);
 const rpRateLeg=D=>{const L=rpRateSer(D),y=x=>L.length>1?' '+x.y:'';return L.map(x=>[x.bc,'Same month'+y(x),'Tickets completed in the month they were recorded, out of all tickets recorded that month.']).concat(L.map(x=>[x.lc,'On-time rate'+y(x),'Tickets completed by their end date, out of all tickets due that month.',null,x.dash?2:1]))};
-/* Garis lurus antar titik, dihaluskan hanya di titik balik (naik lalu turun atau sebaliknya). Lengkungnya mendatar tepat di titik data, jadi tidak pernah melewati nilai aslinya. r: jarak lengkung dari titik */
-function rpPath(P,r){
- const turn=P.map((p,i)=>i>0&&i<P.length-1&&(p[1]-P[i-1][1])*(P[i+1][1]-p[1])<0),F=(...a)=>a.map(_f).join(' ');let d=`M${F(...P[0])}`;
- for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],A=turn[i-1]?[a[0]+r,a[1]]:a,B=turn[i]?[b[0]-r,b[1]]:b,t=r/(B[0]-A[0]),on=k=>[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k];
+/* Garis lurus antar titik. Tiap titik tengah dibandingkan dengan titik sebelum dan sesudahnya, lalu dihaluskan kalau arahnya berbalik atau beloknya tajam (selisih naik turunnya >= bend).
+   Kemiringan tepat di titik itu: mendatar kalau berbalik arah, atau ikut sisi yang lebih landai kalau searah, jadi garis tidak pernah melewati nilai aslinya. r: jarak lengkung dari titik */
+function rpPath(P,r,bend){
+ const T=P.map((p,i)=>{if(!i||i===P.length-1)return null;const a=p[1]-P[i-1][1],b=P[i+1][1]-p[1];
+  if(a*b<0)return 0;if(Math.abs(b-a)<bend)return null;const sa=a/(p[0]-P[i-1][0]),sb=b/(P[i+1][0]-p[0]);return Math.abs(sa)<Math.abs(sb)?sa:sb});
+ const F=(...a)=>a.map(_f).join(' ');let d=`M${F(...P[0])}`;
+ for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],ta=T[i-1],tb=T[i],A=ta==null?a:[a[0]+r,a[1]+ta*r],B=tb==null?b:[b[0]-r,b[1]-tb*r],t=r/(B[0]-A[0]),on=k=>[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k];
   const q=(p,c,e)=>` C${F(p[0]+(c[0]-p[0])*2/3,p[1]+(c[1]-p[1])*2/3,e[0]+(c[0]-e[0])*2/3,e[1]+(c[1]-e[1])*2/3,...e)}`;
-  if(turn[i-1])d+=q(a,A,on(t));
-  if(turn[i]){const s=on(1-t);d+=` L${F(...s)}`+q(s,B,b)}else d+=` L${F(...b)}`}
+  if(ta!=null)d+=q(a,A,on(t));
+  if(tb!=null){const s=on(1-t);d+=` L${F(...s)}`+q(s,B,b)}else d+=` L${F(...b)}`}
  return d;
 }
 function rpRateChart(D,o){
@@ -2693,7 +2696,7 @@ function rpRateChart(D,o){
  mons.forEach((m,i)=>L.slice().reverse().forEach((s,j)=>{const x=s.bar[i];if(!x)return;const h=Math.max(0,F.ph*x.v-1),bx=X(i)-bw*L.length/2+bw*j+.75,w=bw-1.5; // tahun lalu di kiri
   if(x.v>0)g+=rpBlock(bx,F.y0-1-h,w,h,{c:s.bc},tip(s,'Same month',x),o.link?{s:s.m(m),l:'Completed in the month recorded · '+rpMonFull(s.m(m))}:null);
   if(lab)gt+=`<text x="${_f(bx+w/2)}" y="${_f(F.y0-5)}" font-size="9" text-anchor="middle" fill="#1B2A41" pointer-events="none">${P(x)}</text>`}));
- for(const s of L.slice().reverse()){let seg=[];const y=i=>F.Y(s.line[i].v),flush=()=>{if(seg.length>1){const d=rpPath(seg.map(k=>[X(k),y(k)]),F.gw*.24);
+ for(const s of L.slice().reverse()){let seg=[];const y=i=>F.Y(s.line[i].v),flush=()=>{if(seg.length>1){const d=rpPath(seg.map(k=>[X(k),y(k)]),F.gw*.24,F.ph*.1);
    gl+=`<path d="${d}" fill="none" stroke="${s.lc}" stroke-width="${s.dash?1.8:2.4}"${s.dash?` stroke-dasharray="${s.dash}"`:''} stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`}seg=[]};
   mons.forEach((m,i)=>{if(s.line[i])seg.push(i);else flush()});flush();
   mons.forEach((m,i)=>{const x=s.line[i];if(!x)return;gl+=`<rect x="${_f(X(i)-3.2)}" y="${_f(y(i)-3.2)}" width="6.4" height="6.4" rx="3.2" fill="#FFFFFF" stroke="${s.lc}" stroke-width="2"${o.link?rpGo({e:s.m(m),l:'Due in '+rpMonFull(s.m(m))+' · without Not Proceeded'}):''}><title>${esc(tip(s,'On time',x))}</title></rect>`;
@@ -2814,7 +2817,7 @@ PAGES.report=()=>{
 <div class="rpg rpst rpcards">
 <div class="card rpwide" data-sec="mon"${rpOn('mon')?'':' hidden'}><h2>Completion</h2>${rpLeg(RPLEG.mon)}${rpMonChart(D,{link:1})}<p class="rn">${esc(N.mon)} Dark to light, by month recorded: this month, M-1, M-2, M-3 or earlier.</p></div>
 <div class="card" data-sec="rate"${rpOn('rate')?'':' hidden'}><h2>Monthly rate</h2>${rpLeg(rpRateLeg(D))}${rpRateChart(D,{link:1})}<p class="rn">${esc(N.rate)}</p></div>
-<div class="card" data-sec="blg"${rpOn('blg')?'':' hidden'}><h2>Backlog</h2>${rpLeg(RPLEG.blg)}${rpBlgChart(D,{link:1})}<p class="rn">${esc(N.blg)}</p></div>
+<div class="card" data-sec="blg"${rpOn('blg')?'':' hidden'}><h2>Backlog</h2>${rpLeg(RPLEG.blg)}${rpBlgChart(D,{link:1})}<p class="rn">${esc(N.blg)}${D.out.some(Boolean)?' Dark to light, by month recorded: this month, M-1, M-2, M-3 or earlier.':''}</p></div>
 <div class="card" data-sec="bp"${rpOn('bp')?'':' hidden'}><h2>Tickets by business process</h2>${rpLeg(BPS.map(x=>[x.c,x.name]))}${rpHStack(bpRows,BPS)}<p class="rn">${esc(N.bp||'')}${D.bp.length>14?` Top 14 of ${D.bp.length} shown, the PDF has all.`:''}</p></div>
 <div class="card" data-sec="don"${rpOn('don')?'':' hidden'} style="display:flex;flex-direction:column"><h2>Ticket status</h2><div style="flex:1;display:flex;align-items:center">${donut}</div><p class="rn">${esc(N.don)}</p></div>
 <div class="card" data-sec="pbp"${rpOn('pbp')?'':' hidden'}><h2>Performance by business process</h2>${rpTable(D.bp,r=>r.k,S.rep.allbp?0:10,r=>({b:r.k}))}${D.bp.length>10?`<p class="rn"><button class="lnk rpctl" data-a="repallbp">${S.rep.allbp?'Show top 10':'Show all ('+D.bp.length+')'}</button></p>`:''}</div>
