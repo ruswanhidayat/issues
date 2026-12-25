@@ -269,10 +269,10 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .idf{font-size:12px;color:var(--mute);margin-top:10px}.idr{display:flex;gap:8px;margin-top:4px}.idr select{width:112px;flex:none}.idr input{flex:1;min-width:0}
 .bar .again{display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
 .bar .tsw{display:inline-grid;grid-template-columns:repeat(6,auto);align-items:center;gap:8px;flex:none;margin-left:4px;white-space:nowrap}.tsw .sw{display:contents}.tsw .sw>span{font-size:13px}.tsw .sw+.inf+.sw>span{margin-left:8px}.tkl>.tb>.bar:not(.b1)>select{flex:1 1 128px;min-width:128px;max-width:max-content}
-@media (min-width:1321px){.tkl>.tb>.bar:not(.b1){flex-wrap:nowrap}.tkl>.tb>.bar:not(.b1)>select{min-width:0;text-overflow:ellipsis}}
+@media (min-width:1321px){.tkl>.tb>.bar:not(.b1){flex-wrap:nowrap}.tkl>.tb>.bar:not(.b1)>select{min-width:0;text-overflow:ellipsis}.tkl>.tb>.bar:not(.b1)>select[data-f=bp]{flex-basis:210px}}
 /* panel tiket terbuka di layar sedang: kolom Parent dan Recorded (di bawah 1500px juga IKU year) disembunyikan supaya kolom lain terbaca */
 @media (min-width:1321px) and (max-width:1700px){.row:has(>.pnl) .tk:not(.rw) :is(col,th,td:not([colspan])):is(:nth-child(6),:nth-child(8)){display:none}.row:has(>.pnl) .tk:not(.rw) col:last-child{width:7%!important}}
-@media (min-width:1321px) and (max-width:1500px){.row:has(>.pnl) .tk:not(.rw) :is(col,th,td:not([colspan])):nth-child(1){display:none}}
+@media (min-width:1321px) and (max-width:1500px){.row:has(>.pnl) .tsw .inf{display:none}.row:has(>.pnl) .bar:not(.b1)>.rst{padding:0 12px}.row:has(>.pnl) .bar:not(.b1)>select{padding-left:10px;padding-right:28px;background-position:right 9px center}.row:has(>.pnl) .bar:not(.b1)>select[data-f=bp]{flex-shrink:.2}.row:has(>.pnl) .tk:not(.rw) :is(col,th,td:not([colspan])):nth-child(1){display:none}}
 .tkl>.tb>.bar:not(.b1)>.rst{flex:none;white-space:nowrap}
 .bdgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bdgs p{margin:0}
 .bdg{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 5px 0 12px;border-radius:999px;border:0;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;transition:filter .15s}
@@ -459,7 +459,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 .tkpg table.rw td:nth-child(3){grid-area:fd;font-size:13px;font-weight:500;margin-top:4px}
 .tkpg table.rw td:nth-child(4){grid-area:bf;font-size:13px;text-align:left;justify-self:start;overflow-wrap:anywhere}
 .tkpg table.rw td:nth-child(5){grid-area:af;font-size:13px;overflow-wrap:anywhere}.tkpg table.rw td:nth-child(5)::before{content:"→ ";color:var(--mute)}
-.tkpg table.rw td:nth-child(6){grid-area:rs;font-size:12px;color:var(--mute);margin-top:2px}.tkpg table.rw td:nth-child(6)::before{content:"Alasan: ";}
+.tkpg table.rw td:nth-child(6){grid-area:rs;font-size:12px;color:var(--mute);margin-top:2px}.tkpg table.rw td:nth-child(6)::before{content:"Reason: ";}
 .tkpg table.rw td[colspan]{display:block}
 .tkpg .row{flex-wrap:wrap!important}.tkpg .bar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tkpg .bar input,.tkpg .bar select{width:100%!important}.tkpg .bar>.sub{grid-column:1/-1;margin:0!important;justify-content:flex-end}
 
@@ -570,7 +570,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.7';
+const APP_VERSION='rel.20261225.8';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1640,7 +1640,7 @@ function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remov
 ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
  bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tickets"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
 <label class="f">Status<select id="fs_status">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}],f.status,'All statuses')}</select></label>
-<label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'All processes')}</select></label>
+<label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'All business processes')}</select></label>
 <label class="f">Ticket type<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select></label>
 <label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'All PICs')}</select></label>
 <label class="sw" style="margin:12px 0 4px"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Needs IKU year</span></label>
@@ -1720,10 +1720,10 @@ PAGES.tiket=()=>{
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
 <div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Search tickets" placeholder="Search tickets" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can add tickets"':''}>Add ticket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${innerWidth>1320?`<button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can import"':''}>Import</button>`:''}</div>
 <div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}],f.status,'All statuses')}</select>
-<select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'All processes')}</select>
+<select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'All business processes')}</select>
 <select aria-label="Ticket type" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select>
 <select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'All PICs')}</select>
-<span class="tsw"><label class="sw"><span>Needs IKU year</span><input type="checkbox" data-c="nokpi" aria-label="Needs IKU year"${f.nokpi?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Show only tickets that count toward IKU but have no year yet. Set it in Assignment.">i</span><label class="sw"><span>Hide ex</span><input type="checkbox" data-c="noext" aria-label="Hide external"${f.noext?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hide tickets with an external PIC or BP (ex badge).">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset</button>':''}</div></div>
+<span class="tsw"><label class="sw" title="Show only tickets that count toward IKU but have no year yet. Set it in Assignment."><span>Needs IKU year</span><input type="checkbox" data-c="nokpi" aria-label="Needs IKU year"${f.nokpi?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Show only tickets that count toward IKU but have no year yet. Set it in Assignment.">i</span><label class="sw" title="Hide tickets with an external PIC or BP (ex badge)."><span>Hide ex</span><input type="checkbox" data-c="noext" aria-label="Hide external"${f.noext?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hide tickets with an external PIC or BP (ex badge).">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset</button>':''}</div></div>
 ${f.rp?`<p class="sub">Report filter: <span class="tag">${esc(f.rp.l)}</span> <button class="lnk" data-a="clearcard">Clear filter</button> <button class="lnk" data-a="rpback">Back to Report</button></p>`:''}
 ${f.card||f.due||f.ld?`<p class="sub">Card filter: <span class="tag">${f.ld?'Workload '+dshowE(f.ld,1):f.due?'Due '+dshowE(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Clear filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
@@ -1776,30 +1776,39 @@ ACT.expcsv=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business 
 
 /* ============ Riwayat perubahan ============ */
 const rper=()=>perOf('riwayat');
-const FLB=f=>f==='Tahun KPI'?'Tahun IKU':f;
-const RCOLS=[['ts','Waktu',11],['id','Tiket',22],['field','Isian',14],['from','Sebelum',17],['to','Sesudah',17],['reason','Alasan',19]];
+/* Nama isian, nilai, dan alasan otomatis tersimpan dalam bahasa Indonesia (data lama ikut); di sini hanya tampilannya yang diterjemahkan. */
+const FLE={'Tahun KPI':'IKU year','Tanggal mulai':'Start date','Tanggal selesai':'Completion date','Tanggal Not Proceeded':'Not Proceeded date','Induk':'Parent','Tiket terkait':'Related ticket','Tiket':'Ticket'};
+const FLB=f=>FLE[f]||f;
+const HVE={'kosong':'Not set','Ada':'Exists','Dihapus':'Deleted','Dibuat':'Created','none':'Not measured'};
+const hVal=(h,k)=>h.field==='PIC'?nm(h[k]):h.field==='Status'?stLog(h[k]):h.field==='Tahun KPI'||h.field==='Tiket'?(HVE[h[k]]||h[k]):h[k];
+const HRE=[[/^Dihitung ulang karena end date berubah$/,'Recalculated after the end date changed'],[/^Tiket dihapus oleh admin$/,'Deleted by an admin'],[/^Ikut induk (?=\S)/,'Follows parent '],[/^Via impor CSV/,'CSV import']];
+const HRL=[['Data tidak lengkap: ','Incomplete data: '],['Tanggal rekam diisi dari ','Recorded date taken from '],['Tanggal mulai diisi dari ','Start date taken from '],['Tanggal mulai disamakan dengan End date','Start date set to the end date'],['tanggal mulai','start date'],['tanggal selesai','completion date'],['tanggal rekam','recorded date'],['Tanpa End date','No end date'],['PIC tidak diketahui','Unknown PIC'],['Tanpa BP','No business process']];
+function hReason(h){let r=String(h.reason||'');for(const [a,b] of HRE)if(a.test(r)){r=r.replace(a,b);break}
+ const i=r.indexOf('Data tidak lengkap: ');if(i>=0&&/^CSV import/.test(r)){let x=r.slice(i);for(const [a,b] of HRL)x=x.split(a).join(b);r=r.slice(0,i)+x}
+ return r}
+const RCOLS=[['ts','Time',11],['id','Ticket',22],['field','Field',14],['from','Before',17],['to','After',17],['reason','Reason',19]];
 function rwList(){
  const f=S.rw;const q=f.q.toLowerCase();let L=DB.history.map((h,i)=>({h,i}));
  if(q)L=L.filter(x=>x.h.id.toLowerCase().includes(q));if(f.field)L=L.filter(x=>x.h.field===f.field);
  const s=f.sort||{k:'ts',d:-1};
- const shown=h=>{const v=k=>/^\d{4}-\d\d-\d\d$/.test(h[k])?h[k]:(h.field==='PIC'?nm(h[k]):h.field==='Status'?stLog(h[k]):String(h[k]||''));return {ts:String(h.ts||''),id:h.id,field:FLB(h.field),from:v('from'),to:v('to'),reason:h.reason||''}};
+ const shown=h=>{const v=k=>/^\d{4}-\d\d-\d\d$/.test(h[k])?h[k]:String(hVal(h,k)||'');return {ts:String(h.ts||''),id:h.id,field:FLB(h.field),from:v('from'),to:v('to'),reason:hReason(h)}};
  if(f.sort){const g=x=>shown(x.h)[s.k];L.sort((a,b)=>s.d*String(g(a)).localeCompare(String(g(b)),'id',{numeric:true})||a.i-b.i)}
  return L.map(x=>x.h);
 }
 function rwTable(){
  const f=S.rw;const L=rwList();const per=rper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'ts',d:-1};
- const fmtTs=ts=>{const s=ts.split('#')[0];const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+' '+MON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
- const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshow(h[k],1):(h.field==='PIC'?nm(h[k]):h.field==='Status'?stLog(h[k]):h[k]);
- const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id);return `<tr><td>${fmtTs(h.ts)}</td><td><button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small></td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">Sistem</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${h.reason?'':' class="nor"'} title="${esc(h.reason||'')}">${esc(h.reason||'–')}</td></tr>`}).join('');
+ const fmtTs=ts=>{const s=ts.split('#')[0];const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+' '+DMON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+ const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshowE(h[k],1):(hVal(h,k)||'–');
+ const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id),r=hReason(h);return `<tr><td>${fmtTs(h.ts)}</td><td><button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small></td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">System</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${r?'':' class="nor"'} title="${esc(r)}">${esc(r||'–')}</td></tr>`}).join('');
  const th=RCOLS.map(([k,l])=>`<th aria-sort="${f.sort&&s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${f.sort&&s.k===k?' on':''}" data-a="rsort" data-k="${k}">${l}<i class="ar ${f.sort&&s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('');
- return `<div class="tkw"><table class="nw tk rw"><colgroup>${RCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}</colgroup><tr>${th}</tr>${rows||'<tr><td colspan="6" class="mut">Belum ada perubahan.</td></tr>'}</table></div>${pager(L.length,f.page,per,'rw.page')}`;
+ return `<div class="tkw"><table class="nw tk rw"><colgroup>${RCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}</colgroup><tr>${th}</tr>${rows||'<tr><td colspan="6" class="mut">No changes yet.</td></tr>'}</table></div>${pager(L.length,f.page,per,'rw.page')}`;
 }
 ACT.rsort=a=>{const f=S.rw,k=a.dataset.k,s=f.sort||{k:'ts',d:-1};f.sort=f.sort&&s.k===k?{k,d:-s.d}:{k,d:k==='ts'?-1:1};f.page=1;render()};
 PAGES.riwayat=()=>{
  const f=S.rw;const ids=new Set(DB.history.map(h=>h.id));
- return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Daftar tiket yang pernah diedit. Semua halaman memakai nilai terbaru, di sini kamu bisa melihat nilai sebelumnya.</p>
-<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Cari ID tiket" value="${esc(f.q)}" style="width:160px"><select aria-label="Isian" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date',{v:'Tahun KPI',l:'Tahun IKU'}],f.field,'Semua isian')}</select>
-<span class="sub" style="margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${ids.size} tiket, ${DB.history.length} perubahan<span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Baris bertanda Sistem dibuat otomatis, misalnya saat Tahun IKU dihitung ulang karena end date berubah.">i</span></span></div>
+ return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Ticket changes, with the values before and after.</p>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
+<span class="sub" style="margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${nTk(ids.size)}, ${DB.history.length} change${DB.history.length===1?'':'s'}<span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="System rows are created automatically, for example when an IKU year is recalculated.">i</span></span></div>
 <div class="card" id="rlist">${rwTable()}</div></div></div></div>`;
 };
 INP.rq=a=>{S.rw.q=a.value;S.rw.page=1;clearTimeout(INP._r);INP._r=setTimeout(render,200)};

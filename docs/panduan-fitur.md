@@ -138,7 +138,7 @@ Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan indu
   Nilai Resolution lain dan `Done` tanpa tanggal Resolved ditandai Bermasalah. Syarat tiket tetap sama (BP, PIC, tanggal lengkap).
   Tiket anak tidak ikut dibatalkan, mengikuti data aslinya. Untuk tiket yang sudah ada, kolom **Status Not Proceeded** membatalkan tiket aktif;
   tiket yang sudah selesai di aplikasi tidak bisa dibatalkan, dan tiket Not Proceeded tidak bisa ditandai selesai (baris Bermasalah).
-- Setiap perubahan lewat impor tercatat di History (alasan "Via impor CSV"), dan ringkasan tiap impor ada di Settings > Umum > **Log impor** (50 terakhir).
+- Setiap perubahan lewat impor tercatat di History (alasan "CSV import"), dan ringkasan tiap impor ada di Settings > Umum > **Log impor** (50 terakhir).
 
 ### Impor data tidak lengkap
 

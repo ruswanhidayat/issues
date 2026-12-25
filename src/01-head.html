@@ -269,10 +269,10 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .idf{font-size:12px;color:var(--mute);margin-top:10px}.idr{display:flex;gap:8px;margin-top:4px}.idr select{width:112px;flex:none}.idr input{flex:1;min-width:0}
 .bar .again{display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
 .bar .tsw{display:inline-grid;grid-template-columns:repeat(6,auto);align-items:center;gap:8px;flex:none;margin-left:4px;white-space:nowrap}.tsw .sw{display:contents}.tsw .sw>span{font-size:13px}.tsw .sw+.inf+.sw>span{margin-left:8px}.tkl>.tb>.bar:not(.b1)>select{flex:1 1 128px;min-width:128px;max-width:max-content}
-@media (min-width:1321px){.tkl>.tb>.bar:not(.b1){flex-wrap:nowrap}.tkl>.tb>.bar:not(.b1)>select{min-width:0;text-overflow:ellipsis}}
+@media (min-width:1321px){.tkl>.tb>.bar:not(.b1){flex-wrap:nowrap}.tkl>.tb>.bar:not(.b1)>select{min-width:0;text-overflow:ellipsis}.tkl>.tb>.bar:not(.b1)>select[data-f=bp]{flex-basis:210px}}
 /* panel tiket terbuka di layar sedang: kolom Parent dan Recorded (di bawah 1500px juga IKU year) disembunyikan supaya kolom lain terbaca */
 @media (min-width:1321px) and (max-width:1700px){.row:has(>.pnl) .tk:not(.rw) :is(col,th,td:not([colspan])):is(:nth-child(6),:nth-child(8)){display:none}.row:has(>.pnl) .tk:not(.rw) col:last-child{width:7%!important}}
-@media (min-width:1321px) and (max-width:1500px){.row:has(>.pnl) .tk:not(.rw) :is(col,th,td:not([colspan])):nth-child(1){display:none}}
+@media (min-width:1321px) and (max-width:1500px){.row:has(>.pnl) .tsw .inf{display:none}.row:has(>.pnl) .bar:not(.b1)>.rst{padding:0 12px}.row:has(>.pnl) .bar:not(.b1)>select{padding-left:10px;padding-right:28px;background-position:right 9px center}.row:has(>.pnl) .bar:not(.b1)>select[data-f=bp]{flex-shrink:.2}.row:has(>.pnl) .tk:not(.rw) :is(col,th,td:not([colspan])):nth-child(1){display:none}}
 .tkl>.tb>.bar:not(.b1)>.rst{flex:none;white-space:nowrap}
 .bdgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bdgs p{margin:0}
 .bdg{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 5px 0 12px;border-radius:999px;border:0;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;transition:filter .15s}
@@ -459,7 +459,7 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 .tkpg table.rw td:nth-child(3){grid-area:fd;font-size:13px;font-weight:500;margin-top:4px}
 .tkpg table.rw td:nth-child(4){grid-area:bf;font-size:13px;text-align:left;justify-self:start;overflow-wrap:anywhere}
 .tkpg table.rw td:nth-child(5){grid-area:af;font-size:13px;overflow-wrap:anywhere}.tkpg table.rw td:nth-child(5)::before{content:"→ ";color:var(--mute)}
-.tkpg table.rw td:nth-child(6){grid-area:rs;font-size:12px;color:var(--mute);margin-top:2px}.tkpg table.rw td:nth-child(6)::before{content:"Alasan: ";}
+.tkpg table.rw td:nth-child(6){grid-area:rs;font-size:12px;color:var(--mute);margin-top:2px}.tkpg table.rw td:nth-child(6)::before{content:"Reason: ";}
 .tkpg table.rw td[colspan]{display:block}
 .tkpg .row{flex-wrap:wrap!important}.tkpg .bar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tkpg .bar input,.tkpg .bar select{width:100%!important}.tkpg .bar>.sub{grid-column:1/-1;margin:0!important;justify-content:flex-end}
 
