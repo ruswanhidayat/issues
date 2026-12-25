@@ -86,10 +86,12 @@ ${e.errors&&e.errors.length?`<p style="margin-bottom:2px"><b>Errors (${e.errors.
 ${e.warns&&e.warns.length?`<p style="margin-bottom:2px"><b>To complete (${e.warns.length}):</b></p><div class="okm" style="margin:0">${e.warns.slice(0,20).map(esc).join('<br>')}${e.warns.length>20?`<br>And ${e.warns.length-20} more.`:''}</div>`:''}</div></details>`).join('');
  return `<div class="card"><h2>Import log</h2><p class="sub">The last 50 imports. Select one to see what changed.</p>${rows||'<p class="sub">No imports yet.</p>'}${L.length>PP?pager(L.length,M.lpage,PP,'master.lpage',1):''}</div>`}
 const chipDel=(n,c,a,i)=>`<span class="chp" style="--bg:${c[0]};--fg:${c[1]}"><span class="ct">${esc(n)}</span><button type="button" aria-label="Remove ${esc(n)}" data-a="${a}" data-i2="${i}" data-bp="${esc(n)}">×</button></span>`;
+/* Pilihan yang daftarnya pendek. Desktop: kotak ketik dengan saran. HP dan tablet: tombol seperti dropdown supaya keyboard tidak muncul */
+const pickInp=(k,i,label,ph)=>innerWidth<=1320?`<button type="button" class="mpk" id="mpk" data-a="mpick" data-k="${k}" data-i2="${i}" aria-haspopup="listbox">${ph}</button>`:`<input class="chin" data-sg="${k}" data-i2="${i}" aria-label="${label}" autocomplete="off" placeholder="${ph}">`;
 const chipsBox=(L,inp)=>`<div class="chx">${L?`<div class="chl">${L}</div>`:''}${inp}</div>`;
-function chipsHtml(i){return chipsBox((DB.people[i].teams||[]).map(n=>chipDel(n,bpColor(n),'chipdel',i)).join(''),`<input class="chin" data-sg="team" data-i2="${i}" aria-label="Add a business process" autocomplete="off" placeholder="Add a business process">`)}
+function chipsHtml(i){return chipsBox((DB.people[i].teams||[]).map(n=>chipDel(n,bpColor(n),'chipdel',i)).join(''),pickInp('team',i,'Add a business process','Add a business process'))}
 function tColor(n){const k=DB.types.findIndex(t=>t.name===n);return BDGP[(k<0?0:k)%BDGP.length]}
-function tchipsHtml(i){return chipsBox(DB.types[i].parents.map(n=>chipDel(n,tColor(n),'parchip',i)).join(''),`<input class="chin" data-sg="ptype" data-i2="${i}" aria-label="Add an allowed parent type" autocomplete="off" placeholder="Add a parent type">`)}
+function tchipsHtml(i){return chipsBox(DB.types[i].parents.map(n=>chipDel(n,tColor(n),'parchip',i)).join(''),pickInp('ptype',i,'Add an allowed parent type','Add a parent type'))}
 /* gambar ulang panel dan daftarnya, lalu kembali ke kotak saran */
 function chipsRefresh(i,focus){render();if(focus){const n=document.querySelector('.edp .chin');if(n){n.focus();sgOpen(n)}}}
 const tchipsRefresh=chipsRefresh;
@@ -98,6 +100,25 @@ function parAdd(i,name){const t=DB.types[i];if(!t||!DB.types.some(x=>x.name===na
 ACT.parchip=a=>{const i=+a.dataset.i2,t=DB.types[i];if(!t)return;parSet(i,t.parents.filter(n=>n!==a.dataset.bp),false)};
 function teamAdd(i,name){const p=DB.people[i];if(!p||!DB.bps.some(b=>b.name===name))return;p.teams=p.teams||[];if(p.teams.includes(name)){chipsRefresh(i,true);return}p.teams.push(name);saveMeta();chipsRefresh(i,true);toast('Business processes updated.')}
 ACT.chipdel=a=>{const i=+a.dataset.i2,p=DB.people[i];if(!p)return;p.teams=(p.teams||[]).filter(n=>n!==a.dataset.bp);saveMeta();chipsRefresh(i,false);toast('Business processes updated.')};
+/* Daftar pilihan ganda untuk HP: tetap terbuka saat memilih, tap di luar daftar untuk menutup */
+function mpOpen(btn,top){
+ ddClose();const team=btn.dataset.k==='team',i=+btn.dataset.i2,o=team?DB.people[i]:DB.types[i];if(!o)return;
+ const L=(team?DB.bps:DB.types.filter(t=>t!==o)).map(x=>x.name),have=(team?o.teams:o.parents)||[],col=team?bpColor:tColor;
+ if(!L.length){toast(team?'No business processes yet.':'No other ticket types yet.');return}
+ const el=document.createElement('div');el.className='dd mp';el.setAttribute('role','listbox');el.setAttribute('aria-multiselectable','true');el.setAttribute('aria-label',btn.textContent);
+ el.innerHTML=L.map(n=>{const on=have.includes(n);return `<div role="option" aria-selected="${on}"${on?' class="on"':''} data-n="${esc(n)}"><i class="dot" style="background:${col(n)[0]}"></i>${esc(n)}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>`}).join('');
+ document.body.appendChild(el);
+ const r=btn.getBoundingClientRect(),bar=document.querySelector('aside.pnl .pnh'),end=bar?bar.getBoundingClientRect().top:innerHeight,below=end-r.bottom-12,above=r.top-12,h=Math.min(340,el.scrollHeight+2);
+ el.style.left=r.left+'px';el.style.width=r.width+'px';
+ if(below<h&&above>below){el.style.maxHeight=Math.min(340,above)+'px';el.style.bottom=(innerHeight-r.top+6)+'px'}else{el.style.maxHeight=Math.min(340,below)+'px';el.style.top=(r.bottom+6)+'px'}
+ el.scrollTop=top||0;btn.setAttribute('aria-expanded','true');DD={el,sel:btn};
+ el.addEventListener('click',e=>{const d=e.target.closest('[data-n]');if(!d)return;
+  const n=d.dataset.n,st=el.scrollTop,y=btn.getBoundingClientRect().top,L2=have.includes(n)?have.filter(x=>x!==n):have.concat(n);
+  if(team){o.teams=L2;saveMeta();render()}else parSet(i,L2,false);
+  const t=$('.toast');if(t)t.remove(); // tanda centang sudah cukup, toast di atas layar menutupi daftar
+  // panel digambar ulang: tombol dikembalikan ke tempat semula supaya daftarnya tidak melompat saat memilih beberapa
+  const b=document.getElementById('mpk'),a=b&&b.closest('aside');if(!b)return;a.scrollTop+=b.getBoundingClientRect().top-y;mpOpen(b,st);DD.hold=performance.now()+300})}
+ACT.mpick=btn=>{if(DD&&DD.sel===btn)ddClose();else mpOpen(btn)};
 const HARI=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function holYears(){const cy=+today().slice(0,4);return [cy+1,cy,cy-1]}
 function holCard(){
