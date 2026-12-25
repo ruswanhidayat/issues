@@ -1,6 +1,6 @@
 /* ============ UI core ============ */
 const S={upd:{},page:'ringkasan',toast:'',
- tiket:{nokpi:false,noext:false,due:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
+ tiket:{nokpi:false,noext:false,due:'',ld:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
  imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''},
  cek:{from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''},
  rw:{q:'',field:'',page:1,sort:null},
@@ -297,18 +297,36 @@ ${nb.length?`<div class="ib"><div class="ih"><b>Missing BP or parent</b><span cl
 <div class="ib"><div class="ih"><b>${w.next?'Due Next Week':'Due This Week'}</b><span class="tag">${nTk(dueL.length)}</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">None.</p>'}</div></div></div>
 ${qbarHtml(y)}</div></div>`;
 };
-ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
-ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};
+ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
+ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
 ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}
  if(a.dataset.k==='nokpi'){const P=S.pen;P.year=P.year||defYear();P.ys='blank';P.bp=a.dataset.bp==='__none'?'':a.dataset.bp;P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;return go('penandaan')}
-Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:''});go('tiket')};
+Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
 ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d});go('tiket')};
-ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,noext:false,due:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:a.dataset.id,errs:[]});go('tiket')};
+ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
 
 /* ============ Cek kepadatan ============ */
 function workDays(from,to){const out=[];for(let d=from,g=0;d<=to&&g<62;d=addDays(d,1),g++){const w=dow(d);if(DB.rules.weekend||(w!==0&&w!==6))out.push(d)}return out}
+/* tiket yang dihitung sebagai beban pada tanggal d. Dipakai tabel Workload dan filter Issues supaya jumlahnya sama */
+const loadOn=(t,d)=>!t.done&&!t.cx&&t.type!=='AD Request'&&t.type!=='RFC Request'&&d>=t.start&&d<=t.end;
+/* avatar PIC: warna tetap per orang menurut urutannya di Settings */
+const AVC=[['#EF6F6C','#D94F52'],['#4FA3F0','#2F7FDB'],['#8B6CF0','#6D45E0'],['#35B988','#1C9A6C'],['#EFA53A','#D9821B'],['#E262B4','#C63F98'],['#2FB3C4','#168A9C'],['#7C8DB0','#5A6B90']];
+const avIni=n=>{const w=String(n).trim().split(/\s+/);if(w.length>1&&w[w.length-1].length<=2)return w[w.length-1].toUpperCase();if(/^P\d+$/i.test(n))return n.slice(1);return w.slice(0,2).map(x=>x[0]).join('').toUpperCase()};
+const avatars=(L,max)=>{const m=L.length>max+1?max:L.length;return `<div class="avs" role="img" aria-label="${esc(L.map(p=>nm(p.name)).join(', '))}">${L.slice(0,m).map(p=>{const c=AVC[Math.max(0,DB.people.indexOf(p))%AVC.length];return `<span class="av" style="--a:${c[0]};--b:${c[1]}" data-tip="${esc(nm(p.name))}">${esc(avIni(nm(p.name)))}</span>`}).join('')}${L.length>m?`<span class="av mo" data-tip="${esc(L.slice(m).map(p=>nm(p.name)).join(', '))}">+${L.length-m}</span>`:''}</div>`};
+/* info kotak beban: muncul saat hover, fokus, atau tap; angkanya membuka Issues */
+var HPOP=null,HPT=0;
+function hpHide(){clearTimeout(HPT);if(!HPOP)return;HPOP.el.remove();document.querySelectorAll('.hg .hon').forEach(e=>e.classList.remove('hon'));HPOP=null}
+function hpShow(b){clearTimeout(HPT);if(HPOP&&HPOP.b===b)return;hpHide();
+ const {p,d,n,q,h,r,c}=b.dataset,g=b.closest('.hg'),e=document.createElement('div');e.className='hpop';
+ e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+(h!=null?`<div class="hps">Holiday: ${esc(h)}</div>`:`<div class="hpm">${+n?`<button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}">${nTk(+n)}</button>`:'<b>No tickets</b>'}</div><div class="hps"><i class="${b.classList[1]}"></i>${q}% of capacity</div>`);
+ e.style.visibility='hidden';document.body.appendChild(e);
+ const R=b.getBoundingClientRect(),w=e.offsetWidth,H=e.offsetHeight,M=8;
+ let y=R.bottom+6;if(y+H>innerHeight-M)y=Math.max(M,R.top-H-6);
+ e.style.left=Math.max(M,Math.min(R.left+R.width/2-w/2,innerWidth-w-M))+'px';e.style.top=y+'px';e.style.visibility='';
+ [b,g.querySelector(`.hgd[data-c="${c}"]`),g.querySelector(`.hn[data-r="${r}"]`)].forEach(x=>x&&x.classList.add('hon'));HPOP={b,el:e,y:R.top}}
+ACT.ldgo=a=>{hpHide();Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:a.dataset.p,page:1,mode:null,sel:null,nokpi:false,noext:false,rp:null,due:'',ld:a.dataset.d});go('tiket')};
 PAGES.cek=()=>{
  const c=S.cek;if(!c.from)c.from=today();if(!c.to)c.to=addDays(c.from,13);
  const MB=innerWidth<=1320;
@@ -318,10 +336,12 @@ PAGES.cek=()=>{
  const hol=days.map(holName);const wi=days.map((d,i)=>i).filter(i=>!hol[i]);const wd=wi.map(i=>days[i]);const wl=a=>wi.map(i=>a[i]);
  const ppl=DB.people.filter(p=>c.lv[p.level]&&!p.ext&&(!c.bp||(p.teams&&p.teams.includes(c.bp))));
  const load=new Map();
- for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;if(t.end<c.from||t.start>c.to)continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)arr[i]++}load.set(p.name,arr)}
+ for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){for(let i=0;i<days.length;i++)if(loadOn(t,days[i]))arr[i]++}load.set(p.name,arr)}
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
- const head=days.map((d,i)=>hol[i]?`<th class="c hol" style="text-align:center;padding:8px 2px" title="Holiday: ${esc(hol[i])}">${d.slice(8)}<small>Off</small></th>`:`<th class="c" style="text-align:center;padding:8px 2px">${d.slice(8)}<small>${DMON[+d.slice(5,7)-1]}</small></th>`).join('');
- const rowsH=ppl.map(p=>{const a=load.get(p.name);const cap=p.cap||1;const aw=wl(a);const avg=aw.length?mean(aw)/cap:0;return `<tr><td><b>${esc(nm(p.name))}</b><small>${esc(p.level)}</small></td>${a.map((x,i)=>hol[i]?`<td class="c hol" title="Holiday: ${esc(hol[i])}">–</td>`:`<td class="c ${cls(x/cap)}" title="${nTk(x)}, capacity ${cap}">${x}</td>`).join('')}<td style="white-space:nowrap">${Math.round(avg*100)}%</td></tr>`}).join('');
+ const head=days.map((d,i)=>`<span class="hgd" data-c="${i}"${hol[i]?` title="Holiday: ${esc(hol[i])}"`:''}>${d.slice(8)}<small>${hol[i]?'Off':DMON[+d.slice(5,7)-1]}</small></span>`).join('');
+ const rowsH=ppl.map((p,r)=>{const a=load.get(p.name),cap=p.cap||1,aw=wl(a),avg=aw.length?mean(aw)/cap:0,who=esc(nm(p.name));
+  return `<span class="hn" data-r="${r}"><b title="${who}">${who}</b><small>${esc(p.level)}</small></span>${a.map((x,i)=>{const q=Math.round(x/cap*100),at=`data-r="${r}" data-c="${i}" data-d="${days[i]}" data-p="${esc(p.name)}"`;
+   return hol[i]?`<button type="button" class="hc hol" ${at} data-h="${esc(hol[i])}" aria-label="${who}, ${dshowE(days[i])}: holiday, ${esc(hol[i])}"></button>`:`<button type="button" class="hc ${cls(x/cap)}" ${at} data-n="${x}" data-q="${q}" aria-label="${who}, ${dshowE(days[i])}: ${nTk(x)}, ${q}% of capacity">${x}</button>`}).join('')}<span class="ha">${Math.round(avg*100)}%</span>`}).join('');
  const dur=Math.max(1,Math.min(+c.dur||1,wd.length||1));
  const LR={'Lead Specialist':0,'Specialist':1,'Staff':2};
  const cand=[];for(const p of ppl){const a=wl(load.get(p.name)),cap=p.cap||1;if(a.length<dur)continue;const ra=mean(a)/cap;let b=null;
@@ -330,7 +350,7 @@ PAGES.cek=()=>{
  const e0=cand.length?Math.min(...cand.map(r=>r.i)):0;
  cand.sort((x,y)=>((x.i-e0>dur)-(y.i-e0>dur))||x.lr-y.lr||x.i-y.i||x.avg-y.avg||x.max-y.max);
  const best=cand.slice(0,5);
- const over=days.map((d,i)=>({d,n:hol[i]?[]:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1).map(p=>nm(p.name))})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length||(a.d<b.d?-1:1));
+ const over=days.map((d,i)=>({d,n:hol[i]?[]:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1)})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length||(a.d<b.d?-1:1));
  const filt=`<div class="card"><div class="ckf">
 <label class="f" style="margin:0">From<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
 <label class="f" style="margin:0">To${MB?' (max. 5 working days)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
@@ -339,11 +359,10 @@ PAGES.cek=()=>{
 <div class="lvg"><span class="sub" style="margin:0">PIC level</span><div>${LEVELS.filter(l=>l!=='Manager').map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filters</button></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">No matching people. Add them in Settings.</p></div>`:`${filt}
 <div class="card beban"><div class="bhd"><div><h2>Load per person per day</h2><span class="sub">Open tickets, colored by daily capacity</span></div><div class="lgd"><span class="tag l0">Below 50%</span><span class="tag l1">50–79%</span><span class="tag l2">80–99%</span><span class="tag l3">100% or more</span></div></div>
-<div class="sc"><table class="hm"><tr><th>PIC</th>${head}<th>Average</th></tr>${rowsH}</table></div>
+<div class="sc"><div class="hg" style="--n:${days.length}"><span class="hgd l">PIC</span>${head}<span class="hgd r">Average</span>${rowsH}</div></div>
 </div>`;
   const nR=4;
  const nH=FIT()?12:5;
- const ini=n=>{const w=String(n).trim().split(/\s+/);if(w.length>1&&w[w.length-1].length<=2)return w[w.length-1].toUpperCase();if(/^P\d+$/i.test(n))return n.slice(1);return w.slice(0,2).map(x=>x[0]).join('').toUpperCase()};
  const pct=r=>Math.round(r.avg*100);
  const rbar=r=>`<div class="rbar"><i style="width:${Math.min(100,pct(r))}%${r.max>=1?';background:var(--coral)':''}"></i></div>`;
  const hero=best[0]?`<div class="rh"><div class="rhh"><span class="rpill">Top pick</span><button class="btn" data-a="ckcopy" data-t="${esc(nm(best[0].p.name)+', '+dshowE(best[0].from)+' – '+dshowE(best[0].to))}">Copy</button></div>
@@ -351,7 +370,7 @@ PAGES.cek=()=>{
 <div class="rhb">${rbar(best[0])}<b>${pct(best[0])}%</b></div><div class="rhs">${esc(best[0].p.level)} · ${best[0].raw.toFixed(1)} tickets per day · ${Math.round(best[0].ra*100)}% over the full range${best[0].max>=1?' <span class="rwarn">Has a full day</span>':''}</div></div>`:'<p class="sub">The date range is too short for this duration.</p>';
  const rrows=best.slice(1,1+nR).map((r,i)=>`<div class="rrow" title="${Math.round(r.ra*100)}% over the full range${r.max>=1?', has a full day':''}"><span class="rrk">${i+2}</span><div class="rm"><b>${esc(nm(r.p.name))}</b><small>${esc(r.p.level)}<br>${dshowE(r.from)} – ${dshowE(r.to)}</small></div>${rbar(r)}<b class="rpc">${pct(r)}%</b></div>`).join('');
  const omax=over.length?over[0].n.length:0;
- const orows=over.slice(0,nH).map(o=>`<div class="rrow"><div class="hdt${o.n.length>=omax*.8?'':' w'}"><b>${o.d.slice(8)}</b><small>${DMON[+o.d.slice(5,7)-1]}</small></div><div class="rm"><b>${o.n.length} PIC${o.n.length===1?'':'s'} at full load</b><div class="hav">${o.n.slice(0,4).map(x=>`<span title="${esc(x)}">${esc(ini(x))}</span>`).join('')}${o.n.length>4?`<span class="mo" title="${esc(o.n.slice(4).join(', '))}">+${o.n.length-4}</span>`:''}</div></div></div>`).join('');
+ const orows=over.slice(0,nH).map(o=>`<div class="rrow"><div class="hdt${o.n.length>=omax*.8?'':' w'}"><b>${o.d.slice(8)}</b><small>${DMON[+o.d.slice(5,7)-1]}</small></div><div class="rm"><b>${o.n.length} PIC${o.n.length===1?'':'s'} at full load</b>${avatars(o.n,innerWidth>1320&&innerWidth<1560?4:6)}</div></div>`).join('');
  const right=`<div class="card"><h2>Best picks for ${dur} working day${dur===1?'':'s'}</h2><span class="sub" title="Shows the lightest window for each PIC. Windows that start much later are listed last.">Sorted by level, then start date</span>${hero}${rrows}</div>
 <div class="card"><h2>Days to avoid</h2>${over.length?orows:'<p class="sub" style="margin-top:12px">No full days in this range.</p>'}</div>`;
  return `<div class="fitpg"><div class="ttl"><div><h1>Workload</h1><p class="sub">Load counts open tickets on each working day, except AD and RFC Requests.</p></div></div>
