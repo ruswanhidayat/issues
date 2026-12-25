@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.28",
+  "version": "rel.20261225.29",
   "notes": [
+    "An IKU year now turns inactive by itself on 1 January of the next year. You can turn it back on in Settings, IKU.",
+    "Tickets and results of an inactive year stay as they are, and unfinished marking can still be completed in Assignment.",
     "Settings is now in plain English and split into People, Tickets, Data, and IKU.",
     "People, business processes, and ticket types are short lists. Select a row to edit it in a side panel, including the external status and its date.",
     "Settings, IKU tab is now in plain English. Each setting says what changes when you edit it, with short examples for the harder ones.",
@@ -8,11 +10,16 @@
     "In Performance, a person without tickets in the selected period now shows where their tickets are, for example \"No tickets yet · 1 due in Q2\".",
     "The year filter in Assignment and Settings now reads IKU 2026, IKU 2027, the same as in Performance.",
     "Assignment is now in short English, in the same style as the other pages.",
-    "Organization targets and Work Packages are both sorted by Work Package number, so the two lists follow the same order.",
-    "The marking panel opens only when a Work Package is selected, so the list uses the full width, and it stays in view while you scroll.",
-    "Import: after a successful import the page is ready for the next file right away. The summary of the last import stays at the top, including rows left out because of problems in the file. If a row fails to save, the file and its preview stay open so you can try again."
+    "Organization targets and Work Packages are both sorted by Work Package number, so the two lists follow the same order."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.29",
+      "notes": [
+        "An IKU year now turns inactive by itself on 1 January of the next year. You can turn it back on in Settings, IKU.",
+        "Tickets and results of an inactive year stay as they are, and unfinished marking can still be completed in Assignment."
+      ]
+    },
     {
       "version": "rel.20261225.28",
       "notes": [
