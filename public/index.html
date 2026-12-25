@@ -268,7 +268,12 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .clx:hover{background:var(--tint);color:var(--ink)}.clx[hidden]{display:none}
 .idf{font-size:12px;color:var(--mute);margin-top:10px}.idr{display:flex;gap:8px;margin-top:4px}.idr select{width:112px;flex:none}.idr input{flex:1;min-width:0}
 .bar .again{display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
-.bar .tsw{display:inline-grid;grid-template-columns:repeat(6,auto);align-items:center;gap:8px;flex:none;margin-left:4px;white-space:nowrap}.tsw .sw{display:contents}.tsw .sw>span{font-size:13px}.tsw .sw+.inf+.sw>span{margin-left:8px}.tkl>.tb>.bar:not(.b1)>select{flex:1 1 128px;min-width:128px;max-width:max-content}.tkl>.tb>.bar:not(.b1)>.rst{flex:none;white-space:nowrap}
+.bar .tsw{display:inline-grid;grid-template-columns:repeat(6,auto);align-items:center;gap:8px;flex:none;margin-left:4px;white-space:nowrap}.tsw .sw{display:contents}.tsw .sw>span{font-size:13px}.tsw .sw+.inf+.sw>span{margin-left:8px}.tkl>.tb>.bar:not(.b1)>select{flex:1 1 128px;min-width:128px;max-width:max-content}
+@media (min-width:1321px){.tkl>.tb>.bar:not(.b1){flex-wrap:nowrap}.tkl>.tb>.bar:not(.b1)>select{min-width:0;text-overflow:ellipsis}}
+/* panel tiket terbuka di layar sedang: kolom Parent dan Recorded (di bawah 1500px juga IKU year) disembunyikan supaya kolom lain terbaca */
+@media (min-width:1321px) and (max-width:1700px){.row:has(>.pnl) .tk:not(.rw) :is(col,th,td:not([colspan])):is(:nth-child(6),:nth-child(8)){display:none}.row:has(>.pnl) .tk:not(.rw) col:last-child{width:7%!important}}
+@media (min-width:1321px) and (max-width:1500px){.row:has(>.pnl) .tk:not(.rw) :is(col,th,td:not([colspan])):nth-child(1){display:none}}
+.tkl>.tb>.bar:not(.b1)>.rst{flex:none;white-space:nowrap}
 .bdgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bdgs p{margin:0}
 .bdg{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 5px 0 12px;border-radius:999px;border:0;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;transition:filter .15s}
 .bdg:hover{filter:brightness(.95)}.bdg:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
@@ -565,7 +570,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.6';
+const APP_VERSION='rel.20261225.7';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -681,15 +686,15 @@ const extB=t=>{const b=t.bp&&DB.bps.find(x=>x.name===t.bp);return !!(b&&b.ext)};
 const isExt=t=>extP(t)||extB(t);
 const counted=t=>!(extP(t)&&extB(t));
 const bpOk=t=>!extB(t);
-const extWhy=t=>extP(t)&&extB(t)?'PIC dan BP eksternal, tidak dihitung di capaian unit':extP(t)?'PIC eksternal, tidak masuk capaian personil unit':extB(t)?'BP eksternal, tidak masuk capaian BP unit':'';
+const extWhy=t=>extP(t)&&extB(t)?'External PIC and BP, not counted in unit achievement':extP(t)?'External PIC, not counted in personal achievement':extB(t)?'External BP, not counted in BP achievement':'';
 const exMark=w=>`<sup class="exb" title="${esc(w)}">ex</sup>`;
-const exPic=t=>t&&extP(t)?exMark(t.pic===UNK?'PIC tidak diketahui, tidak masuk capaian personil unit':'PIC eksternal, tidak masuk capaian personil unit'):'';
-const exBp=n=>bpIsExt(n)?exMark('BP eksternal, tidak masuk capaian BP unit'):'';
+const exPic=t=>t&&extP(t)?exMark(t.pic===UNK?'Unknown PIC, not counted in personal achievement':'External PIC, not counted in personal achievement'):'';
+const exBp=n=>bpIsExt(n)?exMark('External BP, not counted in BP achievement'):'';
 const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup>`:'';
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
 let REF={},ALIAS={};
 const UNK='UNK';
-const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c===UNK?'Tidak diketahui':c;
+const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c===UNK?'Unknown':c;
 const looseOn=()=>!!(DB.rules&&DB.rules.loose);
 function ensureUnk(){if(!personOf(UNK)){DB.people.push({name:UNK,level:'Staff',cap:0,teams:[],ext:true});return true}return false}
 /* impor data tidak lengkap: isi otomatis yang aman dan catat apa saja yang diisi */
@@ -740,7 +745,7 @@ async function loadAll(){
 }
 
 /* ============ status & validation ============ */
-const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},dt:{n:'Due Today',c:'#DD2590',bg:'#FCE7F6',fg:'#9E165F'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'},cu:{n:'Completed (tanpa End date)',c:'#7BB89A',bg:'#E4F1EA',fg:'#2F6B4A'}};
+const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},dt:{n:'Due Today',c:'#DD2590',bg:'#FCE7F6',fg:'#9E165F'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'},cu:{n:'Completed (no end date)',c:'#7BB89A',bg:'#E4F1EA',fg:'#2F6B4A'}};
 const STK=['ns','ip','dt','ds','od','cot','cl','np','cu'];
 /* tiket tanpa End date hanya bisa masuk lewat impor data tidak lengkap (Settings): tidak pernah Overdue/Due Today/Due Soon dan tidak ikut On-Time Rate */
 const lateT=(t,td)=>!!t.end&&t.end<td;
@@ -752,33 +757,33 @@ function status(t){
  const td=today();
  if(td<t.start)return {k:'ns',label:ST.ns.n};
  if(!t.end)return {k:'ip',label:ST.ip.n};
- if(td>t.end){const n=workBetween(t.end,td);return {k:'od',label:n>0?'Overdue '+n+' Hari Kerja':'Overdue',n}}
+ if(td>t.end){const n=workBetween(t.end,td);return {k:'od',label:n>0?'Overdue '+n+(n===1?' workday':' workdays'):'Overdue',n}}
  if(td===t.end)return {k:'dt',label:ST.dt.n};
  if(workBetween(td,t.end)<=(+DB.rules.soon||0))return {k:'ds',label:ST.ds.n};
  return {k:'ip',label:ST.ip.n};
 }
 function validateTicket(t,isNew,len){
  const e=[];
- if(!t.id)e.push('ID tiket wajib diisi.');
- else if(isNew&&byId(t.id))e.push('ID '+t.id+' sudah ada. Pakai Edit untuk mengubahnya.');
- if(!t.title)e.push('Judul wajib diisi.');
- if(!TYPEMAP.has(t.type))e.push('Tipe tiket tidak dikenal.');
+ if(!t.id)e.push('Ticket ID is required.');
+ else if(isNew&&byId(t.id))e.push('ID '+t.id+' already exists. Use Edit to change it.');
+ if(!t.title)e.push('Title is required.');
+ if(!TYPEMAP.has(t.type))e.push('Unknown ticket type.');
  const lz=len&&looseOn();
- if(!((len&&bpOpt(t.type)||lz)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
- if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" belum ada di Settings.');
- ['rec','start','end'].forEach(k=>{if(k==='end'&&lz&&!t.end)return;if(!isDate(t[k]))e.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' wajib diisi dengan tanggal yang valid.')});
- if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date tidak boleh sebelum tanggal mulai.');
+ if(!((len&&bpOpt(t.type)||lz)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" is not in Settings yet.');
+ if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" is not in Settings yet.');
+ ['rec','start','end'].forEach(k=>{if(k==='end'&&lz&&!t.end)return;if(!isDate(t[k]))e.push((k==='rec'?'Recorded date':k==='start'?'Start date':'End date')+' must be a valid date.')});
+ if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date cannot be before the start date.');
  if(TYPEMAP.has(t.type)){
   const ty=T(t.type);
   if(ty.parents.length){
    if(t.parent){const p=byId(t.parent);
-    if(!p)e.push('Induk '+t.parent+' belum ada. Tambahkan induknya dulu.');
-    else if(!ty.parents.includes(p.type))e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+', bukan '+p.type+'.');
-    else if(t.parent===t.id)e.push('Tiket tidak boleh menjadi induk dirinya sendiri.');
-   }else if(ty.req&&!len)e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+'.');
-  }else if(t.parent)e.push('Tipe '+t.type+' tidak memakai induk. Kosongkan kolom induk.');
+    if(!p)e.push('Parent '+t.parent+' does not exist yet. Add the parent first.');
+    else if(!ty.parents.includes(p.type))e.push(t.id+' ('+t.type+') cannot be saved yet. The parent must be of type '+ty.parents.join(' or ')+', not '+p.type+'.');
+    else if(t.parent===t.id)e.push('A ticket cannot be its own parent.');
+   }else if(ty.req&&!len)e.push(t.id+' ('+t.type+') cannot be saved yet. The parent must be of type '+ty.parents.join(' or ')+'.');
+  }else if(t.parent)e.push('Type '+t.type+' does not use a parent. Leave the parent empty.');
  }
- if(t.related&&!byId(t.related)&&isNew&&!len)e.push('Tiket terkait '+t.related+' belum ada.');
+ if(t.related&&!byId(t.related)&&isNew&&!len)e.push('Related ticket '+t.related+' does not exist yet.');
  return e;
 }
 
@@ -799,24 +804,24 @@ function topAncestor(t){let p=t,g=0;while(p.parent&&byId(p.parent)&&g++<8)p=byId
 let HIST_SEQ=0;
 function logChange(id,field,from,to,reason,sys){const h={ts:new Date().toISOString()+'#'+(HIST_SEQ++)+'-'+Math.random().toString(36).slice(2,6),id,field,from:from==null?'':String(from),to:to==null?'':String(to),reason:reason||'',sys:!!sys};DB.history.unshift(h);Store.put('history',h);return h}
 function applyEdit(id,patch,reason){
- const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+ const t=byId(id);if(!t)return ['Ticket not found.'];
  const n=Object.assign({},t,patch);const e=[];
- if(!isDate(n.start)||!isDate(n.end))e.push('Tanggal mulai dan end date wajib diisi.');
- else if(n.end<n.start)e.push('End date tidak boleh sebelum tanggal mulai.');
- if(!(bpOpt(t.type)&&!n.bp&&!t.bp)&&!DB.bps.some(b=>b.name===n.bp))e.push('Business process tidak valid.');
+ if(!isDate(n.start)||!isDate(n.end))e.push('Start date and end date are required.');
+ else if(n.end<n.start)e.push('End date cannot be before the start date.');
+ if(!(bpOpt(t.type)&&!n.bp&&!t.bp)&&!DB.bps.some(b=>b.name===n.bp))e.push('Invalid business process.');
  n.parent=String(n.parent||'').trim().toUpperCase();n.related=String(n.related||'').trim().toUpperCase();
  const ty0=T(t.type);
  if(n.parent!==(t.parent||'')){
   if(n.parent){const p=byId(n.parent);
-   if(!ty0.parents.length)e.push('Tipe '+t.type+' tidak memakai induk.');
-   else if(!p)e.push('Induk '+n.parent+' belum ada.');
-   else if(!ty0.parents.includes(p.type))e.push('Induk wajib bertipe '+ty0.parents.join(' atau ')+', bukan '+p.type+'.');
-   else if(n.parent===id)e.push('Tiket tidak boleh menjadi induk dirinya sendiri.');
-   else{let q=p,g=0;while(q&&g++<20){if(q.id===id){e.push('Induk tidak boleh membuat lingkaran.');break}q=q.parent?byId(q.parent):null}}
-  }else if(ty0.req&&ty0.parents.length&&t.parent)e.push('Induk wajib diisi untuk tipe '+t.type+'.');
+   if(!ty0.parents.length)e.push('Type '+t.type+' does not use a parent.');
+   else if(!p)e.push('Parent '+n.parent+' does not exist yet.');
+   else if(!ty0.parents.includes(p.type))e.push('The parent must be of type '+ty0.parents.join(' or ')+', not '+p.type+'.');
+   else if(n.parent===id)e.push('A ticket cannot be its own parent.');
+   else{let q=p,g=0;while(q&&g++<20){if(q.id===id){e.push('This parent would create a loop.');break}q=q.parent?byId(q.parent):null}}
+  }else if(ty0.req&&ty0.parents.length&&t.parent)e.push('A parent is required for type '+t.type+'.');
  }
- if(n.related!==(t.related||'')&&n.related){if(n.related===id)e.push('Tiket terkait tidak boleh dirinya sendiri.');else if(!byId(n.related))e.push('Tiket terkait '+n.related+' belum ada.')}
- if(!personOf(n.pic))e.push('PIC tidak valid.');
+ if(n.related!==(t.related||'')&&n.related){if(n.related===id)e.push('A ticket cannot be related to itself.');else if(!byId(n.related))e.push('Related ticket '+n.related+' does not exist yet.')}
+ if(!personOf(n.pic))e.push('Invalid PIC.');
  if(e.length)return e;
  const labels={bp:'Business process',pic:'PIC',start:'Tanggal mulai',end:'End date',parent:'Induk',related:'Tiket terkait'};
  for(const k of ['bp','pic','start','end','parent','related']){if((n[k]||'')!==(t[k]||'')){logChange(id,labels[k],t[k],n[k],reason,false)}}
@@ -846,19 +851,19 @@ function addTicket(t,len){
  DB.tickets.push(t);indexAdd(t);if(BATCH)BATCH.push(t);else saveTicket(t);return [];
 }
 function descOf(id,acc){acc=acc||[];for(const k of kids(id)){if(acc.includes(k))continue;acc.push(k);descOf(k.id,acc)}return acc}
-function cancelTicket(id,reason,date){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
- const d=date||today();if(!isDate(d))return ['Tanggal Not Proceeded tidak valid.'];
- if(t.cx)return ['Tiket sudah berstatus Not Proceeded.'];
- if(t.done)return ['Tiket sudah ditandai selesai. Batalkan tanda selesainya dulu.'];
+function cancelTicket(id,reason,date){const t=byId(id);if(!t)return ['Ticket not found.'];
+ const d=date||today();if(!isDate(d))return ['Invalid Not Proceeded date.'];
+ if(t.cx)return ['This ticket is already Not Proceeded.'];
+ if(t.done)return ['This ticket is already marked as completed. Undo the completion first.'];
  const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
  for(const x of list){x.cx=d;if(x!==t)x.cxBy=id;else delete x.cxBy;logChange(x.id,'Status','Active','Not Proceeded',x===t?reason:('Ikut induk '+id+(reason?': '+reason:'')),false)}
  if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
 // ubah tanggal Not Proceeded (tanggal tiket ditolak/dibatalkan); anak yang ikut dibatalkan oleh tiket ini ikut berubah
-function setCxDate(id,date,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];if(!isDate(date))return ['Tanggal Not Proceeded tidak valid.'];
+function setCxDate(id,date,reason){const t=byId(id);if(!t||!t.cx)return ['This ticket is not Not Proceeded.'];if(!isDate(date))return ['Invalid Not Proceeded date.'];
  if(t.cx===date)return [];const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
  for(const x of list){logChange(x.id,'Tanggal Not Proceeded',x.cx,date,x===t?(reason||''):('Ikut induk '+id),false);x.cx=date}
  if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
-function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];
+function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['This ticket is not Not Proceeded.'];
  const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
  for(const x of list){x.cx='';delete x.cxBy;logChange(x.id,'Status','Not Proceeded','Active',x===t?reason:('Ikut induk '+id),false)}
  list.forEach(saveTicket);return [];}
@@ -1002,7 +1007,7 @@ function importRows(rows,map,opts){
    fillBp(x.t);if(x.lz&&!x.t.bp&&!bpOpt(x.t.type))x.lz.push('Tanpa BP');const e=validateTicket(x.t,true,true);
    if(x.rs==='bad')e.push('Resolution "'+x.rraw+'" tidak dikenali (yang dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled, Unresolved)');
    else if(x.rs==='done'&&!x.t.done)e.push('Resolution Done tapi tanggal Resolved kosong');
-   const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
+   const parentMissing=e.some(m=>/does not exist yet\. Add the parent/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
    if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}
    if(x.np){x.t.cx=x.npd;x.t.done=''}
@@ -1137,19 +1142,20 @@ function sqTree(wts,W,H){const n=wts.length,tot=wts.reduce((a,b)=>a+b,0),k=W*H/t
  return R}
 function pager(total,page,per,key,compact){
  const pages=Math.max(1,Math.ceil(total/per));const a=(page-1)*per+1,b0=Math.min(total,page*per);
- const sel=`<select class="pgsel" aria-label="Pilih halaman" data-c="pgsel" data-k="${key}">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>${i+1}</option>`).join('')}</select>`;
+ const sel=`<select class="pgsel" aria-label="Choose page" data-c="pgsel" data-k="${key}">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>${i+1}</option>`).join('')}</select>`;
  const ic=n=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${n}</svg>`;
  const L1='<path d="M15 6l-6 6 6 6"/>',L2='<path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/>',R1='<path d="M9 6l6 6-6 6"/>',R2='<path d="M13 6l6 6-6 6M5 6l6 6-6 6"/>';
  const b=(lab,svg,go,off)=>`<button class="btn pgb" aria-label="${lab}" title="${lab}" data-a="pg" data-k="${key}" data-go="${go}" data-pages="${pages}"${off?' disabled':''}>${ic(svg)}</button>`;
  const first=page<=1,last=page>=pages;
- return `<div class="pg${compact?' cpt':''}">${compact?'':`<span class="pgi">${total?`Menampilkan ${a}–${b0} dari ${total}`:'Tidak ada data'}</span>`}${b('Halaman pertama',L2,'first',first)}${b('Sebelumnya',L1,'prev',first)}<span class="pgn">${compact?'':'<span class="pgl">Halaman </span>'}${sel} dari ${pages}</span>${b('Berikutnya',R1,'next',last)}${b('Halaman terakhir',R2,'last',last)}</div>`;
+ return `<div class="pg${compact?' cpt':''}">${compact?'':`<span class="pgi">${total?`Showing ${a}–${b0} of ${total}`:'No data'}</span>`}${b('First page',L2,'first',first)}${b('Previous page',L1,'prev',first)}<span class="pgn">${compact?'':'<span class="pgl">Page </span>'}${sel} of ${pages}</span>${b('Next page',R1,'next',last)}${b('Last page',R2,'last',last)}</div>`;
 }
 var FN={};
-function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</span><div class="fp"><input id="${id}" type="file" accept="${accept}" data-c="${dc}" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="${id}">Pilih file</button><span class="fn">${FN[id]?esc(FN[id]):'Belum ada file'}</span></div></div>`}
+function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</span><div class="fp"><input id="${id}" type="file" accept="${accept}" data-c="${dc}" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="${id}">Choose file</button><span class="fn">${FN[id]?esc(FN[id]):'No file chosen'}</span></div></div>`}
 ACT.pickfile=a=>{const e=document.getElementById(a.dataset.for);if(e)e.click()};
 CHG.pgsel=a=>{const [o,kk]=a.dataset.k.split('.');S[o][kk]=Math.max(1,+a.value||1);render()};
 const slice=(L,page,per)=>L.slice((page-1)*per,page*per);
-function stTag(t){const s=status(t);return `<span class="tag st-${s.k}"${s.date?` title="Selesai ${esc(dshow(s.date,1))}"`:''}>${esc(s.label)}</span>`}
+/* sh: versi pendek untuk tabel ("Overdue 12d"), lengkapnya di tooltip */
+function stTag(t,sh){const s=status(t);if(sh&&s.k==='od'&&s.n>0)return `<span class="tag st-od" title="${esc(s.label)}">Overdue ${s.n}d</span>`;return `<span class="tag st-${s.k}"${s.date?` title="Completed ${esc(dshowE(s.date,1))}"`:''}>${esc(s.label)}</span>`}
 const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
 const bpColor=n=>{let ix=DB.bps.findIndex(b=>b.name===n);if(ix<0)ix=0;return BDGP[ix%BDGP.length]};
 function toast(m,kind,ms){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast'+(kind==='err'?' err':'');d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},ms||3200)}
@@ -1249,7 +1255,7 @@ function render(){hpHide();
  if(pg0===S.page){const el=[...document.querySelectorAll('#app aside, #app .att, #app .sc')];isc.forEach((x,i)=>{const e=el[i];if(x.t>0&&e&&((e.querySelector('h2,h3')||{}).textContent||'')===x.sig)e.scrollTop=x.t})}
  document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
 
- document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
+ document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Clear');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
  introTip();fitCk();fitTree();fitAtt();fitBeban();fitBp();rgAnim();if(typeof fitTk==='function')fitTk();
  if(S.pen&&S.pen.msg){toast(S.pen.msg,S.pen.merr?'err':'');S.pen.msg='';S.pen.merr=false}
  if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
@@ -1274,7 +1280,7 @@ function cardTest(t,k,td=today()){if(k==='late')return lateT(t,td);if(k==='today
 
 /* ============ Dashboard (teksnya berbahasa Inggris) ============ */
 const DMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const dshowE=s=>s?s.slice(8)+' '+DMON[+s.slice(5,7)-1]:'–';
+const dshowE=(s,y)=>s?s.slice(8)+' '+DMON[+s.slice(5,7)-1]+(y?' '+s.slice(0,4):''):'–';
 const pctE=x=>(x*100).toFixed(1)+'%';
 const nTk=n=>n+(n===1?' ticket':' tickets');
 /* pekerjaan yang masih terbuka di akhir tanggal d. End date dan tanggal mulai yang diubah setelah d dikembalikan dari History */
@@ -1411,7 +1417,7 @@ ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__inc',type:a.
 ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}
  if(a.dataset.k==='nokpi'){const P=S.pen;P.year=P.year||defYear();P.ys='blank';P.bp=a.dataset.bp==='__none'?'':a.dataset.bp;P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;return go('penandaan')}
 Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
-ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d});go('tiket')};
+ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
 ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
@@ -1605,9 +1611,9 @@ ACT.logout=async()=>{
 /* ============ Data tiket ============ */
 const PER=50;
 const SORTV={ky:t=>t.kpiYear==='none'?9998:(t.kpiYear===''||t.kpiYear==null||!T(t.type).kpi)?9999:+t.kpiYear||9999,id:t=>t.id,title:t=>t.title.toLowerCase(),bp:t=>t.bp.toLowerCase(),type:t=>t.type.toLowerCase(),parent:t=>t.parent||'',pic:t=>nm(t.pic).toLowerCase(),rec:t=>t.rec,per:t=>t.start+t.end,st:t=>({od:0,dt:1,ds:2,ip:3,ns:4,cl:5,cot:6,np:7})[status(t).k]};
-const TCOLS=[['ky','Tahun IKU',7],['id','ID',8],['title','Judul',14],['bp','Business process',12],['type','Tipe',11],['parent','Induk',8],['pic','PIC',7],['rec','Rekam',6],['per','Periode',10],['st','Status',10]];
+const TCOLS=[['ky','IKU year',7],['id','ID',8],['title','Title',13],['bp','Business process',11],['type','Type',11],['parent','Parent',8],['pic','PIC',7],['rec','Recorded',6],['per','Period',10.5],['st','Status',12.5]];
 const YPAL=[['#CAF0F8','#03045E'],['#D4F0D8','#1E5B2C'],['#FFE8B8','#6B4300'],['#E4DBFA','#43287F'],['#FBD7EA','#7A1F55'],['#C9DEF7','#12356B']];
-function yearBadge(t){const y=t.kpiYear;if(y==='none')return '<span class="yb" style="background:#E8ECF1;color:#5B6675" title="Tidak diukur">n/a</span>';if(y===''||y==null||!T(t.type).kpi)return '<span class="mut" title="Tahun IKU kosong">–</span>';const c=YPAL[((+y||0)%YPAL.length+YPAL.length)%YPAL.length];return `<span class="yb" style="background:${c[0]};color:${c[1]}">${esc(y)}</span>`}
+function yearBadge(t){const y=t.kpiYear;if(y==='none')return '<span class="yb" style="background:#E8ECF1;color:#5B6675" title="Not measured">n/a</span>';if(!T(t.type).kpi)return '<span class="mut" title="This type is not part of IKU">–</span>';if(y===''||y==null)return '<span class="mut" title="Needs IKU year">–</span>';const c=YPAL[((+y||0)%YPAL.length+YPAL.length)%YPAL.length];return `<span class="yb" style="background:${c[0]};color:${c[1]}">${esc(y)}</span>`}
 const tper=()=>perOf('tiket');
 function tiketFiltered(){
  const f=S.tiket,q=f.q.toLowerCase();let L=DB.tickets;
@@ -1626,20 +1632,20 @@ function tiketFiltered(){
 }
 
 const incomplete=t=>!t.cx&&(!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!t.parent));
-const BPF=()=>[{v:'__inc',l:'(data belum lengkap)'},{v:'__none',l:'(BP belum diisi)'}].concat(bpList());
-const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(belum diisi)'}]:[]).concat(bpList());
+const BPF=()=>[{v:'__inc',l:'(incomplete data)'},{v:'__none',l:'(no BP)'}].concat(bpList());
+const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(not set)'}]:[]).concat(bpList());
 const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due||!!f.ld||!!f.rp};
 function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)+(f.noext?1:0)}
 function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
 ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
- bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tiket"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
-<label class="f">Status<select id="fs_status">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (tanpa End date)'},{v:'inc',l:'Data tidak lengkap'}],f.status,'Semua status')}</select></label>
-<label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'Semua process')}</select></label>
-<label class="f">Tipe tiket<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select></label>
-<label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'Semua PIC')}</select></label>
-<label class="sw" style="margin:12px 0 4px"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Tanpa Tahun IKU</span></label>
-<label class="sw" style="margin:8px 0 4px"><input type="checkbox" id="fs_noext"${f.noext?' checked':''}><i></i><span>Sembunyikan eksternal</span></label>
-<div class="fsb"><button class="btn" data-a="fsreset">Reset</button><button class="btn pri" data-a="fsapply">Terapkan</button></div></div>`;
+ bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tickets"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
+<label class="f">Status<select id="fs_status">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}],f.status,'All statuses')}</select></label>
+<label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'All processes')}</select></label>
+<label class="f">Ticket type<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select></label>
+<label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'All PICs')}</select></label>
+<label class="sw" style="margin:12px 0 4px"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Needs IKU year</span></label>
+<label class="sw" style="margin:8px 0 4px"><input type="checkbox" id="fs_noext"${f.noext?' checked':''}><i></i><span>Hide external</span></label>
+<div class="fsb"><button class="btn" data-a="fsreset">Reset</button><button class="btn pri" data-a="fsapply">Apply</button></div></div>`;
  document.body.appendChild(bd);bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()})};
 ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,noext:document.getElementById('fs_noext').checked,page:1});fsClose();render()};
 ACT.tfreset=()=>{Object.assign(S.tiket,{q:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,card:'',due:'',ld:'',page:1});render()};
@@ -1648,9 +1654,9 @@ ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k==
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
  const rin=new Set(DB.tickets.map(x=>x.related).filter(Boolean));
- const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" data-mo="edit" data-id="${esc(t.id)}"><td>${yearBadge(t)}</td><td title="${esc(t.id)}">${tkLink(t.id,1)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${t.bp?`<span class="exw"><span class="ext">${esc(t.bp)}</span>${exBp(t.bp)}</span>`:'<span class="tag warn">Belum diisi</span>'}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent,1):(T(t.type).req&&T(t.type).parents.length?'<span class="tag warn">Belum diisi</span>':'–')}</td><td><span class="exw"><span class="ext">${esc(nm(t.pic))}</span>${exPic(t)}</span></td><td>${dshow(t.rec)}</td><td>${dshow(t.start)}–${dshow(t.end)}</td><td>${stTag(t)}</td><td><button class="ib2" data-a="edit" data-id="${esc(t.id)}" aria-label="Lihat tiket ${esc(t.id)}" title="Lihat">${EYE}</button>${chHas(t,rin)?`<button class="ib2 dkonly" data-a="chain" data-id="${esc(t.id)}" aria-label="Lihat rantai tiket ${esc(t.id)}" title="Lihat rantai tiket">${FLOW}</button>`:''}</td></tr>`).join('');
+ const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" data-mo="edit" data-id="${esc(t.id)}"><td>${yearBadge(t)}</td><td title="${esc(t.id)}">${tkLink(t.id,1)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${t.bp?`<span class="exw"><span class="ext">${esc(t.bp)}</span>${exBp(t.bp)}</span>`:'<span class="tag warn">Not set</span>'}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent,1):(T(t.type).req&&T(t.type).parents.length?'<span class="tag warn">Not set</span>':'–')}</td><td><span class="exw"><span class="ext">${esc(nm(t.pic))}</span>${exPic(t)}</span></td><td>${dshowE(t.rec)}</td><td>${dshowE(t.start)}–${dshowE(t.end)}</td><td>${stTag(t,1)}</td><td><button class="ib2" data-a="edit" data-id="${esc(t.id)}" aria-label="View ticket ${esc(t.id)}" title="View">${EYE}</button>${chHas(t,rin)?`<button class="ib2 dkonly" data-a="chain" data-id="${esc(t.id)}" aria-label="View ticket chain ${esc(t.id)}" title="View ticket chain">${FLOW}</button>`:''}</td></tr>`).join('');
  const th=TCOLS.map(([k,l])=>`<th aria-sort="${s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${s.k===k?' on':''}" data-a="tsort" data-k="${k}">${l}<i class="ar ${s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('')+'<th></th>';
- return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:7%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="11" class="mut">Tidak ada tiket yang cocok.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
+ return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:6%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="11" class="mut">No matching tickets.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
 }
 function fitTk(){
  const isT=S.page==='tiket',isR=S.page==='riwayat';if(!(isT||isR)||!FIT())return;const w=$('.tkw');if(!w)return;
@@ -1665,20 +1671,20 @@ function addPanel(){
  const f=formDefaults();const ty=T(f.type);
  const cand=ty.parents.length?DB.tickets.filter(p=>ty.parents.includes(p.type)).sort((a,b)=>a.id<b.id?1:-1).slice(0,300):[];
  let kp='';
- if(ty.kpi&&isDate(f.rec)&&isDate(f.end)){const ay=autoYear({rec:f.rec,end:f.end});kp=ay!==''?`<span class="tag ok">${ay}</span> Memenuhi aturan, terisi otomatis.`:`<span class="tag warn">Kosong</span> Di luar aturan Tahun IKU. Isi atau tandai Tidak diukur di Assignment, tiketnya muncul di Perlu perhatian sampai itu dilakukan.`}
- return `<h2>Tambah tiket</h2><p class="sub">Isi dari aplikasi utama. Nomor tiket dan tanggal rekam diketik sendiri.</p>
+ if(ty.kpi&&isDate(f.rec)&&isDate(f.end)){const ay=autoYear({rec:f.rec,end:f.end});kp=ay!==''?`<span class="tag ok">${ay}</span>`:`<span class="tag warn">Not set</span> Outside the IKU year rule. Set it in Assignment.`}
+ return `<h2>Add ticket</h2>
 ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</div>`:''}
-<div class="f idf"><span>ID tiket</span><div class="idr"><select id="a_idp" aria-label="Awalan ID">${opts(IDP,f.idp||IDP[0])}</select><input id="a_idn" data-num inputmode="numeric" autocomplete="off" aria-label="Nomor tiket" placeholder="Nomor, contoh: 35" value="${esc(f.idn||'')}"></div></div>
-<label class="f">Judul<input id="a_title" value="${esc(f.title)}"></label>
-<div class="r2"><label class="f">Tipe tiket<select id="a_type" data-c="atype">${opts(DB.types.map(t=>t.name),f.type)}</select></label>
-<label class="f">Induk${ty.req?' (wajib)':''}<input id="a_parent" data-c="aparent" data-sg="parent" data-up autocomplete="off" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label></div>
-<p class="sub" style="font-size:12px;margin:4px 0 0">${ty.parents.length?'Induk yang diizinkan: '+esc(ty.parents.join(' atau '))+'.':'Tipe ini tidak punya induk.'}</p>
-<label class="f">Tiket terkait (opsional, satu tiket, untuk Deploy Task)<input id="a_related" data-sg="related" data-up autocomplete="off" placeholder="Ketik ID atau judul tiket" value="${esc(f.related)}"></label>
+<div class="f idf"><span>Ticket ID</span><div class="idr"><select id="a_idp" aria-label="ID prefix">${opts(IDP,f.idp||IDP[0])}</select><input id="a_idn" data-num inputmode="numeric" autocomplete="off" aria-label="Ticket number" placeholder="Number, for example 35" value="${esc(f.idn||'')}"></div></div>
+<label class="f">Title<input id="a_title" value="${esc(f.title)}"></label>
+<div class="r2"><label class="f">Ticket type<select id="a_type" data-c="atype">${opts(DB.types.map(t=>t.name),f.type)}</select></label>
+<label class="f">Parent${ty.req?' (required)':''}<input id="a_parent" data-c="aparent" data-sg="parent" data-up autocomplete="off" value="${esc(f.parent)}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'No parent for this type'}"${ty.parents.length?'':' disabled'}></label></div>
+<p class="sub" style="font-size:12px;margin:4px 0 0">${ty.parents.length?'Allowed parents: '+esc(ty.parents.join(' or '))+'.':'This type has no parent.'}</p>
+<label class="f">Related ticket (optional, for Deploy Task)<input id="a_related" data-sg="related" data-up autocomplete="off" placeholder="Type a ticket ID or title" value="${esc(f.related)}"></label>
 <div class="r2"><label class="f">Business process<select id="a_bp" data-c="abp">${opts(bpList(),f.bp)}</select></label><label class="f">PIC<select id="a_pic">${opts(picOpts(),f.pic)}</select></label></div>
-<div class="r2"><label class="f">Tanggal rekam di aplikasi utama<input id="a_rec" type="date" value="${f.rec}" data-c="afield"></label></div>
-<div class="r2"><label class="f">Mulai<input id="a_start" type="date" value="${f.start}"></label><label class="f">End date<input id="a_end" type="date" value="${f.end}" data-c="afield"></label></div>
-${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">Tahun IKU (pratinjau): ${kp||'isi tanggal rekam dan end date dulu.'}</p>`:''}
-<div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Simpan tiket</button><label class="sw" title="Tambah lagi setelah simpan"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Tambah lagi setelah simpan"${getAgain()?' checked':''}><i></i><span class="mo-only">Tambah lagi setelah simpan</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tambah lagi setelah simpan: form dikosongkan dan tetap terbuka untuk tiket berikutnya. Kalau mati, panel ditutup setelah simpan. Pilihan diingat di browser ini.">i</span><button class="btn" data-a="closepanel">Batal</button></div>`;
+<div class="r2"><label class="f">Recorded date<input id="a_rec" type="date" value="${f.rec}" data-c="afield"></label></div>
+<div class="r2"><label class="f">Start date<input id="a_start" type="date" value="${f.start}"></label><label class="f">End date<input id="a_end" type="date" value="${f.end}" data-c="afield"></label></div>
+${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">IKU year (preview): ${kp||'fill in the recorded date and end date first.'}</p>`:''}
+<div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Save ticket</button><label class="sw" title="Add another after saving"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Add another after saving"${getAgain()?' checked':''}><i></i><span class="mo-only">Add another after saving</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Keeps the form open for the next ticket.">i</span><button class="btn" data-a="closepanel">Cancel</button></div>`;
 }
 function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={bpTouched:!!S.tiket.form.bpTouched,idp:g('a_idp'),idn:g('a_idn').replace(/\D/g,''),id:g('a_idn').replace(/\D/g,'')?g('a_idp')+g('a_idn').replace(/\D/g,''):'',title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
 const EYE='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1686,42 +1692,42 @@ const PEN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="c
 const isUser=()=>Remote.on&&Remote.role!=='admin';
 function editPanel(){
  const vw=S.tiket.mode!=='edit';
- const t=byId(S.tiket.sel);if(!t)return '<p class="sub">Tiket tidak ditemukan.</p>';
- const ty=T(t.type);const ay=ty.kpi?(t.kpiYear===''||t.kpiYear==null?'<span class="tag warn">Tahun IKU kosong</span>':t.kpiYear==='none'?'<span class="tag">Tidak diukur</span>':`<span class="tag ok">Tahun IKU ${t.kpiYear}</span>`):'';
- return `<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><span>${vw?'Detail':'Edit'} tiket ${esc(t.id)}</span><span style="display:flex;gap:2px;flex:none">${isUser()?'':vw?`<button class="ib2 pb" data-a="editmode" aria-label="Edit tiket" title="Edit">${PEN}</button>`:`<button class="ib2 pb" data-a="viewmode" aria-label="Kembali ke tampilan lihat" title="Lihat">${EYE}</button>`}</span></h2>${vw?'':'<p class="sub" style="font-size:12px;margin:0 0 8px">Yang bisa diedit: induk, tiket terkait, business process, PIC, tanggal mulai, dan end date.</p>'}
+ const t=byId(S.tiket.sel);if(!t)return '<p class="sub">Ticket not found.</p>';
+ const ty=T(t.type);const ay=ty.kpi?(t.kpiYear===''||t.kpiYear==null?'<span class="tag warn">No IKU year</span>':t.kpiYear==='none'?'<span class="tag">Not measured</span>':`<span class="tag ok">IKU year ${t.kpiYear}</span>`):'';
+ return `<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><span>${vw?'Ticket details':'Edit ticket'} ${esc(t.id)}</span><span style="display:flex;gap:2px;flex:none">${isUser()?'':vw?`<button class="ib2 pb" data-a="editmode" aria-label="Edit ticket" title="Edit">${PEN}</button>`:`<button class="ib2 pb" data-a="viewmode" aria-label="Back to view mode" title="View">${EYE}</button>`}</span></h2>${vw?'':''}
 ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</div>`:''}
-<div class="rule" style="margin:0 0 4px"><div><b>Judul</b> ${esc(t.title)}</div><div><b>Tipe</b> ${esc(t.type)} ${ay}</div><div><b>Tanggal rekam</b> ${dshow(t.rec,1)}</div><div><b>Status</b> ${stTag(t)}</div></div>
-<div class="r2"><label class="f">Induk${ty.req&&ty.parents.length?' (wajib)':''}<input id="e_parent" data-sg="parent" data-up data-type="${esc(t.type)}" data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.parent||'')}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'Tidak memakai induk'}"${ty.parents.length?'':' disabled'}></label>
-<label class="f">Tiket terkait<input id="e_related" data-sg="related" data-up data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.related||'')}" placeholder="ID tiket"></label></div>
+<div class="rule" style="margin:0 0 4px"><div><b>Title</b> ${esc(t.title)}</div><div><b>Type</b> ${esc(t.type)} ${ay}</div><div><b>Recorded</b> ${dshowE(t.rec,1)}</div><div><b>Status</b> ${stTag(t)}</div></div>
+<div class="r2"><label class="f">Parent${ty.req&&ty.parents.length?' (required)':''}<input id="e_parent" data-sg="parent" data-up data-type="${esc(t.type)}" data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.parent||'')}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'No parent for this type'}"${ty.parents.length?'':' disabled'}></label>
+<label class="f">Related ticket<input id="e_related" data-sg="related" data-up data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.related||'')}" placeholder="Ticket ID"></label></div>
 <label class="f">Business process${exBp(t.bp)}<select id="e_bp">${opts(bpOpt(t.type)&&!t.bp?BPE(t.type):bpList(),t.bp)}</select></label>
 <label class="f">PIC${exPic(t)}<select id="e_pic">${opts(picOpts(),t.pic)}</select></label>
-<div class="r2"><label class="f">Mulai<input id="e_start" type="date" value="${t.start}"></label><label class="f">End date<input id="e_end" type="date" value="${t.end}"></label></div>
-${vw?'':`<label class="f">Alasan perubahan (opsional)<input id="e_reason" placeholder="Misalnya menunggu review"></label>`}
-${vw?'<div class="bar" style="margin:12px 0 0"><button class="btn" data-a="closepanel">Tutup</button></div>':`<div class="bar" style="margin:12px 0 0"><button class="btn pri" data-a="editsave">Simpan perubahan</button><button class="btn" data-a="closepanel">Tutup</button></div>
-<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Tandai selesai<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Selesai hanya jika kamu tandai. Tanggalnya dipakai untuk penilaian IKU. Setiap perubahan dicatat di History. Kalau End date berubah, Tahun IKU dihitung ulang, kecuali yang diisi manual.">i</span></h3>
-<div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Tanggal selesai<input id="e_done" type="date" value="${t.done||''}"></label><button class="btn" data-a="markdone">${t.done?'Ubah tanggal':'Tandai selesai'}</button></div>
-${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button class="lnk" data-a="undone">Batalkan tanda selesai</button></p>':''}
-<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">${t.cx?'Status: Batal/Ditolak':'Batal / ditolak'}<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Tiket batal atau ditolak tidak dihitung di beban kerja, keterlambatan, dan IKU, tapi datanya tetap tersimpan. Anak-anak tiketnya ikut dibatalkan. Isi tanggal keputusannya (ditolak atau dibatalkan), sama seperti tanggal selesai; tanggal ini dipakai di grafik Report untuk Not Proceeded dan Outstanding. Bisa diaktifkan kembali.">i</span></h3>
-${t.cx?`${t.cxBy?`<p class="sub" style="font-size:12px;margin:0 0 8px">Ikut induk ${esc(t.cxBy)}. Tanggalnya mengikuti induk, tapi bisa diubah sendiri.</p>`:''}<div class="r2" style="align-items:flex-end;margin-bottom:8px"><label class="f" style="margin:0">Tanggal keputusan<input id="e_cxd" type="date" value="${t.cx}"></label><button class="btn" data-a="cxdate">Ubah tanggal</button></div><button class="btn" data-a="cxundo">Aktifkan kembali</button>`:`<div class="r2" style="margin:0 0 8px"><label class="f" style="margin:0">Tanggal keputusan<input id="e_cxd" type="date" value="${today()}"></label><label class="f" style="margin:0">Alasan (opsional)<input id="e_cxr" placeholder="Misalnya ditolak pemilik proses"></label></div><button class="btn" data-a="cxrun">Batalkan tiket</button>`}
-<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Hapus tiket<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Menghapus tiket ini dari data. Tidak bisa dibatalkan, tapi tercatat di History. Tiket yang masih punya anak atau tiket terkait tidak bisa dihapus.">i</span></h3>
-<button class="btn" data-a="deltiket">Hapus tiket</button>
+<div class="r2"><label class="f">Start date<input id="e_start" type="date" value="${t.start}"></label><label class="f">End date<input id="e_end" type="date" value="${t.end}"></label></div>
+${vw?'':`<label class="f">Reason for the change (optional)<input id="e_reason" placeholder="For example, waiting for review"></label>`}
+${vw?'<div class="bar" style="margin:12px 0 0"><button class="btn" data-a="closepanel">Close</button></div>':`<div class="bar" style="margin:12px 0 0"><button class="btn pri" data-a="editsave">Save changes</button><button class="btn" data-a="closepanel">Close</button></div>
+<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Mark as completed<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="The date is used for IKU scoring.">i</span></h3>
+<div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Completion date<input id="e_done" type="date" value="${t.done||''}"></label><button class="btn" data-a="markdone">${t.done?'Change date':'Mark completed'}</button></div>
+${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button class="lnk" data-a="undone">Undo completion</button></p>':''}
+<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">${t.cx?'Status: Not Proceeded':'Cancel or reject'}<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Sets this ticket and its open child tickets to Not Proceeded. They no longer count toward workload, overdue, or IKU. You can reactivate them later.">i</span></h3>
+${t.cx?`${t.cxBy?`<p class="sub" style="font-size:12px;margin:0 0 8px">Follows parent ${esc(t.cxBy)}. You can still change this date separately.</p>`:''}<div class="r2" style="align-items:flex-end;margin-bottom:8px"><label class="f" style="margin:0">Decision date<input id="e_cxd" type="date" value="${t.cx}"></label><button class="btn" data-a="cxdate">Change date</button></div><button class="btn" data-a="cxundo">Reactivate</button>`:`<div class="r2" style="margin:0 0 8px"><label class="f" style="margin:0">Decision date<input id="e_cxd" type="date" value="${today()}"></label><label class="f" style="margin:0">Reason (optional)<input id="e_cxr" placeholder="For example, rejected by the process owner"></label></div><button class="btn" data-a="cxrun">Cancel ticket</button>`}
+<hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Delete ticket<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Cannot be undone. Tickets with child or related tickets cannot be deleted.">i</span></h3>
+<button class="btn" data-a="deltiket">Delete ticket</button>
 `}`;
 }
 PAGES.tiket=()=>{
  const f=S.tiket;
  let panel=f.mode==='add'?addPanel():(f.mode==='edit'||f.mode==='view')?editPanel():'';if(f.mode==='view')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled');
- return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Catat tiket yang sudah kamu distribusikan di aplikasi utama. Nomor tiket dan tanggal rekam diketik dari aplikasi utama. Berjalan, Belum mulai, dan Terlambat dihitung dari tanggal. Selesai hanya jika kamu tandai sendiri.</p>
+ return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Status follows the ticket dates. A ticket is completed only when you mark it.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Cari tiket" placeholder="Cari tiket" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa menambah tiket"':''}>Tambah tiket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${innerWidth>1320?`<button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Hanya Admin yang bisa impor"':''}>Impor</button>`:''}</div>
-<div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (tanpa End date)'},{v:'inc',l:'Data tidak lengkap'}],f.status,'Semua status')}</select>
-<select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'Semua process')}</select>
-<select aria-label="Tipe tiket" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'Semua tipe')}</select>
-<select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'Semua PIC')}</select>
-<span class="tsw"><label class="sw"><span>Tahun IKU</span><input type="checkbox" data-c="nokpi" aria-label="Tanpa Tahun IKU"${f.nokpi?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hanya tampilkan tiket yang Tahun IKU-nya belum ditentukan. Isi atau tandai Tidak diukur lewat Assignment.">i</span><label class="sw"><span>Eksternal</span><input type="checkbox" data-c="noext" aria-label="Sembunyikan eksternal"${f.noext?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Sembunyikan tiket yang PIC-nya atau BP-nya ditandai Eksternal (badge ex). Penandaan Eksternal diatur di Settings.">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset filter</button>':''}</div></div>
-${f.rp?`<p class="sub">Filter Report: <span class="tag">${esc(f.rp.l)}</span> <button class="lnk" data-a="clearcard">Hapus filter</button> <button class="lnk" data-a="rpback">Kembali ke Report</button></p>`:''}
-${f.card||f.due||f.ld?`<p class="sub">Filter kartu: <span class="tag">${f.ld?'Workload '+dshowE(f.ld)+' '+f.ld.slice(0,4):f.due?'Due '+dshow(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Hapus filter</button></p>`:''}
+<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Search tickets" placeholder="Search tickets" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can add tickets"':''}>Add ticket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${innerWidth>1320?`<button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can import"':''}>Import</button>`:''}</div>
+<div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}],f.status,'All statuses')}</select>
+<select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'All processes')}</select>
+<select aria-label="Ticket type" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select>
+<select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'All PICs')}</select>
+<span class="tsw"><label class="sw"><span>Needs IKU year</span><input type="checkbox" data-c="nokpi" aria-label="Needs IKU year"${f.nokpi?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Show only tickets that count toward IKU but have no year yet. Set it in Assignment.">i</span><label class="sw"><span>Hide ex</span><input type="checkbox" data-c="noext" aria-label="Hide external"${f.noext?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hide tickets with an external PIC or BP (ex badge).">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset</button>':''}</div></div>
+${f.rp?`<p class="sub">Report filter: <span class="tag">${esc(f.rp.l)}</span> <button class="lnk" data-a="clearcard">Clear filter</button> <button class="lnk" data-a="rpback">Back to Report</button></p>`:''}
+${f.card||f.due||f.ld?`<p class="sub">Card filter: <span class="tag">${f.ld?'Workload '+dshowE(f.ld,1):f.due?'Due '+dshowE(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Clear filter</button></p>`:''}
 <div class="card" id="tlist">${tiketTable()}</div></div>
-${panel?`<aside class="card pnl" style="width:340px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Kembali</button></div>${panel}</aside>`:''}</div></div>`;
+${panel?`<aside class="card pnl" style="width:340px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Back</button></div>${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
 CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
@@ -1731,18 +1737,18 @@ ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.ld='';S.tiket.rp=null;
 ACT.newtiket=()=>{if(Remote.on&&Remote.role!=='admin')return;Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
 ACT.cxrun=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const n=descOf(t.id).filter(x=>!x.cx&&!x.done).length;
- if(!delGuard(a,'cx:'+t.id,n?t.id+' dan '+n+' anaknya':t.id))return;
+ if(!delGuard(a,'cx:'+t.id,n?t.id+' and its '+n+' open child tickets':t.id))return;
  const e=cancelTicket(t.id,val('e_cxr'),val('e_cxd')||today());if(e.length){toast(e[0]);return}
- toast('Tiket '+t.id+(n?' dan '+n+' anaknya':'')+' dibatalkan, tercatat di History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
-ACT.cxdate=()=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;const d=val('e_cxd');const e=setCxDate(t.id,d,'');if(e.length){toast(e[0]);return}toast('Tanggal Not Proceeded '+t.id+' jadi '+dshow(d,1)+'.');render()};
-ACT.cxundo=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;const e=restoreTicket(t.id,'');if(e.length){toast(e[0]);return}toast('Tiket '+t.id+' diaktifkan kembali.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
+ toast('Ticket '+t.id+(n?' and its '+n+' open child tickets':'')+' set to Not Proceeded. Recorded in History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
+ACT.cxdate=()=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;const d=val('e_cxd');const e=setCxDate(t.id,d,'');if(e.length){toast(e[0]);return}toast('Not Proceeded date for '+t.id+' changed to '+dshowE(d,1)+'.');render()};
+ACT.cxundo=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;const e=restoreTicket(t.id,'');if(e.length){toast(e[0]);return}toast('Ticket '+t.id+' reactivated.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.deltiket=async a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const ch=kids(t.id).length,rl=DB.tickets.filter(x=>x.related===t.id).length;
- if(ch||rl){S.master.cdel='';toast('Tiket '+t.id+' tidak bisa dihapus: masih ada '+(ch?ch+' tiket anak':'')+(ch&&rl?' dan ':'')+(rl?rl+' tiket yang terkait ke tiket ini':'')+'. Hapus atau ubah dulu tiket tersebut.');return}
+ if(ch||rl){S.master.cdel='';toast('Ticket '+t.id+' cannot be deleted. It still has '+(ch?ch+' child ticket'+(ch===1?'':'s'):'')+(ch&&rl?' and ':'')+(rl?rl+' related ticket'+(rl===1?'':'s'):'')+'. Delete or change those first.');return}
  if(!delGuard(a,'tk:'+t.id,t.id))return;
  logChange(t.id,'Tiket','Ada','Dihapus','Tiket dihapus oleh admin');
  DB.tickets=DB.tickets.filter(x=>x.id!==t.id);reindex();await Store.del('tickets',t.id);
- toast('Tiket '+t.id+' dihapus dan dicatat di History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
+ toast('Ticket '+t.id+' deleted. Recorded in History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.closepanel=()=>{Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.edit=a=>{Object.assign(S.tiket,{mode:'view',sel:a.dataset.id,errs:[],msg:''});render()};
 ACT.editmode=()=>{if(isUser())return;S.tiket.mode='edit';S.tiket.errs=[];render()};
@@ -1757,12 +1763,12 @@ CHG.aparent=()=>{captureAdd();const f=S.tiket.form;if(f.bpTouched)return;const p
 CHG.afield=()=>{captureAdd();render()};
 ACT.addsave=()=>{if(Remote.on&&Remote.role!=='admin')return;captureAdd();const f=formDefaults();const up=s=>String(s||'').trim().toUpperCase();const t={id:up(f.id),title:f.title,type:f.type,parent:T(f.type).parents.length?up(f.parent):'',related:up(f.related),bp:f.bp,pic:f.pic,rec:f.rec,start:f.start,end:f.end};
  const e=addTicket(t);if(e.length){S.tiket.errs=e;render();return}
- const again=getAgain();S.tiket.errs=[];S.tiket.form={};toast('Tiket '+t.id+' disimpan.');
+ const again=getAgain();S.tiket.errs=[];S.tiket.form={};toast('Ticket '+t.id+' saved.');
  if(again){render();setTimeout(()=>{const x=document.getElementById('a_idn');if(x)x.focus()},0)}else{S.tiket.mode=null;S.tiket.q=t.id;render()}};
 ACT.editsave=()=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);const e=applyEdit(t.id,{parent:val('e_parent'),related:val('e_related'),bp:val('e_bp'),pic:val('e_pic'),start:val('e_start'),end:val('e_end')},val('e_reason'));
- if(e.length){S.tiket.errs=e;render();return}S.tiket.errs=[];toast('Perubahan '+t.id+' disimpan dan dicatat di History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
-ACT.markdone=()=>{if(Remote.on&&Remote.role!=='admin')return;if(byId(S.tiket.sel)&&byId(S.tiket.sel).cx){toast('Tiket Batal/Ditolak tidak bisa ditandai selesai. Aktifkan kembali dulu.');return}const d=val('e_done')||today();if(!isDate(d)){S.tiket.errs=['Tanggal selesai tidak valid.'];render();return}markDone(S.tiket.sel,d);S.tiket.errs=[];toast('Tiket '+S.tiket.sel+' ditandai selesai '+dshow(d,1)+'.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
-ACT.undone=()=>{if(Remote.on&&Remote.role!=='admin')return;markDone(S.tiket.sel,'');toast('Tanda selesai dibatalkan.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
+ if(e.length){S.tiket.errs=e;render();return}S.tiket.errs=[];toast('Changes to '+t.id+' saved. Recorded in History.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
+ACT.markdone=()=>{if(Remote.on&&Remote.role!=='admin')return;if(byId(S.tiket.sel)&&byId(S.tiket.sel).cx){toast('A Not Proceeded ticket cannot be marked as completed. Reactivate it first.');return}const d=val('e_done')||today();if(!isDate(d)){S.tiket.errs=['Invalid completion date.'];render();return}markDone(S.tiket.sel,d);S.tiket.errs=[];toast('Ticket '+S.tiket.sel+' marked as completed on '+dshowE(d,1)+'.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
+ACT.undone=()=>{if(Remote.on&&Remote.role!=='admin')return;markDone(S.tiket.sel,'');toast('Completion undone.');Object.assign(S.tiket,{mode:null,errs:[],sel:null,form:{}});render()};
 ACT.goimp=()=>{if(Remote.on&&Remote.role!=='admin')return;go('impor')};
 ACT.expcsv=async()=>{const hdr=['ID','Judul','Tipe','Induk','Terkait','Business Process','PIC','Rekam','Mulai','End','Selesai'];const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
  const L=tiketFiltered().map(t=>[t.id,t.title,t.type,t.parent,t.related,t.bp,nm(t.pic),t.rec,t.start,t.end,t.done].map(q).join(','));
@@ -1792,7 +1798,7 @@ ACT.rsort=a=>{const f=S.rw,k=a.dataset.k,s=f.sort||{k:'ts',d:-1};f.sort=f.sort&&
 PAGES.riwayat=()=>{
  const f=S.rw;const ids=new Set(DB.history.map(h=>h.id));
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Daftar tiket yang pernah diedit. Semua halaman memakai nilai terbaru, di sini kamu bisa melihat nilai sebelumnya.</p>
-<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Cari tiket" placeholder="Cari ID tiket" value="${esc(f.q)}" style="width:160px"><select aria-label="Isian" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date',{v:'Tahun KPI',l:'Tahun IKU'}],f.field,'Semua isian')}</select>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Cari ID tiket" value="${esc(f.q)}" style="width:160px"><select aria-label="Isian" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date',{v:'Tahun KPI',l:'Tahun IKU'}],f.field,'Semua isian')}</select>
 <span class="sub" style="margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${ids.size} tiket, ${DB.history.length} perubahan<span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Baris bertanda Sistem dibuat otomatis, misalnya saat Tahun IKU dihitung ulang karena end date berubah.">i</span></span></div>
 <div class="card" id="rlist">${rwTable()}</div></div></div></div>`;
 };
@@ -1803,14 +1809,14 @@ CHG.rf=a=>{S.rw.field=a.value;S.rw.page=1;render()};
 const ICX='<svg class="ex" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 function calChip(t,td,col){const late=lateT(t,td)?' late':'',st=col&&!late?` style="background:${bpColor(t.bp)[0]};color:${bpColor(t.bp)[1]}"`:'',txt=esc(t.id)+' · '+esc(nm(t.pic))+exPic(t),h=tkUrl(t.id);
  return h?`<a class="ch${late}"${st} href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="${esc(col?t.bp+' · '+t.title:t.title)}"><span>${txt}</span>${ICX}</a>`:`<span class="ch${late}"${st} title="${esc(col?t.bp+' · '+t.title:t.title)}"><span>${txt}</span></span>`}
-const MONF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const ds=btn.dataset.d,td=today(),b=S.bp,allBp=b.name==='*';
  let L=DB.tickets.filter(t=>(allBp||t.bp===b.name)&&!t.done&&!t.cx&&t.end===ds);
  if(b.f==='late')L=L.filter(t=>lateT(t,td));else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const el=document.createElement('div');el.className='cpop';el.setAttribute('role','dialog');
- el.innerHTML=`<header><b>${+ds.slice(8)} ${MONF[+ds.slice(5,7)-1]} ${ds.slice(0,4)}</b><button class="cx" aria-label="Tutup" data-x>✕</button></header><section>${L.map(t=>calChip(t,td,allBp)).join('')}</section>`;
+ el.innerHTML=`<header><b>${+ds.slice(8)} ${MONF[+ds.slice(5,7)-1]} ${ds.slice(0,4)}</b><button class="cx" aria-label="Close" data-x>✕</button></header><section>${L.map(t=>calChip(t,td,allBp)).join('')}</section>`;
  document.body.appendChild(el);const r=btn.getBoundingClientRect();
  el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left-20))+'px';
  const below=innerHeight-r.bottom-12;el.style.maxHeight=Math.max(160,Math.min(380,below>200?below:r.top-12))+'px';
@@ -1824,28 +1830,28 @@ PAGES.bp=()=>{
  if(b.f==='late')L=L.filter(t=>lateT(t,td));else if(b.f==='week'){const w=weekRange();L=L.filter(t=>t.end>=w.ws&&t.end<=w.we)}
  if(b.pic)L=L.filter(t=>t.pic===b.pic);
  const MB=innerWidth<=1320;if(MB)b.view='kal';
- const head=`<h1>Detail BP</h1><p class="sub">Tiket yang belum selesai di satu business process.</p>
-<div class="bar bpbar"><select aria-label="Business process" data-c="bpsel" style="width:220px">${opts([{v:'*',l:'Semua business process'},...bpList()],b.name)}</select><div class="seg bpseg"><button class="${b.view==='gantt'?'on':''}" data-a="bpview" data-v="gantt">Gantt</button><button class="${b.view==='kal'?'on':''}" data-a="bpview" data-v="kal">Kalender</button></div>
-<select aria-label="Filter" data-c="bpf" style="width:200px">${opts([{v:'all',l:'Semua'},{v:'late',l:'Overdue'},{v:'week',l:'Due This Week'}],b.f)}</select><select aria-label="PIC" data-c="bppic" style="width:130px">${opts(picOpts(),b.pic,'Semua PIC')}</select><button class="btn rst" data-a="bpreset">Reset filter</button></div>`;
+ const head=`<h1>BP details</h1><p class="sub">Open tickets by business process.</p>
+<div class="bar bpbar"><select aria-label="Business process" data-c="bpsel" style="width:220px">${opts([{v:'*',l:'All business processes'},...bpList()],b.name)}</select><div class="seg bpseg"><button class="${b.view==='gantt'?'on':''}" data-a="bpview" data-v="gantt">Gantt</button><button class="${b.view==='kal'?'on':''}" data-a="bpview" data-v="kal">Calendar</button></div>
+<select aria-label="Filter" data-c="bpf" style="width:200px">${opts([{v:'all',l:'All'},{v:'late',l:'Overdue'},{v:'week',l:'Due This Week'}],b.f)}</select><select aria-label="PIC" data-c="bppic" style="width:130px">${opts(picOpts(),b.pic,'All PICs')}</select><button class="btn rst" data-a="bpreset">Reset filters</button></div>`;
  if(b.view==='kal'){
   if(!b.month)b.month=td.slice(0,7);const [y,m]=b.month.split('-').map(Number);const first=new Date(y,m-1,1);const nd=new Date(y,m,0).getDate();const lead=(first.getDay()+6)%7;
   const byDay=new Map();for(const t of L){if(t.end.slice(0,7)===b.month){const k=+t.end.slice(8);if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(t)}}
-  let cells='';for(const h of ['Sen','Sel','Rab','Kam','Jum','Sab','Min'])cells+=`<div class="h">${h}</div>`;
+  let cells='';for(const h of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])cells+=`<div class="h">${h}</div>`;
   for(let i=0;i<lead;i++)cells+='<div class="x"></div>';
-  for(let d=1;d<=nd;d++){const ds=b.month+'-'+pad(d);const a=byDay.get(d)||[];if(MB){const bs=[...new Set(a.map(t=>t.bp))];cells+=`<div class="${ds===td?'td ':''}${a.length?'hv ':''}${b.day===ds?'sel':''}"${a.length?` data-a="calday" data-d="${ds}" role="button" tabindex="0" aria-label="${d} ${MONF[m-1]}, ${a.length} tiket"`:''}><div class="dh"><b>${d}</b>${a.length?`<span class="tag">${a.length}</span>`:''}</div><div class="dots">${bs.map(n=>`<i style="background:${bpColor(n)[0]}"></i>`).join('')}</div></div>`}
-  else cells+=`<div${ds===td?' class="td"':''}><div class="dh"><b>${d}</b>${a.length?`<span class="tag">${a.length}</span>`:''}</div>${a.slice(0,3).map(t=>calChip(t,td,allBp)).join('')}${a.length>3?`<button class="ch more" data-a="calmore" data-d="${ds}">+${a.length-3} lainnya</button>`:''}</div>`}
-  return head+`<div class="card"><div class="bar"><button class="btn" data-a="bpmonth" data-d="-1" aria-label="Bulan sebelumnya"><span class="lgx">Bulan sebelumnya</span><span class="smx">‹</span></button><b>${MON[m-1]} ${y}</b><button class="btn" data-a="bpmonth" data-d="1" aria-label="Bulan berikutnya"><span class="lgx">Bulan berikutnya</span><span class="smx">›</span></button><span class="sub" style="margin:0">Menampilkan tiket menurut end date.</span></div><div class="cal">${cells}</div></div>${MB&&b.day?dayList(L,b.day,td,allBp):''}`;
+  for(let d=1;d<=nd;d++){const ds=b.month+'-'+pad(d);const a=byDay.get(d)||[];if(MB){const bs=[...new Set(a.map(t=>t.bp))];cells+=`<div class="${ds===td?'td ':''}${a.length?'hv ':''}${b.day===ds?'sel':''}"${a.length?` data-a="calday" data-d="${ds}" role="button" tabindex="0" aria-label="${d} ${MONF[m-1]}, ${a.length} ticket${a.length===1?'':'s'}"`:''}><div class="dh"><b>${d}</b>${a.length?`<span class="tag">${a.length}</span>`:''}</div><div class="dots">${bs.map(n=>`<i style="background:${bpColor(n)[0]}"></i>`).join('')}</div></div>`}
+  else cells+=`<div${ds===td?' class="td"':''}><div class="dh"><b>${d}</b>${a.length?`<span class="tag">${a.length}</span>`:''}</div>${a.slice(0,3).map(t=>calChip(t,td,allBp)).join('')}${a.length>3?`<button class="ch more" data-a="calmore" data-d="${ds}">+${a.length-3} more</button>`:''}</div>`}
+  return head+`<div class="card"><div class="bar"><button class="btn" data-a="bpmonth" data-d="-1" aria-label="Previous month"><span class="lgx">Previous month</span><span class="smx">‹</span></button><b>${DMON[m-1]} ${y}</b><button class="btn" data-a="bpmonth" data-d="1" aria-label="Next month"><span class="lgx">Next month</span><span class="smx">›</span></button><span class="sub" style="margin:0">Shown on their end date</span></div><div class="cal">${cells}</div></div>${MB&&b.day?dayList(L,b.day,td,allBp):''}`;
  }
  const span=+b.span||28;const to=addDays(b.from,span-1);
  L=L.filter(t=>t.end>=b.from&&t.start<=to).sort((x,y)=>x.start<y.start?-1:x.start>y.start?1:0);
  const per=perOf('bp');const pages=Math.max(1,Math.ceil(L.length/per));if(b.page>pages)b.page=pages;const part=slice(L,b.page,per);
  const ticks=[];for(let i=0;i<span;i+=7)ticks.push(i);
  const pos=d=>Math.max(0,Math.min(100,diffDays(b.from,d)/span*100));
- const bars=part.map(t=>{const l=pos(t.start),r=pos(addDays(t.end,1));return `<div class="gt g2t"><div class="gb ${t.end<td?'late':''}" style="left:${l}%;width:${Math.max(r-l,.8)}%" title="${esc(t.id)} ${esc(dshow(t.start))} sampai ${esc(dshow(t.end))}"></div></div>`}).join('');
+ const bars=part.map(t=>{const l=pos(t.start),r=pos(addDays(t.end,1));return `<div class="gt g2t"><div class="gb ${t.end<td?'late':''}" style="left:${l}%;width:${Math.max(r-l,.8)}%" title="${esc(t.id)} ${esc(dshowE(t.start))} to ${esc(dshowE(t.end))}"></div></div>`}).join('');
  const todayX=td>=b.from&&td<=to?pos(td):null;
- const gfit=FIT();return (gfit?'<div class="fitpg bpg">':'')+head+`<div class="card" id="bpg"><div class="bar"><label class="chk">Mulai<input type="date" value="${b.from}" data-c="bpfrom"></label><label class="chk">Rentang<select data-c="bpspan" style="width:110px">${opts([{v:14,l:'2 minggu'},{v:28,l:'4 minggu'},{v:56,l:'8 minggu'},{v:91,l:'3 bulan'}],span)}</select></label><span class="sub" style="margin:0">${L.length} tiket di rentang ini.</span></div>
-${L.length?`<div class="gwrap" style="display:flex"><div style="width:500px;flex:none"><div class="gl" style="font-weight:500;color:var(--mute)">Tiket</div>${part.map(t=>`<div class="gl g2" title="${esc(t.id+' '+t.title+' | '+nm(t.pic)+' · '+t.type+(allBp?' · '+t.bp:''))}"><div class="g2a"><b>${tkLink(t.id,1)}</b><span class="gtt">${esc(t.title)}</span></div><div class="g2b">${esc(nm(t.pic))}${exPic(t)} · ${esc(t.type)}${allBp?' · '+esc(t.bp)+exBp(t.bp):''}</div></div>`).join('')}</div>
-<div style="flex:1;min-width:300px;position:relative"><div class="gl" style="position:relative;color:var(--mute)">${ticks.map(i=>`<span style="position:absolute;left:${i/span*100}%">${dshow(addDays(b.from,i))}</span>`).join('')}</div>${bars}${todayX!=null?`<div style="position:absolute;top:0;bottom:0;left:${todayX}%;border-left:2px solid #E8604C;pointer-events:none"></div>`:''}</div></div>${pager(L.length,b.page,per,'bp.page')}`:'<p class="sub">Tidak ada tiket di rentang dan filter ini.</p>'}</div>`+(gfit?'</div>':'');
+ const gfit=FIT();return (gfit?'<div class="fitpg bpg">':'')+head+`<div class="card" id="bpg"><div class="bar"><label class="chk">From<input type="date" value="${b.from}" data-c="bpfrom"></label><label class="chk">Range<select data-c="bpspan" style="width:110px">${opts([{v:14,l:'2 weeks'},{v:28,l:'4 weeks'},{v:56,l:'8 weeks'},{v:91,l:'3 months'}],span)}</select></label><span class="sub" style="margin:0">${L.length} ticket${L.length===1?'':'s'} in this range.</span></div>
+${L.length?`<div class="gwrap" style="display:flex"><div style="width:500px;flex:none"><div class="gl" style="font-weight:500;color:var(--mute)">Ticket</div>${part.map(t=>`<div class="gl g2" title="${esc(t.id+' '+t.title+' | '+nm(t.pic)+' · '+t.type+(allBp?' · '+t.bp:''))}"><div class="g2a"><b>${tkLink(t.id,1)}</b><span class="gtt">${esc(t.title)}</span></div><div class="g2b">${esc(nm(t.pic))}${exPic(t)} · ${esc(t.type)}${allBp?' · '+esc(t.bp)+exBp(t.bp):''}</div></div>`).join('')}</div>
+<div style="flex:1;min-width:300px;position:relative"><div class="gl" style="position:relative;color:var(--mute)">${ticks.map(i=>`<span style="position:absolute;left:${i/span*100}%">${dshowE(addDays(b.from,i))}</span>`).join('')}</div>${bars}${todayX!=null?`<div style="position:absolute;top:0;bottom:0;left:${todayX}%;border-left:2px solid #E8604C;pointer-events:none"></div>`:''}</div></div>${pager(L.length,b.page,per,'bp.page')}`:'<p class="sub">No tickets match this range and filter.</p>'}</div>`+(gfit?'</div>':'');
 };
 ACT.bpreset=()=>{Object.assign(S.bp,{name:'*',f:'all',pic:'',from:'',span:28,month:'',page:1});render()};
 CHG.bpsel=a=>{S.bp.name=a.value;S.bp.page=1;render()};
@@ -1853,7 +1859,7 @@ ACT.bpview=a=>{S.bp.view=a.dataset.v;render()};
 CHG.bpf=a=>{S.bp.f=a.value;S.bp.page=1;render()};CHG.bppic=a=>{S.bp.pic=a.value;S.bp.page=1;render()};
 CHG.bpfrom=a=>{if(isDate(a.value)){S.bp.from=a.value;S.bp.page=1;render()}};CHG.bpspan=a=>{S.bp.span=+a.value;render()};
 function dayList(L,ds,td,allBp){const a=L.filter(t=>t.end===ds);
- return `<div class="card daylist" id="daylist"><div class="dlh"><b>${+ds.slice(8)} ${MONF[+ds.slice(5,7)-1]} ${ds.slice(0,4)}</b><span class="tag">${a.length} tiket</span><button class="btn dlx" data-a="calclose" aria-label="Tutup daftar">Tutup</button></div>${a.length?a.map(t=>`<div class="dlr">${allBp&&t.bp?`<div><span class="bpb" style="background:${bpColor(t.bp)[0]};color:${bpColor(t.bp)[1]}">${esc(t.bp)}</span></div>`:''}<div><b>${tkLink(t.id)}</b> ${esc(t.title)}</div><small>${esc(nm(t.pic))} · ${esc(t.type)}</small></div>`).join(''):'<p class="sub">Tidak ada tiket di tanggal ini dengan filter yang dipilih.</p>'}</div>`}
+ return `<div class="card daylist" id="daylist"><div class="dlh"><b>${+ds.slice(8)} ${MONF[+ds.slice(5,7)-1]} ${ds.slice(0,4)}</b><span class="tag">${a.length} ticket${a.length===1?'':'s'}</span><button class="btn dlx" data-a="calclose" aria-label="Close list">Close</button></div>${a.length?a.map(t=>`<div class="dlr">${allBp&&t.bp?`<div><span class="bpb" style="background:${bpColor(t.bp)[0]};color:${bpColor(t.bp)[1]}">${esc(t.bp)}</span></div>`:''}<div><b>${tkLink(t.id)}</b> ${esc(t.title)}</div><small>${esc(nm(t.pic))} · ${esc(t.type)}</small></div>`).join(''):'<p class="sub">No tickets on this date match the filter.</p>'}</div>`}
 ACT.calday=a=>{S.bp.day=a.dataset.d;render();const e=$('#daylist');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})};
 ACT.calclose=()=>{S.bp.day='';render()};
 ACT.bpmonth=a=>{const [y,m]=S.bp.month.split('-').map(Number);const d=new Date(y,m-1+(+a.dataset.d),1);S.bp.month=d.getFullYear()+'-'+pad(d.getMonth()+1);S.bp.day='';render()};
@@ -2021,7 +2027,7 @@ async function renameAll(field,from,to){const ch=[];for(const t of DB.tickets)if
 CHG.bpext=a=>{const b=DB.bps[+a.dataset.i2];if(!b)return;if(a.checked)b.ext=true;else delete b.ext;saveMeta();flash(a.checked?'Business process ditandai eksternal. Tiketnya tidak dihitung di capaian BP unit.':'Business process kembali dihitung sebagai milik unit.')};
 CHG.bpname=async a=>{const i=+a.dataset.i2,old=DB.bps[i].name,n=a.value.trim();if(!n||DB.bps.some((b,j)=>j!==i&&b.name===n)){flash('','Nama business process kosong atau sudah dipakai.');return}DB.bps[i].name=n;DB.people.forEach(p=>{p.teams=(p.teams||[]).map(x=>x===old?n:x)});await renameAll('bp',old,n);saveMeta();flash('Business process diubah.')};
 function delGuard(a,key,label){if(S.master.cdel===key){S.master.cdel='';return true}
- S.master.cdel=key;const old=a.textContent;a.textContent='Yakin?';a.classList.add('dng');toast('Klik Hapus sekali lagi untuk menghapus '+label+'. Tindakan ini tidak bisa dibatalkan.');
+ S.master.cdel=key;const old=a.textContent;a.textContent='Sure?';a.classList.add('dng');toast('Click again to confirm for '+label+'.');
  setTimeout(()=>{if(S.master.cdel===key){S.master.cdel='';if(a.isConnected){a.textContent=old;a.classList.remove('dng')}}},5000);return false}
 ACT.bpdel=a=>{const i=+a.dataset.i2,n=DB.bps[i].name;const u=DB.tickets.filter(t=>t.bp===n).length;if(u){S.master.cdel='';flash('','Business process '+n+' masih dipakai '+u+' tiket, tidak bisa dihapus.');return}if(!delGuard(a,'bp:'+n,n))return;DB.people.forEach(p=>{p.teams=(p.teams||[]).filter(x=>x!==n)});DB.bps.splice(i,1);saveMeta();flash('Business process dihapus.')};
 ACT.bpadd=()=>{const n=val('new_bp');if(!n||DB.bps.some(b=>b.name===n)){flash('','Isi nama yang belum dipakai.');return}DB.bps.push({name:n});S.master.bpage=1e9;saveMeta();flash('Business process ditambahkan.')};
@@ -3055,7 +3061,7 @@ ACT.reppdf=()=>{
 };
 /* ============ Rantai tiket: modal diagram induk, anak, dan tiket terkait (desktop) ============ */
 const FLOW='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 12h3V6h3M12 12v6h3"/></svg>';
-const CHLEG=[['#8FA3B5','Induk ke anak (garis)'],['#E08A00','Tiket terkait (garis putus-putus)'],...STK.filter(k=>k!=='cu').map(k=>[ST[k].c,ST[k].n])];
+const CHLEG=[['#8FA3B5','Parent to child (line)'],['#E08A00','Related (dashed)'],...STK.filter(k=>k!=='cu').map(k=>[ST[k].c,ST[k].n])];
 function rpSize(id,g){g=g||0;if(g>8)return 1;let n=1;for(const k of kids(id))n+=rpSize(k.id,g+1);return n}
 function rpDefault(){
  if(S.rep.sel&&byId(S.rep.sel))return S.rep.sel;
@@ -3092,12 +3098,12 @@ function rpChainSvg(c,sel){
   const pa=pos(A),pb=pos(B);let d,mx,my;
   if(A.d===B.d){const x=pa.x+W,y1=pa.y+H/2,y2=pb.y+H/2;d=`M${x} ${y1} C${x+46} ${y1},${x+46} ${y2},${x} ${y2}`;mx=x+35;my=(y1+y2)/2}
   else{const x1=pa.x+W,y1=pa.y+H/2,x2=pb.x,y2=pb.y+H/2;d=`M${x1} ${y1} C${x1+30} ${y1},${x2-30} ${y2},${x2} ${y2}`;mx=x2-GX/2;my=y2}
-  e+=ed.r?`<path d="${d}" fill="none" stroke="#E08A00" stroke-width="1.6" stroke-dasharray="5 4"/><rect x="${mx-21}" y="${my-8}" width="42" height="15" rx="7" fill="#FFF3DC"/><text x="${mx}" y="${my+3}" font-size="9.5" font-weight="600" text-anchor="middle" fill="#9A5B00">terkait</text>`:`<path d="${d}" fill="none" stroke="#8FA3B5" stroke-width="1.6"/>`;
+  e+=ed.r?`<path d="${d}" fill="none" stroke="#E08A00" stroke-width="1.6" stroke-dasharray="5 4"/><rect x="${mx-21}" y="${my-8}" width="42" height="15" rx="7" fill="#FFF3DC"/><text x="${mx}" y="${my+3}" font-size="9.5" font-weight="600" text-anchor="middle" fill="#9A5B00">related</text>`:`<path d="${d}" fill="none" stroke="#8FA3B5" stroke-width="1.6"/>`;
  }
  for(const n of c.nodes){const t=n.t,p=pos(n),s=status(t),cl=RPST[s.k],isS=t.id===sel,x=p.x,y=p.y;
-  const dt=dshow(t.start)+' – '+dshow(t.end,t.start.slice(0,4)!==t.end.slice(0,4));
+  const dt=dshowE(t.start)+' – '+dshowE(t.end,t.start.slice(0,4)!==t.end.slice(0,4));
   k+=`<a href="${esc(location.href.split('#')[0]+'#tiket/'+encodeURIComponent(t.id))}" target="_blank" rel="noopener" style="cursor:pointer"><title>${esc(t.id+' · '+t.title)}</title><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="#fff" stroke="${isS?'#03045E':'#C9D6E2'}" stroke-width="${isS?2.2:1}"${s.k==='np'?' stroke-dasharray="4 3"':''}/><rect x="${x+1}" y="${y+12}" width="4" height="${H-24}" rx="2" fill="${cl[1]}"/><text x="${x+15}" y="${y+21}" font-size="12.5" font-weight="700" fill="#03045E">${esc(t.id)}</text>${isExt(t)?`<rect x="${(x+15+t.id.length*7.7+4).toFixed(1)}" y="${y+10}" width="17" height="11" rx="5.5" fill="#C2255C"/><text x="${(x+15+t.id.length*7.7+12.5).toFixed(1)}" y="${y+18.6}" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">ex</text>`:''}<text x="${x+W-11}" y="${y+21}" font-size="10.5" font-weight="600" text-anchor="end" fill="${cl[1]}">${cl[0]}</text><text x="${x+15}" y="${y+39}" font-size="11.5" fill="#1B2A41">${esc(rpTr(t.title,30))}</text><text x="${x+15}" y="${y+56}" font-size="10.5" fill="#6B7A8C">${esc(rpTr(t.type+' · '+nm(t.pic),34))}</text><text x="${x+15}" y="${y+73}" font-size="10.5" fill="#6B7A8C">${esc(dt)}</text></a>`}
- return `<svg viewBox="0 0 ${VW} ${VH}" style="width:${VW}px;max-width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Diagram rantai tiket">${e}${k}</svg>`;
+ return `<svg viewBox="0 0 ${VW} ${VH}" style="width:${VW}px;max-width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Ticket chain diagram">${e}${k}</svg>`;
 }
 
 function chHas(t,rin){return !!(t.parent||t.related||kids(t.id).length||rin.has(t.id))}
@@ -3107,8 +3113,8 @@ ACT.chain=a=>{
  if(innerWidth<=1320)return;chClose();
  const c=rpChain(a.dataset.id);if(!c)return;
  const bd=document.createElement('div');bd.className='chm';
- const note=`Rantai dari ${c.root.id}: ${c.nodes.length-c.ext} tiket dalam ${c.cols-(c.ext?1:0)} level${c.ext?`, ditambah ${c.ext} tiket terkait di luar rantai`:''}.${c.hidden?` ${c.hidden} tiket lain tidak ditampilkan (batas 40 kartu).`:''} Klik kartu untuk membuka tiketnya di tab baru.`;
- bd.innerHTML=`<div class="chb" data-chx></div><div class="chc" style="--cw:${c.cols*(CHW+CHGX)-CHGX+56}px" role="dialog" aria-modal="true" aria-label="Rantai tiket ${esc(a.dataset.id)}"><div class="chh"><h2>Rantai tiket <span>${esc(a.dataset.id)}</span></h2><button class="ib2 pb" data-chx aria-label="Tutup" title="Tutup (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${rpLeg(CHLEG)}<div class="chs">${rpChainSvg(c,a.dataset.id)}</div><p class="rn" style="margin:8px 0 0">${esc(note)}</p></div>`;
+ const note=`${nTk(c.nodes.length-c.ext)} from ${c.root.id}${c.ext?`, plus ${c.ext} related`:''}.${c.hidden?` ${c.hidden} more not shown.`:''} Click a card to open it in a new tab.`;
+ bd.innerHTML=`<div class="chb" data-chx></div><div class="chc" style="--cw:${c.cols*(CHW+CHGX)-CHGX+56}px" role="dialog" aria-modal="true" aria-label="Ticket chain ${esc(a.dataset.id)}"><div class="chh"><h2>Ticket chain <span>${esc(a.dataset.id)}</span></h2><button class="ib2 pb" data-chx aria-label="Close" title="Close (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${rpLeg(CHLEG)}<div class="chs">${rpChainSvg(c,a.dataset.id)}</div><p class="rn" style="margin:8px 0 0">${esc(note)}</p></div>`;
  bd.addEventListener('click',e=>{if(e.target.closest('[data-chx]'))chClose()});
  document.body.appendChild(bd);document.addEventListener('keydown',chKey);
  const x=bd.querySelector('button[data-chx]');if(x)x.focus();

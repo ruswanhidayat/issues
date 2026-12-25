@@ -71,7 +71,7 @@ Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC (**Best picks*
 
 ## Issues dan rantai tiket
 
-Daftar tiket dengan pencarian dan filter status, BP, tipe, dan PIC. Sakelar **Tahun IKU** hanya menampilkan tiket yang Tahun IKU-nya belum ditentukan, dan sakelar **Eksternal** menyembunyikan tiket eksternal. Tombol **Lihat** membuka detail tiket, dan Admin mengubahnya lewat ikon pensil.
+Daftar tiket dengan pencarian dan filter status, BP, tipe, dan PIC. Teks di halaman ini berbahasa Inggris. Sakelar **Needs IKU year** hanya menampilkan tiket yang tipenya masuk IKU tetapi tahunnya belum ditentukan, dan sakelar **Hide ex** menyembunyikan tiket eksternal (PIC atau BP bertanda ex). Status **Overdue 12d** berarti lewat 12 hari kerja dari end date. Ikon mata membuka detail tiket, dan Admin mengubahnya lewat ikon pensil.
 
 ### Rantai tiket (desktop saja)
 
