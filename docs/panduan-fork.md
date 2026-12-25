@@ -8,6 +8,7 @@ Untuk memasang aplikasi sendiri, dari repo ini langsung atau dari fork, dan menj
 - [Setelan awal setelah deploy](#setelan-awal-setelah-deploy)
 - [Cadangan otomatis harian](#cadangan-otomatis-harian)
 - [Mengambil pembaruan](#mengambil-pembaruan)
+- [Yang dikunci di fork](#yang-dikunci-di-fork)
 - [Mengubah kode](#mengubah-kode)
 
 ## Fork repo
@@ -23,7 +24,7 @@ Data dan kata sandi tidak ikut ter-fork. Semuanya ada di Neon dan di Environment
 3. Isi empat variabel wajib di [Variabel lingkungan](#variabel-lingkungan) (Settings > Environment Variables).
 4. Deploy. Buka situsnya, masuk sebagai Admin.
 5. Muat data awal: Settings > People > Names > unggah referensi, lalu impor tiket (menu Import)
-   atau Pulihkan dari file cadangan yang dibuat di mode browser.
+   atau pulihkan dari file cadangan yang dibuat di mode browser (Settings > Data > Restore).
 
 Setiap push ke cabang `main` otomatis dideploy oleh Vercel.
 
@@ -54,7 +55,7 @@ Diisi di Vercel: Project > Settings > Environment Variables. Setelah mengubahnya
 
 ## Cadangan otomatis harian
 
-Di mode server, data di Neon dicadangkan otomatis setiap hari sekitar pukul **02.00 WIB** (Vercel Cron `0 19 * * *` UTC, di paket Hobby waktunya bisa meleset sampai satu jam) ke **Vercel Blob** dengan akses private. Isinya sama dengan file Unduh cadangan (hanya kode petugas, tanpa nama asli), jadi bisa dipulihkan dengan cara yang sama.
+Di mode server, data di Neon dicadangkan otomatis setiap hari sekitar pukul **02.00 WIB** (Vercel Cron `0 19 * * *` UTC, di paket Hobby waktunya bisa meleset sampai satu jam) ke **Vercel Blob** dengan akses private. Isinya sama dengan file **Download backup** (hanya kode petugas, tanpa nama asli), jadi bisa dipulihkan dengan cara yang sama.
 
 Urutannya simpan dulu, baru hapus: file baru disimpan, dibaca ulang dan dicocokkan isinya, setelah itu cadangan lama di luar **7 cadangan terakhir** dihapus (ubah lewat `BACKUP_KEEP`). Kalau ada langkah yang gagal, cadangan lama tidak disentuh dan Settings menampilkan pesan gagalnya.
 
@@ -65,7 +66,7 @@ Pengaturan di Vercel (sekali saja):
 1. Project > **Storage** > **Create** > **Blob**. Pilih akses **Private**, beri nama, lalu **Connect** ke project ini (centang Production). Vercel otomatis menambah `BLOB_READ_WRITE_TOKEN`.
 2. Project > **Settings** > **Environment Variables** > tambah `CRON_SECRET` berisi teks acak (mis. `openssl rand -base64 32`), environment Production.
 3. **Redeploy** supaya variabel terbaca. Jadwal terdaftar otomatis dari `vercel.json` (cek di Settings > **Cron Jobs**).
-4. Uji: masuk sebagai Admin > Settings > **Back up now**.
+4. Uji: masuk sebagai Admin > Settings > Data > **Back up now**.
 
 ## Mengambil pembaruan
 
@@ -87,7 +88,7 @@ Tombol **Sync from the main app** menggabungkan repo asli ke cabang `main` fork 
 Biarkan halaman terbuka: aplikasi memantau `/version.json` di situs Anda, lalu menyegarkan cache halaman dan memuat ulang sendiri begitu versi baru aktif.
 Kalau ada isian yang belum disimpan, muat ulang menunggu sampai isian itu selesai. Data di browser tidak dihapus. Kalau setelah 10 menit belum aktif, muncul pesan untuk mengecek Deployments di Vercel.
 
-Tanpa `GITHUB_TOKEN`, aplikasi tetap menampilkan "Update tersedia" beserta tombol ke repo GitHub Anda untuk sync manual.
+Tanpa `GITHUB_TOKEN`, aplikasi tetap menampilkan **Update available** beserta tombol ke repo GitHub Anda untuk sync manual.
 
 ### Menyiapkan GITHUB_TOKEN
 
@@ -121,6 +122,12 @@ git fetch upstream
 git merge upstream/main
 git push origin main
 ```
+
+## Yang dikunci di fork
+
+Sakelar **Quarter follows the parent target** (Settings > IKU) hanya bisa diubah di aplikasi utama. Di fork sakelarnya terkunci dan mengikuti bawaan aplikasi, yang hanya berubah lewat pembaruan. Server juga mengabaikan nilai lain saat fork menyimpan atau memulihkan data. Aturan hitungnya ada di [Panduan fitur](panduan-fitur.md#tiket-masuk-triwulan-mana).
+
+Pengaturan lain, termasuk target triwulan dan rumus Work Package, tetap bisa diatur sendiri.
 
 ## Mengubah kode
 

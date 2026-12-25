@@ -1,7 +1,7 @@
 // Menggabungkan src/* menjadi public/index.html (satu file, tanpa dependensi).
 const fs = require('fs');
 const path = require('path');
-const parts = ['01-head.html', '02-logic.js', '03-seed.js', '04a-core.js', '02b-remote.js', '04b-tiket.js', '04c-master.js', '04d-import.js', '05a-masterkpi.js', '05b-pencap.js', '05c-report.js', '05d-pdf.js', '05e-chain.js', '06-boot.js'];
+const parts = ['01-head.html', '02-logic.js', '03-seed.js', '04a-core.js', '02b-remote.js', '04b-tiket.js', '04c-master.js', '04d-import.js', '05a-masterkpi.js', '05b-pencap.js', '05c-report.js', '05d-pdf.js', '05e-chain.js', '05f-tour.js', '06-boot.js'];
 const vf = path.join(__dirname, 'version.json');
 const vj = JSON.parse(fs.readFileSync(vf, 'utf8'));
 // node build.js --release : set versi ke rel.<tanggal hari ini> (rel.YYYYMMDD, atau rel.YYYYMMDD.2 untuk rilis kedua di hari yang sama)
@@ -28,7 +28,7 @@ fs.writeFileSync(path.join(__dirname, 'CHANGELOG.md'), `# Riwayat versi
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **${ver}**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **${ver}**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -40,7 +40,7 @@ Untuk membuat rilis baru:
 2. Isi \`notes\` di entri itu dengan catatan singkat. Kolom \`notes\` di luar \`releases\` diisi otomatis.
 3. Jalankan \`node build.js\` lagi, lalu commit semua file yang berubah.
 
-Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
+Catatan yang sama tampil di file ini dan di kartu App version.
 
 ## Daftar versi
 

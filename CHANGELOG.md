@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.31**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.33**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -14,13 +14,13 @@ Untuk membuat rilis baru:
 2. Isi `notes` di entri itu dengan catatan singkat. Kolom `notes` di luar `releases` diisi otomatis.
 3. Jalankan `node build.js` lagi, lalu commit semua file yang berubah.
 
-Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
+Catatan yang sama tampil di file ini dan di kartu App version.
 
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
 
-### rel.20261225.31
+### rel.20261225.33
 
 25 Desember 2026
 
@@ -28,6 +28,20 @@ Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung
 - Issues, History and Assignment on phones: ticket numbers, dates and business processes stay on one line, and longer names wrap instead of being cut off.
 - Settings on phones: the fields for adding a person or a holiday are full width again, and labels no longer overlap the target boxes.
 - Small links and close buttons are easier to tap, and iPhone no longer zooms in when you tap a field.
+
+### rel.20261225.32
+
+25 Desember 2026
+
+- A short tour now appears the first time you sign in on a browser. It points out the main menus for your role and can be skipped.
+- Open the tour again with the ? button at the top, or Take the tour in the menu on a phone.
+- On a phone, scrolling the main menu no longer closes it.
+
+### rel.20261225.31
+
+25 Desember 2026
+
+- Documentation: the README, feature guide, and fork guide now match the current app, including the English pages, the four Settings tabs, how quarters and the unit result are counted, and what is locked on forks. The app itself has not changed.
 
 ### rel.20261225.30
 

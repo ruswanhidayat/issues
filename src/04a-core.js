@@ -66,7 +66,7 @@ function shell(main,kpi){
  const sim=DB.now?`<span class="chip"><span class="cl">Simulation </span><b>${dshowE(DB.now)} ${DB.now.slice(0,4)}</b></span>`:'';
  const wr=Store.ok||Remote.on?'':'<span class="chip warn">Browser storage is off. Data is lost when you close this page.</span>';
  const hm=main.match(/<h1>([\s\S]*?)<\/h1>/),ttl=hm?hm[1]:'';if(hm)main=main.replace(hm[0],'');
- return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Main menu">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<span class="ldn"><input id="ref_u" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_u" title="Load staff names from a file with code, name, and alias columns. Saved in this browser only."><span class="x1">Load names</span><span class="x2">Names</span></button></span>`:''}<span class="asof" title="Last import that added or updated tickets"><small><span class="x1">Data </span>as of</small><b>${impAsOf(1,DMON)||'No imports yet'}<span class="x1">${impAsOf()?impAsOf().slice(impAsOf(1).length):''}</span></b></span>${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
+ return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Main menu">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<span class="ldn"><input id="ref_u" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_u" title="Load staff names from a file with code, name, and alias columns. Saved in this browser only."><span class="x1">Load names</span><span class="x2">Names</span></button></span>`:''}<span class="asof" title="Last import that added or updated tickets"><small><span class="x1">Data </span>as of</small><b>${impAsOf(1,DMON)||'No imports yet'}<span class="x1">${impAsOf()?impAsOf().slice(impAsOf(1).length):''}</span></b></span><button type="button" class="tourq" data-a="tour" aria-label="Take the tour" title="Take the tour">?</button>${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 var NAVPOS=null;
@@ -138,7 +138,7 @@ function introTip(){
  const ttl=mn.querySelector('.ttl');if(ttl)ttl.appendChild(ic)}
 function render(){hpHide();
  try{ddClose()}catch(e){}
- if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
+ if(Remote.on&&!Remote.authed){tourEnd();$('#app').innerHTML=loginView();return}
  if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if(S.page==='impor'&&innerWidth<=1320)S.page='ringkasan';
  const fn=PAGES[S.page]||PAGES.ringkasan;
  const sc=window.scrollY;const pg0=S.page,isc=[...document.querySelectorAll('#app aside, #app .att, #app .sc')].map(e=>({sig:(e.querySelector('h2,h3')||{}).textContent||'',t:e.scrollTop}));const ae=document.activeElement;const aid=ae&&ae.id;let sel=null;try{sel=ae&&ae.selectionStart}catch(e){}
@@ -152,6 +152,7 @@ function render(){hpHide();
  if(S.pen&&S.pen.msg){toast(S.pen.msg,S.pen.merr?'err':'');S.pen.msg='';S.pen.merr=false}
  if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
+ tourPlace();
 }
 ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const adm=Remote.on?Remote.role==='admin':true;
@@ -160,7 +161,7 @@ ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const sim=DB.now?`<div class="msim">Simulation <b>${dshowE(DB.now)} ${DB.now.slice(0,4)}</b></div>`:'';
  const wr=Store.ok||Remote.on?'':'<div class="msim bad">Browser storage is off. Data is lost when you close this page.</div>';
  const bd=document.createElement('div');bd.className='msheet';
- bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Main menu"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${it('report','Report')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Load staff names (CSV)</button></div>`:''}<div class="masof">Data as of <b>${impAsOf(1,DMON)||'no imports yet'}</b></div>${me}</div></nav>`;
+ bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Main menu"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${it('report','Report')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Load staff names (CSV)</button></div>`:''}<div class="masof">Data as of <b>${impAsOf(1,DMON)||'no imports yet'}</b><button type="button" class="lnk" data-a="tour">Take the tour</button></div>${me}</div></nav>`;
  document.body.appendChild(bd);btn.setAttribute('aria-expanded','true');DD={el:bd,sel:btn};
  bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
