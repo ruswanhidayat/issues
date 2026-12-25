@@ -1,18 +1,26 @@
 {
-  "version": "rel.20261225.7",
+  "version": "rel.20261225.8",
   "notes": [
+    "History is now in English, including field names, automatic values and automatic reasons of older entries. Reasons typed by people stay as written.",
+    "The filter label All processes is now All business processes.",
+    "On smaller desktop screens the Issues filters are more compact while a ticket panel is open, so labels are not cut off.",
     "Issues, the ticket chain and BP details are now in English, with shorter texts and English month names.",
     "Issues filter: the switches are now called Needs IKU year and Hide ex, matching what they do.",
     "Issues filters stay on one row while a ticket panel is open. On medium screens the table hides a few columns so the rest stays readable.",
     "Overdue status in the Issues table is shorter (Overdue 12d, counted in workdays).",
     "Workload: the load table fills the card again, with full names and day boxes sharing the remaining width. Boxes with 0 tickets no longer show hover info.",
     "Workload: day boxes are narrower on desktop, the hover info is smaller and shows tickets and capacity used side by side, and the Average column is hidden on phones so the boxes are wider.",
-    "Workload: the load table is now a heatmap. Hover or tap a box to see the ticket count and percent of capacity, then click the count to open those tickets in Issues.",
-    "Workload: people in Days to avoid now have their own avatar color, and their name shows on hover or tap.",
-    "Workload: text, dates, and tooltips are now in English, with shorter explanations.",
-    "Dashboard: the Recent activity card is removed, and Open work by business process uses the full space again."
+    "Workload: the load table is now a heatmap. Hover or tap a box to see the ticket count and percent of capacity, then click the count to open those tickets in Issues."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.8",
+      "notes": [
+        "History is now in English, including field names, automatic values and automatic reasons of older entries. Reasons typed by people stay as written.",
+        "The filter label All processes is now All business processes.",
+        "On smaller desktop screens the Issues filters are more compact while a ticket panel is open, so labels are not cut off."
+      ]
+    },
     {
       "version": "rel.20261225.7",
       "notes": [
