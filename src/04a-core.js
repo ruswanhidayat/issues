@@ -319,7 +319,7 @@ const avatars=(L,max)=>{const m=L.length>max+1?max:L.length;return `<div class="
 /* info kotak beban: muncul saat hover, fokus, atau tap; angkanya membuka Issues */
 const TKI='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/></svg>';
 var HPOP=null,HPT=0;
-function hpHide(){clearTimeout(HPT);if(!HPOP)return;HPOP.el.remove();document.querySelectorAll('.hg .hon').forEach(e=>e.classList.remove('hon'));HPOP=null}
+function hpHide(){clearTimeout(HPT);if(!HPOP)return;HPOP.el.remove();document.querySelectorAll('.hg .hon').forEach(e=>e.classList.remove('hon'));document.querySelectorAll('.rphl').forEach(e=>e.remove());HPOP=null}
 function hpShow(b){clearTimeout(HPT);if(HPOP&&HPOP.b===b)return;hpHide();
  const {p,d,n,q,r,c}=b.dataset,g=b.closest('.hg'),e=document.createElement('div');e.className='hpop';
  e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+`<div class="hpg"><div><span>${TKI}Tickets</span><button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}" aria-label="${nTk(+n)}, open in Issues">${n}</button></div><div><span><i class="${b.classList[1]}"></i>Capacity used</span><b>${q}%</b></div></div>`;
