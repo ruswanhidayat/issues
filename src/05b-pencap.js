@@ -149,11 +149,13 @@ function capUnit(y,res){
  const names=k=>{const s=[];for(const c of cols)for(const p of c.r[k].persons)if(!s.includes(p.name))s.push(p.name);return s};
  const cur=(k,n)=>r[k].persons.find(p=>p.name===n)||{name:n,rows:[],avg:null};
  const all=LV.flatMap(([k])=>names(k).map(n=>[k,n]));
- if(C.per&&!all.some(x=>x[1]===C.per))C.per='';
- const pick=C.per||(wide?((all.find(([k,n])=>cur(k,n).rows.length)||all[0]||[])[1]||''):'');
+ /* hanya satu level yang terbuka; awalnya level pertama yang ada isinya. C.lvp = level terakhir yang dibuka, dipakai panel tiket saat semuanya tertutup */
+ if(C.lv==null&&all.length)C.lv=all[0][0];if(C.lv)C.lvp=C.lv;
+ const pool=all.filter(x=>x[0]===C.lvp);if(C.per&&!pool.some(x=>x[1]===C.per))C.per='';
+ const pick=C.per||(wide?((pool.find(([k,n])=>cur(k,n).rows.length)||pool[0]||[])[1]||''):'');
  const td=(c,v)=>`<td class="${c.on?'cu':''}">${!c.sh||v==null?capMut('–'):pctE(v)}</td>`;
- const body=LV.map(([k,l,nt])=>{const L=names(k);if(!L.length)return '';
-  return `<tr class="lv"><td>${l}${nt?`<small>${nt}</small>`:''}</td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+L.map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button></td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
+ const body=LV.map(([k,l,nt])=>{const L=names(k),op=C.lv===k;if(!L.length)return '';
+  return `<tr class="lv clk" data-a="caplv" data-l="${k}"><td><button class="pnb" aria-expanded="${op}">${l}</button><small>${L.length} ${L.length>1?'people':'person'}${nt?', '+nt:''}</small></td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+(op?L:[]).map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button></td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
  const ppl=`<div class="card"><h2>People</h2><table class="ppl"><tr><th>${cm==='akum'?'Cumulative':'Quarter only'}</th>${cols.map((c,i)=>`<th class="${c.on?'cu':''}">${i<4?'Q'+(i+1):'Full year'}</th>`).join('')}</tr>${body||'<tr><td colspan="6" class="mut">No people in Settings yet.</td></tr>'}</table></div>`;
  const pk=all.find(x=>x[1]===pick);
  return `<div class="pfg"><div>${card}${ppl}</div>${wide&&pk?`<div class="card pdc">${capPerson(cur(pk[0],pick),pk[0]==='staf')}</div>`:''}</div>`;
@@ -168,5 +170,6 @@ ACT.captab=a=>{S.cap.tab=a.dataset.t;capPg();render()};CHG.capyear=a=>{Object.as
 ACT.capper=a=>{const k=a.dataset.q;S.cap.fy=k==='fy';if(!S.cap.fy)S.cap.q=+k;capPg();render()};
 ACT.capmode=a=>{S.cap.mode=a.dataset.m;capPg();render()};
 ACT.cappers=a=>{const n=a.dataset.n;S.cap.per=S.cap.per===n&&innerWidth<=1000?'':n;S.cap.pgP=1;render()};
+ACT.caplv=a=>{const C=S.cap,k=a.dataset.l;if(C.lv===k)C.lv='';else{if(C.lvp!==k)C.per='';C.lv=k}C.pgP=1;render()};
 ACT.caphow=()=>{S.cap.how=!S.cap.how;render()};
 ACT.gopen=a=>{S.pen.year=S.cap.year;S.pen.sel=a.dataset.id;S.pen.draft=null;S.pen.ys='';S.pen.bp='';S.pen.msg='';go('penandaan')};
