@@ -230,8 +230,8 @@ function owner(t,d){d=d||0;if(!t||d>10)return null;if(T(t.type).kpi)return t;
 function autoYear(t){for(const y of Object.keys(DB.kpi)){const c=DB.kpi[y];if(t.rec>=c.recFrom&&t.rec<=c.recTo&&String(t.end).slice(0,4)===String(c.endYear))return +y}return ''}
 function whyNoYear(t){const ys=Object.keys(DB.kpi).sort();if(!ys.length)return '';const c=DB.kpi[ys[ys.length-1]];
  if(String(t.end).slice(0,4)!==String(c.endYear)){
-  const m=ys.find(y=>String(t.end).slice(0,4)===String(DB.kpi[y].endYear));if(!m)return 'End date di luar tahun IKU yang diatur'}
- return 'Tanggal rekam di luar rentang aturan'}
+  const m=ys.find(y=>String(t.end).slice(0,4)===String(DB.kpi[y].endYear));if(!m)return 'end date is outside every IKU year'}
+ return 'recorded date is outside the rule'}
 function kpiYear(t){const o=owner(t);return o?o.kpiYear:null}
 function isOrg(wp){let p=wp.parent?byId(wp.parent):null,g=0;while(p&&g++<6){if(p.orgTarget)return true;p=p.parent?byId(p.parent):null}return false}
 function topAncestor(t){let p=t,g=0;while(p.parent&&byId(p.parent)&&g++<8)p=byId(p.parent);return p}
