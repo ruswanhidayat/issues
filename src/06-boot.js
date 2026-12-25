@@ -24,7 +24,7 @@ document.addEventListener('dragend',()=>{dragPayload=null;document.querySelector
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z||dragPayload==null)return;e.preventDefault();const p=dragPayload;dragPayload=null;try{fbDrop(p,z.dataset.drop)}catch(x){console.error(x)}render()});
 function routeHash(){const [p,id]=location.hash.slice(1).split('/');if(!PAGES[p])return false;S.page=p;
  if(p==='tiket'&&id){let t=null;try{t=byId(decodeURIComponent(id))}catch(e){}
-  if(t)Object.assign(S.tiket,{nokpi:false,noext:false,due:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
+  if(t)Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
  return true}
 window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){routeHash();render()}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
@@ -45,13 +45,20 @@ function tipShow(t){tipHide();const s=t.getAttribute('data-tip');if(!s)return;co
  const r=t.getBoundingClientRect(),w=e.offsetWidth,hh=e.offsetHeight,M=8;
  let x=r.left+r.width/2-w/2;x=Math.max(M,Math.min(x,innerWidth-w-M));
  let y=r.bottom+8;if(y+hh>innerHeight-M)y=Math.max(M,r.top-hh-8);
+ if(t.classList.contains('av')){e.classList.add('tn');y=r.top-hh-8;if(y<M)y=r.bottom+8}
  e.style.left=x+'px';e.style.top=y+'px';e.style.visibility='';TIPE=e}
-document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t)});
-document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t&&!t.contains(e.relatedTarget))tipHide()});
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t);else tipHide()});
-document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipShow(t)});
-document.addEventListener('focusout',e=>{const t=e.target.closest&&e.target.closest('.inf');if(t)tipHide()});
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.inf,.av');if(t)tipShow(t)});
+document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.inf,.av');if(t&&!t.contains(e.relatedTarget)&&!(TIPE&&TIPE.pin))tipHide()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.inf,.av');if(t){tipShow(t);if(TIPE)TIPE.pin=e.pointerType==='touch'}else tipHide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('.inf,.av');if(t)tipShow(t)});
+document.addEventListener('focusout',e=>{const t=e.target.closest&&e.target.closest('.inf,.av');if(t)tipHide()});
 window.addEventListener('scroll',tipHide,true);window.addEventListener('resize',tipHide);
+/* info kotak beban di Workload. Ada jeda sebelum hilang supaya kursor sempat pindah ke angkanya. Klik atau tap menahannya sampai menekan tempat lain */
+document.addEventListener('mouseover',e=>{const c=e.target.closest;if(!c)return;const b=e.target.closest('.hc');if(b)hpShow(b);else if(e.target.closest('.hpop'))clearTimeout(HPT);else if(HPOP&&!HPOP.pin){clearTimeout(HPT);HPT=setTimeout(hpHide,180)}});
+document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('.hc');if(b)hpShow(b);else if(HPOP&&!e.target.closest('.hpop'))hpHide()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hc');if(b){hpShow(b);HPOP.pin=1;if(!e.detail){const l=HPOP.el.querySelector('button');if(l)l.focus()}}else if(!(e.target.closest&&e.target.closest('.hpop')))hpHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HPOP){const b=HPOP.b;hpHide();if(b.isConnected){b.focus();hpHide()}}});
+document.addEventListener('scroll',()=>{if(HPOP&&Math.abs(HPOP.b.getBoundingClientRect().top-HPOP.y)>2)hpHide()},true);window.addEventListener('resize',hpHide);window.addEventListener('hashchange',hpHide);
 function sgClose(){if(SGV){SGV.el.remove();SGV=null}}
 function sgCands(inp){const q=inp.value.trim().toLowerCase();
  if(inp.dataset.sg==='ptype'){const t=DB.types[+inp.dataset.i2];const have=(t&&t.parents)||[];return DB.types.map(x=>x.name).filter(n=>n!==(t&&t.name)&&!have.includes(n)&&(!q||n.toLowerCase().includes(q))).map(n=>({id:n,label:n,sub:'',dot:tColor(n)[0]}))}
