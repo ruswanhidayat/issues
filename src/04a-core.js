@@ -16,7 +16,7 @@ const opts=(list,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</optio
 const yActive=y=>!!DB.kpi[y]&&DB.kpi[y].active!==false;
 function defYear(){const y=+today().slice(0,4);if(DB.kpi[y])return y;const ys=Object.keys(DB.kpi).map(Number).sort((a,b)=>a-b);return ys.find(x=>x>y)||ys[ys.length-1]||y} // tahun kalender berjalan
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
-const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'IKU year '+y+(yActive(y)?'':' (archived)'),a:!yActive(y)}));
+const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'IKU '+y+(yActive(y)?'':' (archived)'),a:!yActive(y)}));
 function sqTree(wts,W,H){const n=wts.length,tot=wts.reduce((a,b)=>a+b,0),k=W*H/tot,a=wts.map(x=>x*k),R=[];
  const worst=(row,side)=>{const s=row.reduce((p,q)=>p+q,0);return Math.max(side*side*Math.max(...row)/(s*s),s*s/(side*side*Math.min(...row)))};
  let x=0,y=0,w=W,h=H,i=0;
