@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.20",
+  "version": "rel.20261225.21",
   "notes": [
+    "Performance: the People table is split into Staff, Specialist and Lead Specialist. Only one group is open at a time, and each group always shows its number of people and averages.",
+    "Performance, Assignment and Settings IKU now open on the current calendar year. Other years can still be selected, and the rule that sets the IKU year of a ticket has not changed.",
     "The sign-in page and its messages are now in English. Signing in works as before.",
     "Performance: the main Unit and Organization result now has a progress bar with a marker at the target. A quarter that has not started uses a gray bar, and a period without data has no bar. Quarter only has no target marker, because targets apply to the cumulative result.",
     "Performance opens on Cumulative instead of Quarter only. Ticket dates outside the selected year now show the year.",
@@ -8,11 +10,16 @@
     "A quarter that has not started shows Not started and the result so far, without a target status. A quarter with no organization Work Packages shows No data instead of 0%.",
     "The active rules are under How it is counted at the bottom of the page. The calculation has not changed.",
     "Settings IKU: the switch Quarter follows parent target is locked on forks. A fork always uses the app default (End date of each ticket) and only changes it through Sync fork. The server also ignores this setting when a fork saves or restores data, and a value a fork saved earlier is no longer used.",
-    "On the main app the switch works as before.",
-    "Settings IKU: new switch Quarter follows parent target, per IKU year. On: Staff and Specialist tickets count in the quarter of their Work Package or Hotfix End date, so one activity is counted at the same time. Off (default): every ticket counts in the quarter of its own End date, also for Specialists. Ticket scores do not change, and switching recalculates the whole IKU year.",
-    "Performance and Settings explanations follow the active rule."
+    "On the main app the switch works as before."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.21",
+      "notes": [
+        "Performance: the People table is split into Staff, Specialist and Lead Specialist. Only one group is open at a time, and each group always shows its number of people and averages.",
+        "Performance, Assignment and Settings IKU now open on the current calendar year. Other years can still be selected, and the rule that sets the IKU year of a ticket has not changed."
+      ]
+    },
     {
       "version": "rel.20261225.20",
       "notes": [

@@ -7,14 +7,14 @@ const S={upd:{},page:'ringkasan',toast:'',
  bp:{name:'*',view:'gantt',from:'',span:28,f:'all',pic:'',page:1,month:''},
  master:{tab:'umum',year:0,confirm:'',fb:null,bk:'',bkmsg:'',refmsg:'',ok:'',err:''},
  pen:{year:0,bp:'',ys:'',p1:1,p2:1,p3:1,sel:null,draft:null,msg:''},
- cap:{tab:'unit',year:0,q:0,fy:false,mode:'akum',per:'',how:false,pgP:1,pgO:1}};
+ cap:{tab:'unit',year:0,q:0,fy:false,mode:'akum',lv:null,lvp:'',per:'',how:false,pgP:1,pgO:1}};
 const PAGES={},ACT={},CHG={},INP={};
 const $=(s,r)=>(r||document).querySelector(s);
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const chk=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
 const opts=(list,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+list.map(x=>{const v=typeof x==='object'?x.v:x,l=typeof x==='object'?x.l:x;return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}${typeof x==='object'&&x.ex?' data-ex="1"':''}>${esc(l)}</option>`}).join('');
 const yActive=y=>!!DB.kpi[y]&&DB.kpi[y].active!==false;
-function defYear(){let ys=Object.keys(DB.kpi).map(Number).sort();const ac=ys.filter(yActive);if(ac.length)ys=ac;const td=today();for(const y of ys)if(td<=DB.kpi[y].recTo)return y;return ys[ys.length-1]||+td.slice(0,4)}
+function defYear(){const y=+today().slice(0,4);if(DB.kpi[y])return y;const ys=Object.keys(DB.kpi).map(Number).sort((a,b)=>a-b);return ys.find(x=>x>y)||ys[ys.length-1]||y} // tahun kalender berjalan
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
 const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'Tahun IKU '+y+(yActive(y)?'':' (arsip)'),a:!yActive(y)}));
 function sqTree(wts,W,H){const n=wts.length,tot=wts.reduce((a,b)=>a+b,0),k=W*H/tot,a=wts.map(x=>x*k),R=[];

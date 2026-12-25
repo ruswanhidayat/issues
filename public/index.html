@@ -63,12 +63,13 @@ table.nw td:first-child,table.nw td:nth-child(6),table.nw td:nth-child(7){white-
 .phb u{position:absolute;top:-5px;height:40px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--navy);box-shadow:0 0 0 2px #fff}.phb em{position:absolute;top:39px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:500;white-space:nowrap}
 .pdh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.pdh h2{margin:0}.pdh span{font-size:13px;color:var(--mute);white-space:nowrap}.pdh span b{color:var(--ink)}.pun{font-size:12.5px;color:var(--mute);margin:12px 0 0}
 .pfm td{font-variant-numeric:tabular-nums}.pul td:nth-child(n+2),.pul th:nth-child(n+2),.ppl td:nth-child(n+2),.ppl th:nth-child(n+2),.pdt td:last-child,.pdt th:last-child,.pog td:nth-child(n+4),.pog th:nth-child(n+4){text-align:right}
-.pfm table tr:not(.t):not(.sel):not(.lv):nth-child(n){background:none}.ppl tr.lv td{background:#F0F6FA;font-weight:600}.ppl tr.lv small{display:inline;margin-left:8px;font-weight:400}.ppl .cu{background:#EAF6FA}.ppl tr.lv td.cu{background:#DDF0F7}.ppl tr.sel td{background:#D6EFFA}.pnb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.pfm table tr:not(.t):not(.sel):not(.lv):nth-child(n){background:none}.ppl tr.lv td{background:#F0F6FA;font-weight:600}.ppl tr.lv small{display:inline;margin-left:8px;font-weight:400}.ppl .cu{background:#EAF6FA}.ppl tr.lv td.cu{background:#DDF0F7}.ppl tr.sel td{background:#D6EFFA}.ppl tr.lv.clk:hover td{background:#E2EFF6}.ppl tr.lv .pnb{position:relative;padding-left:18px;font-weight:600}.ppl tr.lv .pnb::before{content:"";position:absolute;left:2px;top:5px;width:6px;height:6px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg)}.ppl tr.lv .pnb[aria-expanded=true]::before{top:3px;transform:rotate(45deg)}.ppl>tbody>tr.clk:not(.lv)>td:first-child{padding-left:26px}
+.pnb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .pdt td:nth-child(2),.pdt td:nth-child(3),.pog td:nth-child(3){white-space:nowrap}.pdt td small{line-height:1.45}.pfm td .lnk{padding:0}
 .how summary{cursor:pointer;font-size:15px;font-weight:500}.how dl{margin:14px 0 0;display:grid;gap:10px}.how dl>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;font-size:13px;line-height:1.5}.how dt{font-weight:600}.how dd{margin:0;color:var(--mute);max-width:80ch}.how ul{margin:0;padding-left:16px}
 @media (max-width:1100px){.pts{gap:8px}.pti{padding:12px}.ptv{font-size:24px}.pti .tag{padding:2px 8px;font-size:11px}}@media (max-width:1000px){.pfg{grid-template-columns:minmax(0,1fr);gap:0}}
 @media (max-width:820px){.pts{grid-template-columns:repeat(2,minmax(0,1fr))}.pti:last-child{grid-column:1/-1}.ptt{min-height:0}.pfm>.card,.pfg .card{margin-bottom:10px;padding:16px 14px}
-.pul td,.pul th,.ppl td,.ppl th{padding-left:4px;padding-right:4px;font-size:12px}.ppl th:last-child{white-space:normal}.ppl tr.lv small{display:block;margin:0}.ppl tr.clk td{padding-top:13px;padding-bottom:13px}.ppl .pdr>td{padding:12px 0 16px;text-align:left}.pdh h2{font-size:15px}.pdt,.pdt tbody{display:block}.pdt tr:first-child{display:none}.pdt tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 4px;border-top:1px solid var(--line2)}.pdt td{display:block;padding:0;border:0}.pdt td:nth-child(1){grid-area:1/1/2/3}.pdt td:nth-child(4){grid-area:1/3}.pdt td:nth-child(2){grid-area:2/1}.pdt td:nth-child(3){grid-area:2/2/3/4;text-align:left}.pdt td[data-l]{font-size:12px;color:var(--mute)}.pdt td[data-l]::before{content:attr(data-l)}.how dl>div{grid-template-columns:minmax(0,1fr);gap:2px}
+.pul td,.pul th,.ppl td,.ppl th{padding-left:4px;padding-right:4px;font-size:12px}.ppl th:last-child{white-space:normal}.ppl tr.lv small{display:block;margin:2px 0 0 18px}.ppl>tbody>tr.clk:not(.lv)>td:first-child{padding-left:22px}.ppl tr.clk td{padding-top:13px;padding-bottom:13px}.ppl .pdr>td{padding:12px 0 16px;text-align:left}.pdh h2{font-size:15px}.pdt,.pdt tbody{display:block}.pdt tr:first-child{display:none}.pdt tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:10px 4px;border-top:1px solid var(--line2)}.pdt td{display:block;padding:0;border:0}.pdt td:nth-child(1){grid-area:1/1/2/3}.pdt td:nth-child(4){grid-area:1/3}.pdt td:nth-child(2){grid-area:2/1}.pdt td:nth-child(3){grid-area:2/2/3/4;text-align:left}.pdt td[data-l]{font-size:12px;color:var(--mute)}.pdt td[data-l]::before{content:attr(data-l)}.how dl>div{grid-template-columns:minmax(0,1fr);gap:2px}
 .pog,.pog tbody{display:block}.pog tr:first-child{display:none}.pog tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;padding:12px 0;border-top:1px solid var(--line2)}.pog td{display:block;border:0;padding:0;text-align:left!important}.pog td:nth-child(1){grid-area:1/1/2/4}.pog td:nth-child(8){grid-area:1/4/2/5;text-align:right!important}.pog td:nth-child(2){grid-area:2/1/3/3;color:var(--mute);font-size:12px}.pog td:nth-child(3){grid-area:2/3/3/5;color:var(--mute);font-size:12px;text-align:right!important}.pog td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute)}}
 a.tl{color:var(--ac);text-decoration:none}a.tl:hover{text-decoration:underline}
 table tr:nth-child(odd):not(:first-child){background:#F0F6FA}
@@ -571,7 +572,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.20';
+const APP_VERSION='rel.20261225.21';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1142,14 +1143,14 @@ const S={upd:{},page:'ringkasan',toast:'',
  bp:{name:'*',view:'gantt',from:'',span:28,f:'all',pic:'',page:1,month:''},
  master:{tab:'umum',year:0,confirm:'',fb:null,bk:'',bkmsg:'',refmsg:'',ok:'',err:''},
  pen:{year:0,bp:'',ys:'',p1:1,p2:1,p3:1,sel:null,draft:null,msg:''},
- cap:{tab:'unit',year:0,q:0,fy:false,mode:'akum',per:'',how:false,pgP:1,pgO:1}};
+ cap:{tab:'unit',year:0,q:0,fy:false,mode:'akum',lv:null,lvp:'',per:'',how:false,pgP:1,pgO:1}};
 const PAGES={},ACT={},CHG={},INP={};
 const $=(s,r)=>(r||document).querySelector(s);
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const chk=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
 const opts=(list,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+list.map(x=>{const v=typeof x==='object'?x.v:x,l=typeof x==='object'?x.l:x;return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}${typeof x==='object'&&x.ex?' data-ex="1"':''}>${esc(l)}</option>`}).join('');
 const yActive=y=>!!DB.kpi[y]&&DB.kpi[y].active!==false;
-function defYear(){let ys=Object.keys(DB.kpi).map(Number).sort();const ac=ys.filter(yActive);if(ac.length)ys=ac;const td=today();for(const y of ys)if(td<=DB.kpi[y].recTo)return y;return ys[ys.length-1]||+td.slice(0,4)}
+function defYear(){const y=+today().slice(0,4);if(DB.kpi[y])return y;const ys=Object.keys(DB.kpi).map(Number).sort((a,b)=>a-b);return ys.find(x=>x>y)||ys[ys.length-1]||y} // tahun kalender berjalan
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
 const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'Tahun IKU '+y+(yActive(y)?'':' (arsip)'),a:!yActive(y)}));
 function sqTree(wts,W,H){const n=wts.length,tot=wts.reduce((a,b)=>a+b,0),k=W*H/tot,a=wts.map(x=>x*k),R=[];
@@ -2577,11 +2578,13 @@ function capUnit(y,res){
  const names=k=>{const s=[];for(const c of cols)for(const p of c.r[k].persons)if(!s.includes(p.name))s.push(p.name);return s};
  const cur=(k,n)=>r[k].persons.find(p=>p.name===n)||{name:n,rows:[],avg:null};
  const all=LV.flatMap(([k])=>names(k).map(n=>[k,n]));
- if(C.per&&!all.some(x=>x[1]===C.per))C.per='';
- const pick=C.per||(wide?((all.find(([k,n])=>cur(k,n).rows.length)||all[0]||[])[1]||''):'');
+ /* hanya satu level yang terbuka; awalnya level pertama yang ada isinya. C.lvp = level terakhir yang dibuka, dipakai panel tiket saat semuanya tertutup */
+ if(C.lv==null&&all.length)C.lv=all[0][0];if(C.lv)C.lvp=C.lv;
+ const pool=all.filter(x=>x[0]===C.lvp);if(C.per&&!pool.some(x=>x[1]===C.per))C.per='';
+ const pick=C.per||(wide?((pool.find(([k,n])=>cur(k,n).rows.length)||pool[0]||[])[1]||''):'');
  const td=(c,v)=>`<td class="${c.on?'cu':''}">${!c.sh||v==null?capMut('–'):pctE(v)}</td>`;
- const body=LV.map(([k,l,nt])=>{const L=names(k);if(!L.length)return '';
-  return `<tr class="lv"><td>${l}${nt?`<small>${nt}</small>`:''}</td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+L.map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button></td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
+ const body=LV.map(([k,l,nt])=>{const L=names(k),op=C.lv===k;if(!L.length)return '';
+  return `<tr class="lv clk" data-a="caplv" data-l="${k}"><td><button class="pnb" aria-expanded="${op}">${l}</button><small>${L.length} ${L.length>1?'people':'person'}${nt?', '+nt:''}</small></td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+(op?L:[]).map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button></td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
  const ppl=`<div class="card"><h2>People</h2><table class="ppl"><tr><th>${cm==='akum'?'Cumulative':'Quarter only'}</th>${cols.map((c,i)=>`<th class="${c.on?'cu':''}">${i<4?'Q'+(i+1):'Full year'}</th>`).join('')}</tr>${body||'<tr><td colspan="6" class="mut">No people in Settings yet.</td></tr>'}</table></div>`;
  const pk=all.find(x=>x[1]===pick);
  return `<div class="pfg"><div>${card}${ppl}</div>${wide&&pk?`<div class="card pdc">${capPerson(cur(pk[0],pick),pk[0]==='staf')}</div>`:''}</div>`;
@@ -2596,6 +2599,7 @@ ACT.captab=a=>{S.cap.tab=a.dataset.t;capPg();render()};CHG.capyear=a=>{Object.as
 ACT.capper=a=>{const k=a.dataset.q;S.cap.fy=k==='fy';if(!S.cap.fy)S.cap.q=+k;capPg();render()};
 ACT.capmode=a=>{S.cap.mode=a.dataset.m;capPg();render()};
 ACT.cappers=a=>{const n=a.dataset.n;S.cap.per=S.cap.per===n&&innerWidth<=1000?'':n;S.cap.pgP=1;render()};
+ACT.caplv=a=>{const C=S.cap,k=a.dataset.l;if(C.lv===k)C.lv='';else{if(C.lvp!==k)C.per='';C.lv=k}C.pgP=1;render()};
 ACT.caphow=()=>{S.cap.how=!S.cap.how;render()};
 ACT.gopen=a=>{S.pen.year=S.cap.year;S.pen.sel=a.dataset.id;S.pen.draft=null;S.pen.ys='';S.pen.bp='';S.pen.msg='';go('penandaan')};
 /* ============ Report: realisasi pekerjaan ============ */
