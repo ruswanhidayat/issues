@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.28**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.29**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,13 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.29
+
+25 Desember 2026
+
+- An IKU year now turns inactive by itself on 1 January of the next year. You can turn it back on in Settings, IKU.
+- Tickets and results of an inactive year stay as they are, and unfinished marking can still be completed in Assignment.
 
 ### rel.20261225.28
 

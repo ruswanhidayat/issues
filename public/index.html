@@ -582,7 +582,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.28';
+const APP_VERSION='rel.20261225.29';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1159,10 +1159,14 @@ const $=(s,r)=>(r||document).querySelector(s);
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const chk=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
 const opts=(list,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+list.map(x=>{const v=typeof x==='object'?x.v:x,l=typeof x==='object'?x.l:x;return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}${typeof x==='object'&&x.ex?' data-ex="1"':''}>${esc(l)}</option>`}).join('');
-const yActive=y=>!!DB.kpi[y]&&DB.kpi[y].active!==false;
+/* Tahun IKU yang sudah lewat otomatis tidak aktif mulai 1 Januari (WIB), dihitung saat tampil dan tidak mengubah data.
+   active:false = dimatikan manual. keep:true = dinyalakan lagi manual setelah tahunnya lewat, jadi tidak mati sendiri. */
+const yearNow=()=>+(NOW_OVERRIDE||new Date(Date.now()+7*36e5).toISOString()).slice(0,4);
+const yActive=y=>{const c=DB.kpi[y];return !!c&&c.active!==false&&(+y>=yearNow()||!!c.keep)};
+function ySetActive(y,on){const c=kcfg(y);c.active=on;if(on&&+y<yearNow())c.keep=true;else delete c.keep}
 function defYear(){const y=+today().slice(0,4);if(DB.kpi[y])return y;const ys=Object.keys(DB.kpi).map(Number).sort((a,b)=>a-b);return ys.find(x=>x>y)||ys[ys.length-1]||y} // tahun kalender berjalan
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
-const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'IKU '+y+(yActive(y)?'':' (archived)'),a:!yActive(y)}));
+const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'IKU '+y+(yActive(y)?'':' (inactive)'),a:!yActive(y)}));
 function sqTree(wts,W,H){const n=wts.length,tot=wts.reduce((a,b)=>a+b,0),k=W*H/tot,a=wts.map(x=>x*k),R=[];
  const worst=(row,side)=>{const s=row.reduce((p,q)=>p+q,0);return Math.max(side*side*Math.max(...row)/(s*s),s*s/(side*side*Math.min(...row)))};
  let x=0,y=0,w=W,h=H,i=0;
@@ -2442,7 +2446,7 @@ PAGES.masterKpi=()=>{
  const sample={plan:.8,handover:1,test:1,survey:.85};const flat=formulaFlat(fb);const total=evalNode(fb,sample);
  const tq=(g,i)=>`<td${defQ(y)===i+1&&+today().slice(0,4)===y?' style="background:#EAF6FA"':''}><input class="ti" type="number" aria-label="${g==='unit'?'Unit':'Organization'} target Q${i+1}" min="0" max="100" value="${c.targets[g][i]}" data-c="ktg" data-g="${g}" data-q="${i}" style="width:72px"> %</td>`;
  return `<div class="mst"><h1>Settings</h1><p class="sub">Rules, targets, and the scoring formula. Everything on this tab applies to the selected IKU year.</p>${masterTabs()}
-<div class="bar"><select id="ky" aria-label="IKU year" data-c="kyear2" style="width:130px">${opts(yearOpts(y,true),y)}</select><label class="sw" title="Active"><input type="checkbox" data-c="kactive" aria-label="IKU year active"${yActive(y)?' checked':''}><i></i><span>Active</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Turn off to hide this year from new assignments. Its tickets and results stay.">i</span><input id="ny" type="number" placeholder="New year" aria-label="New IKU year" style="width:120px"><button class="btn" data-a="addyear" title="Settings are copied from the year before">Add year</button></div>
+<div class="bar"><select id="ky" aria-label="IKU year" data-c="kyear2" style="width:130px">${opts(yearOpts(y,true),y)}</select><label class="sw" title="Active"><input type="checkbox" data-c="kactive" aria-label="IKU year active"${yActive(y)?' checked':''}><i></i><span>Active</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="A year turns inactive by itself on 1 January of the next year. Inactive years are hidden from new assignments, but their tickets and results stay and can still be completed. You can turn a year back on at any time.">i</span><input id="ny" type="number" placeholder="New year" aria-label="New IKU year" style="width:120px"><button class="btn" data-a="addyear" title="Settings are copied from the year before">Add year</button></div>
 <div class="row"><div class="card"><h2>Automatic IKU year</h2><p class="sub">A ticket gets IKU ${y} when both dates match. Otherwise the year stays empty and you set it in Assignment.</p>
 <div class="bar" style="align-items:flex-end"><label class="f" style="margin:0;width:170px">Recorded from<input id="kr_from" type="date" value="${c.recFrom}" data-c="krule"></label><label class="f" style="margin:0;width:170px">Recorded until<input id="kr_to" type="date" value="${c.recTo}" data-c="krule"></label><label class="f" style="margin:0;width:170px">End date in year<input id="kr_end" type="number" value="${c.endYear}" data-c="krule"></label></div>
 <p class="rule">Changing these dates only affects new tickets and tickets whose end date changes. Years set by hand stay as they are.</p>
@@ -2467,8 +2471,8 @@ ${more('un','Who counts in the unit result','<p>Only Staff and Specialists with 
 };
 CHG.kyear2=a=>{S.master.year=+a.value;S.master.fb=null;render()};
 ACT.addyear=()=>{const y=+val('ny');if(!y||y<2000||y>2100||DB.kpi[y]){flash('','Enter a year that is not listed yet, for example 2028.');return}
- const prev=DB.kpi[y-1]||DB.kpi[Math.max(...Object.keys(DB.kpi).map(Number).filter(k=>k<y))]||defKpi(y);const c=JSON.parse(JSON.stringify(prev));c.recFrom=(y-1)+'-10-01';c.recTo=y+'-09-30';c.endYear=y;c.active=true;DB.kpi[y]=c;saveMeta();S.master.year=y;S.master.fb=null;flash('IKU '+y+' added with settings copied from the year before.')};
-CHG.kactive=a=>{const y=S.master.year;kcfg(y).active=a.checked;saveMeta();flash(a.checked?'IKU '+y+' is active.':'IKU '+y+' is archived and hidden from new assignments.')};
+ const prev=DB.kpi[y-1]||DB.kpi[Math.max(...Object.keys(DB.kpi).map(Number).filter(k=>k<y))]||defKpi(y);const c=JSON.parse(JSON.stringify(prev));c.recFrom=(y-1)+'-10-01';c.recTo=y+'-09-30';c.endYear=y;DB.kpi[y]=c;ySetActive(y,true);saveMeta();S.master.year=y;S.master.fb=null;flash('IKU '+y+' added with settings copied from the year before.')};
+CHG.kactive=a=>{const y=S.master.year;ySetActive(y,a.checked);saveMeta();flash(a.checked?'IKU '+y+' is active.':'IKU '+y+' is inactive and hidden from new assignments.')};
 CHG.krule=()=>{const c=kcfg(S.master.year);const f=val('kr_from'),t=val('kr_to'),e=+val('kr_end');if(!isDate(f)||!isDate(t)||!e||t<f){flash('','Invalid recorded dates or end date year.');return}c.recFrom=f;c.recTo=t;c.endYear=e;saveMeta();flash('Saved. Applies to new tickets and tickets whose end date changes.')};
 CHG.kqby=a=>{if(qbyLocked()){toast('This setting is locked and follows the main app.');render();return}const y=S.master.year;const c=kcfg(y);if(a.checked)c.qBy='parent';else delete c.qBy;saveMeta();toast(a.checked?'IKU '+y+' quarters follow the parent target.':'IKU '+y+' quarters follow each ticket\'s end date.');render()};
 CHG.ktg=a=>{const c=kcfg(S.master.year);c.targets[a.dataset.g][+a.dataset.q]=Math.max(0,Math.min(100,+a.value||0));saveMeta();toast('Target saved.')};
@@ -2497,7 +2501,10 @@ function yearWarn(t){const v=t.kpiYear;if(typeof v!=='number'||!t.end)return '';
  const tip=e>v?'End date in '+e+' is after IKU year '+v+'.':'End date in '+e+' is before IKU year '+v+'.';
  return ` <span class="tag bad" title="${tip}">May be late</span>`}
 function stageCell(s){if(!s||!s.date)return '<span class="no">Not yet</span>';return dshowE(s.date)+`<small><span class="tag ${s.ok?'ok':'warn'}">${s.ok?'On time':'Late'}</span></small>`}
-function yearSelectHtml(t){const v=t.kpiYear===''||t.kpiYear==null?'':String(t.kpiYear);return `<select aria-label="IKU year ${esc(t.id)}" data-c="kyear" data-id="${esc(t.id)}" style="min-height:34px">${opts([{v:'',l:'Not set'}].concat(yearOpts(v).map(o=>({v:o.v,l:String(o.v)+(o.a?' (archived)':'')}))).concat([{v:'none',l:'Not measured'}]),v)}</select>`}
+/* pilihan tahun untuk satu tiket: tahun aktif, tahun yang sudah dipegang tiket, tahun yang sedang dibuka di filter, dan tahun yang cocok dengan End date-nya.
+   Dua yang terakhir supaya penandaan tahun yang sudah tidak aktif tetap bisa dilengkapi. */
+const yearOptsT=(t,v)=>{const e=String(t.end||'').slice(0,4);return yearOpts('',true).filter(o=>!o.a||String(o.v)===String(v)||+o.v===+S.pen.year||String(kcfg(o.v).endYear)===e)};
+function yearSelectHtml(t){const v=t.kpiYear===''||t.kpiYear==null?'':String(t.kpiYear);return `<select aria-label="IKU year ${esc(t.id)}" data-c="kyear" data-id="${esc(t.id)}" style="min-height:34px">${opts([{v:'',l:'Not set'}].concat(yearOptsT(t,v).map(o=>({v:o.v,l:String(o.v)+(o.a?' (inactive)':'')}))).concat([{v:'none',l:'Not measured'}]),v)}</select>`}
 function outcomeCell(t){if(!isOrg(t))return deployOk(t)?'<span class="tag ok">Deployed</span>':'<span class="no">Not yet</span>';
  const s=t.kpi&&t.kpi.survey;return s&&s.ok&&s.score!==''&&s.score!=null?`<span class="tag ok">Score ${esc(s.score)}</span>`:'<span class="no">Not yet</span>'}
 const pct0=x=>Math.round(x*100)+'%';
@@ -2538,7 +2545,7 @@ function penPanel(){
  const urA=ur.filter(u=>!u.cx),nCx=ur.length-urA.length;const nOk=urA.filter(u=>d.plan[u.id].date&&d.plan[u.id].ok).length;
  return `<h2>${esc(wp.id)}</h2><p class="sub" style="margin:0 0 8px">${esc(wp.title)} · ${dshowE(wp.start)}–${dshowE(wp.end,1)}</p>
 <h3>Target</h3><p class="sub" style="margin:0">${isOrg(wp)?`<span class="tag org">Organization</span> from ${esc(top.id)} (${esc(top.type)})`:'<span class="tag">Unit</span>'}</p>
-<h3>IKU year</h3><label class="f" style="margin:0"><select id="pd_year" data-c="pdyear" aria-label="IKU year">${opts([{v:'',l:'Not set'}].concat(yearOpts(d.year).map(o=>({v:o.v,l:String(o.v)+(o.a?' (archived)':'')}))).concat([{v:'none',l:'Not measured'}]),d.year)}</select></label>
+<h3>IKU year</h3><label class="f" style="margin:0"><select id="pd_year" data-c="pdyear" aria-label="IKU year">${opts([{v:'',l:'Not set'}].concat(yearOptsT(wp,d.year).map(o=>({v:o.v,l:String(o.v)+(o.a?' (inactive)':'')}))).concat([{v:'none',l:'Not measured'}]),d.year)}</select></label>
 <p class="sub" style="font-size:12px;margin:6px 0 0">${ay!==''?`Auto rule gives ${ay}: recorded ${dshowE(wp.rec,1)}, end date ${dshowE(wp.end,1)}.`:`No automatic year (${esc(whyNoYear(wp))}). Set it here.`}</p>
 <h3>Planning</h3>
 ${ur.length?`<table style="table-layout:fixed"><colgroup><col style="width:34%"><col style="width:40%"><col style="width:26%"></colgroup><tr><th>Ticket</th><th style="white-space:normal">Actual date</th><th style="white-space:normal;text-align:center">On time</th></tr>${ur.map(u=>`<tr><td>${tkLink(u.id)}<small>${esc(u.bp)}</small></td><td><input type="date" aria-label="Planning date ${esc(u.id)}" value="${d.plan[u.id].date}" data-c="pdplan" data-u="${esc(u.id)}" style="min-height:34px;width:100%;min-width:0;padding-left:8px;padding-right:6px"><small style="margin-top:4px;white-space:nowrap" title="Completed date in Issues, for reference only">${u.cx?'Not Proceeded':u.done?'Completed '+dshowE(u.done,1):'Open'}</small></td><td style="text-align:center"><input type="checkbox" aria-label="On time ${esc(u.id)}" data-c="pdplanok" data-u="${esc(u.id)}"${d.plan[u.id].ok?' checked':''}${d.plan[u.id].date?'':' disabled'}></td></tr>`).join('')}</table><p class="sub" style="font-size:12px;margin:6px 0 0">${nOk} of ${urA.length} on time, Planning score ${pct0(urA.length?nOk/urA.length:0)}.${nCx?` ${nCx} Not Proceeded not counted.`:''}</p>`:'<p class="sub">No User Requirements yet, so the Planning score is 0%.</p>'}
@@ -2586,7 +2593,7 @@ PAGES.capaian=()=>{
  const memo={},res=(m,q)=>memo[m+q]||(memo[m+q]=unit?unitCapaian(y,m,q):orgCapaian(y,m,q));
  const val=(m,q)=>{const r=res(m,q);return unit?(r.hasData?r.unit:null):(r.n?r.avg:null)};
  const seg=(a,k,L,cur)=>`<div class="seg">${L.map(([v,l])=>`<button class="${v===cur?'on':''}" data-a="${a}" data-${k}="${v}">${l}</button>`).join('')}</div>`;
- const bar=`<div class="bar">${seg('captab','t',[['unit','Unit'],['org','Organization']],C.tab)}<select aria-label="IKU year" data-c="capyear" style="width:130px">${opts(yearOpts(y,true).map(o=>({v:o.v,l:'IKU '+o.v+(o.a?' (archived)':'')})),y)}</select>${C.fy?'':seg('capmode','m',[['saja','Quarter only'],['akum','Cumulative']],C.mode)}</div>`;
+ const bar=`<div class="bar">${seg('captab','t',[['unit','Unit'],['org','Organization']],C.tab)}<select aria-label="IKU year" data-c="capyear" style="width:130px">${opts(yearOpts(y,true).map(o=>({v:o.v,l:'IKU '+o.v+(o.a?' (inactive)':'')})),y)}</select>${C.fy?'':seg('capmode','m',[['saja','Quarter only'],['akum','Cumulative']],C.mode)}</div>`;
  return `<div class="pfm"><h1>Performance</h1><div class="sep">Scores come from Assignment and the completion dates in Issues. Targets and formulas are in Settings, IKU tab. Targets are compared with the cumulative result.</div>${bar}${capTiles(y,unit?tg.unit:tg.org,val)}${unit?capUnit(y,res):capOrg(y,res)}${capHow(y,unit)}</div>`;
 };
 const capGap=(v,t)=>{const g=t-v*100,n=Math.abs(g).toFixed(1);return g<=1e-9?`<span class="tag ok">${n==='0.0'?'On target':'Exceeded by '+n+' pp'}</span>`:`<span class="tag warn">Gap to Target: ${n} pp</span>`};

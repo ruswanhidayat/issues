@@ -13,10 +13,14 @@ const $=(s,r)=>(r||document).querySelector(s);
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const chk=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
 const opts=(list,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+list.map(x=>{const v=typeof x==='object'?x.v:x,l=typeof x==='object'?x.l:x;return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}${typeof x==='object'&&x.ex?' data-ex="1"':''}>${esc(l)}</option>`}).join('');
-const yActive=y=>!!DB.kpi[y]&&DB.kpi[y].active!==false;
+/* Tahun IKU yang sudah lewat otomatis tidak aktif mulai 1 Januari (WIB), dihitung saat tampil dan tidak mengubah data.
+   active:false = dimatikan manual. keep:true = dinyalakan lagi manual setelah tahunnya lewat, jadi tidak mati sendiri. */
+const yearNow=()=>+(NOW_OVERRIDE||new Date(Date.now()+7*36e5).toISOString()).slice(0,4);
+const yActive=y=>{const c=DB.kpi[y];return !!c&&c.active!==false&&(+y>=yearNow()||!!c.keep)};
+function ySetActive(y,on){const c=kcfg(y);c.active=on;if(on&&+y<yearNow())c.keep=true;else delete c.keep}
 function defYear(){const y=+today().slice(0,4);if(DB.kpi[y])return y;const ys=Object.keys(DB.kpi).map(Number).sort((a,b)=>a-b);return ys.find(x=>x>y)||ys[ys.length-1]||y} // tahun kalender berjalan
 function defQ(y){const ty=+today().slice(0,4);return ty===+y?qOfDate(today()):(ty>y?4:1)}
-const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'IKU '+y+(yActive(y)?'':' (archived)'),a:!yActive(y)}));
+const yearOpts=(keep,all)=>Object.keys(DB.kpi).map(Number).sort((a,b)=>b-a).filter(y=>all||yActive(y)||(keep!==''&&keep!=null&&+keep===y)).map(y=>({v:y,l:'IKU '+y+(yActive(y)?'':' (inactive)'),a:!yActive(y)}));
 function sqTree(wts,W,H){const n=wts.length,tot=wts.reduce((a,b)=>a+b,0),k=W*H/tot,a=wts.map(x=>x*k),R=[];
  const worst=(row,side)=>{const s=row.reduce((p,q)=>p+q,0);return Math.max(side*side*Math.max(...row)/(s*s),s*s/(side*side*Math.min(...row)))};
  let x=0,y=0,w=W,h=H,i=0;
