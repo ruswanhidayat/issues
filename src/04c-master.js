@@ -22,7 +22,7 @@ function updWatch(want,at){Object.assign(S.upd,{synced:true,ready:false,want,sin
 /* true kalau muat ulang sekarang bisa menghilangkan isian yang belum disimpan */
 function updHold(){const a=document.activeElement,typing=a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(checkbox|radio|file|button)$/.test(a.type)))&&a.value;
  const M=S.master,yc=M.fb&&DB.kpi[M.fbYear],fbDirty=!!yc&&JSON.stringify(M.fb)!==JSON.stringify(yc.formula);
- return !!(typing||S.tiket.mode==='add'||S.tiket.mode==='edit'||S.pen.draft||fbDirty||(S.imp.hdr&&!S.imp.res)||Remote.busy||Remote.hasPending())}
+ return !!(typing||S.tiket.mode==='add'||S.tiket.mode==='edit'||S.pen.draft||fbDirty||S.imp.hdr||Remote.busy||Remote.hasPending())}
 async function updLive(){
  const g=async u=>{const r=await fetch(u,{cache:'reload',credentials:'same-origin'});return r.ok?r.text():''};
  const ok=v=>vcmp(v,S.upd.want)>=0;

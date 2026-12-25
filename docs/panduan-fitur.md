@@ -138,12 +138,13 @@ Header menampilkan **Data as of** (di kiri pill user dan di menu pada mobile; di
 
 Hanya untuk Admin, di desktop. Tombol **Impor** di Issues juga membuka halaman ini. Ekspor CSV ada di sini (semua tiket atau sesuai filter Issues).
 
-Alur impor:
+Teks di halaman ini berbahasa Inggris. Alur impor:
 
-1. Pilih file CSV (atau tempel isinya). File dibaca di browser dan **belum disimpan** sampai tombol Impor ditekan.
-2. **Cocokkan kolom**. Secara bawaan **PIC mengikuti aturan tipe tiket**: tiap tipe punya kolom utama dan kolom cadangan di Settings > **Tipe tiket** (bagian **Aturan PIC untuk impor**; bawaan: Project Manager lalu Application Manager untuk AD dan RFC Request; Lead System Analyst lalu System Analyst untuk Work Package, User Requirement, dan Hotfix; Developer untuk Task, Non Code Task, Bugfix, dan Hotfix Task; Nama Pegawai untuk General Task). Nilai None dan - dianggap kosong. Tipe tanpa aturan, misalnya Deploy Task dan Infra Task, tampil Bermasalah sampai aturannya diisi. Kalau aturan dimatikan, PIC dibaca dari satu kolom pilihan. Nama kolom umum dikenali otomatis: Key, Summary, T, Domain / Probis yang Diubah, Parent Issue (Induk), Items Included dan Fix For (Tiket terkait), Created, Start Date, End Date, Resolved.
-3. **Pratinjau** per baris dengan status: Baru, Sudah ada (tidak berubah), Berbeda (kolom yang beda ditampilkan lama → baru), Bermasalah (alasan ditulis), dan Dilewati (tanpa business process). Baris valid tercentang bawaan dan bisa diubah per baris; kotak centang di judul tabel memilih atau mengosongkan semua baris yang tampil (semua halaman, sesuai tab dan pencarian). Klik di mana saja pada baris untuk mencentang atau menghapus centang, dan **Shift+klik** memilih rentang dari baris yang diklik terakhir sampai baris ini (mengikuti urutan yang tampil). Ada pencarian, filter status, urutan per kolom (klik judul kolom, termasuk Catatan), dan paging 50 baris.
-4. **Impor N tiket** hanya memproses baris yang tercentang. Induk dan Tiket terkait yang nomornya tidak ada dikosongkan dan dilaporkan.
+1. Pilih file CSV (atau tempel isinya). File dibaca di browser dan **belum disimpan** sampai tombol **Import** ditekan.
+2. **Opsi dan Columns**. Kolom file dicocokkan otomatis; bagian **Columns** terbuka sendiri kalau ada kolom wajib yang belum ketemu. Secara bawaan PIC mengikuti aturan tipe tiket: tiap tipe punya kolom utama dan kolom cadangan di Settings > **Tipe tiket** (bagian **Aturan PIC untuk impor**; bawaan: Project Manager lalu Application Manager untuk AD dan RFC Request; Lead System Analyst lalu System Analyst untuk Work Package, User Requirement, dan Hotfix; Developer untuk Task, Non Code Task, Bugfix, dan Hotfix Task; Nama Pegawai untuk General Task). Nilai None dan - dianggap kosong. Tipe tanpa aturan, misalnya Deploy Task dan Infra Task, tampil Problem sampai aturannya diisi. Kalau aturan dimatikan, PIC dibaca dari satu kolom pilihan. Nama kolom umum dikenali otomatis: Key, Summary, T, Domain / Probis yang Diubah, Parent Issue (Induk), Items Included dan Fix For (Tiket terkait), Created, Start Date, End Date, Resolved.
+3. **Preview** per baris dengan status: New, No changes, Different (kolom yang beda ditampilkan lama → baru), Problem (alasan ditulis), dan Skipped (tanpa business process). Baris valid tercentang bawaan dan bisa diubah per baris; kotak centang di judul tabel memilih atau mengosongkan semua baris yang tampil (semua halaman, sesuai tab dan pencarian). Klik di mana saja pada baris untuk mencentang atau menghapus centang, dan **Shift+klik** memilih rentang dari baris yang diklik terakhir sampai baris ini (mengikuti urutan yang tampil). Ada pencarian, filter status, urutan per kolom (klik judul kolom, termasuk Notes), dan paging 50 baris.
+4. **Import N tickets** hanya memproses baris yang tercentang. Induk dan Tiket terkait yang nomornya tidak ada dikosongkan dan dilaporkan.
+5. Setelah berhasil, halaman langsung siap untuk file berikutnya (file yang sama juga bisa dipilih lagi). Ringkasannya tetap tampil di atas sampai file baru dibaca, termasuk baris yang tidak ikut karena bermasalah. Kalau ada baris yang gagal disimpan, file dan pratinjaunya tetap terbuka supaya bisa dicoba lagi.
 
 Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan induk lebih dulu. Kalau induknya tidak dicentang, induk dikosongkan.
 
@@ -155,17 +156,17 @@ Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan indu
   Induk atau tiket terkait yang tidak ditemukan dikosongkan dan dilaporkan, lalu dilengkapi lewat Edit tiket.
 - Input manual (Tambah tiket) tetap mewajibkan isian itu.
 - Tanggal dibaca sebagai `YYYY-MM-DD` atau `hari/bulan/tahun`.
-- Tiket yang nomornya sudah ada hanya diperbarui kalau opsi **Perbarui tiket yang nomornya sudah ada** dicentang, dan hanya pada
-  kolom yang dicentang (Induk, Tiket terkait, Business process, PIC, Mulai, End date, Tanggal selesai, Status Not Proceeded). **Perbarui semua kolom**
+- Tiket yang nomornya sudah ada hanya diperbarui kalau opsi **Update existing tickets** dicentang, dan hanya pada
+  kolom yang dicentang (Induk, Tiket terkait, Business process, PIC, Mulai, End date, Tanggal selesai, Status Not Proceeded). **All columns**
   mencentang semuanya. Tanpa kolom tercentang, impor ditolak. ID dan Judul tidak bisa dicentang karena dipakai sebagai pengenal.
 - Kolom bercentang yang kosong di file sementara datanya di aplikasi terisi dianggap error: baris itu gagal dan tidak diubah sama sekali.
 - Tiket baru dari impor selalu memakai semua kolom.
-- **Kolom Resolution** (opsional) menentukan status akhir, ditampilkan di kolom **Status akhir** pada pratinjau:
+- **Kolom Resolution** (opsional) menentukan status akhir, ditampilkan di kolom **Ticket status** pada pratinjau:
   `Done` berarti selesai (Completed On Time atau Late menurut End date, tanggalnya dari kolom Resolved);
   `Won't Do`, `Rejected`, `Reject`, `Cancel`, `Cancelled` berarti Not Proceeded; kosong atau `Unresolved` berarti belum selesai (Resolved diabaikan). Huruf besar/kecil tidak berpengaruh.
-  Nilai Resolution lain dan `Done` tanpa tanggal Resolved ditandai Bermasalah. Syarat tiket tetap sama (BP, PIC, tanggal lengkap).
-  Tiket anak tidak ikut dibatalkan, mengikuti data aslinya. Untuk tiket yang sudah ada, kolom **Status Not Proceeded** membatalkan tiket aktif;
-  tiket yang sudah selesai di aplikasi tidak bisa dibatalkan, dan tiket Not Proceeded tidak bisa ditandai selesai (baris Bermasalah).
+  Nilai Resolution lain dan `Done` tanpa tanggal Resolved ditandai Problem. Syarat tiket tetap sama (BP, PIC, tanggal lengkap).
+  Tiket anak tidak ikut dibatalkan, mengikuti data aslinya. Untuk tiket yang sudah ada, kolom **Not Proceeded** membatalkan tiket aktif;
+  tiket yang sudah selesai di aplikasi tidak bisa dibatalkan, dan tiket Not Proceeded tidak bisa ditandai selesai (baris Problem).
 - Setiap perubahan lewat impor tercatat di History (alasan "CSV import"), dan ringkasan tiap impor ada di Settings > Umum > **Log impor** (50 terakhir).
 
 ### Impor data tidak lengkap
@@ -176,7 +177,7 @@ Sakelar di Settings > Aturan pemantauan, bawaannya mati. Saat mati, impor dan se
 - End date kosong dibiarkan kosong. Tiket aktif tanpa End date tidak pernah Overdue, Due Today, atau Due Soon. Tiket selesai tanpa End date berstatus **Completed (tanpa End date)** dan tidak ikut On-Time Rate, Average Delay, maupun Completion rate. Di Report kelompok ini tampil terpisah di donat dan Sebaran per BP, hanya kalau ada datanya.
 - BP kosong dibiarkan kosong dan tampil sebagai "(BP kosong)" di Report.
 - PIC kosong diisi personil **Tidak diketahui** (kode `UNK`, bertanda Eksternal), jadi tidak masuk Workload, Rekomendasi, dan performa personil.
-- Yang wajib hanya kolom ID, Judul, dan Tipe. Pratinjau menandai barisnya **Baru, data tidak lengkap** beserta apa saja yang diisi otomatis, dan catatannya ikut tercatat di History.
+- Yang wajib hanya kolom ID, Judul, dan Tipe. Pratinjau menandai barisnya **New, incomplete** beserta apa saja yang diisi otomatis, dan catatannya ikut tercatat di History.
 - Filter Status di Issues punya pilihan **Data tidak lengkap** (tanpa End date, tanpa BP, atau PIC Tidak diketahui). Untuk melengkapinya, buka Edit tiket. Form edit tetap mewajibkan semua isian.
 
 ## Assignment dan penilaian IKU
