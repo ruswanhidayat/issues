@@ -7,7 +7,7 @@ const S={upd:{},page:'ringkasan',toast:'',
  bp:{name:'*',view:'gantt',from:'',span:28,f:'all',pic:'',page:1,month:''},
  master:{tab:'umum',year:0,confirm:'',fb:null,bk:'',bkmsg:'',refmsg:'',ok:'',err:''},
  pen:{year:0,bp:'',ys:'',p1:1,p2:1,p3:1,sel:null,draft:null,msg:''},
- cap:{tab:'unit',year:0,q:0,mode:'saja',pStaf:'',pSpec:'',pLead:'',pgS:1,pgP:1,pgL:1,pgO:1}};
+ cap:{tab:'unit',year:0,q:0,fy:false,mode:'saja',per:'',how:false,pgP:1,pgO:1}};
 const PAGES={},ACT={},CHG={},INP={};
 const $=(s,r)=>(r||document).querySelector(s);
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
@@ -245,7 +245,7 @@ function qbarHtml(y){
  return `<div class="qbar"><div><span class="y">IKU ${y}</span><small>Cumulative achievement</small></div><div class="qs">${cells}</div></div>`;
 }
 ACT.ckcopy=async a=>{const t=a.dataset.t;let ok=await copyText(t);if(!ok){try{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e){}}toast(ok?'Copied: '+t:'Could not copy. Copy it manually: '+t)};
-ACT.qgo=a=>{Object.assign(S.cap,{tab:'unit',year:+a.dataset.y,q:+a.dataset.q,mode:'akum'});go('capaian')};
+ACT.qgo=a=>{Object.assign(S.cap,{tab:'unit',year:+a.dataset.y,q:+a.dataset.q,mode:'akum',fy:false});go('capaian')};
 PAGES.ringkasan=()=>{
  const td=today(),w=weekRange();
  const past=openAt(addDays(td,-7));

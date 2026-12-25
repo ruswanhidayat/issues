@@ -77,60 +77,88 @@ ACT.pensave=()=>{const d=S.pen.draft;const wp=byId(d.id);const ch=[wp];
  for(const id in d.plan){const u=byId(id);u.kpi=u.kpi||{};u.kpi.plan={date:d.plan[id].date,ok:!!(d.plan[id].date&&d.plan[id].ok)};ch.push(u)}
  Store.many('tickets',ch);S.pen.msg='Penandaan '+wp.id+' disimpan.';S.pen.draft=null;S.pen.sel=null;render()};
 
-/* ============ Capaian ============ */
-function capRows(rows,staf){return rows}
-function personPick(list,key){const C=S.cap;const withRows=list.filter(p=>p.rows.length);if(!list.find(p=>p.name===C[key]))C[key]=(withRows[0]||list[0]||{}).name||'';return list.find(p=>p.name===C[key])}
-function statusTag(v,t){return v>=t/100?`<span class="tag ok">Tercapai, target ${t}%</span>`:`<span class="tag warn">Belum tercapai, target ${t}%</span>`}
+/* ============ Performance (capaian IKU) ============ */
+/* Periode yang dipilih: triwulan C.q dengan mode 'saja' atau 'akum', atau setahun penuh (C.fy) yang sama dengan akumulatif triwulan 4 */
+const CAPEL={plan:'Planning',handover:'Handover',test:'Testing',survey:'Survey'};
+const capFml=n=>n.el?CAPEL[n.el]:n.children.map(c=>c.w+'% × '+(c.children?'('+capFml(c)+')':CAPEL[c.el])).join(' + ');
+const capSel=C=>C.fy?['akum',4]:[C.mode,C.q];
+const capLbl=C=>C.fy?'Full year':C.mode==='akum'&&C.q>1?'Q1–Q'+C.q:'Q'+C.q+(C.q>1?' only':'');
+const pctS=v=>v===0||v===1?v*100+'%':pctE(v);
+const NOD='<span class="no">No data</span>';
+const capMut=(v,cls)=>`<span class="no${cls?' '+cls:''}">${v}</span>`;
+/* kartu Q1 sampai Q4 dan Full year. Triwulan yang belum mulai tidak dibandingkan dengan target */
+function capTiles(y,T4,val){
+ const C=S.cap,end=qRange(y,4)[1]<today();
+ const tag=(v,t)=>{const g=t-v*100,n=Math.abs(g).toFixed(1);return g<=1e-9?`<span class="tag ok">${n==='0.0'?'On target':'Exceeded by '+n+' pp'}</span>`:`<span class="tag warn">Gap to Target: ${n} pp</span>`};
+ const cell=(k,on,h,sub,v,t,st,ex,ns)=>`<button class="pti${on?' on':''}${st?'':' ns'}" data-a="capper" data-q="${k}" aria-pressed="${on}"><span class="pth"><b>${h}</b><small>${sub}</small></span>${v==null?`<span class="ptv no">No data</span>`:`<span class="ptv">${pctE(v)}${st?'':'<small>so far</small>'}</span>`}<span class="ptt">${st?(v==null?'':tag(v,t)):`<span class="tag">${ns||'Not started'}</span>`}</span><small class="ptn">Target ${t}%</small>${ex?`<small class="ptn">${ex}</small>`:''}</button>`;
+ return `<div class="pts">${[1,2,3,4].map(i=>{const st=quarterStarted(y,i),q=val('saja',i);return cell(i,!C.fy&&C.q===i,'Q'+i,DMON[3*i-3]+'–'+DMON[3*i-1],val('akum',i),T4[i-1],st,st&&i>1?`Quarter only ${q==null?'–':pctE(q)}`:'')}).join('')}${cell('fy',!!C.fy,'Full year','Jan–Dec',val('akum',4),T4[3],end,'',quarterStarted(y,1)?'In progress':'')}</div>`;
+}
 PAGES.capaian=()=>{
- const C=S.cap;if(!C.year)C.year=defYear();if(!C.q)C.q=defQ(C.year);const y=C.year,q=C.q,cfg=kcfg(y);const unit=C.tab==='unit';
- const calc=(m,qq)=>{if(!unit)return orgCapaian(y,m,qq).avg;const u=unitCapaian(y,m,qq);return u.hasData?u.unit:null};/* null: unit belum punya personil bertiket */
- const pctN=v=>v==null?'<span class="no">Belum ada data</span>':pct(v);
- const saja=calc('saja',q),akum=calc('akum',q);const tg=(unit?cfg.targets.unit:cfg.targets.org)[q-1];
- const qrows=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const s=st?calc('saja',i):0,a=st?calc('akum',i):0,t=(unit?cfg.targets.unit:cfg.targets.org)[i-1];return `<tr class="${i===q?'cur':''}"><td>Triwulan ${['I','II','III','IV'][i-1]}</td><td>${st?pctN(s):'<span class="no">Belum berjalan</span>'}</td><td>${st?pctN(a):'<span class="no">–</span>'}</td><td>${t}%</td><td>${st&&a!=null?(a>=t/100?'<span class="tag ok">Tercapai</span>':'<span class="tag warn">Belum</span>'):'<span class="no">–</span>'}</td></tr>`}).join('');
- const org=orgCapaian(y,'akum',q);
- const tabs=`<div class="bar"><div class="seg"><button class="${unit?'on':''}" data-a="captab" data-t="unit">Unit</button><button class="${unit?'':'on'}" data-a="captab" data-t="org">Organisasi</button></div><select aria-label="Tahun IKU" data-c="capyear" style="width:150px">${opts(yearOpts(y,true),y)}</select><select aria-label="Triwulan" data-c="capq" style="width:210px">${opts([1,2,3,4].map(i=>({v:i,l:'Triwulan '+['I','II','III','IV'][i-1]+' '+y+' ('+MON[3*i-3]+'–'+MON[3*i-1]+')'})),q)}</select><div class="seg"><button class="${C.mode==='saja'?'on':''}" data-a="capmode" data-m="saja">Triwulan itu saja</button><button class="${C.mode==='akum'?'on':''}" data-a="capmode" data-m="akum">Akumulatif sampai triwulan itu</button></div></div>`;
- const top=`<div class="card" style="margin-bottom:16px"><h2>Capaian ${unit?'unit':'organisasi'}</h2><p class="sub">Target hanya dibandingkan dengan capaian akumulatif, pada target triwulan yang dipilih. Capaian triwulan itu saja tampil tanpa target.${unit?'':' Hanya kegiatan target organisasi yang dikerjakan unitmu.'}</p>
-<div style="display:flex;gap:24px;margin:8px 0 14px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div class="no" style="font-size:12px">Triwulan ${['I','II','III','IV'][q-1]} saja</div><div class="big">${pctN(saja)}</div><div class="no" style="font-size:12px;margin-top:4px">Pekerjaan yang end date ${unit&&qByParent(y)?'induknya (Work Package atau Hotfix)':'tiketnya'} jatuh di triwulan ini, selesai tepat waktu atau tidak.${q===1?' Termasuk end date sebelum 1 Januari '+y+'.':q===4?' Termasuk end date sesudah 31 Desember '+y+'.':''}</div></div>
-<div style="flex:1;min-width:240px"><div class="no" style="font-size:12px">Akumulatif Triwulan I–${['I','II','III','IV'][q-1]}</div><div class="hd" style="margin:0"><span class="big">${pctN(akum)}</span>${akum==null?'':statusTag(akum,tg)}</div><div class="no" style="font-size:12px;margin-top:4px">Gabungan Triwulan I sampai ${['I','II','III','IV'][q-1]}: semua pekerjaan yang end date ${unit&&qByParent(y)?'induknya':'tiketnya'} sampai ${dshow(qRange(y,q)[1],1)}${q===4?' atau sesudahnya':''}, termasuk yang sebelum 1 Januari ${y}.${unit?'':` ${org.n} kegiatan.`} Yang belum selesai tetap menjadi pembagi dengan skor 0.</div></div></div>
-<table class="pq"><tr><th>Triwulan</th><th>Triwulan itu saja</th><th>Akumulatif sampai triwulan itu</th><th>Target triwulan itu</th><th>Status akumulatif</th></tr>${qrows}</table></div>`;
- return `<div class="pfm"><h1>Performance</h1><div class="sep">Angka dihitung otomatis dari penandaan di halaman Assignment dan tanggal selesai di Issues. Target dan rumus diatur di Settings tab IKU. Hanya menampilkan sisi unitmu, populasi mengikuti Tahun IKU ${y}. Personil bercentang Eksternal tidak dihitung.${(()=>{const n=DB.people.filter(p=>p.ext).length;return n?' ('+n+' personil)':''})()}</div>${tabs}${top}${unit?capUnit(y,q):capOrg(y,q)}</div>`;
+ const C=S.cap;if(!C.year)C.year=defYear();if(!C.q)C.q=defQ(C.year);const y=C.year,unit=C.tab==='unit',tg=kcfg(y).targets;
+ const memo={},res=(m,q)=>memo[m+q]||(memo[m+q]=unit?unitCapaian(y,m,q):orgCapaian(y,m,q));
+ const val=(m,q)=>{const r=res(m,q);return unit?(r.hasData?r.unit:null):(r.n?r.avg:null)};
+ const seg=(a,k,L,cur)=>`<div class="seg">${L.map(([v,l])=>`<button class="${v===cur?'on':''}" data-a="${a}" data-${k}="${v}">${l}</button>`).join('')}</div>`;
+ const bar=`<div class="bar">${seg('captab','t',[['unit','Unit'],['org','Organization']],C.tab)}<select aria-label="IKU year" data-c="capyear" style="width:130px">${opts(yearOpts(y,true).map(o=>({v:o.v,l:'IKU '+o.v+(o.a?' (archived)':'')})),y)}</select>${C.fy?'':seg('capmode','m',[['saja','Quarter only'],['akum','Cumulative']],C.mode)}</div>`;
+ return `<div class="pfm"><h1>Performance</h1><div class="sep">Scores come from Assignment and the completion dates in Issues. Targets and formulas are in Settings, IKU tab. Targets are compared with the cumulative result.</div>${bar}${capTiles(y,unit?tg.unit:tg.org,val)}${unit?capUnit(y,res):capOrg(y,res)}${capHow(y,unit)}</div>`;
 };
-function hfNote(r){const f=r.hf,o=r.o,t=r.t;const st=x=>x.done?'selesai '+dshow(x.done)+', end date '+dshow(x.end):'belum selesai, end date '+dshow(x.end);
- if(t!==o)return 'Rata-rata Hotfix ('+f.h+') dan tiket ini ('+f.c+'). Hotfix '+st(o)+'. Tiket '+st(t);
- if(!f.n)return 'Tanpa tiket anak, skor Hotfix sendiri. Hotfix '+st(o);
- return 'Rata-rata (Hotfix + anak) ÷ 2 dari '+f.n+' tiket anak, '+f.ok+' tepat waktu. Hotfix '+st(o)+' (skor '+f.h+')'}
-function scoreLine(r){ // row for specialist/lead
- const o=r.o,t=r.t;const wp=T(o.type).kpi==='wp';
- if(r.own)return `<tr><td>Induk eksternal <b>${tkLink(o.id)}</b><small>Dinilai dari tiketnya sendiri</small></td><td><b>${tkLink(t.id)}</b> ${esc(t.title)}</td><td>${esc(t.type)}</td><td>${pct(r.score)}<small>${t.done?'Selesai '+dshow(t.done)+', end date '+dshow(t.end):'Belum selesai, end date '+dshow(t.end)}</small></td></tr>`;
- return `<tr><td>${o===t&&!wp?'Tiket mandiri':`<b>${tkLink(o.id)}</b> ${esc(o.title)}`}</td><td><b>${tkLink(t.id)}</b> ${esc(t.title)}</td><td>${esc(t.type)}</td><td>${wp?`<button class="lnk" data-a="gopen" data-id="${esc(o.id)}">${pct(r.score)}</button>`:`${pct(r.score)}<small>${r.hf?hfNote(r):(o.done?'Selesai '+dshow(o.done)+', end date '+dshow(o.end):'Belum selesai, end date '+dshow(o.end))}</small>`}</td></tr>`;
+/* aturan yang sedang aktif, dibuka lewat judulnya */
+function capHow(y,unit){
+ const par=unit&&qByParent(y);
+ const wp=`${esc(capFml(kcfg(y).formula))}. Planning is the share of User Requirements that were on time.`;
+ const L=[['Quarter',(par?'Set by the end date of the parent Work Package or Hotfix.':'Set by the end date of each ticket.')+` Q1 includes end dates before ${y}, Q4 includes end dates after ${y}.`],
+  ['Cumulative','Q1 through the selected quarter. Full year is the same as cumulative Q4.'],
+  ['Open tickets','Score 0% until completed. Work Packages score the stages already marked. Not Proceeded is not counted.']]
+ .concat(unit?[['Staff','100% for a ticket completed by its end date, otherwise 0%. A person\'s result is the average of their tickets.'],
+  ['Specialist','<ul><li>Work Package: every ticket in it takes the Work Package score.</li><li>Hotfix: average of the Hotfix and the ticket. The Hotfix holder gets the average of all those pairs, or the Hotfix score if it has no child tickets.</li><li>Infra Change Request: tickets take its score.</li><li>Standalone ticket, or parent held by an external person: the ticket\'s own score.</li></ul>'],
+  ['Work Package',wp+' For unit targets, Survey is 100% once deployed, otherwise 0%.'],
+  ['Unit','Staff share × Staff result + Specialist share × Specialist result. Only people with tickets in the period count. Lead Specialists are shown for information, and a manager\'s result is the unit result.'],
+  ['External people','Not counted while they are external.']]
+ :[['Work Package',wp],['Organization','Average of all Work Packages under an organization target held by your unit.']]);
+ return `<details class="card how"${S.cap.how?' open':''}><summary data-a="caphow">How it is counted</summary><dl>${L.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></details>`;
 }
-function capUnit(y,q){
- const C=S.cap;const r=unitCapaian(y,C.mode,q);const N=r.N||1;
- const lvRow=(n,l)=>`<tr><td>${n}</td><td>${l.n}${l.total!==l.n?`<small>dari ${l.total} personil</small>`:''}</td><td>${Math.round(l.n/N*100)}%</td><td>${l.hasData?pct(l.avg):'<span class="no">Belum ada data</span>'}</td><td>${l.hasData?num1(l.n/N*l.avg*100):'<span class="no">–</span>'}</td></tr>`;
- const pctU=x=>x.hasData?pct(x.unit):'<span class="no">Belum ada data</span>';
- const stafP=personPick(r.staf.persons,'pStaf'),specP=personPick(r.spec.persons,'pSpec'),leadP=personPick(r.lead.persons,'pLead');
- const totRow=L=>L.length?`<tr class="t"><td>Total</td><td>${L.reduce((a,p)=>a+p.rows.length,0)}</td><td></td></tr>`:'';
- const pRows=(L,key,cur)=>L.map(p=>`<tr class="clk ${p.name===cur?'sel':''}" data-a="cappers" data-k="${key}" data-n="${esc(p.name)}"><td>${esc(nm(p.name))}</td><td>${p.rows.length}</td><td>${p.avg==null?'<span class="no">Belum ada tiket</span>':pct(p.avg)}</td></tr>`).join('');
- const stafDetail=stafP&&stafP.rows.length?(()=>{const pages=Math.max(1,Math.ceil(stafP.rows.length/20));if(C.pgS>pages)C.pgS=pages;return `<h3>Rincian ${esc(nm(stafP.name))}</h3><table class="psd"><tr><th>Tiket</th><th>End date</th><th>Tanggal selesai</th><th>Skor</th></tr>${slice(stafP.rows,C.pgS,20).map(x=>`<tr><td><b>${tkLink(x.t.id)}</b> ${esc(x.t.title)}</td><td>${dshow(x.t.end)}</td><td>${x.t.done?dshow(x.t.done):'<span class="no">Belum</span>'}</td><td class="${x.score?'one':'zero'}">${x.score}</td></tr>`).join('')}</table>${pager(stafP.rows.length,C.pgS,20,'cap.pgS')}`})():'<p class="sub">Belum ada tiket staf pada filter ini.</p>';
- const specDetail=(P,key,pgk)=>P&&P.rows.length?(()=>{const pages=Math.max(1,Math.ceil(P.rows.length/20));if(C[pgk]>pages)C[pgk]=pages;return `<h3>Rincian ${esc(nm(P.name))}</h3><table class="pkd"><tr><th>Kegiatan</th><th>Tiket</th><th>Tipe</th><th>Skor</th></tr>${slice(P.rows,C[pgk],20).map(scoreLine).join('')}<tr class="t"><td>Rata-rata</td><td></td><td></td><td>${pct(P.avg)}</td></tr></table>${pager(P.rows.length,C[pgk],20,'cap.'+pgk)}`})():'<p class="sub">Belum ada tiket pada filter ini.</p>';
- const manager=DB.people.find(p=>p.level==='Manager'&&!extAt(p));
- return `<div class="card" style="margin-bottom:16px"><h2>Rincian unit, ${C.mode==='saja'?'Triwulan '+['I','II','III','IV'][q-1]+' saja':'akumulatif sampai Triwulan '+['I','II','III','IV'][q-1]}</h2><p class="sub">Rumus 3, proporsi jumlah personil yang punya tiket pada periode ini. Manager dan Lead Specialist tidak masuk total personil. Ganti tampilan di tombol atas halaman.</p><div class="hd"><span class="big">${pctU(r)}</span></div>
-<table class="plv"><tr><th>Level</th><th>Personil bertiket</th><th>Proporsi</th><th>Capaian (rata-rata per orang)</th><th>Kontribusi</th></tr>${lvRow('Staff',r.staf)}${lvRow('Specialist',r.spec)}<tr class="t"><td>Total</td><td>${r.N}</td><td>${r.N?'100%':''}</td><td></td><td>${r.hasData?num1(r.unit*100):'<span class="no">–</span>'}</td></tr></table>
-<p class="rule">Capaian unit = (jumlah staf bertiket ÷ total personil bertiket) × capaian staf + (jumlah specialist bertiket ÷ total personil bertiket) × capaian specialist. Personil yang belum punya tiket pada periode ini tidak masuk pembagi, sama seperti rata-rata per level. Capaian manager adalah capaian unit ini${manager?' ('+esc(nm(manager.name))+')':''}.</p></div>
-<div class="cap2"><div><div class="card"><h2>Specialist, per personil</h2><p class="sub">Tiket di dalam Work Package mengikuti nilai kegiatannya (rumus 2). Untuk target unit, elemen Survei diisi checklist Berhasil deploy (100% atau 0%). Tiket di dalam Hotfix dinilai rata-rata skor Hotfix dan skor tiketnya sendiri ((H + HT) ÷ 2), sedangkan pemegang Hotfix dinilai rata-rata nilai pasangan itu dari semua tiket anaknya (skor Hotfix sendiri kalau tanpa anak). Tiket di dalam Infra Change Request mengikuti skor tiket induknya (1 atau 0). Kalau induknya milik personil eksternal, tiket dinilai dari tiketnya sendiri. Tiket mandiri dinilai per tiket. Nilai personil adalah rata-rata semua tiket yang dipegang, jadi peran yang lebih besar terlihat dari jumlah barisnya.</p><div class="hd"><span class="big" style="font-size:28px">${r.spec.hasData?pct(r.spec.avg):'–'}</span><span class="no">rata-rata ${r.spec.persons.filter(p=>p.avg!=null).length} specialist</span></div>
-<table><tr><th>Specialist</th><th>Tiket dipegang</th><th>Capaian</th></tr>${pRows(r.spec.persons,'pSpec',specP&&specP.name)?pRows(r.spec.persons,'pSpec',specP&&specP.name)+totRow(r.spec.persons):'<tr><td colspan="3" class="mut">Belum ada specialist di Settings.</td></tr>'}</table>${specDetail(specP,'pSpec','pgP')}<p class="rule">Skor kegiatan adalah tautan ke halaman Assignment, tempat semua penandaan tahapnya. Nilai kegiatan dipakai untuk setiap tiket yang dipegang di kegiatan itu, termasuk Bugfix dan Deploy Task yang berelasi.</p></div></div>
-<div><div class="card"><h2>Manager</h2><p class="sub" style="margin:0 0 10px">Tidak ada rincian terpisah. Capaian manager adalah capaian unit.</p><div class="hd"><span class="big" style="font-size:28px">${pctU(unitCapaian(y,'saja',q))}</span><span class="no">Triwulan ${['I','II','III','IV'][q-1]} saja</span></div><div class="hd"><span class="big" style="font-size:28px">${pctU(unitCapaian(y,'akum',q))}</span><span class="no">Akumulatif sampai Triwulan ${['I','II','III','IV'][q-1]}</span></div></div>
-<div class="card"><h2>Staff, per personil</h2><p class="sub">Rumus 1. Skor 1 jika tanggal selesai tidak melewati end date tiket, selain itu 0. Nilai personil adalah rata-rata tiketnya. Klik nama untuk melihat rincian.</p><div class="hd"><span class="big" style="font-size:28px">${r.staf.hasData?pct(r.staf.avg):'–'}</span><span class="no">rata-rata ${r.staf.persons.filter(p=>p.avg!=null).length} staf</span></div>
-<table><tr><th>Staf</th><th>Tiket</th><th>Capaian</th></tr>${pRows(r.staf.persons,'pStaf',stafP&&stafP.name)?pRows(r.staf.persons,'pStaf',stafP&&stafP.name)+totRow(r.staf.persons):'<tr><td colspan="3" class="mut">Belum ada staf di Settings.</td></tr>'}</table><p class="rule">Tiket staf yang ${qByParent(y)?'end date induknya':'end date-nya'} sudah masuk periode ini tetapi belum selesai tetap dihitung sebagai pembagi dengan skor 0. Rata-rata staf dihitung per orang, bukan per tiket.</p>${stafDetail}</div>
-<div class="card"><h2>Lead Specialist, informasi</h2><p class="sub">Dinilai dengan rumus yang sama seperti specialist, tetapi tidak masuk hitungan unit. Hanya untuk melihat performa.</p>${r.lead.persons.length?`<table><tr><th>Lead Specialist</th><th>Tiket dipegang</th><th>Capaian</th></tr>${pRows(r.lead.persons,'pLead',leadP&&leadP.name)}${totRow(r.lead.persons)}</table>${specDetail(leadP,'pLead','pgL')}`:'<p class="sub">Belum ada Lead Specialist di Settings.</p>'}</div></div></div>`;
+const capSt=x=>x.done?(x.done<=x.end?'on time':'late'):'open';
+/* dari mana skor sebuah tiket specialist berasal */
+function capFrom(r){const o=r.o,t=r.t,f=r.hf,id=`<b>${tkLink(o.id)}</b>`;
+ if(r.own)return `Own score, parent ${id} is external`;
+ if(f)return t!==o?`Average of Hotfix ${id} (${capSt(o)}) and this ticket (${capSt(t)})`:f.n?`Average of this Hotfix (${capSt(o)}) with ${f.n} child ticket${f.n>1?'s':''}, ${f.ok} on time`:'';
+ return o===t?'':`From ${esc(o.type)} ${id}${T(o.type).kpi==='wp'?'':' ('+capSt(o)+')'}`}
+function capPerson(p,staf){
+ const C=S.cap,L=p.rows.slice().sort((a,b)=>(a.t.end||'')<(b.t.end||'')?-1:(a.t.end||'')>(b.t.end||'')?1:0);
+ const pages=Math.max(1,Math.ceil(L.length/20));if(C.pgP>pages)C.pgP=pages;
+ const head=`<div class="pdh"><h2>${esc(nm(p.name))}</h2><span>${capLbl(C)} · ${p.avg==null?'No tickets':`<b>${pctE(p.avg)}</b> · ${nTk(L.length)}`}</span></div>`;
+ if(!L.length)return head;
+ return `${head}<table class="pdt"><tr><th>Ticket</th><th>End date</th><th>Completed</th><th>Score</th></tr>${slice(L,C.pgP,20).map(r=>{const t=r.t,wp=!staf&&!r.own&&T(r.o.type).kpi==='wp',fr=staf?'':capFrom(r);
+  return `<tr><td><b>${tkLink(t.id)}</b> ${esc(t.title)}<small>${esc(t.type)}${fr?' · '+fr:''}</small></td><td data-l="End ">${dshowE(t.end)}</td><td data-l="${t.done?'Completed ':''}">${t.done?dshowE(t.done):capMut('Open')}</td><td>${wp?`<button class="lnk" data-a="gopen" data-id="${esc(r.o.id)}" title="Open in Assignment">${pctE(r.score)}</button>`:pctS(r.score)}</td></tr>`}).join('')}</table>${L.length>20?pager(L.length,C.pgP,20,'cap.pgP'):''}`;
 }
-function capOrg(y,q){
- const C=S.cap;const r=orgCapaian(y,C.mode,q);const items=r.items.slice().sort((a,b)=>a.t.end<b.t.end?-1:1);const pages=Math.max(1,Math.ceil(items.length/20));if(C.pgO>pages)C.pgO=pages;
- return `<div class="card"><h2>Nilai per kegiatan, ${C.mode==='saja'?'Triwulan '+['I','II','III','IV'][q-1]+' saja':'akumulatif sampai Triwulan '+['I','II','III','IV'][q-1]}</h2><p class="sub">Rumus 2, dihitung dari penandaan di kegiatan. Klik skor untuk membuka penandaannya.</p><div class="hd"><span class="big">${pct(r.avg)}</span><span class="no">rata-rata ${r.n} kegiatan</span></div>
-<table class="pog"><tr><th>Kegiatan</th><th>PIC</th><th>End date</th><th>Perencanaan</th><th>Penyerahan</th><th>Pengujian</th><th>Nilai survei</th><th>Skor</th></tr>${slice(items,C.pgO,20).map(x=>`<tr><td><b>${esc(x.t.id)}</b> ${esc(x.t.title)}<small>Work Package</small></td><td>${esc(nm(x.t.pic))}</td><td>${dshow(x.t.end,1)}</td><td>${num1(x.vals.plan)}</td><td class="${x.vals.handover?'one':'zero'}">${x.vals.handover}</td><td class="${x.vals.test?'one':'zero'}">${x.vals.test}</td><td>${x.vals.survey?Math.round(x.vals.survey*100):'<span class="no">–</span>'}</td><td><button class="lnk" data-a="gopen" data-id="${esc(x.t.id)}"><b>${pct(x.score)}</b></button></td></tr>`).join('')||'<tr><td colspan="8" class="mut">Belum ada kegiatan target organisasi pada pilihan ini.</td></tr>'}<tr class="t"><td>Rata-rata organisasi</td><td></td><td></td><td></td><td></td><td></td><td></td><td>${pct(r.avg)}</td></tr></table>${pager(items.length,C.pgO,20,'cap.pgO')}
-<p class="rule">Nilai kegiatan = ${esc(formulaText(kcfg(y).formula))}. Perencanaan adalah proporsi User Requirement yang tepat waktu. Bobot mengikuti rumus Tahun IKU ${y}.</p></div>`;
+function capUnit(y,res){
+ const C=S.cap,[m,q]=capSel(C),r=res(m,q),N=r.N||1,wide=innerWidth>1000;
+ const lv=(n,l)=>`<tr><td>${n}</td><td>${l.n}${l.total!==l.n?capMut(' of '+l.total):''}</td><td>${r.N?Math.round(l.n/N*100)+'%':'–'}</td><td>${l.hasData?pctE(l.avg):NOD}</td><td>${l.hasData?numE(l.n/N*l.avg*100):capMut('–')}</td></tr>`;
+ const mg=DB.people.filter(p=>p.level==='Manager'&&!extAt(p)).map(p=>esc(nm(p.name)));
+ const card=`<div class="card"><div class="puh"><h2>Unit, ${capLbl(C)}</h2><b>${r.hasData?pctE(r.unit):NOD}</b></div><table class="pul"><tr><th>Level</th><th>People</th><th>Share</th><th>Result</th><th>Points</th></tr>${lv('Staff',r.staf)}${lv('Specialist',r.spec)}<tr class="t"><td>Unit</td><td>${r.N}</td><td>${r.N?'100%':'–'}</td><td></td><td>${r.hasData?numE(r.unit*100):capMut('–')}</td></tr></table>${mg.length?`<p class="pun">Manager (${mg.join(', ')}): same as the unit.</p>`:''}</div>`;
+ /* tabel personil: kolom Q1 sampai Q4 mengikuti mode, Full year = akumulatif triwulan 4 */
+ const cm=C.fy?'saja':C.mode,cols=[1,2,3,4].map(i=>({r:res(cm,i),on:!C.fy&&C.q===i,sh:quarterStarted(y,i)||(!C.fy&&C.q===i)})).concat({r:res('akum',4),on:!!C.fy,sh:true});
+ const LV=[['staf','Staff',''],['spec','Specialist',''],['lead','Lead Specialist','not in the unit result']];
+ const names=k=>{const s=[];for(const c of cols)for(const p of c.r[k].persons)if(!s.includes(p.name))s.push(p.name);return s};
+ const cur=(k,n)=>r[k].persons.find(p=>p.name===n)||{name:n,rows:[],avg:null};
+ const all=LV.flatMap(([k])=>names(k).map(n=>[k,n]));
+ if(C.per&&!all.some(x=>x[1]===C.per))C.per='';
+ const pick=C.per||(wide?((all.find(([k,n])=>cur(k,n).rows.length)||all[0]||[])[1]||''):'');
+ const td=(c,v)=>`<td class="${c.on?'cu':''}">${!c.sh||v==null?capMut('–'):pctE(v)}</td>`;
+ const body=LV.map(([k,l,nt])=>{const L=names(k);if(!L.length)return '';
+  return `<tr class="lv"><td>${l}${nt?`<small>${nt}</small>`:''}</td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+L.map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button></td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
+ const ppl=`<div class="card"><h2>People</h2><table class="ppl"><tr><th>${cm==='akum'?'Cumulative':'Quarter only'}</th>${cols.map((c,i)=>`<th class="${c.on?'cu':''}">${i<4?'Q'+(i+1):'Full year'}</th>`).join('')}</tr>${body||'<tr><td colspan="6" class="mut">No people in Settings yet.</td></tr>'}</table></div>`;
+ const pk=all.find(x=>x[1]===pick);
+ return `<div class="pfg"><div>${card}${ppl}</div>${wide&&pk?`<div class="card pdc">${capPerson(cur(pk[0],pick),pk[0]==='staf')}</div>`:''}</div>`;
 }
-ACT.captab=a=>{S.cap.tab=a.dataset.t;render()};CHG.capyear=a=>{S.cap.year=+a.value;S.cap.q=defQ(S.cap.year);render()};CHG.capq=a=>{S.cap.q=+a.value;render()};
-ACT.capmode=a=>{S.cap.mode=a.dataset.m;S.cap.pgS=S.cap.pgP=S.cap.pgL=S.cap.pgO=1;render()};
-ACT.cappers=a=>{S.cap[a.dataset.k]=a.dataset.n;S.cap.pgS=S.cap.pgP=S.cap.pgL=1;render()};
+function capOrg(y,res){
+ const C=S.cap,[m,q]=capSel(C),r=res(m,q),items=r.items.slice().sort((a,b)=>a.t.end<b.t.end?-1:1),pages=Math.max(1,Math.ceil(items.length/20));if(C.pgO>pages)C.pgO=pages;
+ const p0=v=>Math.round(v*100)+'%',z=(v,l)=>`<td data-l="${l}" class="${v?'':'zero'}">${p0(v)}</td>`;
+ return `<div class="card"><div class="puh"><h2>Work Packages, ${capLbl(C)}</h2><b>${r.n?pctE(r.avg):NOD}</b></div>${r.n?`<table class="pog"><tr><th>Work Package</th><th>PIC</th><th>End date</th><th>Planning</th><th>Handover</th><th>Testing</th><th>Survey</th><th>Score</th></tr>${slice(items,C.pgO,20).map(x=>`<tr><td><b>${tkLink(x.t.id)}</b> ${esc(x.t.title)}</td><td>${esc(nm(x.t.pic))}</td><td>${dshowE(x.t.end,1)}</td>${z(x.vals.plan,'Planning')}${z(x.vals.handover,'Handover')}${z(x.vals.test,'Testing')}${z(x.vals.survey,'Survey')}<td><button class="lnk" data-a="gopen" data-id="${esc(x.t.id)}" title="Open in Assignment">${pctE(x.score)}</button></td></tr>`).join('')}</table>${items.length>20?pager(items.length,C.pgO,20,'cap.pgO'):''}`:'<p class="sub" style="margin:0">No Work Packages under an organization target in this period.</p>'}</div>`;
+}
+const capPg=()=>{S.cap.pgP=S.cap.pgO=1};
+ACT.captab=a=>{S.cap.tab=a.dataset.t;capPg();render()};CHG.capyear=a=>{Object.assign(S.cap,{year:+a.value,q:defQ(+a.value),fy:false});capPg();render()};
+ACT.capper=a=>{const k=a.dataset.q;S.cap.fy=k==='fy';if(!S.cap.fy)S.cap.q=+k;capPg();render()};
+ACT.capmode=a=>{S.cap.mode=a.dataset.m;capPg();render()};
+ACT.cappers=a=>{const n=a.dataset.n;S.cap.per=S.cap.per===n&&innerWidth<=1000?'':n;S.cap.pgP=1;render()};
+ACT.caphow=()=>{S.cap.how=!S.cap.how;render()};
 ACT.gopen=a=>{S.pen.year=S.cap.year;S.pen.sel=a.dataset.id;S.pen.draft=null;S.pen.ys='';S.pen.bp='';S.pen.msg='';go('penandaan')};

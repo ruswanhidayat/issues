@@ -120,6 +120,17 @@ Di layar kecil, filter, kartu angka, dan grafik menyesuaikan lebar layar, dan ta
 
 **PDF.** Tombol **Download PDF** langsung mengunduh `Issues-Report-<tanggal>.pdf` tanpa dialog cetak, juga dari layar kecil. Ukurannya 16:9 untuk presentasi: cover, kartu angka satu halaman, lalu halaman untuk tiap bagian yang dipilih di **Sections**. Di bawah Completion, Monthly rate, dan Backlog ada tabel angka per bulan, paling banyak 24 bulan per halaman. Tickets by business process dan tabel Performance memuat semua data dan bersambung ke halaman berikutnya bila perlu. PDF dibuat di browser oleh `src/05d-pdf.js` tanpa library.
 
+## Performance
+
+Teks di halaman ini berbahasa Inggris. Pilih Unit atau Organization, lalu Tahun IKU.
+
+- **Kartu Q1 sampai Q4 dan Full year:** angka besar adalah capaian akumulatif, dibandingkan dengan target. Klik kartu untuk memilih periodenya. Full year sama dengan akumulatif Q4. Triwulan yang belum mulai bertuliskan Not started dengan hasil sementara (so far), tanpa status target. Full year bertuliskan In progress sampai tahunnya berakhir. Periode tanpa pekerjaan tampil sebagai No data.
+- **Quarter only / Cumulative:** menentukan angka di bagian bawah halaman, yaitu triwulan itu saja atau gabungan Q1 sampai triwulan itu.
+- **Unit:** jumlah personil bertiket, proporsi, hasil, dan sumbangan poin tiap level.
+- **People:** hasil tiap orang per triwulan dan setahun penuh. Pilih nama untuk melihat tiket dan skornya, di samping (layar lebar) atau di bawah namanya (layar kecil). Skor Work Package membuka penandaannya di Assignment.
+- **Organization:** daftar Work Package target organisasi dengan nilai tiap tahap.
+- **How it is counted:** aturan hitung yang sedang aktif, termasuk patokan triwulan.
+
 ## Import
 
 Header menampilkan **Data as of** (di kiri pill user dan di menu pada mobile; di PDF Report tertulis "Data per"): waktu impor terakhir yang menambah atau memperbarui tiket. Impor yang semuanya dilewati atau gagal tidak mengubahnya. Kalau belum ada impor tertulis "No imports yet".
