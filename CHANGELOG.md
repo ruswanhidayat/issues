@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.33**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.34**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,13 @@ Catatan yang sama tampil di file ini dan di kartu App version.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.34
+
+25 Desember 2026
+
+- On phones, the edit panels in Settings and Assignment now fill the whole screen, without a strip of the list showing at the bottom.
+- On phones, the Back button is now at the bottom of every full-screen panel, next to Save where there is one, and stays above the keyboard.
 
 ### rel.20261225.33
 

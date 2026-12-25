@@ -60,7 +60,7 @@ ${ur.length?`<table style="table-layout:fixed"><colgroup><col style="width:34%">
 ${stage('handover','Handover to testing')}${stage('test','Testing')}
 ${isOrg(wp)?`<h3>Survey</h3><div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Score (0–100)<input id="pd_score" type="number" min="0" max="100" value="${esc(d.survey.score)}" data-c="pdsv" placeholder="Not set"></label><label class="chk" style="min-height:38px"><input type="checkbox" id="pd_sok" data-c="pdsvok"${d.survey.ok?' checked':''}>Survey done</label></div>`:`<h3>Deploy</h3><label class="chk"><input type="checkbox" id="pd_dep" data-c="pddep"${d.deploy?' checked':''}>Deployed</label><p class="sub" style="font-size:12px;margin:6px 0 0">Unit targets have no survey. Deployed counts as 100%, otherwise 0%.</p>`}
 <p class="rule">No date: not done yet. With a date: late, unless On time is ticked.</p>
-<div class="bar" style="margin-top:14px"><button class="btn pri" data-a="pensave">Save</button><button class="btn" data-a="pencancel">Cancel</button></div>`;
+<div class="bar" style="margin-top:14px"><button class="btn pri" data-a="pensave">Save</button><button class="btn" data-a="pencancel"><span class="ond">Cancel</span><span class="onm">‹ Back</span></button></div>`;
 }
 INP.ptq=a=>{clearTimeout(INP._pt);INP._pt=setTimeout(()=>{let s=null;try{s=a.selectionStart}catch(x){}S.pen.tq=a.value;S.pen.p3=1;render();const e=$('#pen_tq');if(e){e.focus();try{e.setSelectionRange(s==null?e.value.length:s,s==null?e.value.length:s)}catch(x){}}},200)};
 ACT.penreset=()=>{const P=S.pen;P.year=defYear();P.bp='';P.ys='';P.tq='';P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;render()};
