@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.14**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.15**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,13 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.15
+
+25 Desember 2026
+
+- Performance: Quarter only and Cumulative now both pick tickets by End date. Q1 also holds End dates before 1 January of the IKU year (recorded early), Q4 also holds End dates after 31 December, and Cumulative is Q1 through the selected quarter, so in Q1 both numbers are the same. Start date and record date no longer decide the quarter. Past quarters are recalculated.
+- Explanations on the Performance cards and in Settings IKU follow the new rule.
 
 ### rel.20261225.14
 

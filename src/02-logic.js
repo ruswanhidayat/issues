@@ -330,6 +330,10 @@ function hotfixVal(o,t,asOf,hk){const h=ticketScore(o,asOf);
  return {v:mean(ks.map(k=>(h+ticketScore(k,asOf))/2)),h,n:ks.length,ok:ks.filter(k=>ticketScore(k,asOf)).length}}
 /* Personil dihitung di periode itu kalau pernah internal di dalamnya. Akumulatif: sejak awal tahun. */
 function inUnit(p,year,mode,q){const [qs,qe]=qRange(year,q);return !extIn(p,mode==='saja'?qs:year+'-01-01',qe)}
+/* Tiket masuk triwulan berdasarkan End date (unit dan organisasi). TW 1 juga menampung End date sebelum 1 Januari tahun IKU (rekam lebih awal),
+   TW 4 juga menampung End date sesudah 31 Desember (Tahun IKU diatur manual), jadi tidak ada tiket bertahun IKU itu yang hilang.
+   Akumulatif = gabungan TW 1 sampai triwulan yang dipilih, sehingga di TW 1 sama dengan triwulan itu saja. Tanpa End date tidak dihitung. */
+function inQuarter(e0,year,mode,q){if(!e0)return false;const [qs,qe]=qRange(year,q);const upTo=q===4||e0<=qe;return mode==='saja'?upTo&&(q===1||e0>=qs):upTo}
 function itemsFor(year,mode,q){ // rows per person
  const [qs,qe]=qRange(year,q);const rows=new Map();const hk=hotfixKids();
  for(const p of DB.people){
@@ -341,7 +345,7 @@ function itemsFor(year,mode,q){ // rows per person
    if(p.level==='Staff'||extP(o)){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
    else if(o.type==='Hotfix'){s0=o.start;e0=o.end;hf=hotfixVal(o,t,qe,hk);score=hf.v}
    else{s0=o.start;e0=o.end;score=T(o.type).kpi==='wp'?wpScore(o,year,qe):ticketScore(o,qe)}
-   const inc=mode==='saja'?(e0>=qs&&e0<=qe):(s0<=qe);
+   const inc=inQuarter(e0,year,mode,q);
    if(inc)list.push({t,o,score,s0,e0,own:p.level!=='Staff'&&extP(o),hf});
   }
   rows.set(p.name,list);
@@ -359,7 +363,7 @@ function unitCapaian(year,mode,q){
 function orgCapaian(year,mode,q){
  const [qs,qe]=qRange(year,q);const items=[];
  for(const t of DB.tickets){if(t.cx||T(t.type).kpi!=='wp'||+t.kpiYear!==+year||!isOrg(t)||extP(t))continue;
-  const inc=mode==='saja'?(t.end>=qs&&t.end<=qe):(t.start<=qe);
+  const inc=inQuarter(t.end,year,mode,q);
   if(inc)items.push({t,score:wpScore(t,year,qe),vals:wpVals(t,qe)})}
  return {items,avg:items.length?mean(items.map(x=>x.score)):0,n:items.length};
 }

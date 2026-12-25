@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.14",
+  "version": "rel.20261225.15",
   "notes": [
+    "Performance: Quarter only and Cumulative now both pick tickets by End date. Q1 also holds End dates before 1 January of the IKU year (recorded early), Q4 also holds End dates after 31 December, and Cumulative is Q1 through the selected quarter, so in Q1 both numbers are the same. Start date and record date no longer decide the quarter. Past quarters are recalculated.",
+    "Explanations on the Performance cards and in Settings IKU follow the new rule.",
     "Performance, rule 3: the number of Staff and Specialists only counts people who have tickets in the period, the same people used for each level's average. A level with no tickets no longer pulls the unit down as 0%, and if nobody has tickets yet the unit shows No data instead of 0%. Past quarters are recalculated with this rule.",
     "Settings IKU and the Performance level table explain the new count, and the table shows how many people of the level have tickets.",
     "External status of people and business processes now has a start date. Checking or unchecking External sets it to today, and the date can be changed under the checkbox (people) or the name (business process), or cleared to apply from the start. Each change is listed in History.",
@@ -8,11 +10,16 @@
     "Monthly charts in Report have a new info box: a title and one line per item, with the same colors as the legend. Hover on desktop, or tap on a touch screen and then tap a number to open those tickets in Issues.",
     "Monthly rate shows how Same month is counted: Recorded, Completed same month and Not proceeded.",
     "Monthly rate: lines are also rounded at sharp bends in the same direction, and stay straight when the slope is similar.",
-    "Backlog uses the same legend style as Completion.",
-    "Monthly rate: lines are straight between months and only rounded where the trend turns.",
-    "Report and its PDF are now in English, with shorter texts."
+    "Backlog uses the same legend style as Completion."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.15",
+      "notes": [
+        "Performance: Quarter only and Cumulative now both pick tickets by End date. Q1 also holds End dates before 1 January of the IKU year (recorded early), Q4 also holds End dates after 31 December, and Cumulative is Q1 through the selected quarter, so in Q1 both numbers are the same. Start date and record date no longer decide the quarter. Past quarters are recalculated.",
+        "Explanations on the Performance cards and in Settings IKU follow the new rule."
+      ]
+    },
     {
       "version": "rel.20261225.14",
       "notes": [
