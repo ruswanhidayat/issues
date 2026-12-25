@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.10",
+  "version": "rel.20261225.11",
   "notes": [
+    "Monthly rate: lines are also rounded at sharp bends in the same direction, and stay straight when the slope is similar.",
+    "Backlog uses the same legend style as Completion.",
     "Monthly rate: lines are straight between months and only rounded where the trend turns.",
     "Report and its PDF are now in English, with shorter texts.",
     "New Completion chart: Recorded, Completed and Not Proceeded per month, split by the month the ticket was recorded (this month, M-1, M-2, M-3 or earlier).",
@@ -8,11 +10,16 @@
     "New Backlog chart: tickets still open at the end of each month, with the same split.",
     "Click a block to open exactly those tickets in Issues.",
     "History is now in English, including field names, automatic values and automatic reasons of older entries. Reasons typed by people stay as written.",
-    "The filter label All processes is now All business processes.",
-    "On smaller desktop screens the Issues filters are more compact while a ticket panel is open, so labels are not cut off.",
-    "Issues, the ticket chain and BP details are now in English, with shorter texts and English month names."
+    "The filter label All processes is now All business processes."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.11",
+      "notes": [
+        "Monthly rate: lines are also rounded at sharp bends in the same direction, and stay straight when the slope is similar.",
+        "Backlog uses the same legend style as Completion."
+      ]
+    },
     {
       "version": "rel.20261225.10",
       "notes": [
