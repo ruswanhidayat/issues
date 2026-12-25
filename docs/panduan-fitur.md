@@ -47,7 +47,7 @@ Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (I
 Nama asli dan alias hanya disimpan di browser (lihat [Privasi data petugas](../README.md#privasi-data-petugas)), jadi perlu dimuat di tiap browser.
 
 - **Admin:** Settings > Umum > Referensi nama petugas.
-- **User:** Akun User tidak punya akses Settings, jadi di header (dan di menu pada mobile) ada tombol **Muat nama**. Pilih file CSV referensi (kolom kode, nama, dan alias; boleh file unduhan dari Settings). Hanya kode yang sudah ada yang dimuat. Nama dan alias disimpan di browser itu saja (IndexedDB), sedangkan level dan kapasitas diabaikan karena itu data bersama. Jadi setelah login sebagai Admin di browser yang sama, alias sudah ada dan tidak perlu unggah ulang.
+- **User:** Akun User tidak punya akses Settings, jadi di header (dan di menu pada mobile) ada tombol **Load names**. Pilih file CSV referensi (kolom kode, nama, dan alias; boleh file unduhan dari Settings). Hanya kode yang sudah ada yang dimuat. Nama dan alias disimpan di browser itu saja (IndexedDB), sedangkan level dan kapasitas diabaikan karena itu data bersama. Jadi setelah login sebagai Admin di browser yang sama, alias sudah ada dan tidak perlu unggah ulang.
 
 Kode pengguna yang tampil sebagai JIRAUSERxxxxx diisi di tabel **Personil** (Settings), kolom **Alias** di antara Kode dan Nama. Satu personil boleh punya beberapa alias (pisahkan dengan titik koma), dan satu alias hanya boleh milik satu kode. Alias juga bisa ikut diunggah lewat kolom `alias` di file referensi petugas. Seperti nama, alias hanya tersimpan di browser dan tidak masuk server atau cadangan.
 
@@ -57,12 +57,11 @@ Teks di halaman ini berbahasa Inggris. Isinya pekerjaan yang belum selesai untuk
 
 - **Kartu angka:** Overdue (merah kalau ada isinya), Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming. Baris kecil di bawah angka membandingkannya dengan kondisi 7 hari sebelumnya, misalnya "5 more than last week". Angka minggu lalu dihitung ulang dari tanggal tiket (rekam, mulai, end, selesai, Not Proceeded); tanggal mulai dan End date yang berubah setelah itu dikembalikan ke nilai lama dari History. Perubahan tipe, PIC, dan BP tidak dikembalikan. Arahkan kursor ke baris itu untuk melihat angka minggu lalu.
 - **Open work by business process:** ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak, bulatan merah adalah jumlah yang overdue. Klik kotak untuk membuka Gantt atau Kalender.
-- **Recent activity:** tiket yang terakhir selesai, lewat End date, atau Not Proceeded, menurut tanggal kejadiannya (bukan waktu diinput). Klik baris untuk membuka tiketnya.
 - **Unit achievement:** realisasi akumulatif sampai triwulan berjalan. Garis berlabel di luar busur adalah target triwulan. Teks di bawah angka adalah selisihnya dalam poin persen (pp): Gap to Target kalau masih kurang, Exceeded by kalau sudah lebih.
 - **Workload** (5 hari kerja ke depan) dan **Need Attention**.
 - **IKU per triwulan:** pita Q1 sampai Q4 di bawah, capaian akumulatif unit.
 
-Tata letaknya menyesuaikan lebar layar. Di layar lebar dan cukup tinggi semuanya muat satu halaman, selain itu halaman bisa digulir. Tidak ada gulir di dalam kartu: baris Workload menyusut mengikuti tinggi kartu, Recent activity menampilkan baris sebanyak yang muat (5 di layar kecil), Need Attention memakai badge More, dan huruf treemap menyesuaikan ukuran kotak.
+Tata letaknya menyesuaikan lebar layar. Di layar lebar dan cukup tinggi semuanya muat satu halaman, selain itu halaman bisa digulir. Tidak ada gulir di dalam kartu: baris Workload menyusut mengikuti tinggi kartu, Need Attention memakai badge More, dan huruf treemap menyesuaikan ukuran kotak.
 
 ## Workload dan rekomendasi
 
@@ -107,7 +106,7 @@ Tiap grafik punya ringkasan teks otomatis. Di layar kecil, filter, kartu angka, 
 
 ## Import
 
-Header menampilkan **Data per** (di kiri pill user, di menu pada mobile, dan di PDF Report): waktu impor terakhir yang menambah atau memperbarui tiket. Impor yang semuanya dilewati atau gagal tidak mengubahnya. Kalau belum ada impor tertulis "Belum ada impor".
+Header menampilkan **Data as of** (di kiri pill user dan di menu pada mobile; di PDF Report tertulis "Data per"): waktu impor terakhir yang menambah atau memperbarui tiket. Impor yang semuanya dilewati atau gagal tidak mengubahnya. Kalau belum ada impor tertulis "No imports yet".
 
 Hanya untuk Admin, di desktop. Tombol **Impor** di Issues juga membuka halaman ini. Ekspor CSV ada di sini (semua tiket atau sesuai filter Issues).
 
