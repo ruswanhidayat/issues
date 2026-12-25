@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.15",
+  "version": "rel.20261225.16",
   "notes": [
+    "Settings IKU: new switch Quarter follows parent target, per IKU year. On: Staff and Specialist tickets count in the quarter of their Work Package or Hotfix End date, so one activity is counted at the same time. Off (default): every ticket counts in the quarter of its own End date, also for Specialists. Ticket scores do not change, and switching recalculates the whole IKU year.",
+    "Performance and Settings explanations follow the active rule.",
     "Performance: Quarter only and Cumulative now both pick tickets by End date. Q1 also holds End dates before 1 January of the IKU year (recorded early), Q4 also holds End dates after 31 December, and Cumulative is Q1 through the selected quarter, so in Q1 both numbers are the same. Start date and record date no longer decide the quarter. Past quarters are recalculated.",
     "Explanations on the Performance cards and in Settings IKU follow the new rule.",
     "Performance, rule 3: the number of Staff and Specialists only counts people who have tickets in the period, the same people used for each level's average. A level with no tickets no longer pulls the unit down as 0%, and if nobody has tickets yet the unit shows No data instead of 0%. Past quarters are recalculated with this rule.",
@@ -8,11 +10,16 @@
     "External status of people and business processes now has a start date. Checking or unchecking External sets it to today, and the date can be changed under the checkbox (people) or the name (business process), or cleared to apply from the start. Each change is listed in History.",
     "Report, Performance, Dashboard and Issues count each ticket by the External status on its completion or Not Proceeded date, or today if it is still open. Past quarters stay the same when someone moves. Existing External marks without a date still apply from the start.",
     "Monthly charts in Report have a new info box: a title and one line per item, with the same colors as the legend. Hover on desktop, or tap on a touch screen and then tap a number to open those tickets in Issues.",
-    "Monthly rate shows how Same month is counted: Recorded, Completed same month and Not proceeded.",
-    "Monthly rate: lines are also rounded at sharp bends in the same direction, and stay straight when the slope is similar.",
-    "Backlog uses the same legend style as Completion."
+    "Monthly rate shows how Same month is counted: Recorded, Completed same month and Not proceeded."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.16",
+      "notes": [
+        "Settings IKU: new switch Quarter follows parent target, per IKU year. On: Staff and Specialist tickets count in the quarter of their Work Package or Hotfix End date, so one activity is counted at the same time. Off (default): every ticket counts in the quarter of its own End date, also for Specialists. Ticket scores do not change, and switching recalculates the whole IKU year.",
+        "Performance and Settings explanations follow the active rule."
+      ]
+    },
     {
       "version": "rel.20261225.15",
       "notes": [
