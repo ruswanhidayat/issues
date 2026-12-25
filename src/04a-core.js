@@ -241,7 +241,7 @@ function fitRows(k,box,head,row){
  if(n===PERS[k])return false;PERS[k]=n;return true}
 function qbarHtml(y){
  const cq=defQ(y);
- const cells=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const v=st?pctE(unitCapaian(y,'akum',i).unit):'Not started';return `<a href="#capaian" data-a="qgo" data-y="${y}" data-q="${i}" class="${i===cq?'on':''}"><b>Q${i}</b><span>${v}</span></a>`}).join('');
+ const cells=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const u=st?unitCapaian(y,'akum',i):null;const v=!st?'Not started':u.hasData?pctE(u.unit):'No data';return `<a href="#capaian" data-a="qgo" data-y="${y}" data-q="${i}" class="${i===cq?'on':''}"><b>Q${i}</b><span>${v}</span></a>`}).join('');
  return `<div class="qbar"><div><span class="y">IKU ${y}</span><small>Cumulative achievement</small></div><div class="qs">${cells}</div></div>`;
 }
 ACT.ckcopy=async a=>{const t=a.dataset.t;let ok=await copyText(t);if(!ok){try{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e){}}toast(ok?'Copied: '+t:'Could not copy. Copy it manually: '+t)};
