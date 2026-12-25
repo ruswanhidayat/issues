@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261224",
+  "version": "rel.20261225",
   "notes": [
+    "Dashboard: text is now in English with shorter explanations. Number cards compare with last week, Overdue is red, a Recent activity card is added, the business process chart is smaller, dark areas are lighter, and numbers are bolder.",
     "Dashboard: animasi air di busur Capaian unit diganti: muka air yang meliuk mengalir pelan dari nol ke titik realisasi, diam beberapa detik di ujung, lalu mengulang dari awal. Busurnya sedikit lebih tebal.",
     "Dashboard: busur Capaian unit langsung tampil di angka realisasi, dan isiannya punya gelombang air yang terus mengalir dari nol ke titik realisasi.",
     "Report: Sebaran per business process, Waktu penyelesaian, dan ring Status tiket kini memakai gaya blok bersudut bulat yang sama dengan Penyelesaian per bulan, juga di PDF. Ukuran blok tetap sebanding dengan angkanya, jumlah tiket tertulis di blok Sebaran yang cukup lebar, dan batang Rencana diarsir.",
@@ -9,10 +10,15 @@
     "Settings IKU: penjelasan Tahun IKU diringkas dan disesuaikan. Tahun IKU yang diisi manual tidak ikut berubah saat End date berubah.",
     "Dokumentasi: README dipisah jadi informasi umum, panduan fitur, panduan pasang dan fork, dan riwayat versi. Isinya disesuaikan dengan perilaku aplikasi terbaru. Tidak ada perubahan di aplikasi.",
     "Settings: kartu Update tersedia hanya menampilkan catatan versi di antara yang terpasang dan yang terbaru, dikelompokkan per versi.",
-    "Settings: setelah Sync dari repo asli, halaman menunggu deploy selesai lalu memuat ulang sendiri ke versi baru, tanpa refresh manual. Berlaku mulai update berikutnya setelah versi ini terpasang.",
-    "Assignment: warna badge dibedakan: Unit biru abu-abu, Otomatis hijau, Manual ungu, Tidak diukur abu-abu."
+    "Settings: setelah Sync dari repo asli, halaman menunggu deploy selesai lalu memuat ulang sendiri ke versi baru, tanpa refresh manual. Berlaku mulai update berikutnya setelah versi ini terpasang."
   ],
   "releases": [
+    {
+      "version": "rel.20261225",
+      "notes": [
+        "Dashboard: text is now in English with shorter explanations. Number cards compare with last week, Overdue is red, a Recent activity card is added, the business process chart is smaller, dark areas are lighter, and numbers are bolder."
+      ]
+    },
     {
       "version": "rel.20261224",
       "notes": [

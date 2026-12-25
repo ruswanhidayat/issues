@@ -53,9 +53,16 @@ Kode pengguna yang tampil sebagai JIRAUSERxxxxx diisi di tabel **Personil** (Set
 
 ## Dashboard
 
-Ringkasan pekerjaan belum selesai per business process, kartu Overdue, Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming, beban kerja, dan panel Need Attention. Tata letaknya bento dan responsif: lima kartu angka, treemap, capaian unit, beban kerja, Need Attention, dan pita triwulan ditata ulang menurut lebar layar (1 sampai 5 kolom). Di layar lebar dan cukup tinggi semuanya muat satu halaman, selain itu halaman bisa digulir. Tidak ada gulir di dalam kartu: baris Beban kerja menyusut mengikuti tinggi kartu (dan dipotong kalau tetap tidak muat), Need Attention memakai badge Lainnya, dan huruf treemap menyesuaikan ukuran kotak.
+Teks di halaman ini berbahasa Inggris. Isinya pekerjaan yang belum selesai untuk tipe tiket yang dicentang sebagai satuan hitung di Settings.
 
-Busur Capaian unit menampilkan realisasi akumulatif sampai triwulan berjalan. Garis berlabel di luar busur adalah target triwulan. Teks di bawah angka adalah selisihnya dalam poin persen (pp): Gap to Target kalau masih kurang, Exceeded by kalau sudah lebih.
+- **Kartu angka:** Overdue (merah kalau ada isinya), Due Today, Due This Week (Due Next Week saat akhir pekan), In Progress, dan Upcoming. Baris kecil di bawah angka membandingkannya dengan kondisi 7 hari sebelumnya, misalnya "5 more than last week". Angka minggu lalu dihitung ulang dari tanggal tiket (rekam, mulai, end, selesai, Not Proceeded); tanggal mulai dan End date yang berubah setelah itu dikembalikan ke nilai lama dari History. Perubahan tipe, PIC, dan BP tidak dikembalikan. Arahkan kursor ke baris itu untuk melihat angka minggu lalu.
+- **Open work by business process:** ukuran kotak mengikuti jumlah pekerjaan, warna makin tua makin banyak, bulatan merah adalah jumlah yang overdue. Klik kotak untuk membuka Gantt atau Kalender.
+- **Recent activity:** tiket yang terakhir selesai, lewat End date, atau Not Proceeded, menurut tanggal kejadiannya (bukan waktu diinput). Klik baris untuk membuka tiketnya.
+- **Unit achievement:** realisasi akumulatif sampai triwulan berjalan. Garis berlabel di luar busur adalah target triwulan. Teks di bawah angka adalah selisihnya dalam poin persen (pp): Gap to Target kalau masih kurang, Exceeded by kalau sudah lebih.
+- **Workload** (5 hari kerja ke depan) dan **Need Attention**.
+- **IKU per triwulan:** pita Q1 sampai Q4 di bawah, capaian akumulatif unit.
+
+Tata letaknya menyesuaikan lebar layar. Di layar lebar dan cukup tinggi semuanya muat satu halaman, selain itu halaman bisa digulir. Tidak ada gulir di dalam kartu: baris Workload menyusut mengikuti tinggi kartu, Recent activity menampilkan baris sebanyak yang muat (5 di layar kecil), Need Attention memakai badge More, dan huruf treemap menyesuaikan ukuran kotak.
 
 ## Workload dan rekomendasi
 
