@@ -71,7 +71,7 @@ table.nw td:first-child,table.nw td:nth-child(6),table.nw td:nth-child(7){white-
 /* Settings: daftar ringkas dan panel edit */
 .mgp,.mg2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}.mg2{grid-template-columns:repeat(2,minmax(0,1fr))}.mg2>.card,.mst>.card{margin:0;min-width:0;max-width:none}.card+.mg2{margin-top:18px}
 .lst td{vertical-align:middle;padding-top:10px;padding-bottom:10px}.lst b{font-weight:500}.lst td>small{color:var(--mute);margin-left:8px;display:inline}.lty td>small{display:block;margin:0}.lst td:last-child,.lst th:last-child{width:40px;text-align:right;padding-left:0}.lst tr.sel td{background:var(--tint)}.lp th:nth-child(3),.lp td:nth-child(3),.lb th:nth-child(2),.lb td:nth-child(2),.lty :is(th,td):is(:nth-child(3),:nth-child(4)){text-align:center}.lst th{vertical-align:bottom}
-.tag.exg{background:#E7E9EC;color:#5A6775;margin:4px 0 0;display:block;width:max-content;max-width:100%;white-space:nowrap}.lp td:nth-child(2){white-space:nowrap}.ck1{color:var(--ac);font-weight:600}
+.lp td:first-child,.lb td:first-child{width:38%;max-width:0}.lb td:first-child{width:75%}.lst .exw{gap:8px}.lst .exw small{color:var(--mute);flex:none}.lp td,.lb td{height:48px;padding-top:0;padding-bottom:0;white-space:nowrap}.exn{flex:none;border:1px dashed #C2255C;color:#C2255C;border-radius:999px;padding:0 6px;font-size:10px;line-height:14px;white-space:nowrap}.ck1{color:var(--ac);font-weight:600}
 .cr1{display:flex;align-items:center;gap:6px;min-width:0}.cr1 b{font-size:12px;color:var(--mute);flex:none}.chp.ro{height:24px;padding:0 10px;font-size:12px;max-width:170px;flex:0 1 auto}
 .adb{margin-top:14px;flex-wrap:nowrap}.adb input:not([type=date]){flex:1;min-width:0;max-width:280px}.adb select{width:150px}
 .hlp{font-size:12px;color:var(--mute);line-height:1.45;margin:4px 0 0}.edh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}.edh h2{margin:0;overflow-wrap:anywhere;min-width:0}
@@ -438,7 +438,7 @@ input[type=date]{position:relative;-webkit-appearance:none;appearance:none;paddi
 .mst table.hlt,.mst table.hlt tbody,.mst table.hlt colgroup,.mst table.hlt tr:has(th){display:none}.mst table.hlt,.mst table.hlt tbody{display:block!important;width:100%}.mst table.hlt tr:has(td){display:grid;grid-template-columns:52px 34px minmax(0,1fr) auto;grid-template-areas:"tg hr kt ak";gap:2px 8px;align-items:center}.mst table.hlt td:nth-child(1){grid-area:tg;font-weight:600}.mst table.hlt td:nth-child(2){grid-area:hr}.mst table.hlt td:nth-child(3){grid-area:kt}.mst table.hlt td:nth-child(4){grid-area:ak}
 .mst table.mt tr{background:none!important;border-top:1px solid var(--line2);padding:10px 0}.mst table.mt td{display:block;padding:0;border:0;min-width:0}
 .mst table.lst,.mst table.lst tbody{display:block;width:100%}.mst table.lst tr:has(th){display:none}.mst table.lst tr{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:2px 10px;padding:12px 0;position:relative}.mst table.lst tr td{background:none!important}.mst table.bkt,.mst table.bkt tbody{display:block}.mst table.bkt tr:has(th){display:none}.mst table.bkt tr{display:grid;grid-template-columns:1fr auto auto;gap:2px 12px}.mst table.bkt td:nth-child(2)::after{content:" tickets"}.mst table.bkt td:last-child{grid-column:1/-1}.mst table.lst td{grid-column:1;text-align:left!important;font-size:12.5px;color:var(--mute);width:auto!important}.mst table.lst td:first-child{font-size:14px;color:var(--ink)}.mst table.lst td:last-child{grid-column:2;grid-row:1/span 4;align-self:center}.mst table.lst td[data-l]::before{content:attr(data-l)}
-.mst table.lp tr,.mst table.lty tr{grid-template-columns:auto minmax(0,1fr) 36px}.mst table.lp td:nth-child(1),.mst table.lp td:nth-child(4),.mst table.lty td:nth-child(1),.mst table.lty td:nth-child(2){grid-column:1/3}.mst table.lp td:nth-child(3),.mst table.lty td:nth-child(4){grid-column:2}.mst table.lp td:last-child,.mst table.lty td:last-child{grid-column:3;grid-row:1/span 5}.mst table.lp td:nth-child(4){margin-top:4px}.mst table.lp td:nth-child(4):has(.no){display:none}.mst table.lty td:nth-child(n+2):has(>.no){display:none}.mst table.lty td:nth-child(5),.mst table.lty td:nth-child(6){grid-column:1/3}.mst table.lty td:nth-child(2){margin:2px 0}.mst table.lty tr:has(td:nth-child(3)>.no) td:nth-child(4){grid-column:1/3}.mst table.lty td>small{display:inline;margin-left:4px;font-size:inherit}
+.mst table.lp tr,.mst table.lty tr{grid-template-columns:auto minmax(0,1fr) 36px}.mst table.lp td:nth-child(1),.mst table.lp td:nth-child(4),.mst table.lty td:nth-child(1),.mst table.lty td:nth-child(2){grid-column:1/3}.mst table.lp td:nth-child(3),.mst table.lty td:nth-child(4){grid-column:2}.mst table.lp td:last-child,.mst table.lty td:last-child{grid-column:3;grid-row:1/span 5}.mst table.lp tr{grid-template-columns:auto auto minmax(0,1fr) 36px;align-items:center;grid-template-rows:20px 26px}.mst table.lp td,.mst table.lb td{height:auto;max-width:none}.mst table.lp td:nth-child(1){grid-column:1/4}.mst table.lp td:nth-child(2){grid-column:1}.mst table.lp td:nth-child(3){grid-column:2}.mst table.lp td:nth-child(4){grid-column:3}.mst table.lp td:last-child{grid-column:4;grid-row:1/3}.mst table.lp td:nth-child(4):has(.no){visibility:hidden}.mst table.lty td:nth-child(n+2):has(>.no){display:none}.mst table.lty td:nth-child(5),.mst table.lty td:nth-child(6){grid-column:1/3}.mst table.lty td:nth-child(2){margin:2px 0}.mst table.lty tr:has(td:nth-child(3)>.no) td:nth-child(4){grid-column:1/3}.mst table.lty td>small{display:inline;margin-left:4px;font-size:inherit}
 .edh .ib2{display:none}.mgp,.mg2{display:flex;flex-direction:column;gap:10px}.mgp>*,.mg2>*{width:100%}.card+.mg2{margin-top:10px}.mst .adb{grid-template-columns:minmax(0,1fr) auto}.mst .adb:has(select){grid-template-columns:minmax(0,1fr) 120px auto}.mst .adb:has([type=date]){grid-template-columns:140px minmax(0,1fr) auto}.mst .adb input{max-width:none}.hsc{max-height:360px}
 .mst .bar .f{margin:0!important}.mst .bar:has(>.inf):not(:has(#ky)){grid-template-columns:minmax(0,1fr) auto;align-items:center}.h3i{display:flex;justify-content:space-between;align-items:center}.mst .bar>.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}.mst .bar>.seg button{padding:0 6px}.mst .bar>.seg button{width:100%;text-align:center;justify-content:center}.twl{display:none}.tws{display:inline}.mst table.tt td{text-align:left}.mst table.tt td:nth-child(2)::before,.mst table.tt td:nth-child(5)::before{text-align:left}
 .mst table.tgt td,.mst table.tgt th{white-space:nowrap;word-break:normal!important}.mst table.tgt td:first-child,.mst table.tgt th:first-child{width:25%}.mst table.tgt td{font-size:0!important}.mst table.tgt td:first-child{font-size:12px!important}.mst table.tgt input.ti{display:block;width:100%!important;font-size:13px!important}.mst table.prv th{white-space:normal}.mst table.prv td,.mst table.prv th{word-break:normal!important;overflow-wrap:normal}.mst table.prv td:first-child,.mst table.prv th:first-child{width:30%}
@@ -582,7 +582,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.29';
+const APP_VERSION='rel.20261225.30';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1141,7 +1141,7 @@ function seedData(nChains){
  return Store.clear('tickets').then(()=>Store.clear('history')).then(()=>Store.many('tickets',b)).then(saveMeta);
 }
 function clearAll(){
- DB.tickets=[];DB.history=[];DB.bps=[];DB.people=[];REF={};saveRef();ALIAS={};saveAlias();DB.now='';NOW_OVERRIDE='';DB.types=defTypes();DB.hol=DB.defs&&DB.defs.hol?clone(DB.defs.hol):{};holFill();DB.rules={soon:2,weekend:false};DB.kpi={};ensureYears();reindex();
+ DB.tickets=[];DB.history=[];DB.bps=[];DB.people=[];REF={};saveRef();ALIAS={};saveAlias();DB.now='';NOW_OVERRIDE='';DB.types=defTypes();DB.hol=DB.defs&&DB.defs.hol?clone(DB.defs.hol):{};holFill();DB.rules={soon:2,weekend:false,capStd:DB.rules.capStd};DB.kpi={};ensureYears();reindex();
  return Store.clear('tickets').then(()=>Store.clear('history')).then(saveMeta);
 }
 /* ============ UI core ============ */
@@ -1609,6 +1609,7 @@ const Remote={
    if(j.meta&&!this.pend.m){applyMeta(j.meta);changed=true}
   }
   if(changed){reindex();if(!j.full)softRender()}
+  if(j.full)capStdOnce();
   return true;
  },
  startPolling(){
@@ -1617,6 +1618,13 @@ const Remote={
   document.addEventListener('visibilitychange',()=>{if(this.authed&&!document.hidden&&!this.busy)this.pull(false)});
  }
 };
+/* Sekali saja, diminta pemilik aplikasi utama 25 Des 2026: kapasitas semua orang disamakan dengan bawaan levelnya.
+   Tidak jalan di fork atau mode browser. Penandanya rules.capStd, nilai lama dan baru dicatat di History. */
+const CAPSTD_END='2027-01-31';
+function capStdOnce(){
+ if(!Remote.main||Remote.role!=='admin'||DB.rules.capStd||fmtD(new Date())>CAPSTD_END)return;
+ let n=0;for(const p of DB.people){const to=DEFCAP[p.level];if(!to||p.name===UNK||p.cap===to)continue;logExt('p',p.name,'Capacity',String(p.cap),String(to),'Matched to the level default');p.cap=to;n++}
+ DB.rules.capStd=true;saveMeta();if(n)setTimeout(()=>toast('Capacity of '+n+(n===1?' person':' people')+' now matches their level. Old values are in History.','',8000),600)}
 function softRender(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(S.tiket.mode||S.pen.draft)return;render()}
 function syncText(){if(Remote.err)return 'Could not save. '+(Remote.busy?'':'Trying again...');return (Remote.busy||Remote.hasPending())?'Saving to server...':'Saved to server'}
 function setSync(){const e=document.getElementById('sync');if(e){e.textContent=syncText();e.className=Remote.err?'bad':''}}
@@ -1843,7 +1851,7 @@ ACT.rsort=a=>{const f=S.rw,k=a.dataset.k,s=f.sort||{k:'ts',d:-1};f.sort=f.sort&&
 PAGES.riwayat=()=>{
  const f=S.rw;const ids=new Set(DB.history.filter(h=>!h.kind).map(h=>h.id));
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Ticket changes, and External status of people and business processes, with the values before and after.</p>
-<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI','External','External date'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI','External','External date','Capacity'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
 <span class="sub" style="margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${nTk(ids.size)}, ${DB.history.length} change${DB.history.length===1?'':'s'}<span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="System rows are created automatically, for example when an IKU year is recalculated.">i</span></span></div>
 <div class="card" id="rlist">${rwTable()}</div></div></div></div>`;
 };
@@ -2056,11 +2064,11 @@ ACT.edopen=a=>{S.master.ed={k:a.dataset.k,i:+a.dataset.i2};render()};
 ACT.edclose=()=>{S.master.ed=null;render()};
 const edSel=(k,i)=>{const e=S.master.ed;return e&&e.k===k&&e.i===i?' sel':''};
 const chipT=(n,c)=>`<span class="chp ro" style="--bg:${c[0]};--fg:${c[1]}"><span class="ct">${esc(n)}</span></span>`;
-const chipRow=(L,col,none)=>L.length?`<span class="cr1" title="${esc(L.join(', '))}">${L.slice(0,2).map(n=>chipT(n,col(n))).join('')}${L.length>2?`<b>+${L.length-2}</b>`:''}</span>`:`<span class="no">${none}</span>`;
-/* badge status eksternal hari ini, atau perubahan yang sudah dijadwalkan */
-function extBadge(o){const h=o.exh||[],on=extAt(o),nx=h.find(x=>x.from>today()),cur=h.filter(x=>x.from<=today()).pop();
- const t=nx?(on?'External until '+dshowE(addDays(nx.from,-1),1):'External from '+dshowE(nx.from,1)):on?'External'+(cur?' since '+dshowE(cur.from,1):''):'';
- return t?`<span class="tag exg" title="${esc(extPeriods(o))}">${t}</span>`:''}
+const chipRow=(L,col,none,m=2)=>L.length?`<span class="cr1" title="${esc(L.join(', '))}">${L.slice(0,m).map(n=>chipT(n,col(n))).join('')}${L.length>m?`<b>+${L.length-m}</b>`:''}</span>`:`<span class="no">${none}</span>`;
+/* badge ex yang sama dengan Issues, sebaris dengan nama. Perubahan yang masih akan datang memakai garis tepi dan tanggal, supaya tidak terbaca sudah external */
+function extBadge(o){if(extAt(o))return exMark(extPeriods(o));const nx=(o.exh||[]).find(x=>x.on&&x.from>today());
+ return nx?`<span class="exn" title="${esc(extPeriods(o))}">ex from ${dshowE(nx.from,nx.from.slice(0,4)!==today().slice(0,4))}</span>`:''}
+const nmCell=(n,code,o)=>`<div class="exw"><b class="ext" title="${esc(n)}">${esc(n)}</b>${code?`<small>${esc(code)}</small>`:''}${extBadge(o)}</div>`;
 const edBtn=(k,i,l)=>`<button class="ib2 pb" data-a="edopen" data-k="${k}" data-i2="${i}" aria-label="Edit ${esc(l)}" title="Edit">${PEN}</button>`;
 const edTr=(k,i)=>`<tr class="clk${edSel(k,i)}" data-a="edopen" data-k="${k}" data-i2="${i}">`;
 function extField(o,k,i){const h=o.exh||[],last=h.length?h[h.length-1].on:!!o.ext,has=h.length||o.ext;
@@ -2072,7 +2080,7 @@ function edPanel(){const e=S.master.ed,o=e&&ED[e.k]()[e.i];if(!o){S.master.ed=nu
  if(e.k==='b'){const n=bpCount(o.name);return wrap(o.name,`<label class="f">Name<input value="${esc(o.name)}" data-c="bpname" data-i2="${i}"></label><p class="hlp">Renaming also updates its ${nTk(n)}.</p>${extField(o,'b',i)}`,
   `${n?'':`<button class="lnk" data-a="bpdel" data-i2="${i}">Delete</button>`}${n?`<span class="hlp">In use by ${nTk(n)}, so it cannot be deleted.</span>`:''}`)}
  if(e.k==='p'){const n=DB.tickets.filter(t=>t.pic===o.name).length;
-  return wrap(nm(o.name),`<div class="r2"><label class="f">Code<input value="${esc(o.name)}" data-c="pname" data-i2="${i}"></label><label class="f">Capacity<input type="number" min="1" value="${o.cap}" data-c="pcap" data-i2="${i}"></label></div><p class="hlp">Capacity is the number of tickets per day that counts as 100% in Workload.</p>
+  return wrap(nm(o.name),`<div class="r2"><label class="f">Code<input value="${esc(o.name)}" data-c="pname" data-i2="${i}"></label><label class="f">Capacity<input type="number" min="1" value="${o.cap}" data-c="pcap" data-i2="${i}"></label></div><p class="hlp">Capacity is the number of tickets per day that counts as 100% in Workload. Changing the level sets it to that level\'s default.</p>
 <label class="f">Name<input value="${esc(REF[o.name]||'')}" placeholder="No name yet" data-c="pnm" data-i2="${i}"></label><label class="f">Alias<input value="${esc((ALIAS[o.name]||[]).join('; '))}" placeholder="No alias" data-c="palias" data-i2="${i}"></label><p class="hlp">Name and alias stay in this browser. An alias is another name used for this person in import files, separated by ; if there are several.</p>
 <label class="f">Level<select data-c="plevel" data-i2="${i}">${opts(LEVELS,o.level)}</select></label><p class="hlp">${{Staff:'IKU result comes from their own tickets.',Specialist:'IKU result comes from the Work Packages and Hotfixes their tickets belong to.','Lead Specialist':'IKU result is shown for information and not counted in the unit.',Manager:'IKU result is the same as the unit result.'}[o.level]||''}</p>
 <h3>Business processes</h3>${chipsHtml(i)}<p class="hlp">Only used to filter Workload.</p>${extField(o,'p',i)}`,
@@ -2088,11 +2096,11 @@ const KPIL={'':'No own score',wp:'By stages',ticket:'On time or late'};
 /* halaman daftar */
 const mpg=(k,n,per)=>{const M=S.master,P=Math.max(1,Math.ceil(n/per));if(!(M[k]>=1))M[k]=1;if(M[k]>P)M[k]=P;return M[k]};
 function peopleCard(){const pg=mpg('ppage',DB.people.length,10);
- const rows=slice(DB.people.map((p,i)=>({p,i})),pg,10).map(({p,i})=>`${edTr('p',i)}<td><b>${esc(nm(p.name))}</b>${nm(p.name)!==p.name?`<small>${esc(p.name)}</small>`:''}${extBadge(p)}</td><td>${esc(p.level)}</td><td data-l="Capacity ">${p.cap}</td><td>${chipRow(p.teams||[],bpColor,'–')}</td><td>${edBtn('p',i,nm(p.name))}</td></tr>`).join('');
+ const rows=slice(DB.people.map((p,i)=>({p,i})),pg,10).map(({p,i})=>`${edTr('p',i)}<td>${nmCell(nm(p.name),nm(p.name)!==p.name?p.name:'',p)}</td><td>${esc(p.level)}</td><td data-l="Capacity ">${p.cap}</td><td>${chipRow(p.teams||[],bpColor,'–',innerWidth<=1320?1:2)}</td><td>${edBtn('p',i,nm(p.name))}</td></tr>`).join('');
  return `<div class="card"><h2>People</h2><p class="sub">Select a person to edit their level, capacity, or external status.</p><table class="mt lst lp"><tr><th>Name</th><th>Level</th><th>Capacity</th><th>Business processes</th><th></th></tr>${rows||'<tr><td colspan="5" class="mut">No people yet.</td></tr>'}</table>${DB.people.length>10?pager(DB.people.length,pg,10,'master.ppage',1):''}
 <div class="bar adb"><input id="new_pn" placeholder="New person" aria-label="Name of the new person"><select id="new_pl" aria-label="Level of the new person">${opts(LEVELS,'Staff')}</select><button class="btn pri" data-a="padd">Add</button></div></div>`}
 function bpCard(){const pg=mpg('bpage',DB.bps.length,10);
- const rows=slice(DB.bps.map((b,i)=>({b,i})),pg,10).map(({b,i})=>`${edTr('b',i)}<td><b>${esc(b.name)}</b>${extBadge(b)}</td><td data-l="Tickets ">${bpCount(b.name)}</td><td>${edBtn('b',i,b.name)}</td></tr>`).join('');
+ const rows=slice(DB.bps.map((b,i)=>({b,i})),pg,10).map(({b,i})=>`${edTr('b',i)}<td>${nmCell(b.name,'',b)}</td><td data-l="Tickets ">${bpCount(b.name)}</td><td>${edBtn('b',i,b.name)}</td></tr>`).join('');
  return `<div class="card"><h2>Business processes</h2><p class="sub">Select one to rename it or mark it as external.</p><table class="mt lst lb"><tr><th>Name</th><th>Tickets</th><th></th></tr>${rows||'<tr><td colspan="3" class="mut">No business processes yet.</td></tr>'}</table>${DB.bps.length>10?pager(DB.bps.length,pg,10,'master.bpage',1):''}
 <div class="bar adb"><input id="new_bp" placeholder="New business process" aria-label="Name of the new business process"><button class="btn pri" data-a="bpadd">Add</button></div></div>`}
 function typeCard(){const yn=v=>v?'<span class="ck1" role="img" aria-label="Yes">✓</span>':'<span class="no">–</span>';
@@ -2143,7 +2151,8 @@ CHG.palias=a=>{const c=DB.people[+a.dataset.i2].name;const L=a.value.split(/[;|]
 CHG.pnm=a=>{const c=DB.people[+a.dataset.i2].name,v=a.value.trim();if(v)REF[c]=v;else delete REF[c];saveRef();flash('Name saved in this browser.')};
 CHG.pext=a=>{const p=DB.people[+a.dataset.i2];if(!p)return;extToggle(p,'p',a.checked)};
 CHG.pextd=a=>{const p=DB.people[+a.dataset.i2];if(p)extDateSet(p,'p',a.value)};
-CHG.plevel=a=>{DB.people[+a.dataset.i2].level=a.value;saveMeta();flash('Level updated.')};
+/* ganti level = kapasitas kembali ke bawaan level itu, setelah itu boleh diubah manual */
+CHG.plevel=a=>{const p=DB.people[+a.dataset.i2];p.level=a.value;if(p.name!==UNK)p.cap=defCap(p.level);saveMeta();flash('Level updated, capacity set to '+p.cap+'.')};
 CHG.pcap=a=>{DB.people[+a.dataset.i2].cap=Math.max(1,+a.value||1);saveMeta();flash('Capacity updated.')};
 ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;const u=DB.tickets.filter(t=>t.pic===n).length;if(u){S.master.cdel='';flash('',nm(n)+' still holds '+nTk(u)+'. Move them first.');return}if(!delGuard(a,'p:'+n,n))return;DB.people.splice(i,1);S.master.ed=null;delete REF[n];saveRef();delete ALIAS[n];saveAlias();saveMeta();flash('Person deleted.')};
 ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Enter a name that is not used yet.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:defCap(val('new_pl')||'Staff'),teams:[]});S.master.ppage=1e9;REF[c]=n;saveRef();saveMeta();flash('Person added.')};
@@ -2206,7 +2215,7 @@ ACT.abkrs=async a=>{const x=ABK.d&&ABK.d.items[+a.dataset.i2];if(!x||ABK.busy)re
 async function restoreFrom(text){
  let d;try{d=JSON.parse(text)}catch(e){S.master.bkmsg='This is not a valid backup.';render();return}
  if(!d||!d.meta||!Array.isArray(d.tickets)){S.master.bkmsg='This is not a Ticket Ops backup.';render();return}
- Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||'',hol:d.meta.hol||{}});holFill();
+ Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||'',hol:d.meta.hol||{}});DB.rules.capStd=true;holFill();
  DB.tickets=d.tickets;DB.history=d.history||[];fixLv();ensureYears();NOW_OVERRIDE=DB.now;reindex();
  await Store.clear('tickets');await Store.clear('history');await Store.many('tickets',DB.tickets);await Store.many('history',DB.history.slice().reverse());await saveMeta();
  S.master.bk='';S.master.bkmsg='Data restored: '+nTk(DB.tickets.length)+'.';render();
@@ -2228,7 +2237,7 @@ ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=
  if(D.riw){DB.history=[];await Store.clear('history')}
  if(D.pers){DB.people=[];REF={};saveRef();ALIAS={};saveAlias()}
  if(D.bp)DB.bps=[];
- if(D.tipe){DB.types=defTypes();DB.rules={soon:2,weekend:false};reindex()}
+ if(D.tipe){DB.types=defTypes();DB.rules={soon:2,weekend:false,capStd:DB.rules.capStd};reindex()}
  if(D.kpi){DB.kpi={};ensureYears()}
  if(D.sim){DB.now='';NOW_OVERRIDE=''}
  saveMeta();S.master.del={};flash('Selected data deleted.')};

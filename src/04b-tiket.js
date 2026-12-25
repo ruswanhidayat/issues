@@ -197,7 +197,7 @@ ACT.rsort=a=>{const f=S.rw,k=a.dataset.k,s=f.sort||{k:'ts',d:-1};f.sort=f.sort&&
 PAGES.riwayat=()=>{
  const f=S.rw;const ids=new Set(DB.history.filter(h=>!h.kind).map(h=>h.id));
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Ticket changes, and External status of people and business processes, with the values before and after.</p>
-<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI','External','External date'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI','External','External date','Capacity'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
 <span class="sub" style="margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${nTk(ids.size)}, ${DB.history.length} change${DB.history.length===1?'':'s'}<span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="System rows are created automatically, for example when an IKU year is recalculated.">i</span></span></div>
 <div class="card" id="rlist">${rwTable()}</div></div></div></div>`;
 };

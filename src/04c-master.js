@@ -140,11 +140,11 @@ ACT.edopen=a=>{S.master.ed={k:a.dataset.k,i:+a.dataset.i2};render()};
 ACT.edclose=()=>{S.master.ed=null;render()};
 const edSel=(k,i)=>{const e=S.master.ed;return e&&e.k===k&&e.i===i?' sel':''};
 const chipT=(n,c)=>`<span class="chp ro" style="--bg:${c[0]};--fg:${c[1]}"><span class="ct">${esc(n)}</span></span>`;
-const chipRow=(L,col,none)=>L.length?`<span class="cr1" title="${esc(L.join(', '))}">${L.slice(0,2).map(n=>chipT(n,col(n))).join('')}${L.length>2?`<b>+${L.length-2}</b>`:''}</span>`:`<span class="no">${none}</span>`;
-/* badge status eksternal hari ini, atau perubahan yang sudah dijadwalkan */
-function extBadge(o){const h=o.exh||[],on=extAt(o),nx=h.find(x=>x.from>today()),cur=h.filter(x=>x.from<=today()).pop();
- const t=nx?(on?'External until '+dshowE(addDays(nx.from,-1),1):'External from '+dshowE(nx.from,1)):on?'External'+(cur?' since '+dshowE(cur.from,1):''):'';
- return t?`<span class="tag exg" title="${esc(extPeriods(o))}">${t}</span>`:''}
+const chipRow=(L,col,none,m=2)=>L.length?`<span class="cr1" title="${esc(L.join(', '))}">${L.slice(0,m).map(n=>chipT(n,col(n))).join('')}${L.length>m?`<b>+${L.length-m}</b>`:''}</span>`:`<span class="no">${none}</span>`;
+/* badge ex yang sama dengan Issues, sebaris dengan nama. Perubahan yang masih akan datang memakai garis tepi dan tanggal, supaya tidak terbaca sudah external */
+function extBadge(o){if(extAt(o))return exMark(extPeriods(o));const nx=(o.exh||[]).find(x=>x.on&&x.from>today());
+ return nx?`<span class="exn" title="${esc(extPeriods(o))}">ex from ${dshowE(nx.from,nx.from.slice(0,4)!==today().slice(0,4))}</span>`:''}
+const nmCell=(n,code,o)=>`<div class="exw"><b class="ext" title="${esc(n)}">${esc(n)}</b>${code?`<small>${esc(code)}</small>`:''}${extBadge(o)}</div>`;
 const edBtn=(k,i,l)=>`<button class="ib2 pb" data-a="edopen" data-k="${k}" data-i2="${i}" aria-label="Edit ${esc(l)}" title="Edit">${PEN}</button>`;
 const edTr=(k,i)=>`<tr class="clk${edSel(k,i)}" data-a="edopen" data-k="${k}" data-i2="${i}">`;
 function extField(o,k,i){const h=o.exh||[],last=h.length?h[h.length-1].on:!!o.ext,has=h.length||o.ext;
@@ -156,7 +156,7 @@ function edPanel(){const e=S.master.ed,o=e&&ED[e.k]()[e.i];if(!o){S.master.ed=nu
  if(e.k==='b'){const n=bpCount(o.name);return wrap(o.name,`<label class="f">Name<input value="${esc(o.name)}" data-c="bpname" data-i2="${i}"></label><p class="hlp">Renaming also updates its ${nTk(n)}.</p>${extField(o,'b',i)}`,
   `${n?'':`<button class="lnk" data-a="bpdel" data-i2="${i}">Delete</button>`}${n?`<span class="hlp">In use by ${nTk(n)}, so it cannot be deleted.</span>`:''}`)}
  if(e.k==='p'){const n=DB.tickets.filter(t=>t.pic===o.name).length;
-  return wrap(nm(o.name),`<div class="r2"><label class="f">Code<input value="${esc(o.name)}" data-c="pname" data-i2="${i}"></label><label class="f">Capacity<input type="number" min="1" value="${o.cap}" data-c="pcap" data-i2="${i}"></label></div><p class="hlp">Capacity is the number of tickets per day that counts as 100% in Workload.</p>
+  return wrap(nm(o.name),`<div class="r2"><label class="f">Code<input value="${esc(o.name)}" data-c="pname" data-i2="${i}"></label><label class="f">Capacity<input type="number" min="1" value="${o.cap}" data-c="pcap" data-i2="${i}"></label></div><p class="hlp">Capacity is the number of tickets per day that counts as 100% in Workload. Changing the level sets it to that level\'s default.</p>
 <label class="f">Name<input value="${esc(REF[o.name]||'')}" placeholder="No name yet" data-c="pnm" data-i2="${i}"></label><label class="f">Alias<input value="${esc((ALIAS[o.name]||[]).join('; '))}" placeholder="No alias" data-c="palias" data-i2="${i}"></label><p class="hlp">Name and alias stay in this browser. An alias is another name used for this person in import files, separated by ; if there are several.</p>
 <label class="f">Level<select data-c="plevel" data-i2="${i}">${opts(LEVELS,o.level)}</select></label><p class="hlp">${{Staff:'IKU result comes from their own tickets.',Specialist:'IKU result comes from the Work Packages and Hotfixes their tickets belong to.','Lead Specialist':'IKU result is shown for information and not counted in the unit.',Manager:'IKU result is the same as the unit result.'}[o.level]||''}</p>
 <h3>Business processes</h3>${chipsHtml(i)}<p class="hlp">Only used to filter Workload.</p>${extField(o,'p',i)}`,
@@ -172,11 +172,11 @@ const KPIL={'':'No own score',wp:'By stages',ticket:'On time or late'};
 /* halaman daftar */
 const mpg=(k,n,per)=>{const M=S.master,P=Math.max(1,Math.ceil(n/per));if(!(M[k]>=1))M[k]=1;if(M[k]>P)M[k]=P;return M[k]};
 function peopleCard(){const pg=mpg('ppage',DB.people.length,10);
- const rows=slice(DB.people.map((p,i)=>({p,i})),pg,10).map(({p,i})=>`${edTr('p',i)}<td><b>${esc(nm(p.name))}</b>${nm(p.name)!==p.name?`<small>${esc(p.name)}</small>`:''}${extBadge(p)}</td><td>${esc(p.level)}</td><td data-l="Capacity ">${p.cap}</td><td>${chipRow(p.teams||[],bpColor,'–')}</td><td>${edBtn('p',i,nm(p.name))}</td></tr>`).join('');
+ const rows=slice(DB.people.map((p,i)=>({p,i})),pg,10).map(({p,i})=>`${edTr('p',i)}<td>${nmCell(nm(p.name),nm(p.name)!==p.name?p.name:'',p)}</td><td>${esc(p.level)}</td><td data-l="Capacity ">${p.cap}</td><td>${chipRow(p.teams||[],bpColor,'–',innerWidth<=1320?1:2)}</td><td>${edBtn('p',i,nm(p.name))}</td></tr>`).join('');
  return `<div class="card"><h2>People</h2><p class="sub">Select a person to edit their level, capacity, or external status.</p><table class="mt lst lp"><tr><th>Name</th><th>Level</th><th>Capacity</th><th>Business processes</th><th></th></tr>${rows||'<tr><td colspan="5" class="mut">No people yet.</td></tr>'}</table>${DB.people.length>10?pager(DB.people.length,pg,10,'master.ppage',1):''}
 <div class="bar adb"><input id="new_pn" placeholder="New person" aria-label="Name of the new person"><select id="new_pl" aria-label="Level of the new person">${opts(LEVELS,'Staff')}</select><button class="btn pri" data-a="padd">Add</button></div></div>`}
 function bpCard(){const pg=mpg('bpage',DB.bps.length,10);
- const rows=slice(DB.bps.map((b,i)=>({b,i})),pg,10).map(({b,i})=>`${edTr('b',i)}<td><b>${esc(b.name)}</b>${extBadge(b)}</td><td data-l="Tickets ">${bpCount(b.name)}</td><td>${edBtn('b',i,b.name)}</td></tr>`).join('');
+ const rows=slice(DB.bps.map((b,i)=>({b,i})),pg,10).map(({b,i})=>`${edTr('b',i)}<td>${nmCell(b.name,'',b)}</td><td data-l="Tickets ">${bpCount(b.name)}</td><td>${edBtn('b',i,b.name)}</td></tr>`).join('');
  return `<div class="card"><h2>Business processes</h2><p class="sub">Select one to rename it or mark it as external.</p><table class="mt lst lb"><tr><th>Name</th><th>Tickets</th><th></th></tr>${rows||'<tr><td colspan="3" class="mut">No business processes yet.</td></tr>'}</table>${DB.bps.length>10?pager(DB.bps.length,pg,10,'master.bpage',1):''}
 <div class="bar adb"><input id="new_bp" placeholder="New business process" aria-label="Name of the new business process"><button class="btn pri" data-a="bpadd">Add</button></div></div>`}
 function typeCard(){const yn=v=>v?'<span class="ck1" role="img" aria-label="Yes">✓</span>':'<span class="no">–</span>';
@@ -227,7 +227,8 @@ CHG.palias=a=>{const c=DB.people[+a.dataset.i2].name;const L=a.value.split(/[;|]
 CHG.pnm=a=>{const c=DB.people[+a.dataset.i2].name,v=a.value.trim();if(v)REF[c]=v;else delete REF[c];saveRef();flash('Name saved in this browser.')};
 CHG.pext=a=>{const p=DB.people[+a.dataset.i2];if(!p)return;extToggle(p,'p',a.checked)};
 CHG.pextd=a=>{const p=DB.people[+a.dataset.i2];if(p)extDateSet(p,'p',a.value)};
-CHG.plevel=a=>{DB.people[+a.dataset.i2].level=a.value;saveMeta();flash('Level updated.')};
+/* ganti level = kapasitas kembali ke bawaan level itu, setelah itu boleh diubah manual */
+CHG.plevel=a=>{const p=DB.people[+a.dataset.i2];p.level=a.value;if(p.name!==UNK)p.cap=defCap(p.level);saveMeta();flash('Level updated, capacity set to '+p.cap+'.')};
 CHG.pcap=a=>{DB.people[+a.dataset.i2].cap=Math.max(1,+a.value||1);saveMeta();flash('Capacity updated.')};
 ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;const u=DB.tickets.filter(t=>t.pic===n).length;if(u){S.master.cdel='';flash('',nm(n)+' still holds '+nTk(u)+'. Move them first.');return}if(!delGuard(a,'p:'+n,n))return;DB.people.splice(i,1);S.master.ed=null;delete REF[n];saveRef();delete ALIAS[n];saveAlias();saveMeta();flash('Person deleted.')};
 ACT.padd=()=>{const n=val('new_pn');if(!n||resolvePic(n)){flash('','Enter a name that is not used yet.');return}const c=newCode();DB.people.push({name:c,level:val('new_pl')||'Staff',cap:defCap(val('new_pl')||'Staff'),teams:[]});S.master.ppage=1e9;REF[c]=n;saveRef();saveMeta();flash('Person added.')};
@@ -290,7 +291,7 @@ ACT.abkrs=async a=>{const x=ABK.d&&ABK.d.items[+a.dataset.i2];if(!x||ABK.busy)re
 async function restoreFrom(text){
  let d;try{d=JSON.parse(text)}catch(e){S.master.bkmsg='This is not a valid backup.';render();return}
  if(!d||!d.meta||!Array.isArray(d.tickets)){S.master.bkmsg='This is not a Ticket Ops backup.';render();return}
- Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||'',hol:d.meta.hol||{}});holFill();
+ Object.assign(DB,{bps:d.meta.bps||[],people:d.meta.people||[],types:d.meta.types||DB.types,rules:d.meta.rules||DB.rules,kpi:d.meta.kpi||{},now:d.meta.now||'',hol:d.meta.hol||{}});DB.rules.capStd=true;holFill();
  DB.tickets=d.tickets;DB.history=d.history||[];fixLv();ensureYears();NOW_OVERRIDE=DB.now;reindex();
  await Store.clear('tickets');await Store.clear('history');await Store.many('tickets',DB.tickets);await Store.many('history',DB.history.slice().reverse());await saveMeta();
  S.master.bk='';S.master.bkmsg='Data restored: '+nTk(DB.tickets.length)+'.';render();
@@ -312,7 +313,7 @@ ACT.delrun=async()=>{const D=S.master.del||{};const sel=Object.keys(D).filter(k=
  if(D.riw){DB.history=[];await Store.clear('history')}
  if(D.pers){DB.people=[];REF={};saveRef();ALIAS={};saveAlias()}
  if(D.bp)DB.bps=[];
- if(D.tipe){DB.types=defTypes();DB.rules={soon:2,weekend:false};reindex()}
+ if(D.tipe){DB.types=defTypes();DB.rules={soon:2,weekend:false,capStd:DB.rules.capStd};reindex()}
  if(D.kpi){DB.kpi={};ensureYears()}
  if(D.sim){DB.now='';NOW_OVERRIDE=''}
  saveMeta();S.master.del={};flash('Selected data deleted.')};

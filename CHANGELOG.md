@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.29**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.30**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,14 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.30
+
+25 Desember 2026
+
+- Settings: external people and business processes now carry the same ex badge as in Issues, next to the name, so every row has the same height. A scheduled change shows as an outlined badge with its date.
+- Capacity follows the level: Manager 25, Lead Specialist 6, Specialist 4, Staff 2. It is filled in when a person is added or their level changes, and can still be edited.
+- Main app only: everyone's capacity is matched to their level once. The old values are kept in History.
 
 ### rel.20261225.29
 
