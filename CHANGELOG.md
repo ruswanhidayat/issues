@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.32**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.33**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,15 @@ Catatan yang sama tampil di file ini dan di kartu App version.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.33
+
+25 Desember 2026
+
+- Phone layout fixes. Page titles are no longer cut off, target badges and the People table in Performance stay inside their cards, and dates in the Workload filter show the full year.
+- Issues, History and Assignment on phones: ticket numbers, dates and business processes stay on one line, and longer names wrap instead of being cut off.
+- Settings on phones: the fields for adding a person or a holiday are full width again, and labels no longer overlap the target boxes.
+- Small links and close buttons are easier to tap, and iPhone no longer zooms in when you tap a field.
 
 ### rel.20261225.32
 

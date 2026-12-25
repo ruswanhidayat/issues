@@ -583,6 +583,50 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 }
 .dsh .qbar{}
 @media (min-width:700px){.dsh .qbar{flex-direction:row;align-items:center;flex-wrap:wrap;border-radius:999px;padding:8px 8px 8px 22px;gap:10px}.dsh .qbar .qs{display:flex;gap:8px;flex-wrap:wrap}.dsh .qbar a{height:36px;padding:0 16px;font-size:13px;gap:8px}}
+/* Penyesuaian layar HP. Ditaruh paling akhir supaya menang atas aturan sebelumnya. */
+@media (max-width:1320px){
+.tab b{font-size:min(45px,10.6vw)}
+.phn{flex-wrap:wrap;gap:4px 10px}
+.pti .ptv small{margin-left:4px;font-size:11px;white-space:nowrap}
+.hg{grid-auto-rows:minmax(40px,auto)}.hn{padding-top:2px;padding-bottom:2px}.hn b{white-space:normal;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tkpg .tb>.bar.b1 [data-a=newtiket]{grid-column:1/-1}
+.tkpg table.tk:not(.rw) tr{display:flex;flex-wrap:wrap;align-items:flex-start}
+.tkpg table.tk:not(.rw) tr::after{content:"";order:6;flex:0 0 100%;margin-top:-3px}
+.tkpg table.tk:not(.rw) td:nth-child(2){order:1;flex:1 0 auto;white-space:nowrap}.tkpg table.tk:not(.rw) td:nth-child(1){order:2}.tkpg table.tk:not(.rw) td:nth-child(10){order:3}
+.tkpg table.tk:not(.rw) td:nth-child(3){order:4;flex:0 0 100%}
+.tkpg table.tk:not(.rw) td:nth-child(4){order:5;min-width:0}.tkpg table.tk:not(.rw) td:nth-child(5){order:5}
+.tkpg table.tk:not(.rw) td:nth-child(7){order:7;min-width:0}.tkpg table.tk:not(.rw) td:nth-child(9){order:7}
+.tkpg table.tk:not(.rw) td[colspan]{flex:0 0 100%}
+.tkpg table.rw tr{grid-template-columns:fit-content(48%) minmax(0,1fr) auto}
+.pnm table.tx tr{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"tk tk sc" "ty ty ty" "yr yr yr" "ed dn dn"}
+.mst table.lty td[data-l^="On "],.mst table.lty td[data-l^="Parent"]{white-space:nowrap}
+.mst .chk:has(>[data-c=rsoon]){flex-wrap:wrap}
+.mst table.tgt td:first-child,.mst table.tgt th:first-child{width:30%}
+aside.pnl>.bar:has(>[data-a=closepanel]:only-child){padding:0}
+.chp button,.cpop .cx,table .lnk,.sub .lnk,.dsh .lnk{position:relative}
+.chp button::after,.cpop .cx::after,table .lnk::after,.sub .lnk::after,.dsh .lnk::after{content:"";position:absolute;inset:-5px 0}
+.chp button::after{inset:-8px -6px}.cpop .cx::after{inset:-12px}
+}
+@media (max-width:480px){
+.ckf input[type=date]{padding-left:10px;padding-right:26px;background-position:right 10px center}.ckf input[type=date][readonly]{padding-right:10px}
+.ckf>.btn{grid-column:1/-1;justify-self:stretch}
+.tkpg .tkl>.bar{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.pti{padding:12px 10px}.pti .tag{padding:2px 6px;font-size:10px;letter-spacing:-.01em}.phn .tag{margin-left:0}
+.ppl td,.ppl th{padding-left:3px;padding-right:3px}
+table.rpt td[data-l="On-Time Rate"] .rb{width:26px}table.rpt td:not(.rpn){overflow:visible}.cpop{max-width:calc(100vw - 16px)}
+.mst .adb:has(select),.mst .adb:has([type=date]){grid-template-columns:minmax(0,1fr) auto}.mst .adb:has(select)>:first-child,.mst .adb:has([type=date])>:first-child{grid-column:1/-1}
+.mst table.lp td:nth-child(3)::before{content:"Cap. "}.mst table.lp tr{column-gap:7px}.mst table.lp .chp.ro{padding:0 8px}.hn b{font-size:12px}
+.cal>div{padding:5px 1px}.cal .dh .tag{width:17px;min-width:17px}
+}
+@media (max-width:380px){
+.tkpg table.tk:not(.rw) tr{column-gap:6px}.tkpg table.tk:not(.rw) td .tag{padding-left:8px;padding-right:8px;font-size:11px}
+.pnm table.tx tr{grid-template-areas:"tk tk sc" "ty ty ty" "yr yr yr" "ed ed ed" "dn dn dn"}.pnm table.tx td:nth-child(5){text-align:left}
+.ppl td,.ppl th{padding-left:2px;padding-right:2px;font-size:11.5px}
+}
+@media (max-width:340px){
+.pul td,.pul th,.ppl td,.ppl th{padding-left:1px;padding-right:1px;font-size:10.5px}.pfm>.card,.pfg .card{padding-left:10px;padding-right:10px}
+.cal .dh b{font-size:11px}.cal .dh .tag{width:14px;min-width:14px;font-size:9px}
+}
 </style>
 </head>
 <body>

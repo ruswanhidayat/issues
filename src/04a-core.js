@@ -93,12 +93,13 @@ function fitBeban(){
  let n=rows.length,g=0;
  while(n>1&&c.scrollHeight>c.clientHeight+1&&g++<20){rows[--n].style.display='none'}
 }
+/* 0: muat, 1: tidak muat, 2: muat tapi nama terpotong di tengah kata */
 function fitTile(b,w,h){
  const n=b.querySelector('b'),s=b.querySelector('span:not(.ltd)');if(!n||!s)return 0;
  const m=Math.min(w,h),fs=Math.max(14,Math.min(30,Math.round(m*.26)));
  const modes=[['',fs,13],['',fs,12],['',Math.min(fs,22),11],['',Math.min(fs,18),10],['sm',18,11],['sm',16,10],['',Math.min(fs,18),10,1],['sm',16,10,1]];
  for(const [cl,nf,sf,aw] of modes){b.className='bx '+cl;n.style.fontSize=nf+'px';s.style.fontSize=sf+'px';s.style.overflowWrap=aw?'anywhere':'';
-  if(b.scrollHeight<=b.clientHeight+1&&b.scrollWidth<=b.clientWidth+1&&s.scrollWidth<=s.clientWidth+1)return 0}
+  if(b.scrollHeight<=b.clientHeight+1&&b.scrollWidth<=b.clientWidth+1&&s.scrollWidth<=s.clientWidth+1)return aw?2:0}
  return 1;
 }
 function fitTree(){
@@ -108,13 +109,14 @@ function fitTree(){
  if(W<50)return;
  const base=Math.round(W<520?W*1.05:W<800?330:280);t.style.minHeight=base+'px';
  const wts=vals.map(v=>Math.max(v,fl));let H=Math.max(t.clientHeight,base);
- for(let k=0;k<10;k++){
-  const R=sqTree(wts,W,H);let bad=0;
+ const lay=()=>{const R=sqTree(wts,W,H);let bad=0,cut=0;
   bx.forEach((b,i)=>{const r=R[i];b.style.left=(r[0]/W*100).toFixed(3)+'%';b.style.top=(r[1]/H*100).toFixed(3)+'%';b.style.width=(r[2]/W*100).toFixed(3)+'%';b.style.height=(r[3]/H*100).toFixed(3)+'%'});
   t.style.height=H+'px';
-  bx.forEach((b,i)=>{bad+=fitTile(b,R[i][2]-6,R[i][3]-6)});
-  if(!bad)break;H=Math.round(H*1.1);
- }
+  bx.forEach((b,i)=>{const f=fitTile(b,R[i][2]-6,R[i][3]-6);if(f===1)bad++;else if(f)cut++});
+  return bad?1:cut?2:0};
+ let ok=0,r=1;for(let k=0;k<10;k++){r=lay();if(r!==1){ok=H;break}H=Math.round(H*1.1)}
+ // layar HP: kalau ada nama yang terpotong di tengah kata, coba sedikit lebih tinggi dulu
+ if(r===2&&W<520){for(let k=0;k<6&&r;k++){H=Math.round(H*1.06);r=lay()}if(r){H=ok;lay()}}
  t.style.height='';t.style.minHeight=H+'px';
 }
 function fitCk(){

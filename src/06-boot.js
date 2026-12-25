@@ -1,4 +1,6 @@
 /* ============ boot ============ */
+/* iPhone dan iPad memperbesar halaman sendiri saat isian berhuruf di bawah 16px disentuh. maximum-scale mencegahnya, dan cubit untuk zoom tetap bisa di iOS. Android tidak diberi karena di sana cubit ikut mati. */
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){const v=document.querySelector('meta[name=viewport]');if(v)v.content+=', maximum-scale=1'}
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
  if(el.tagName==='INPUT'||el.tagName==='SELECT')return;
