@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.26",
+  "version": "rel.20261225.27",
   "notes": [
+    "Settings, IKU tab is now in plain English. Each setting says what changes when you edit it, with short examples for the harder ones.",
+    "The example result now shows the correct weight and points for stages inside a group. Real scores were not affected.",
     "In Performance, a person without tickets in the selected period now shows where their tickets are, for example \"No tickets yet · 1 due in Q2\".",
     "The year filter in Assignment and Settings now reads IKU 2026, IKU 2027, the same as in Performance.",
     "Assignment is now in short English, in the same style as the other pages.",
@@ -8,11 +10,16 @@
     "The marking panel opens only when a Work Package is selected, so the list uses the full width, and it stays in view while you scroll.",
     "Import: after a successful import the page is ready for the next file right away. The summary of the last import stays at the top, including rows left out because of problems in the file. If a row fails to save, the file and its preview stay open so you can try again.",
     "Import is now in English with a shorter layout. Columns are matched automatically and stay folded unless a required one is missing, and the Import button is at the top of the preview. How files are read and matched has not changed.",
-    "Performance: How it is counted now fills the card in two columns on wide screens.",
-    "Performance: the People table is split into Staff, Specialist and Lead Specialist. Only one group is open at a time, and each group always shows its number of people and averages.",
-    "Performance, Assignment and Settings IKU now open on the current calendar year. Other years can still be selected, and the rule that sets the IKU year of a ticket has not changed."
+    "Performance: How it is counted now fills the card in two columns on wide screens."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.27",
+      "notes": [
+        "Settings, IKU tab is now in plain English. Each setting says what changes when you edit it, with short examples for the harder ones.",
+        "The example result now shows the correct weight and points for stages inside a group. Real scores were not affected."
+      ]
+    },
     {
       "version": "rel.20261225.26",
       "notes": [
