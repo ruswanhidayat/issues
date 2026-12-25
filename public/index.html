@@ -570,7 +570,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.9';
+const APP_VERSION='rel.20261225.10';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2676,6 +2676,15 @@ const rpBlgChart=(D,o)=>rpBars(D,[{name:'Backlog',k:'o',c:RPSH.o,v:D.out}],Objec
 /* Monthly rate: batang Same month dan garis On-time rate pada satu skala 0-100%. Saat perbandingan menyala, tahun lalu lebih pucat dan garisnya putus-putus */
 const rpRateSer=D=>[{y:rpYear(D),bar:D.sc,line:D.rc,bc:'#90E0EF',lc:'#03045E',m:m=>m}].concat(D.rp?[{y:String(D.W.yr-1),bar:D.sp,line:D.rp,bc:'#DCE3EA',lc:'#8794A3',dash:'5 4',m:m=>(D.W.yr-1)+m.slice(4)}]:[]);
 const rpRateLeg=D=>{const L=rpRateSer(D),y=x=>L.length>1?' '+x.y:'';return L.map(x=>[x.bc,'Same month'+y(x),'Tickets completed in the month they were recorded, out of all tickets recorded that month.']).concat(L.map(x=>[x.lc,'On-time rate'+y(x),'Tickets completed by their end date, out of all tickets due that month.',null,x.dash?2:1]))};
+/* Garis lurus antar titik, dihaluskan hanya di titik balik (naik lalu turun atau sebaliknya). Lengkungnya mendatar tepat di titik data, jadi tidak pernah melewati nilai aslinya. r: jarak lengkung dari titik */
+function rpPath(P,r){
+ const turn=P.map((p,i)=>i>0&&i<P.length-1&&(p[1]-P[i-1][1])*(P[i+1][1]-p[1])<0),F=(...a)=>a.map(_f).join(' ');let d=`M${F(...P[0])}`;
+ for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],A=turn[i-1]?[a[0]+r,a[1]]:a,B=turn[i]?[b[0]-r,b[1]]:b,t=r/(B[0]-A[0]),on=k=>[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k];
+  const q=(p,c,e)=>` C${F(p[0]+(c[0]-p[0])*2/3,p[1]+(c[1]-p[1])*2/3,e[0]+(c[0]-e[0])*2/3,e[1]+(c[1]-e[1])*2/3,...e)}`;
+  if(turn[i-1])d+=q(a,A,on(t));
+  if(turn[i]){const s=on(1-t);d+=` L${F(...s)}`+q(s,B,b)}else d+=` L${F(...b)}`}
+ return d;
+}
 function rpRateChart(D,o){
  o=o||{};const [s0,s1]=o.rg||[0,D.mons.length],mons=D.mons.slice(s0,s1),L=rpRateSer(D).map(s=>Object.assign({},s,{bar:s.bar.slice(s0,s1),line:s.line.slice(s0,s1)})),two=L.length>1,P=x=>x?Math.round(x.v*100)+'%':'–',Q=x=>x?x.o+'/'+x.d:'–';
  const rows=o.pdf?L.flatMap(s=>{const y=two?' '+s.y:'';return [['Same month'+y,s.bar.map(P),1],['completed / recorded',s.bar.map(Q)],['On-time rate'+y,s.line.map(P),1],['on time / due',s.line.map(Q)]]}):null;
@@ -2684,11 +2693,11 @@ function rpRateChart(D,o){
  mons.forEach((m,i)=>L.slice().reverse().forEach((s,j)=>{const x=s.bar[i];if(!x)return;const h=Math.max(0,F.ph*x.v-1),bx=X(i)-bw*L.length/2+bw*j+.75,w=bw-1.5; // tahun lalu di kiri
   if(x.v>0)g+=rpBlock(bx,F.y0-1-h,w,h,{c:s.bc},tip(s,'Same month',x),o.link?{s:s.m(m),l:'Completed in the month recorded · '+rpMonFull(s.m(m))}:null);
   if(lab)gt+=`<text x="${_f(bx+w/2)}" y="${_f(F.y0-5)}" font-size="9" text-anchor="middle" fill="#1B2A41" pointer-events="none">${P(x)}</text>`}));
- for(const s of L.slice().reverse()){let seg=[];const y=i=>F.Y(s.line[i].v),flush=()=>{if(seg.length>1){let d=`M${_f(X(seg[0]))} ${_f(y(seg[0]))}`;for(let k=1;k<seg.length;k++){const x0=X(seg[k-1]),x1=X(seg[k]),mx=(x0+x1)/2;d+=` C${_f(mx)} ${_f(y(seg[k-1]))} ${_f(mx)} ${_f(y(seg[k]))} ${_f(x1)} ${_f(y(seg[k]))}`}
+ for(const s of L.slice().reverse()){let seg=[];const y=i=>F.Y(s.line[i].v),flush=()=>{if(seg.length>1){const d=rpPath(seg.map(k=>[X(k),y(k)]),F.gw*.24);
    gl+=`<path d="${d}" fill="none" stroke="${s.lc}" stroke-width="${s.dash?1.8:2.4}"${s.dash?` stroke-dasharray="${s.dash}"`:''} stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`}seg=[]};
   mons.forEach((m,i)=>{if(s.line[i])seg.push(i);else flush()});flush();
   mons.forEach((m,i)=>{const x=s.line[i];if(!x)return;gl+=`<rect x="${_f(X(i)-3.2)}" y="${_f(y(i)-3.2)}" width="6.4" height="6.4" rx="3.2" fill="#FFFFFF" stroke="${s.lc}" stroke-width="2"${o.link?rpGo({e:s.m(m),l:'Due in '+rpMonFull(s.m(m))+' · without Not Proceeded'}):''}><title>${esc(tip(s,'On time',x))}</title></rect>`;
-   if(lab){const yy=y(i)-8;gl+=`<text x="${_f(X(i))}" y="${_f(yy<9?y(i)+15:yy)}" font-size="9" font-weight="600" text-anchor="middle" fill="${s.lc}" pointer-events="none">${P(x)}</text>`}})}
+   if(lab){const nb=[i-1,i+1].filter(k=>s.line[k]).map(k=>s.line[k].v),low=nb.length&&rpSum(nb)/nb.length>x.v+.04&&y(i)+15<F.y0-14,yy=low?y(i)+15:y(i)-8; /* angka di bawah titik kalau garisnya datang dari atas */gl+=`<text x="${_f(X(i))}" y="${_f(yy<9?y(i)+15:yy)}" font-size="9" font-weight="600" text-anchor="middle" fill="${s.lc}" pointer-events="none" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${P(x)}</text>`}})}
  return F.wrap(F.g+g+F.gt+gt+gl,'Monthly rate');
 }
 const rpMonFull=m=>DMON[+m.slice(5)-1]+' '+m.slice(0,4);

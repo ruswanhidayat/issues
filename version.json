@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261225.9",
+  "version": "rel.20261225.10",
   "notes": [
+    "Monthly rate: lines are straight between months and only rounded where the trend turns.",
     "Report and its PDF are now in English, with shorter texts.",
     "New Completion chart: Recorded, Completed and Not Proceeded per month, split by the month the ticket was recorded (this month, M-1, M-2, M-3 or earlier).",
     "New Monthly rate chart: Same month as bars and On-time rate as a line on one scale, with last year as an option.",
@@ -9,10 +10,15 @@
     "History is now in English, including field names, automatic values and automatic reasons of older entries. Reasons typed by people stay as written.",
     "The filter label All processes is now All business processes.",
     "On smaller desktop screens the Issues filters are more compact while a ticket panel is open, so labels are not cut off.",
-    "Issues, the ticket chain and BP details are now in English, with shorter texts and English month names.",
-    "Issues filter: the switches are now called Needs IKU year and Hide ex, matching what they do."
+    "Issues, the ticket chain and BP details are now in English, with shorter texts and English month names."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.10",
+      "notes": [
+        "Monthly rate: lines are straight between months and only rounded where the trend turns."
+      ]
+    },
     {
       "version": "rel.20261225.9",
       "notes": [
