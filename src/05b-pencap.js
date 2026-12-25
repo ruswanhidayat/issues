@@ -89,8 +89,7 @@ const capMut=(v,cls)=>`<span class="no${cls?' '+cls:''}">${v}</span>`;
 /* kartu Q1 sampai Q4 dan Full year. Triwulan yang belum mulai tidak dibandingkan dengan target */
 function capTiles(y,T4,val){
  const C=S.cap,end=qRange(y,4)[1]<today();
- const tag=(v,t)=>{const g=t-v*100,n=Math.abs(g).toFixed(1);return g<=1e-9?`<span class="tag ok">${n==='0.0'?'On target':'Exceeded by '+n+' pp'}</span>`:`<span class="tag warn">Gap to Target: ${n} pp</span>`};
- const cell=(k,on,h,sub,v,t,st,ex,ns)=>`<button class="pti${on?' on':''}${st?'':' ns'}" data-a="capper" data-q="${k}" aria-pressed="${on}"><span class="pth"><b>${h}</b><small>${sub}</small></span>${v==null?`<span class="ptv no">No data</span>`:`<span class="ptv">${pctE(v)}${st?'':'<small>so far</small>'}</span>`}<span class="ptt">${st?(v==null?'':tag(v,t)):`<span class="tag">${ns||'Not started'}</span>`}</span><small class="ptn">Target ${t}%</small>${ex?`<small class="ptn">${ex}</small>`:''}</button>`;
+ const cell=(k,on,h,sub,v,t,st,ex,ns)=>`<button class="pti${on?' on':''}${st?'':' ns'}" data-a="capper" data-q="${k}" aria-pressed="${on}"><span class="pth"><b>${h}</b><small>${sub}</small></span>${v==null?`<span class="ptv no">No data</span>`:`<span class="ptv">${pctE(v)}${st?'':'<small>so far</small>'}</span>`}<span class="ptt">${st?(v==null?'':capGap(v,t)):`<span class="tag">${ns||'Not started'}</span>`}</span><small class="ptn">Target ${t}%</small>${ex?`<small class="ptn">${ex}</small>`:''}</button>`;
  return `<div class="pts">${[1,2,3,4].map(i=>{const st=quarterStarted(y,i),q=val('saja',i);return cell(i,!C.fy&&C.q===i,'Q'+i,DMON[3*i-3]+'–'+DMON[3*i-1],val('akum',i),T4[i-1],st,st&&i>1?`Quarter only ${q==null?'–':pctE(q)}`:'')}).join('')}${cell('fy',!!C.fy,'Full year','Jan–Dec',val('akum',4),T4[3],end,'',quarterStarted(y,1)?'In progress':'')}</div>`;
 }
 PAGES.capaian=()=>{
@@ -101,6 +100,15 @@ PAGES.capaian=()=>{
  const bar=`<div class="bar">${seg('captab','t',[['unit','Unit'],['org','Organization']],C.tab)}<select aria-label="IKU year" data-c="capyear" style="width:130px">${opts(yearOpts(y,true).map(o=>({v:o.v,l:'IKU '+o.v+(o.a?' (archived)':'')})),y)}</select>${C.fy?'':seg('capmode','m',[['saja','Quarter only'],['akum','Cumulative']],C.mode)}</div>`;
  return `<div class="pfm"><h1>Performance</h1><div class="sep">Scores come from Assignment and the completion dates in Issues. Targets and formulas are in Settings, IKU tab. Targets are compared with the cumulative result.</div>${bar}${capTiles(y,unit?tg.unit:tg.org,val)}${unit?capUnit(y,res):capOrg(y,res)}${capHow(y,unit)}</div>`;
 };
+const capGap=(v,t)=>{const g=t-v*100,n=Math.abs(g).toFixed(1);return g<=1e-9?`<span class="tag ok">${n==='0.0'?'On target':'Exceeded by '+n+' pp'}</span>`:`<span class="tag warn">Gap to Target: ${n} pp</span>`};
+/* angka utama dengan bar: isian = capaian, garis tipis = sisanya, penanda = target (hanya akumulatif, seperti aturan target).
+   Triwulan yang belum mulai memakai isian pucat, dan tanpa data bar tidak digambar supaya tidak terbaca 0% */
+function capHero(y,v,t){
+ const C=S.cap,[m,q]=capSel(C);if(v==null)return '<div class="phn"><b class="no">No data</b></div>';
+ const run=C.fy?qRange(y,4)[1]<today():quarterStarted(y,q),ak=m==='akum'||q===1,w=Math.max(0,Math.min(100,v*100));
+ const tag=!run?`<span class="tag">${C.fy&&quarterStarted(y,1)?'In progress':'Not started'}</span>`:ak?capGap(v,t):'';
+ return `<div class="phn"><b>${pctE(v)}</b>${run?'':'<small>so far</small>'}${tag}</div><div class="phb${run?'':' ns'}" role="img" aria-label="${pctE(v)}${ak?', target '+t+'%':''}"><div class="pht">${w>0?`<i style="width:${w}%"></i>`:''}<s></s></div>${ak?`<u style="left:${t}%"></u><em style="left:${Math.max(9,Math.min(91,t))}%">Target ${t}%</em>`:''}</div>`;
+}
 /* aturan yang sedang aktif, dibuka lewat judulnya */
 function capHow(y,unit){
  const par=unit&&qByParent(y);
@@ -123,18 +131,18 @@ function capFrom(r){const o=r.o,t=r.t,f=r.hf,id=`<b>${tkLink(o.id)}</b>`;
  if(f)return t!==o?`Average of Hotfix ${id} (${capSt(o)}) and this ticket (${capSt(t)})`:f.n?`Average of this Hotfix (${capSt(o)}) with ${f.n} child ticket${f.n>1?'s':''}, ${f.ok} on time`:'';
  return o===t?'':`From ${esc(o.type)} ${id}${T(o.type).kpi==='wp'?'':' ('+capSt(o)+')'}`}
 function capPerson(p,staf){
- const C=S.cap,L=p.rows.slice().sort((a,b)=>(a.t.end||'')<(b.t.end||'')?-1:(a.t.end||'')>(b.t.end||'')?1:0);
+ const C=S.cap,yy=d=>String(d).slice(0,4)!==String(C.year),L=p.rows.slice().sort((a,b)=>(a.t.end||'')<(b.t.end||'')?-1:(a.t.end||'')>(b.t.end||'')?1:0);
  const pages=Math.max(1,Math.ceil(L.length/20));if(C.pgP>pages)C.pgP=pages;
  const head=`<div class="pdh"><h2>${esc(nm(p.name))}</h2><span>${capLbl(C)} · ${p.avg==null?'No tickets':`<b>${pctE(p.avg)}</b> · ${nTk(L.length)}`}</span></div>`;
  if(!L.length)return head;
  return `${head}<table class="pdt"><tr><th>Ticket</th><th>End date</th><th>Completed</th><th>Score</th></tr>${slice(L,C.pgP,20).map(r=>{const t=r.t,wp=!staf&&!r.own&&T(r.o.type).kpi==='wp',fr=staf?'':capFrom(r);
-  return `<tr><td><b>${tkLink(t.id)}</b> ${esc(t.title)}<small>${esc(t.type)}${fr?' · '+fr:''}</small></td><td data-l="End ">${dshowE(t.end)}</td><td data-l="${t.done?'Completed ':''}">${t.done?dshowE(t.done):capMut('Open')}</td><td>${wp?`<button class="lnk" data-a="gopen" data-id="${esc(r.o.id)}" title="Open in Assignment">${pctE(r.score)}</button>`:pctS(r.score)}</td></tr>`}).join('')}</table>${L.length>20?pager(L.length,C.pgP,20,'cap.pgP'):''}`;
+  return `<tr><td><b>${tkLink(t.id)}</b> ${esc(t.title)}<small>${esc(t.type)}${fr?' · '+fr:''}</small></td><td data-l="End ">${dshowE(t.end,yy(t.end))}</td><td data-l="${t.done?'Completed ':''}">${t.done?dshowE(t.done,yy(t.done)):capMut('Open')}</td><td>${wp?`<button class="lnk" data-a="gopen" data-id="${esc(r.o.id)}" title="Open in Assignment">${pctE(r.score)}</button>`:pctS(r.score)}</td></tr>`}).join('')}</table>${L.length>20?pager(L.length,C.pgP,20,'cap.pgP'):''}`;
 }
 function capUnit(y,res){
  const C=S.cap,[m,q]=capSel(C),r=res(m,q),N=r.N||1,wide=innerWidth>1000;
  const lv=(n,l)=>`<tr><td>${n}</td><td>${l.n}${l.total!==l.n?capMut(' of '+l.total):''}</td><td>${r.N?Math.round(l.n/N*100)+'%':'–'}</td><td>${l.hasData?pctE(l.avg):NOD}</td><td>${l.hasData?numE(l.n/N*l.avg*100):capMut('–')}</td></tr>`;
  const mg=DB.people.filter(p=>p.level==='Manager'&&!extAt(p)).map(p=>esc(nm(p.name)));
- const card=`<div class="card"><div class="puh"><h2>Unit, ${capLbl(C)}</h2><b>${r.hasData?pctE(r.unit):NOD}</b></div><table class="pul"><tr><th>Level</th><th>People</th><th>Share</th><th>Result</th><th>Points</th></tr>${lv('Staff',r.staf)}${lv('Specialist',r.spec)}<tr class="t"><td>Unit</td><td>${r.N}</td><td>${r.N?'100%':'–'}</td><td></td><td>${r.hasData?numE(r.unit*100):capMut('–')}</td></tr></table>${mg.length?`<p class="pun">Manager (${mg.join(', ')}): same as the unit.</p>`:''}</div>`;
+ const card=`<div class="card"><h2>Unit, ${capLbl(C)}</h2>${capHero(y,r.hasData?r.unit:null,kcfg(y).targets.unit[q-1])}<table class="pul"><tr><th>Level</th><th>People</th><th>Share</th><th>Result</th><th>Points</th></tr>${lv('Staff',r.staf)}${lv('Specialist',r.spec)}<tr class="t"><td>Unit</td><td>${r.N}</td><td>${r.N?'100%':'–'}</td><td></td><td>${r.hasData?numE(r.unit*100):capMut('–')}</td></tr></table>${mg.length?`<p class="pun">Manager (${mg.join(', ')}): same as the unit.</p>`:''}</div>`;
  /* tabel personil: kolom Q1 sampai Q4 mengikuti mode, Full year = akumulatif triwulan 4 */
  const cm=C.fy?'saja':C.mode,cols=[1,2,3,4].map(i=>({r:res(cm,i),on:!C.fy&&C.q===i,sh:quarterStarted(y,i)||(!C.fy&&C.q===i)})).concat({r:res('akum',4),on:!!C.fy,sh:true});
  const LV=[['staf','Staff',''],['spec','Specialist',''],['lead','Lead Specialist','not in the unit result']];
@@ -153,7 +161,7 @@ function capUnit(y,res){
 function capOrg(y,res){
  const C=S.cap,[m,q]=capSel(C),r=res(m,q),items=r.items.slice().sort((a,b)=>a.t.end<b.t.end?-1:1),pages=Math.max(1,Math.ceil(items.length/20));if(C.pgO>pages)C.pgO=pages;
  const p0=v=>Math.round(v*100)+'%',z=(v,l)=>`<td data-l="${l}" class="${v?'':'zero'}">${p0(v)}</td>`;
- return `<div class="card"><div class="puh"><h2>Work Packages, ${capLbl(C)}</h2><b>${r.n?pctE(r.avg):NOD}</b></div>${r.n?`<table class="pog"><tr><th>Work Package</th><th>PIC</th><th>End date</th><th>Planning</th><th>Handover</th><th>Testing</th><th>Survey</th><th>Score</th></tr>${slice(items,C.pgO,20).map(x=>`<tr><td><b>${tkLink(x.t.id)}</b> ${esc(x.t.title)}</td><td>${esc(nm(x.t.pic))}</td><td>${dshowE(x.t.end,1)}</td>${z(x.vals.plan,'Planning')}${z(x.vals.handover,'Handover')}${z(x.vals.test,'Testing')}${z(x.vals.survey,'Survey')}<td><button class="lnk" data-a="gopen" data-id="${esc(x.t.id)}" title="Open in Assignment">${pctE(x.score)}</button></td></tr>`).join('')}</table>${items.length>20?pager(items.length,C.pgO,20,'cap.pgO'):''}`:'<p class="sub" style="margin:0">No Work Packages under an organization target in this period.</p>'}</div>`;
+ return `<div class="card"><h2>Organization, ${capLbl(C)}</h2>${capHero(y,r.n?r.avg:null,kcfg(y).targets.org[q-1])}${r.n?`<table class="pog"><tr><th>Work Package</th><th>PIC</th><th>End date</th><th>Planning</th><th>Handover</th><th>Testing</th><th>Survey</th><th>Score</th></tr>${slice(items,C.pgO,20).map(x=>`<tr><td><b>${tkLink(x.t.id)}</b> ${esc(x.t.title)}</td><td>${esc(nm(x.t.pic))}</td><td>${dshowE(x.t.end,1)}</td>${z(x.vals.plan,'Planning')}${z(x.vals.handover,'Handover')}${z(x.vals.test,'Testing')}${z(x.vals.survey,'Survey')}<td><button class="lnk" data-a="gopen" data-id="${esc(x.t.id)}" title="Open in Assignment">${pctE(x.score)}</button></td></tr>`).join('')}</table>${items.length>20?pager(items.length,C.pgO,20,'cap.pgO'):''}`:'<p class="sub" style="margin:0">No Work Packages under an organization target in this period.</p>'}</div>`;
 }
 const capPg=()=>{S.cap.pgP=S.cap.pgO=1};
 ACT.captab=a=>{S.cap.tab=a.dataset.t;capPg();render()};CHG.capyear=a=>{Object.assign(S.cap,{year:+a.value,q:defQ(+a.value),fy:false});capPg();render()};

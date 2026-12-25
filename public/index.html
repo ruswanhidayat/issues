@@ -58,7 +58,10 @@ table.nw td:first-child,table.nw td:nth-child(6),table.nw td:nth-child(7){white-
 .pfm>.card,.pfg .card{margin:0 0 16px}.pts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
 .pti{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:16px 18px;border:2px solid transparent;border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.pti:hover{border-color:var(--tint)}.pti.on{border-color:var(--cy)}
 .pth{display:flex;align-items:baseline;gap:8px}.pth b{font-size:15px;font-weight:600}.pti small{font-size:12px;color:var(--mute)}.ptv{font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}.ptv small{margin-left:6px;letter-spacing:0;font-weight:400}.ptv.no{font-size:20px;line-height:34px}.pti.ns .ptv{color:var(--mute)}.ptt{min-height:23px}
-.pfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pfg>div{min-width:0}.puh,.pdh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.puh h2,.pdh h2{margin:0}.puh>b{font-size:26px;font-weight:300;letter-spacing:-.02em}.pdh span{font-size:13px;color:var(--mute);white-space:nowrap}.pdh span b{color:var(--ink)}.pun{font-size:12.5px;color:var(--mute);margin:12px 0 0}
+.pfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pfg>div{min-width:0}.phn{display:flex;align-items:center;gap:10px;margin:6px 0 12px}.phn b{font-size:44px;font-weight:300;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}.phn b.no{font-size:26px}.phn small{color:var(--mute);font-size:13px;align-self:flex-end;margin-bottom:7px}.phn .tag{margin-left:auto}
+.phb{position:relative;padding-bottom:24px;margin-bottom:12px}.pht{display:flex;gap:6px;height:30px}.pht i{flex:none;box-sizing:border-box;border-radius:8px;background:linear-gradient(90deg,#0077B6,#48CAE4)}.pht s{flex:1;min-width:0;border-radius:2px;background:repeating-linear-gradient(90deg,#C9DAE5 0 3px,transparent 3px 9px)}.phb.ns .pht i{background:#C3D5E0}
+.phb u{position:absolute;top:-5px;height:40px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--navy);box-shadow:0 0 0 2px #fff}.phb em{position:absolute;top:39px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:500;white-space:nowrap}
+.pdh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.pdh h2{margin:0}.pdh span{font-size:13px;color:var(--mute);white-space:nowrap}.pdh span b{color:var(--ink)}.pun{font-size:12.5px;color:var(--mute);margin:12px 0 0}
 .pfm td{font-variant-numeric:tabular-nums}.pul td:nth-child(n+2),.pul th:nth-child(n+2),.ppl td:nth-child(n+2),.ppl th:nth-child(n+2),.pdt td:last-child,.pdt th:last-child,.pog td:nth-child(n+4),.pog th:nth-child(n+4){text-align:right}
 .pfm table tr:not(.t):not(.sel):not(.lv):nth-child(n){background:none}.ppl tr.lv td{background:#F0F6FA;font-weight:600}.ppl tr.lv small{display:inline;margin-left:8px;font-weight:400}.ppl .cu{background:#EAF6FA}.ppl tr.lv td.cu{background:#DDF0F7}.ppl tr.sel td{background:#D6EFFA}.pnb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .pdt td:nth-child(2),.pdt td:nth-child(3),.pog td:nth-child(3){white-space:nowrap}.pdt td small{line-height:1.45}.pfm td .lnk{padding:0}
@@ -568,7 +571,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.18';
+const APP_VERSION='rel.20261225.19';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1139,7 +1142,7 @@ const S={upd:{},page:'ringkasan',toast:'',
  bp:{name:'*',view:'gantt',from:'',span:28,f:'all',pic:'',page:1,month:''},
  master:{tab:'umum',year:0,confirm:'',fb:null,bk:'',bkmsg:'',refmsg:'',ok:'',err:''},
  pen:{year:0,bp:'',ys:'',p1:1,p2:1,p3:1,sel:null,draft:null,msg:''},
- cap:{tab:'unit',year:0,q:0,fy:false,mode:'saja',per:'',how:false,pgP:1,pgO:1}};
+ cap:{tab:'unit',year:0,q:0,fy:false,mode:'akum',per:'',how:false,pgP:1,pgO:1}};
 const PAGES={},ACT={},CHG={},INP={};
 const $=(s,r)=>(r||document).querySelector(s);
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
@@ -2514,8 +2517,7 @@ const capMut=(v,cls)=>`<span class="no${cls?' '+cls:''}">${v}</span>`;
 /* kartu Q1 sampai Q4 dan Full year. Triwulan yang belum mulai tidak dibandingkan dengan target */
 function capTiles(y,T4,val){
  const C=S.cap,end=qRange(y,4)[1]<today();
- const tag=(v,t)=>{const g=t-v*100,n=Math.abs(g).toFixed(1);return g<=1e-9?`<span class="tag ok">${n==='0.0'?'On target':'Exceeded by '+n+' pp'}</span>`:`<span class="tag warn">Gap to Target: ${n} pp</span>`};
- const cell=(k,on,h,sub,v,t,st,ex,ns)=>`<button class="pti${on?' on':''}${st?'':' ns'}" data-a="capper" data-q="${k}" aria-pressed="${on}"><span class="pth"><b>${h}</b><small>${sub}</small></span>${v==null?`<span class="ptv no">No data</span>`:`<span class="ptv">${pctE(v)}${st?'':'<small>so far</small>'}</span>`}<span class="ptt">${st?(v==null?'':tag(v,t)):`<span class="tag">${ns||'Not started'}</span>`}</span><small class="ptn">Target ${t}%</small>${ex?`<small class="ptn">${ex}</small>`:''}</button>`;
+ const cell=(k,on,h,sub,v,t,st,ex,ns)=>`<button class="pti${on?' on':''}${st?'':' ns'}" data-a="capper" data-q="${k}" aria-pressed="${on}"><span class="pth"><b>${h}</b><small>${sub}</small></span>${v==null?`<span class="ptv no">No data</span>`:`<span class="ptv">${pctE(v)}${st?'':'<small>so far</small>'}</span>`}<span class="ptt">${st?(v==null?'':capGap(v,t)):`<span class="tag">${ns||'Not started'}</span>`}</span><small class="ptn">Target ${t}%</small>${ex?`<small class="ptn">${ex}</small>`:''}</button>`;
  return `<div class="pts">${[1,2,3,4].map(i=>{const st=quarterStarted(y,i),q=val('saja',i);return cell(i,!C.fy&&C.q===i,'Q'+i,DMON[3*i-3]+'–'+DMON[3*i-1],val('akum',i),T4[i-1],st,st&&i>1?`Quarter only ${q==null?'–':pctE(q)}`:'')}).join('')}${cell('fy',!!C.fy,'Full year','Jan–Dec',val('akum',4),T4[3],end,'',quarterStarted(y,1)?'In progress':'')}</div>`;
 }
 PAGES.capaian=()=>{
@@ -2526,6 +2528,15 @@ PAGES.capaian=()=>{
  const bar=`<div class="bar">${seg('captab','t',[['unit','Unit'],['org','Organization']],C.tab)}<select aria-label="IKU year" data-c="capyear" style="width:130px">${opts(yearOpts(y,true).map(o=>({v:o.v,l:'IKU '+o.v+(o.a?' (archived)':'')})),y)}</select>${C.fy?'':seg('capmode','m',[['saja','Quarter only'],['akum','Cumulative']],C.mode)}</div>`;
  return `<div class="pfm"><h1>Performance</h1><div class="sep">Scores come from Assignment and the completion dates in Issues. Targets and formulas are in Settings, IKU tab. Targets are compared with the cumulative result.</div>${bar}${capTiles(y,unit?tg.unit:tg.org,val)}${unit?capUnit(y,res):capOrg(y,res)}${capHow(y,unit)}</div>`;
 };
+const capGap=(v,t)=>{const g=t-v*100,n=Math.abs(g).toFixed(1);return g<=1e-9?`<span class="tag ok">${n==='0.0'?'On target':'Exceeded by '+n+' pp'}</span>`:`<span class="tag warn">Gap to Target: ${n} pp</span>`};
+/* angka utama dengan bar: isian = capaian, garis tipis = sisanya, penanda = target (hanya akumulatif, seperti aturan target).
+   Triwulan yang belum mulai memakai isian pucat, dan tanpa data bar tidak digambar supaya tidak terbaca 0% */
+function capHero(y,v,t){
+ const C=S.cap,[m,q]=capSel(C);if(v==null)return '<div class="phn"><b class="no">No data</b></div>';
+ const run=C.fy?qRange(y,4)[1]<today():quarterStarted(y,q),ak=m==='akum'||q===1,w=Math.max(0,Math.min(100,v*100));
+ const tag=!run?`<span class="tag">${C.fy&&quarterStarted(y,1)?'In progress':'Not started'}</span>`:ak?capGap(v,t):'';
+ return `<div class="phn"><b>${pctE(v)}</b>${run?'':'<small>so far</small>'}${tag}</div><div class="phb${run?'':' ns'}" role="img" aria-label="${pctE(v)}${ak?', target '+t+'%':''}"><div class="pht">${w>0?`<i style="width:${w}%"></i>`:''}<s></s></div>${ak?`<u style="left:${t}%"></u><em style="left:${Math.max(9,Math.min(91,t))}%">Target ${t}%</em>`:''}</div>`;
+}
 /* aturan yang sedang aktif, dibuka lewat judulnya */
 function capHow(y,unit){
  const par=unit&&qByParent(y);
@@ -2548,18 +2559,18 @@ function capFrom(r){const o=r.o,t=r.t,f=r.hf,id=`<b>${tkLink(o.id)}</b>`;
  if(f)return t!==o?`Average of Hotfix ${id} (${capSt(o)}) and this ticket (${capSt(t)})`:f.n?`Average of this Hotfix (${capSt(o)}) with ${f.n} child ticket${f.n>1?'s':''}, ${f.ok} on time`:'';
  return o===t?'':`From ${esc(o.type)} ${id}${T(o.type).kpi==='wp'?'':' ('+capSt(o)+')'}`}
 function capPerson(p,staf){
- const C=S.cap,L=p.rows.slice().sort((a,b)=>(a.t.end||'')<(b.t.end||'')?-1:(a.t.end||'')>(b.t.end||'')?1:0);
+ const C=S.cap,yy=d=>String(d).slice(0,4)!==String(C.year),L=p.rows.slice().sort((a,b)=>(a.t.end||'')<(b.t.end||'')?-1:(a.t.end||'')>(b.t.end||'')?1:0);
  const pages=Math.max(1,Math.ceil(L.length/20));if(C.pgP>pages)C.pgP=pages;
  const head=`<div class="pdh"><h2>${esc(nm(p.name))}</h2><span>${capLbl(C)} · ${p.avg==null?'No tickets':`<b>${pctE(p.avg)}</b> · ${nTk(L.length)}`}</span></div>`;
  if(!L.length)return head;
  return `${head}<table class="pdt"><tr><th>Ticket</th><th>End date</th><th>Completed</th><th>Score</th></tr>${slice(L,C.pgP,20).map(r=>{const t=r.t,wp=!staf&&!r.own&&T(r.o.type).kpi==='wp',fr=staf?'':capFrom(r);
-  return `<tr><td><b>${tkLink(t.id)}</b> ${esc(t.title)}<small>${esc(t.type)}${fr?' · '+fr:''}</small></td><td data-l="End ">${dshowE(t.end)}</td><td data-l="${t.done?'Completed ':''}">${t.done?dshowE(t.done):capMut('Open')}</td><td>${wp?`<button class="lnk" data-a="gopen" data-id="${esc(r.o.id)}" title="Open in Assignment">${pctE(r.score)}</button>`:pctS(r.score)}</td></tr>`}).join('')}</table>${L.length>20?pager(L.length,C.pgP,20,'cap.pgP'):''}`;
+  return `<tr><td><b>${tkLink(t.id)}</b> ${esc(t.title)}<small>${esc(t.type)}${fr?' · '+fr:''}</small></td><td data-l="End ">${dshowE(t.end,yy(t.end))}</td><td data-l="${t.done?'Completed ':''}">${t.done?dshowE(t.done,yy(t.done)):capMut('Open')}</td><td>${wp?`<button class="lnk" data-a="gopen" data-id="${esc(r.o.id)}" title="Open in Assignment">${pctE(r.score)}</button>`:pctS(r.score)}</td></tr>`}).join('')}</table>${L.length>20?pager(L.length,C.pgP,20,'cap.pgP'):''}`;
 }
 function capUnit(y,res){
  const C=S.cap,[m,q]=capSel(C),r=res(m,q),N=r.N||1,wide=innerWidth>1000;
  const lv=(n,l)=>`<tr><td>${n}</td><td>${l.n}${l.total!==l.n?capMut(' of '+l.total):''}</td><td>${r.N?Math.round(l.n/N*100)+'%':'–'}</td><td>${l.hasData?pctE(l.avg):NOD}</td><td>${l.hasData?numE(l.n/N*l.avg*100):capMut('–')}</td></tr>`;
  const mg=DB.people.filter(p=>p.level==='Manager'&&!extAt(p)).map(p=>esc(nm(p.name)));
- const card=`<div class="card"><div class="puh"><h2>Unit, ${capLbl(C)}</h2><b>${r.hasData?pctE(r.unit):NOD}</b></div><table class="pul"><tr><th>Level</th><th>People</th><th>Share</th><th>Result</th><th>Points</th></tr>${lv('Staff',r.staf)}${lv('Specialist',r.spec)}<tr class="t"><td>Unit</td><td>${r.N}</td><td>${r.N?'100%':'–'}</td><td></td><td>${r.hasData?numE(r.unit*100):capMut('–')}</td></tr></table>${mg.length?`<p class="pun">Manager (${mg.join(', ')}): same as the unit.</p>`:''}</div>`;
+ const card=`<div class="card"><h2>Unit, ${capLbl(C)}</h2>${capHero(y,r.hasData?r.unit:null,kcfg(y).targets.unit[q-1])}<table class="pul"><tr><th>Level</th><th>People</th><th>Share</th><th>Result</th><th>Points</th></tr>${lv('Staff',r.staf)}${lv('Specialist',r.spec)}<tr class="t"><td>Unit</td><td>${r.N}</td><td>${r.N?'100%':'–'}</td><td></td><td>${r.hasData?numE(r.unit*100):capMut('–')}</td></tr></table>${mg.length?`<p class="pun">Manager (${mg.join(', ')}): same as the unit.</p>`:''}</div>`;
  /* tabel personil: kolom Q1 sampai Q4 mengikuti mode, Full year = akumulatif triwulan 4 */
  const cm=C.fy?'saja':C.mode,cols=[1,2,3,4].map(i=>({r:res(cm,i),on:!C.fy&&C.q===i,sh:quarterStarted(y,i)||(!C.fy&&C.q===i)})).concat({r:res('akum',4),on:!!C.fy,sh:true});
  const LV=[['staf','Staff',''],['spec','Specialist',''],['lead','Lead Specialist','not in the unit result']];
@@ -2578,7 +2589,7 @@ function capUnit(y,res){
 function capOrg(y,res){
  const C=S.cap,[m,q]=capSel(C),r=res(m,q),items=r.items.slice().sort((a,b)=>a.t.end<b.t.end?-1:1),pages=Math.max(1,Math.ceil(items.length/20));if(C.pgO>pages)C.pgO=pages;
  const p0=v=>Math.round(v*100)+'%',z=(v,l)=>`<td data-l="${l}" class="${v?'':'zero'}">${p0(v)}</td>`;
- return `<div class="card"><div class="puh"><h2>Work Packages, ${capLbl(C)}</h2><b>${r.n?pctE(r.avg):NOD}</b></div>${r.n?`<table class="pog"><tr><th>Work Package</th><th>PIC</th><th>End date</th><th>Planning</th><th>Handover</th><th>Testing</th><th>Survey</th><th>Score</th></tr>${slice(items,C.pgO,20).map(x=>`<tr><td><b>${tkLink(x.t.id)}</b> ${esc(x.t.title)}</td><td>${esc(nm(x.t.pic))}</td><td>${dshowE(x.t.end,1)}</td>${z(x.vals.plan,'Planning')}${z(x.vals.handover,'Handover')}${z(x.vals.test,'Testing')}${z(x.vals.survey,'Survey')}<td><button class="lnk" data-a="gopen" data-id="${esc(x.t.id)}" title="Open in Assignment">${pctE(x.score)}</button></td></tr>`).join('')}</table>${items.length>20?pager(items.length,C.pgO,20,'cap.pgO'):''}`:'<p class="sub" style="margin:0">No Work Packages under an organization target in this period.</p>'}</div>`;
+ return `<div class="card"><h2>Organization, ${capLbl(C)}</h2>${capHero(y,r.n?r.avg:null,kcfg(y).targets.org[q-1])}${r.n?`<table class="pog"><tr><th>Work Package</th><th>PIC</th><th>End date</th><th>Planning</th><th>Handover</th><th>Testing</th><th>Survey</th><th>Score</th></tr>${slice(items,C.pgO,20).map(x=>`<tr><td><b>${tkLink(x.t.id)}</b> ${esc(x.t.title)}</td><td>${esc(nm(x.t.pic))}</td><td>${dshowE(x.t.end,1)}</td>${z(x.vals.plan,'Planning')}${z(x.vals.handover,'Handover')}${z(x.vals.test,'Testing')}${z(x.vals.survey,'Survey')}<td><button class="lnk" data-a="gopen" data-id="${esc(x.t.id)}" title="Open in Assignment">${pctE(x.score)}</button></td></tr>`).join('')}</table>${items.length>20?pager(items.length,C.pgO,20,'cap.pgO'):''}`:'<p class="sub" style="margin:0">No Work Packages under an organization target in this period.</p>'}</div>`;
 }
 const capPg=()=>{S.cap.pgP=S.cap.pgO=1};
 ACT.captab=a=>{S.cap.tab=a.dataset.t;capPg();render()};CHG.capyear=a=>{Object.assign(S.cap,{year:+a.value,q:defQ(+a.value),fy:false});capPg();render()};

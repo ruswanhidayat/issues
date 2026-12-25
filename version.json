@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.18",
+  "version": "rel.20261225.19",
   "notes": [
+    "Performance: the main Unit and Organization result now has a progress bar with a marker at the target. A quarter that has not started uses a gray bar, and a period without data has no bar. Quarter only has no target marker, because targets apply to the cumulative result.",
+    "Performance opens on Cumulative instead of Quarter only. Ticket dates outside the selected year now show the year.",
     "Performance is now in English with a new layout: cards for Q1 to Q4 and Full year (the same as cumulative Q4), the unit by level, and a People table with Q1 to Q4 and Full year for each person. Select a person to see their tickets and scores.",
     "A quarter that has not started shows Not started and the result so far, without a target status. A quarter with no organization Work Packages shows No data instead of 0%.",
     "The active rules are under How it is counted at the bottom of the page. The calculation has not changed.",
@@ -8,11 +10,16 @@
     "On the main app the switch works as before.",
     "Settings IKU: new switch Quarter follows parent target, per IKU year. On: Staff and Specialist tickets count in the quarter of their Work Package or Hotfix End date, so one activity is counted at the same time. Off (default): every ticket counts in the quarter of its own End date, also for Specialists. Ticket scores do not change, and switching recalculates the whole IKU year.",
     "Performance and Settings explanations follow the active rule.",
-    "Performance: Quarter only and Cumulative now both pick tickets by End date. Q1 also holds End dates before 1 January of the IKU year (recorded early), Q4 also holds End dates after 31 December, and Cumulative is Q1 through the selected quarter, so in Q1 both numbers are the same. Start date and record date no longer decide the quarter. Past quarters are recalculated.",
-    "Explanations on the Performance cards and in Settings IKU follow the new rule.",
-    "Performance, rule 3: the number of Staff and Specialists only counts people who have tickets in the period, the same people used for each level's average. A level with no tickets no longer pulls the unit down as 0%, and if nobody has tickets yet the unit shows No data instead of 0%. Past quarters are recalculated with this rule."
+    "Performance: Quarter only and Cumulative now both pick tickets by End date. Q1 also holds End dates before 1 January of the IKU year (recorded early), Q4 also holds End dates after 31 December, and Cumulative is Q1 through the selected quarter, so in Q1 both numbers are the same. Start date and record date no longer decide the quarter. Past quarters are recalculated."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.19",
+      "notes": [
+        "Performance: the main Unit and Organization result now has a progress bar with a marker at the target. A quarter that has not started uses a gray bar, and a period without data has no bar. Quarter only has no target marker, because targets apply to the cumulative result.",
+        "Performance opens on Cumulative instead of Quarter only. Ticket dates outside the selected year now show the year."
+      ]
+    },
     {
       "version": "rel.20261225.18",
       "notes": [

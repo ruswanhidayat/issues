@@ -7,7 +7,7 @@ const S={upd:{},page:'ringkasan',toast:'',
  bp:{name:'*',view:'gantt',from:'',span:28,f:'all',pic:'',page:1,month:''},
  master:{tab:'umum',year:0,confirm:'',fb:null,bk:'',bkmsg:'',refmsg:'',ok:'',err:''},
  pen:{year:0,bp:'',ys:'',p1:1,p2:1,p3:1,sel:null,draft:null,msg:''},
- cap:{tab:'unit',year:0,q:0,fy:false,mode:'saja',per:'',how:false,pgP:1,pgO:1}};
+ cap:{tab:'unit',year:0,q:0,fy:false,mode:'akum',per:'',how:false,pgP:1,pgO:1}};
 const PAGES={},ACT={},CHG={},INP={};
 const $=(s,r)=>(r||document).querySelector(s);
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
