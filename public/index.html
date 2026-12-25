@@ -95,6 +95,8 @@ table.rpt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixe
 @media (max-width:700px){.rpks{grid-template-columns:repeat(2,minmax(0,1fr))}.rpks .rpk small{white-space:normal}.rpks .rpk b{font-size:20px}.rpflt{gap:10px 12px}.rpflt .f{flex:0 1 calc(50% - 6px);min-width:0}.rpflt select{width:100%!important}.rpflt .sw{min-height:0;align-self:center;flex:1 1 100%}.rpflt .btn{margin-left:0;flex:1 1 100%}.rptpg .card{padding:16px 14px}.rptpg .card h2{font-size:16px}table.rpt,table.rpt tbody{display:block}table.rpt colgroup,table.rpt tr:has(th){display:none}table.rpt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line2)}table.rpt td{display:block;padding:0;border:0;white-space:nowrap;font-size:12px}table.rpt td.rpn{grid-column:1/-1;font-weight:600;font-size:13.5px;white-space:nowrap}table.rpt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);margin-bottom:1px}table.rpt td[data-l="On-Time Rate"] .rb{width:34px}}
 .rst{margin-left:4px}
 .exl{display:none;font-size:12px}
+.exd{display:block;width:116px;margin:4px auto 0;font-size:12px;padding:2px 4px;height:auto}
+.exdl{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--mute);white-space:nowrap}.exdl .exd{margin:0}
 @media (max-width:1320px){.exl{display:inline}}
 .exw{display:flex;align-items:center;gap:4px;min-width:0}.exw .ext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.exw .exb{flex:none;margin:0;vertical-align:baseline;position:static}
 .bdg .exb,.dd .exb{vertical-align:middle;position:static;margin:0;font-size:9px;line-height:14px;padding:0 6px}
@@ -572,7 +574,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.12';
+const APP_VERSION='rel.20261225.13';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -682,16 +684,23 @@ const byId=id=>IDX.get(id);
 const T=n=>TYPEMAP.get(n)||{name:n,parents:[],req:false,dash:false,kpi:''};
 const kids=id=>KIDS.get(id)||[];
 const personOf=n=>DB.people.find(p=>p.name===n);
-/* Eksternal: PIC level Eksternal atau BP bertanda ext. Sumbu personil dan sumbu BP berdiri sendiri. */
-const extP=t=>{const p=personOf(t.pic);return !!p&&!!p.ext};
-const extB=t=>{const b=t.bp&&DB.bps.find(x=>x.name===t.bp);return !!(b&&b.ext)};
+/* Eksternal: PIC level Eksternal atau BP bertanda ext. Sumbu personil dan sumbu BP berdiri sendiri.
+   Status per periode: exh=[{on,from}] urut tanggal, bergantian on/off. Sebelum entri pertama berlaku kebalikannya.
+   Tanpa exh (data lama), ext berlaku untuk semua tanggal. ext selalu = status hari ini.
+   Tiket dinilai menurut status di tanggal selesainya (atau tanggal Not Proceeded); kalau belum selesai, status hari ini. */
+const extAt=(o,d)=>{if(!o)return false;const h=o.exh;if(!h||!h.length)return !!o.ext;d=d||today();let s=!h[0].on;for(const x of h){if(x.from<=d)s=x.on;else break}return s};
+const extIn=(o,a,b)=>extAt(o,a)&&!(o&&o.exh||[]).some(x=>x.from>a&&x.from<=b&&!x.on);
+const tkDate=t=>t.done&&isDate(t.done)?t.done:t.cx&&isDate(String(t.cx))?String(t.cx):today();
+const bpOf=n=>n?DB.bps.find(x=>x.name===n):null;
+const extP=(t,d)=>extAt(personOf(t.pic),d||tkDate(t));
+const extB=(t,d)=>!!t.bp&&extAt(bpOf(t.bp),d||tkDate(t));
 const isExt=t=>extP(t)||extB(t);
 const counted=t=>!(extP(t)&&extB(t));
 const bpOk=t=>!extB(t);
 const extWhy=t=>extP(t)&&extB(t)?'External PIC and BP, not counted in unit achievement':extP(t)?'External PIC, not counted in personal achievement':extB(t)?'External BP, not counted in BP achievement':'';
 const exMark=w=>`<sup class="exb" title="${esc(w)}">ex</sup>`;
 const exPic=t=>t&&extP(t)?exMark(t.pic===UNK?'Unknown PIC, not counted in personal achievement':'External PIC, not counted in personal achievement'):'';
-const exBp=n=>bpIsExt(n)?exMark('External BP, not counted in BP achievement'):'';
+const exBp=(n,d)=>bpIsExt(n,d)?exMark('External BP, not counted in BP achievement'):'';
 const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup>`:'';
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
 let REF={},ALIAS={};
@@ -706,9 +715,9 @@ function looseFill(t){const n=[];if(!looseOn())return n;
  if(!t.end)n.push('Tanpa End date');
  if(picEmpty(t.pic)){t.pic=UNK;n.push('PIC tidak diketahui')}
  return n}
-const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name),ex:!!p.ext}));
-const bpList=()=>DB.bps.map(b=>({v:b.name,l:b.name,ex:!!b.ext}));
-const bpIsExt=n=>!!n&&DB.bps.some(b=>b.name===n&&b.ext);
+const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name),ex:extAt(p)}));
+const bpList=()=>DB.bps.map(b=>({v:b.name,l:b.name,ex:extAt(b)}));
+const bpIsExt=(n,d)=>!!n&&extAt(bpOf(n),d);
 const saveRef=()=>Store.put('kv',REF,'ref');
 const saveAlias=()=>Store.put('kv',ALIAS,'refalias');
 const picEmpty=v=>{v=String(v||'').trim().toLowerCase();return !v||v==='none'||v==='-'||v==='null'};
@@ -894,13 +903,15 @@ function hotfixVal(o,t,asOf,hk){const h=ticketScore(o,asOf);
  const ks=(hk||hotfixKids()).get(o.id)||[];
  if(!ks.length)return {v:h,h,n:0};
  return {v:mean(ks.map(k=>(h+ticketScore(k,asOf))/2)),h,n:ks.length,ok:ks.filter(k=>ticketScore(k,asOf)).length}}
+/* Personil dihitung di periode itu kalau pernah internal di dalamnya. Akumulatif: sejak awal tahun. */
+function inUnit(p,year,mode,q){const [qs,qe]=qRange(year,q);return !extIn(p,mode==='saja'?qs:year+'-01-01',qe)}
 function itemsFor(year,mode,q){ // rows per person
  const [qs,qe]=qRange(year,q);const rows=new Map();const hk=hotfixKids();
  for(const p of DB.people){
-  if(p.ext||!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
+  if(!['Staff','Specialist','Lead Specialist'].includes(p.level)||!inUnit(p,year,mode,q))continue;
   const list=[];
   for(const t of (BYPIC.get(p.name)||[])){
-   if(t.cx)continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
+   if(t.cx||extAt(p,tkDate(t)))continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
    let s0,e0,score,subject=o,hf=null;
    if(p.level==='Staff'||extP(o)){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
    else if(o.type==='Hotfix'){s0=o.start;e0=o.end;hf=hotfixVal(o,t,qe,hk);score=hf.v}
@@ -914,7 +925,7 @@ function itemsFor(year,mode,q){ // rows per person
 }
 function unitCapaian(year,mode,q){
  const rows=itemsFor(year,mode,q);
- const lv=l=>{const ps=DB.people.filter(p=>p.level===l&&!p.ext);const persons=ps.map(p=>{const r=rows.get(p.name)||[];return {name:p.name,rows:r,avg:r.length?mean(r.map(x=>x.score)):null}});
+ const lv=l=>{const ps=DB.people.filter(p=>p.level===l&&inUnit(p,year,mode,q));const persons=ps.map(p=>{const r=rows.get(p.name)||[];return {name:p.name,rows:r,avg:r.length?mean(r.map(x=>x.score)):null}});
   const withRows=persons.filter(x=>x.avg!==null);return {n:ps.length,persons,avg:withRows.length?mean(withRows.map(x=>x.avg)):0,hasData:withRows.length>0}};
  const staf=lv('Staff'),spec=lv('Specialist'),lead=lv('Lead Specialist');
  const N=staf.n+spec.n;const unit=N?(staf.n/N)*staf.avg+(spec.n/N)*spec.avg:0;
@@ -1388,7 +1399,7 @@ PAGES.ringkasan=()=>{
 <div class="rg">${ringSvg(U.unit,tg,!!U.N)}</div></section>`;
  /* beban kerja 2 minggu */
  const days=workDays(td,addDays(td,9)).slice(0,5);const hol5=days.map(holName);
- const ppl=DB.people.filter(p=>p.level!=='Manager'&&!p.ext);
+ const ppl=DB.people.filter(p=>p.level!=='Manager'&&!extAt(p));
  const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a.filter((x,i)=>!hol5[i]))/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,10);
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
  const heat=hl.length?`<div style="display:flex;gap:8px;margin:10px 0 6px;align-items:flex-end"><span style="width:90px;flex:none;font-size:11px;color:var(--mute);line-height:1.2">Next 5 days</span><span style="flex:1;display:flex;gap:4px">${days.map((d,i)=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)"${hol5[i]?` title="Holiday: ${esc(hol5[i])}"`:''}>${d.slice(8)}${hol5[i]?'<small style="display:block;font-size:9px;line-height:1">Off</small>':''}</span>`).join('')}</span></div>${hl.map(h=>`<div class="hrow"><span style="width:90px;flex:none;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map((n,i)=>hol5[i]?`<span class="lhd" title="Holiday: ${esc(hol5[i])}" style="flex:1;height:22px;border-radius:7px"></span>`:`<span class="${cls(n/(h.p.cap||1))}" title="${nTk(n)}" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Light <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Full</div>`:'<p class="sub">No people in Settings yet.</p>';
@@ -1452,7 +1463,7 @@ PAGES.cek=()=>{
  if(MB){const w5=workDays(c.from,addDays(c.from,14)).slice(0,5);if(w5.length)c.to=w5[w5.length-1]}
  const days=workDays(c.from,c.to);
  const hol=days.map(holName);const wi=days.map((d,i)=>i).filter(i=>!hol[i]);const wd=wi.map(i=>days[i]);const wl=a=>wi.map(i=>a[i]);
- const ppl=DB.people.filter(p=>c.lv[p.level]&&!p.ext&&(!c.bp||(p.teams&&p.teams.includes(c.bp))));
+ const ppl=DB.people.filter(p=>c.lv[p.level]&&!extAt(p)&&(!c.bp||(p.teams&&p.teams.includes(c.bp))));
  const load=new Map();
  for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){for(let i=0;i<days.length;i++)if(loadOn(t,days[i]))arr[i]++}load.set(p.name,arr)}
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
@@ -1701,7 +1712,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <div class="rule" style="margin:0 0 4px"><div><b>Title</b> ${esc(t.title)}</div><div><b>Type</b> ${esc(t.type)} ${ay}</div><div><b>Recorded</b> ${dshowE(t.rec,1)}</div><div><b>Status</b> ${stTag(t)}</div></div>
 <div class="r2"><label class="f">Parent${ty.req&&ty.parents.length?' (required)':''}<input id="e_parent" data-sg="parent" data-up data-type="${esc(t.type)}" data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.parent||'')}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'No parent for this type'}"${ty.parents.length?'':' disabled'}></label>
 <label class="f">Related ticket<input id="e_related" data-sg="related" data-up data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.related||'')}" placeholder="Ticket ID"></label></div>
-<label class="f">Business process${exBp(t.bp)}<select id="e_bp">${opts(bpOpt(t.type)&&!t.bp?BPE(t.type):bpList(),t.bp)}</select></label>
+<label class="f">Business process${exBp(t.bp,tkDate(t))}<select id="e_bp">${opts(bpOpt(t.type)&&!t.bp?BPE(t.type):bpList(),t.bp)}</select></label>
 <label class="f">PIC${exPic(t)}<select id="e_pic">${opts(picOpts(),t.pic)}</select></label>
 <div class="r2"><label class="f">Start date<input id="e_start" type="date" value="${t.start}"></label><label class="f">End date<input id="e_end" type="date" value="${t.end}"></label></div>
 ${vw?'':`<label class="f">Reason for the change (optional)<input id="e_reason" placeholder="For example, waiting for review"></label>`}
@@ -1800,16 +1811,16 @@ function rwList(){
 function rwTable(){
  const f=S.rw;const L=rwList();const per=rper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'ts',d:-1};
  const fmtTs=ts=>{const s=ts.split('#')[0];const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+' '+DMON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
- const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshowE(h[k],1):(hVal(h,k)||'–');
- const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id),r=hReason(h);return `<tr><td>${fmtTs(h.ts)}</td><td><button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small></td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">System</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${r?'':' class="nor"'} title="${esc(r)}">${esc(r||'–')}</td></tr>`}).join('');
+ const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshowE(h[k],1):(hVal(h,k)||(h.field==='External date'?'From the start':'–'));
+ const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id),r=hReason(h);return `<tr><td>${fmtTs(h.ts)}</td><td>${h.kind?`<b>${esc(h.kind==='p'?nm(h.id):h.id)}</b><small>${h.kind==='p'?'Person':'Business process'}</small>`:`<button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small>`}</td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">System</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${r?'':' class="nor"'} title="${esc(r)}">${esc(r||'–')}</td></tr>`}).join('');
  const th=RCOLS.map(([k,l])=>`<th aria-sort="${f.sort&&s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${f.sort&&s.k===k?' on':''}" data-a="rsort" data-k="${k}">${l}<i class="ar ${f.sort&&s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('');
  return `<div class="tkw"><table class="nw tk rw"><colgroup>${RCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}</colgroup><tr>${th}</tr>${rows||'<tr><td colspan="6" class="mut">No changes yet.</td></tr>'}</table></div>${pager(L.length,f.page,per,'rw.page')}`;
 }
 ACT.rsort=a=>{const f=S.rw,k=a.dataset.k,s=f.sort||{k:'ts',d:-1};f.sort=f.sort&&s.k===k?{k,d:-s.d}:{k,d:k==='ts'?-1:1};f.page=1;render()};
 PAGES.riwayat=()=>{
- const f=S.rw;const ids=new Set(DB.history.map(h=>h.id));
- return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Ticket changes, with the values before and after.</p>
-<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
+ const f=S.rw;const ids=new Set(DB.history.filter(h=>!h.kind).map(h=>h.id));
+ return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Ticket changes, and External status of people and business processes, with the values before and after.</p>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI','External','External date'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
 <span class="sub" style="margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${nTk(ids.size)}, ${DB.history.length} change${DB.history.length===1?'':'s'}<span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="System rows are created automatically, for example when an IKU year is recalculated.">i</span></span></div>
 <div class="card" id="rlist">${rwTable()}</div></div></div></div>`;
 };
@@ -1988,17 +1999,43 @@ function holCard(){
 <p class="sub" style="margin:14px 0 18px">Dipakai untuk menghitung hari kerja pada keterlambatan dan waktu penyelesaian, dan untuk menandai kolom libur di Workload. Sabtu dan Minggu sudah otomatis bukan hari kerja. Tahun yang belum diisi dianggap tidak ada libur.</p>
 <table class="mt hlt"><colgroup><col style="width:112px"><col style="width:84px"><col><col style="width:62px"></colgroup><tr><th>Tanggal</th><th>Hari</th><th>Keterangan</th><th class="cc">Aksi</th></tr>${rows||'<tr><td colspan="4" class="mut">Belum ada hari libur di '+y+'.</td></tr>'}</table>
 <div class="bar" style="margin-top:16px;align-items:flex-end"><input id="hol_d" type="date" aria-label="Tanggal libur" min="${y}-01-01" max="${y}-12-31" style="width:160px"><input id="hol_n" aria-label="Keterangan libur" placeholder="Keterangan" style="flex:1;min-width:140px"><button class="btn pri" data-a="holadd">Tambah</button></div></div>`}
+/* ============ Status eksternal per periode (lihat extAt di 02-logic) ============ */
+const EXT_HELP='External applies from the date under the checkbox: today by default, can be changed, or cleared to apply from the start. Tickets follow the status on their completion date, or today if still open.';
+const extSt=on=>on?'External':'Internal';
+function extPeriods(o){const h=o.exh||[];if(!h.length)return o.ext?'External from the start':'Internal';
+ return [extSt(!h[0].on)+' until '+dshowE(addDays(h[0].from,-1),1)].concat(h.map((x,i)=>extSt(x.on)+' from '+dshowE(x.from,1)+(h[i+1]?' until '+dshowE(addDays(h[i+1].from,-1),1):''))).join('\n')}
+function extDateIn(o,c,i){const h=o.exh||[];if(!h.length&&!o.ext)return '';const v=h.length?h[h.length-1].from:'';
+ return `<input type="date" class="exd" aria-label="${esc(h.length?extSt(h[h.length-1].on):'External')} from" title="${esc(extPeriods(o))}" value="${v}" data-c="${c}" data-i2="${i}">`}
+function extFix(o,base){if(o.exh&&o.exh.length){if(extAt(o))o.ext=true;else delete o.ext}else{delete o.exh;if(base)o.ext=true;else delete o.ext}}
+function logExt(kind,id,field,from,to,reason){const h={ts:new Date().toISOString()+'#'+(HIST_SEQ++)+'-'+Math.random().toString(36).slice(2,6),id,field,from:from||'',to:to||'',reason:reason||'',sys:false,kind};DB.history.unshift(h);Store.put('history',h)}
+const extName=(o,k)=>(k==='p'?'Person ':'Business process ')+(k==='p'?nm(o.name):o.name);
+function extToggle(o,k,on){const d=today(),h=o.exh?o.exh.slice():[],base=h.length?!h[0].on:!!o.ext,was=extAt(o);
+ while(h.length&&h[h.length-1].from>=d)h.pop();
+ if((h.length?h[h.length-1].on:base)!==on)h.push({on,from:d});
+ o.exh=h;extFix(o,base);saveMeta();
+ if(was!==extAt(o))logExt(k,o.name,'External',extSt(was),extSt(extAt(o)),'From '+dshowE(d,1));
+ flash(extName(o,k)+(on?' is external from '+dshowE(d,1)+'. Change the date below the checkbox if needed.':' is internal again from '+dshowE(d,1)+'.'))}
+function extDateSet(o,k,v){const h=(o.exh||[]).slice();let old='';
+ if(!v){if(!h.length){render();return}
+  if(h.length>1){flash('','Only the first change can apply from the start.');return}
+  old=h[0].from;const x=h.shift();o.exh=h;extFix(o,x.on)}
+ else{if(!isDate(v)){flash('','Invalid date.');return}
+  if(!h.length){if(!o.ext){render();return}o.exh=[{on:true,from:v}];extFix(o,false)}
+  else{const prev=h[h.length-2];if(prev&&v<=prev.from){flash('','The date must be after the previous change ('+dshowE(prev.from,1)+').');return}
+   old=h[h.length-1].from;h[h.length-1]={on:h[h.length-1].on,from:v};o.exh=h;extFix(o,!h[0].on)}}
+ saveMeta();logExt(k,o.name,'External date',old,v,'');
+ flash(extName(o,k)+': '+extPeriods(o).split('\n').pop()+'.')}
 function masterUmum(){
  const M=S.master;
  const bPages=Math.max(1,Math.ceil(DB.bps.length/10));if(!(M.bpage>=1))M.bpage=1;if(M.bpage>bPages)M.bpage=bPages;
- const bpRows=DB.bps.map((b,i)=>({b,i})).slice((M.bpage-1)*10,M.bpage*10).map(({b,i})=>`<tr><td><input aria-label="Nama business process" value="${esc(b.name)}" data-c="bpname" data-i2="${i}" style="width:100%"></td><td class="cc"><label class="chk" style="justify-content:center"><input type="checkbox" aria-label="Eksternal ${esc(b.name)}" data-c="bpext" data-i2="${i}"${b.ext?' checked':''}><span class="exl">Eksternal</span></label></td><td class="cc"><span class="cnt">${bpCount(b.name)}</span></td><td class="cc"><button class="lnk" data-a="bpdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
+ const bpRows=DB.bps.map((b,i)=>({b,i})).slice((M.bpage-1)*10,M.bpage*10).map(({b,i})=>`<tr><td><input aria-label="Nama business process" value="${esc(b.name)}" data-c="bpname" data-i2="${i}" style="width:100%">${(b.exh&&b.exh.length)||b.ext?`<label class="exdl">${b.exh&&b.exh.length?extSt(b.exh[b.exh.length-1].on):'External'} from${extDateIn(b,'bpextd',i)}</label>`:''}</td><td class="cc"><label class="chk" style="justify-content:center"><input type="checkbox" aria-label="Eksternal ${esc(b.name)}" data-c="bpext" data-i2="${i}"${extAt(b)?' checked':''}><span class="exl">Eksternal</span></label></td><td class="cc"><span class="cnt">${bpCount(b.name)}</span></td><td class="cc"><button class="lnk" data-a="bpdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
  const PP=10,pPages=Math.max(1,Math.ceil(DB.people.length/PP));if(!(M.ppage>=1))M.ppage=1;if(M.ppage>pPages)M.ppage=pPages;
- const pRows=DB.people.map((p,i)=>({p,i})).slice((M.ppage-1)*PP,M.ppage*PP).map(({p,i})=>`<tr><td><input aria-label="Kode personil" value="${esc(p.name)}" data-c="pname" data-i2="${i}" style="width:100%"></td><td><input aria-label="Alias kode pengguna (lokal)" value="${esc((ALIAS[p.name]||[]).join('; '))}" placeholder="Tanpa alias" data-c="palias" data-i2="${i}" style="width:100%"></td><td><input aria-label="Nama asli (lokal)" value="${esc(REF[p.name]||'')}" placeholder="Belum ada nama" data-c="pnm" data-i2="${i}" style="width:100%"></td><td><select aria-label="Level" data-c="plevel" data-i2="${i}">${opts(LEVELS,p.level)}</select></td><td class="cc"><label class="chk" style="justify-content:center"><input type="checkbox" aria-label="Eksternal ${esc(p.name)}" data-c="pext" data-i2="${i}"${p.ext?' checked':''}><span class="exl">Eksternal</span></label></td><td><input aria-label="Kapasitas per hari" type="number" min="1" value="${p.cap}" data-c="pcap" data-i2="${i}" style="width:100%"></td><td>${chipsHtml(i)}</td><td class="cc"><button class="lnk" data-a="pdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
+ const pRows=DB.people.map((p,i)=>({p,i})).slice((M.ppage-1)*PP,M.ppage*PP).map(({p,i})=>`<tr><td><input aria-label="Kode personil" value="${esc(p.name)}" data-c="pname" data-i2="${i}" style="width:100%"></td><td><input aria-label="Alias kode pengguna (lokal)" value="${esc((ALIAS[p.name]||[]).join('; '))}" placeholder="Tanpa alias" data-c="palias" data-i2="${i}" style="width:100%"></td><td><input aria-label="Nama asli (lokal)" value="${esc(REF[p.name]||'')}" placeholder="Belum ada nama" data-c="pnm" data-i2="${i}" style="width:100%"></td><td><select aria-label="Level" data-c="plevel" data-i2="${i}">${opts(LEVELS,p.level)}</select></td><td class="cc"><label class="chk" style="justify-content:center"><input type="checkbox" aria-label="Eksternal ${esc(p.name)}" data-c="pext" data-i2="${i}"${extAt(p)?' checked':''}><span class="exl">Eksternal</span></label>${extDateIn(p,'pextd',i)}</td><td><input aria-label="Kapasitas per hari" type="number" min="1" value="${p.cap}" data-c="pcap" data-i2="${i}" style="width:100%"></td><td>${chipsHtml(i)}</td><td class="cc"><button class="lnk" data-a="pdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
  const kpiSel=v=>opts([{v:'',l:'Tidak dinilai sendiri'},{v:'wp',l:'Kegiatan (rumus 2)'},{v:'ticket',l:'Per tiket (rumus 1)'}],v);
  const tRows=DB.types.map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${tchipsHtml(i)}</td><td style="text-align:center"><input type="checkbox" aria-label="Induk wajib ${esc(t.name)}" data-c="treq" data-i2="${i}"${t.req?' checked':''}></td><td style="text-align:center"><input type="checkbox" aria-label="Satuan hitung Dashboard ${esc(t.name)}" data-c="tdash" data-i2="${i}"${t.dash?' checked':''}></td><td><select aria-label="Dinilai di IKU ${esc(t.name)}" data-c="tkpi" data-i2="${i}">${kpiSel(t.kpi)}</select></td><td class="pc"><input aria-label="PIC kolom utama ${esc(t.name)}" data-c="tpic" data-i2="${i}" value="${esc(t.pic||'')}" placeholder="(tidak ada)"></td><td class="pc"><input aria-label="PIC kolom cadangan ${esc(t.name)}" data-c="tpica" data-i2="${i}" value="${esc(t.picAlt||'')}" placeholder="(tidak ada)"></td><td><button class="lnk" data-a="tdel" data-i2="${i}">Hapus</button></td></tr>`).join('');
  return `<div class="mst"><h1>Settings</h1><p class="sub">Daftar business process, personil, dan tipe tiket yang dipakai di semua menu. Perubahan tersimpan otomatis.</p>${masterTabs()}
-<div class="g4"><div class="card"><h2>Business process</h2><p class="sub">Dipilih saat mengisi tiket. Mengubah nama ikut mengubah tiketnya. Centang Eksternal untuk BP unit lain, supaya tiketnya tidak dihitung di capaian BP.</p><table class="mt bpt"><colgroup><col><col style="width:74px"><col style="width:70px"><col style="width:62px"></colgroup><tr><th>Nama</th><th class="cc">Eksternal</th><th class="cc">Total tiket</th><th class="cc">Aksi</th></tr>${bpRows}</table>${DB.bps.length>10?pager(DB.bps.length,M.bpage,10,'master.bpage',1):''}<div class="bar" style="margin-top:12px"><input id="new_bp" placeholder="Nama baru" style="width:170px"><button class="btn pri" data-a="bpadd">Tambah</button></div></div>
-<div class="card" style="grid-column:span 3"><h2>Personil</h2><p class="sub">Level menentukan cara penilaian IKU: Staff per tiket, Specialist per kegiatan, Lead Specialist hanya informasi, Manager mengikuti capaian unit. Centang Eksternal untuk orang dari unit lain: tidak dihitung di Workload, capaian, maupun Report personil, tapi tiketnya tetap terlihat. Tim bersifat opsional dan hanya dipakai sebagai filter di Workload. Ketik untuk memilih business process yang sudah ada.</p><table class="mt pt"><colgroup><col style="width:64px"><col style="width:140px"><col style="width:150px"><col style="width:160px"><col style="width:76px"><col style="width:70px"><col><col style="width:68px"></colgroup><tr><th>Kode</th><th>Alias (hanya di browser ini)</th><th>Nama (hanya di browser ini)</th><th>Level</th><th class="cc">Eksternal</th><th>Kapasitas</th><th>Tim (business process)</th><th class="cc">Aksi</th></tr>${pRows}</table>${DB.people.length>PP?pager(DB.people.length,M.ppage,PP,'master.ppage',1):''}
+<div class="g4"><div class="card"><h2>Business process</h2><p class="sub">Dipilih saat mengisi tiket. Mengubah nama ikut mengubah tiketnya. Centang Eksternal untuk BP unit lain, supaya tiketnya tidak dihitung di capaian BP.</p><p class="sub">External applies from the date under the name: today by default, can be changed, or cleared to apply from the start.</p><table class="mt bpt"><colgroup><col><col style="width:74px"><col style="width:70px"><col style="width:62px"></colgroup><tr><th>Nama</th><th class="cc">Eksternal</th><th class="cc">Total tiket</th><th class="cc">Aksi</th></tr>${bpRows}</table>${DB.bps.length>10?pager(DB.bps.length,M.bpage,10,'master.bpage',1):''}<div class="bar" style="margin-top:12px"><input id="new_bp" placeholder="Nama baru" style="width:170px"><button class="btn pri" data-a="bpadd">Tambah</button></div></div>
+<div class="card" style="grid-column:span 3"><h2>Personil</h2><p class="sub">Level menentukan cara penilaian IKU: Staff per tiket, Specialist per kegiatan, Lead Specialist hanya informasi, Manager mengikuti capaian unit. Centang Eksternal untuk orang dari unit lain: tidak dihitung di Workload, capaian, maupun Report personil, tapi tiketnya tetap terlihat. ${EXT_HELP} Tim bersifat opsional dan hanya dipakai sebagai filter di Workload. Ketik untuk memilih business process yang sudah ada.</p><table class="mt pt"><colgroup><col style="width:64px"><col style="width:140px"><col style="width:150px"><col style="width:160px"><col style="width:128px"><col style="width:70px"><col><col style="width:68px"></colgroup><tr><th>Kode</th><th>Alias (hanya di browser ini)</th><th>Nama (hanya di browser ini)</th><th>Level</th><th class="cc">Eksternal</th><th>Kapasitas</th><th>Tim (business process)</th><th class="cc">Aksi</th></tr>${pRows}</table>${DB.people.length>PP?pager(DB.people.length,M.ppage,PP,'master.ppage',1):''}
 <div class="bar" style="margin-top:12px"><input id="new_pn" placeholder="Nama baru (kode dibuat otomatis)" style="width:230px"><select id="new_pl" aria-label="Level baru" style="width:150px">${opts(LEVELS,'Staff')}</select><button class="btn pri" data-a="padd">Tambah personil</button></div></div></div>
 <div class="card" style="margin-bottom:16px"><h2>Tipe tiket</h2><p class="sub">Satu baris per tipe. <b>Aturan tiket</b>: samakan dengan aturan di aplikasi utama. Saat tiket disimpan, tipe anak ditolak kalau tidak punya induk dengan tipe yang diizinkan. Relasi boleh melompati level. Kolom Dashboard menentukan satuan hitungnya, kolom IKU menentukan cara penilaiannya. <b>Aturan PIC untuk impor</b>: PIC diambil dari kolom file menurut tipe tiket. Tulis nama kolom persis seperti header file. Kalau kolom utama kosong (atau berisi None atau -), dipakai kolom cadangan. Tipe tanpa kolom utama tidak bisa diimpor dengan mode ini.</p>
 <table class="mt tt"><tr class="tgrp"><th rowspan="2">Tipe tiket</th><th colspan="4">Aturan tiket</th><th colspan="2">Aturan PIC untuk impor</th><th rowspan="2"></th></tr><tr><th>Induk yang diizinkan</th><th>Induk wajib</th><th>Satuan hitung di Dashboard</th><th>Dinilai di IKU</th><th>Kolom utama</th><th>Kolom cadangan</th></tr>${tRows}</table>
@@ -2035,7 +2072,8 @@ ${M.bkmsg?`<p class="sub" style="margin-top:8px">${esc(M.bkmsg)}</p>`:''}<div cl
 }
 const flash=(ok,err)=>{S.master.ok=ok||'';S.master.err=err||'';render()};
 async function renameAll(field,from,to){const ch=[];for(const t of DB.tickets)if(t[field]===from){t[field]=to;ch.push(t)}reindex();await Store.many('tickets',ch)}
-CHG.bpext=a=>{const b=DB.bps[+a.dataset.i2];if(!b)return;if(a.checked)b.ext=true;else delete b.ext;saveMeta();flash(a.checked?'Business process ditandai eksternal. Tiketnya tidak dihitung di capaian BP unit.':'Business process kembali dihitung sebagai milik unit.')};
+CHG.bpext=a=>{const b=DB.bps[+a.dataset.i2];if(!b)return;extToggle(b,'b',a.checked)};
+CHG.bpextd=a=>{const b=DB.bps[+a.dataset.i2];if(b)extDateSet(b,'b',a.value)};
 CHG.bpname=async a=>{const i=+a.dataset.i2,old=DB.bps[i].name,n=a.value.trim();if(!n||DB.bps.some((b,j)=>j!==i&&b.name===n)){flash('','Nama business process kosong atau sudah dipakai.');return}DB.bps[i].name=n;DB.people.forEach(p=>{p.teams=(p.teams||[]).map(x=>x===old?n:x)});await renameAll('bp',old,n);saveMeta();flash('Business process diubah.')};
 function delGuard(a,key,label){if(S.master.cdel===key){S.master.cdel='';return true}
  S.master.cdel=key;const old=a.textContent;a.textContent='Sure?';a.classList.add('dng');toast('Click again to confirm for '+label+'.');
@@ -2045,7 +2083,8 @@ ACT.bpadd=()=>{const n=val('new_bp');if(!n||DB.bps.some(b=>b.name===n)){flash(''
 CHG.pname=async a=>{const i=+a.dataset.i2,old=DB.people[i].name,n=a.value.trim();if(!n||DB.people.some((p,j)=>j!==i&&p.name===n)){flash('','Kode kosong atau sudah dipakai.');return}DB.people[i].name=n;if(REF[old]!=null){REF[n]=REF[old];delete REF[old];saveRef()}if(ALIAS[old]){ALIAS[n]=ALIAS[old];delete ALIAS[old];saveAlias()}await renameAll('pic',old,n);saveMeta();flash('Kode personil diubah dan ikut diterapkan ke tiketnya.')};
 CHG.palias=a=>{const c=DB.people[+a.dataset.i2].name;const L=a.value.split(/[;|]/).map(x=>x.trim()).filter(Boolean);for(const o in ALIAS)if(o!==c&&(ALIAS[o]||[]).some(x=>L.some(y=>y.toLowerCase()===x.toLowerCase()))){flash('','Alias '+L.find(y=>ALIAS[o].some(x=>x.toLowerCase()===y.toLowerCase()))+' sudah dipakai kode '+o+'.');render();return}if(L.length)ALIAS[c]=L;else delete ALIAS[c];saveAlias();flash('Alias disimpan di browser ini saja.')};
 CHG.pnm=a=>{const c=DB.people[+a.dataset.i2].name,v=a.value.trim();if(v)REF[c]=v;else delete REF[c];saveRef();flash('Nama disimpan di browser ini saja.')};
-CHG.pext=a=>{const p=DB.people[+a.dataset.i2];if(!p)return;if(a.checked)p.ext=true;else delete p.ext;saveMeta();flash(a.checked?'Personil ditandai eksternal. Tidak dihitung di Workload dan capaian.':'Personil kembali dihitung sebagai milik unit.')};
+CHG.pext=a=>{const p=DB.people[+a.dataset.i2];if(!p)return;extToggle(p,'p',a.checked)};
+CHG.pextd=a=>{const p=DB.people[+a.dataset.i2];if(p)extDateSet(p,'p',a.value)};
 CHG.plevel=a=>{DB.people[+a.dataset.i2].level=a.value;saveMeta();flash('Level diubah.')};
 CHG.pcap=a=>{DB.people[+a.dataset.i2].cap=Math.max(1,+a.value||1);saveMeta();flash('Kapasitas diubah.')};
 ACT.pdel=a=>{const i=+a.dataset.i2,n=DB.people[i].name;const u=DB.tickets.filter(t=>t.pic===n).length;if(u){S.master.cdel='';flash('','Personil '+n+' masih memegang '+u+' tiket, tidak bisa dihapus. Pindahkan tiketnya dulu.');return}if(!delGuard(a,'p:'+n,n))return;DB.people.splice(i,1);delete REF[n];saveRef();delete ALIAS[n];saveAlias();saveMeta();flash('Personil dihapus.')};
@@ -2489,7 +2528,7 @@ function capUnit(y,q){
  const pRows=(L,key,cur)=>L.map(p=>`<tr class="clk ${p.name===cur?'sel':''}" data-a="cappers" data-k="${key}" data-n="${esc(p.name)}"><td>${esc(nm(p.name))}</td><td>${p.rows.length}</td><td>${p.avg==null?'<span class="no">Belum ada tiket</span>':pct(p.avg)}</td></tr>`).join('');
  const stafDetail=stafP&&stafP.rows.length?(()=>{const pages=Math.max(1,Math.ceil(stafP.rows.length/20));if(C.pgS>pages)C.pgS=pages;return `<h3>Rincian ${esc(nm(stafP.name))}</h3><table class="psd"><tr><th>Tiket</th><th>End date</th><th>Tanggal selesai</th><th>Skor</th></tr>${slice(stafP.rows,C.pgS,20).map(x=>`<tr><td><b>${tkLink(x.t.id)}</b> ${esc(x.t.title)}</td><td>${dshow(x.t.end)}</td><td>${x.t.done?dshow(x.t.done):'<span class="no">Belum</span>'}</td><td class="${x.score?'one':'zero'}">${x.score}</td></tr>`).join('')}</table>${pager(stafP.rows.length,C.pgS,20,'cap.pgS')}`})():'<p class="sub">Belum ada tiket staf pada filter ini.</p>';
  const specDetail=(P,key,pgk)=>P&&P.rows.length?(()=>{const pages=Math.max(1,Math.ceil(P.rows.length/20));if(C[pgk]>pages)C[pgk]=pages;return `<h3>Rincian ${esc(nm(P.name))}</h3><table class="pkd"><tr><th>Kegiatan</th><th>Tiket</th><th>Tipe</th><th>Skor</th></tr>${slice(P.rows,C[pgk],20).map(scoreLine).join('')}<tr class="t"><td>Rata-rata</td><td></td><td></td><td>${pct(P.avg)}</td></tr></table>${pager(P.rows.length,C[pgk],20,'cap.'+pgk)}`})():'<p class="sub">Belum ada tiket pada filter ini.</p>';
- const manager=DB.people.find(p=>p.level==='Manager'&&!p.ext);
+ const manager=DB.people.find(p=>p.level==='Manager'&&!extAt(p));
  return `<div class="card" style="margin-bottom:16px"><h2>Rincian unit, ${C.mode==='saja'?'Triwulan '+['I','II','III','IV'][q-1]+' saja':'akumulatif sampai Triwulan '+['I','II','III','IV'][q-1]}</h2><p class="sub">Rumus 3, proporsi jumlah personil. Manager dan Lead Specialist tidak masuk total personil. Ganti tampilan di tombol atas halaman.</p><div class="hd"><span class="big">${pct(r.unit)}</span></div>
 <table class="plv"><tr><th>Level</th><th>Jumlah personil</th><th>Proporsi</th><th>Capaian (rata-rata per orang)</th><th>Kontribusi</th></tr>${lvRow('Staff',r.staf)}${lvRow('Specialist',r.spec)}<tr class="t"><td>Total</td><td>${r.N}</td><td>100%</td><td></td><td>${num1(r.unit*100)}</td></tr></table>
 <p class="rule">Capaian unit = (jumlah staf ÷ total personil) × capaian staf + (jumlah specialist ÷ total personil) × capaian specialist. Capaian manager adalah capaian unit ini${manager?' ('+esc(nm(manager.name))+')':''}.</p></div>

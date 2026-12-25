@@ -272,7 +272,7 @@ PAGES.ringkasan=()=>{
 <div class="rg">${ringSvg(U.unit,tg,!!U.N)}</div></section>`;
  /* beban kerja 2 minggu */
  const days=workDays(td,addDays(td,9)).slice(0,5);const hol5=days.map(holName);
- const ppl=DB.people.filter(p=>p.level!=='Manager'&&!p.ext);
+ const ppl=DB.people.filter(p=>p.level!=='Manager'&&!extAt(p));
  const hl=ppl.map(p=>{const a=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)a[i]++}return {p,a,m:Math.max(0,...a.filter((x,i)=>!hol5[i]))/(p.cap||1)}}).sort((a,b)=>b.m-a.m).slice(0,10);
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
  const heat=hl.length?`<div style="display:flex;gap:8px;margin:10px 0 6px;align-items:flex-end"><span style="width:90px;flex:none;font-size:11px;color:var(--mute);line-height:1.2">Next 5 days</span><span style="flex:1;display:flex;gap:4px">${days.map((d,i)=>`<span style="flex:1;text-align:center;font-size:11px;color:var(--mute)"${hol5[i]?` title="Holiday: ${esc(hol5[i])}"`:''}>${d.slice(8)}${hol5[i]?'<small style="display:block;font-size:9px;line-height:1">Off</small>':''}</span>`).join('')}</span></div>${hl.map(h=>`<div class="hrow"><span style="width:90px;flex:none;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nm(h.p.name))}">${esc(nm(h.p.name))}</span><span style="flex:1;display:flex;gap:4px">${h.a.map((n,i)=>hol5[i]?`<span class="lhd" title="Holiday: ${esc(hol5[i])}" style="flex:1;height:22px;border-radius:7px"></span>`:`<span class="${cls(n/(h.p.cap||1))}" title="${nTk(n)}" style="flex:1;height:22px;border-radius:7px"></span>`).join('')}</span></div>`).join('')}<div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)">Light <span class="l0" style="width:14px;height:14px;border-radius:5px"></span><span class="l1" style="width:14px;height:14px;border-radius:5px"></span><span class="l2" style="width:14px;height:14px;border-radius:5px"></span><span class="l3" style="width:14px;height:14px;border-radius:5px"></span> Full</div>`:'<p class="sub">No people in Settings yet.</p>';
@@ -336,7 +336,7 @@ PAGES.cek=()=>{
  if(MB){const w5=workDays(c.from,addDays(c.from,14)).slice(0,5);if(w5.length)c.to=w5[w5.length-1]}
  const days=workDays(c.from,c.to);
  const hol=days.map(holName);const wi=days.map((d,i)=>i).filter(i=>!hol[i]);const wd=wi.map(i=>days[i]);const wl=a=>wi.map(i=>a[i]);
- const ppl=DB.people.filter(p=>c.lv[p.level]&&!p.ext&&(!c.bp||(p.teams&&p.teams.includes(c.bp))));
+ const ppl=DB.people.filter(p=>c.lv[p.level]&&!extAt(p)&&(!c.bp||(p.teams&&p.teams.includes(c.bp))));
  const load=new Map();
  for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){for(let i=0;i<days.length;i++)if(loadOn(t,days[i]))arr[i]++}load.set(p.name,arr)}
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';

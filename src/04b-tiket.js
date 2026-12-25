@@ -89,7 +89,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <div class="rule" style="margin:0 0 4px"><div><b>Title</b> ${esc(t.title)}</div><div><b>Type</b> ${esc(t.type)} ${ay}</div><div><b>Recorded</b> ${dshowE(t.rec,1)}</div><div><b>Status</b> ${stTag(t)}</div></div>
 <div class="r2"><label class="f">Parent${ty.req&&ty.parents.length?' (required)':''}<input id="e_parent" data-sg="parent" data-up data-type="${esc(t.type)}" data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.parent||'')}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'No parent for this type'}"${ty.parents.length?'':' disabled'}></label>
 <label class="f">Related ticket<input id="e_related" data-sg="related" data-up data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.related||'')}" placeholder="Ticket ID"></label></div>
-<label class="f">Business process${exBp(t.bp)}<select id="e_bp">${opts(bpOpt(t.type)&&!t.bp?BPE(t.type):bpList(),t.bp)}</select></label>
+<label class="f">Business process${exBp(t.bp,tkDate(t))}<select id="e_bp">${opts(bpOpt(t.type)&&!t.bp?BPE(t.type):bpList(),t.bp)}</select></label>
 <label class="f">PIC${exPic(t)}<select id="e_pic">${opts(picOpts(),t.pic)}</select></label>
 <div class="r2"><label class="f">Start date<input id="e_start" type="date" value="${t.start}"></label><label class="f">End date<input id="e_end" type="date" value="${t.end}"></label></div>
 ${vw?'':`<label class="f">Reason for the change (optional)<input id="e_reason" placeholder="For example, waiting for review"></label>`}
@@ -188,16 +188,16 @@ function rwList(){
 function rwTable(){
  const f=S.rw;const L=rwList();const per=rper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'ts',d:-1};
  const fmtTs=ts=>{const s=ts.split('#')[0];const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+' '+DMON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
- const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshowE(h[k],1):(hVal(h,k)||'–');
- const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id),r=hReason(h);return `<tr><td>${fmtTs(h.ts)}</td><td><button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small></td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">System</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${r?'':' class="nor"'} title="${esc(r)}">${esc(r||'–')}</td></tr>`}).join('');
+ const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshowE(h[k],1):(hVal(h,k)||(h.field==='External date'?'From the start':'–'));
+ const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id),r=hReason(h);return `<tr><td>${fmtTs(h.ts)}</td><td>${h.kind?`<b>${esc(h.kind==='p'?nm(h.id):h.id)}</b><small>${h.kind==='p'?'Person':'Business process'}</small>`:`<button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small>`}</td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">System</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${r?'':' class="nor"'} title="${esc(r)}">${esc(r||'–')}</td></tr>`}).join('');
  const th=RCOLS.map(([k,l])=>`<th aria-sort="${f.sort&&s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${f.sort&&s.k===k?' on':''}" data-a="rsort" data-k="${k}">${l}<i class="ar ${f.sort&&s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('');
  return `<div class="tkw"><table class="nw tk rw"><colgroup>${RCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}</colgroup><tr>${th}</tr>${rows||'<tr><td colspan="6" class="mut">No changes yet.</td></tr>'}</table></div>${pager(L.length,f.page,per,'rw.page')}`;
 }
 ACT.rsort=a=>{const f=S.rw,k=a.dataset.k,s=f.sort||{k:'ts',d:-1};f.sort=f.sort&&s.k===k?{k,d:-s.d}:{k,d:k==='ts'?-1:1};f.page=1;render()};
 PAGES.riwayat=()=>{
- const f=S.rw;const ids=new Set(DB.history.map(h=>h.id));
- return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Ticket changes, with the values before and after.</p>
-<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
+ const f=S.rw;const ids=new Set(DB.history.filter(h=>!h.kind).map(h=>h.id));
+ return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>History</h1><p class="sub">Ticket changes, and External status of people and business processes, with the values before and after.</p>
+<div class="row" style="flex-wrap:nowrap"><div class="tkl"><div class="bar"><input id="rq" data-i="rq" data-clr aria-label="Search tickets" placeholder="Search ticket ID" value="${esc(f.q)}" style="width:160px"><select aria-label="Field" data-c="rf" style="width:200px">${opts(['Business process','PIC','Tanggal mulai','End date','Tahun KPI','External','External date'].map(v=>({v,l:FLB(v)})),f.field,'All fields')}</select>
 <span class="sub" style="margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${nTk(ids.size)}, ${DB.history.length} change${DB.history.length===1?'':'s'}<span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="System rows are created automatically, for example when an IKU year is recalculated.">i</span></span></div>
 <div class="card" id="rlist">${rwTable()}</div></div></div></div>`;
 };
