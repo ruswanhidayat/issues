@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.17**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.18**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,14 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.18
+
+25 Desember 2026
+
+- Performance is now in English with a new layout: cards for Q1 to Q4 and Full year (the same as cumulative Q4), the unit by level, and a People table with Q1 to Q4 and Full year for each person. Select a person to see their tickets and scores.
+- A quarter that has not started shows Not started and the result so far, without a target status. A quarter with no organization Work Packages shows No data instead of 0%.
+- The active rules are under How it is counted at the bottom of the page. The calculation has not changed.
 
 ### rel.20261225.17
 
