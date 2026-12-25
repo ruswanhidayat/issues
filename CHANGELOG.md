@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.13**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.14**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,13 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.14
+
+25 Desember 2026
+
+- Performance, rule 3: the number of Staff and Specialists only counts people who have tickets in the period, the same people used for each level's average. A level with no tickets no longer pulls the unit down as 0%, and if nobody has tickets yet the unit shows No data instead of 0%. Past quarters are recalculated with this rule.
+- Settings IKU and the Performance level table explain the new count, and the table shows how many people of the level have tickets.
 
 ### rel.20261225.13
 

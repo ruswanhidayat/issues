@@ -351,10 +351,10 @@ function itemsFor(year,mode,q){ // rows per person
 function unitCapaian(year,mode,q){
  const rows=itemsFor(year,mode,q);
  const lv=l=>{const ps=DB.people.filter(p=>p.level===l&&inUnit(p,year,mode,q));const persons=ps.map(p=>{const r=rows.get(p.name)||[];return {name:p.name,rows:r,avg:r.length?mean(r.map(x=>x.score)):null}});
-  const withRows=persons.filter(x=>x.avg!==null);return {n:ps.length,persons,avg:withRows.length?mean(withRows.map(x=>x.avg)):0,hasData:withRows.length>0}};
+  const withRows=persons.filter(x=>x.avg!==null);return {n:withRows.length,total:ps.length,persons,avg:withRows.length?mean(withRows.map(x=>x.avg)):0,hasData:withRows.length>0}};/* n: hanya personil yang punya tiket di periode ini, sama dengan pembagi rata-rata per level */
  const staf=lv('Staff'),spec=lv('Specialist'),lead=lv('Lead Specialist');
  const N=staf.n+spec.n;const unit=N?(staf.n/N)*staf.avg+(spec.n/N)*spec.avg:0;
- return {unit,staf,spec,lead,N};
+ return {unit,staf,spec,lead,N,hasData:N>0};
 }
 function orgCapaian(year,mode,q){
  const [qs,qe]=qRange(year,q);const items=[];
