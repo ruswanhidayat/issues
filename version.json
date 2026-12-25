@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261225.21",
+  "version": "rel.20261225.22",
   "notes": [
+    "Performance: How it is counted now fills the card in two columns on wide screens.",
     "Performance: the People table is split into Staff, Specialist and Lead Specialist. Only one group is open at a time, and each group always shows its number of people and averages.",
     "Performance, Assignment and Settings IKU now open on the current calendar year. Other years can still be selected, and the rule that sets the IKU year of a ticket has not changed.",
     "The sign-in page and its messages are now in English. Signing in works as before.",
@@ -9,10 +10,15 @@
     "Performance is now in English with a new layout: cards for Q1 to Q4 and Full year (the same as cumulative Q4), the unit by level, and a People table with Q1 to Q4 and Full year for each person. Select a person to see their tickets and scores.",
     "A quarter that has not started shows Not started and the result so far, without a target status. A quarter with no organization Work Packages shows No data instead of 0%.",
     "The active rules are under How it is counted at the bottom of the page. The calculation has not changed.",
-    "Settings IKU: the switch Quarter follows parent target is locked on forks. A fork always uses the app default (End date of each ticket) and only changes it through Sync fork. The server also ignores this setting when a fork saves or restores data, and a value a fork saved earlier is no longer used.",
-    "On the main app the switch works as before."
+    "Settings IKU: the switch Quarter follows parent target is locked on forks. A fork always uses the app default (End date of each ticket) and only changes it through Sync fork. The server also ignores this setting when a fork saves or restores data, and a value a fork saved earlier is no longer used."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.22",
+      "notes": [
+        "Performance: How it is counted now fills the card in two columns on wide screens."
+      ]
+    },
     {
       "version": "rel.20261225.21",
       "notes": [
