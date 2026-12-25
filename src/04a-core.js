@@ -55,13 +55,13 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 function shell(main,kpi){
  const on=k=>S.page===k||(k==='ringkasan'&&S.page==='bp');
  const adm=Remote.on?Remote.role==='admin':true;
- const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${on(k)?'<s></s>':''}${l}${k==='master'&&updAvail()?'<i class="udot" title="Update tersedia"></i>':''}</a>`;
+ const nav=(k,l)=>`<a href="#${k}" class="${on(k)?'on':''}" data-a="nav" data-p="${k}">${on(k)?'<s></s>':''}${l}${k==='master'&&updAvail()?'<i class="udot" title="Update available"></i>':''}</a>`;
  const logo=LOGO;
- const me=Remote.on?`<div class="me"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small id="sync">${syncText()}</small><small class="ver">${esc(APP_VERSION)}</small></span><button class="btn" data-a="logout">Keluar</button></div>`:'';
- const sim=DB.now?`<span class="chip"><span class="cl">Simulasi </span><b>${dshow(DB.now,1)}</b></span>`:'';
- const wr=Store.ok||Remote.on?'':'<span class="chip warn">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</span>';
+ const me=Remote.on?`<div class="me"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small id="sync">${syncText()}</small><small class="ver">${esc(APP_VERSION)}</small></span><button class="btn" data-a="logout">Sign out</button></div>`:'';
+ const sim=DB.now?`<span class="chip"><span class="cl">Simulation </span><b>${dshowE(DB.now)} ${DB.now.slice(0,4)}</b></span>`:'';
+ const wr=Store.ok||Remote.on?'':'<span class="chip warn">Browser storage is off. Data is lost when you close this page.</span>';
  const hm=main.match(/<h1>([\s\S]*?)<\/h1>/),ttl=hm?hm[1]:'';if(hm)main=main.replace(hm[0],'');
- return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Menu utama">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<span class="ldn"><input id="ref_u" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_u" title="Muat nama petugas dari file referensi (kolom kode, nama, dan alias). Disimpan di browser ini."><span class="x1">Muat nama</span><span class="x2">Nama</span></button></span>`:''}<span class="asof" title="Waktu impor terakhir yang menambah atau memperbarui tiket"><small><span class="x1">Data </span>per</small><b>${impAsOf(1)||'Belum ada impor'}<span class="x1">${impAsOf()?impAsOf().slice(impAsOf(1).length):''}</span></b></span>${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
+ return `<div class="app"><div class="shell"><header class="top"><div class="lg"><i>${logo}</i></div><div class="tab"><small>Ticket Ops</small><b>${ttl}</b></div><nav class="nv" aria-label="Main menu">${nav('ringkasan','Dashboard')}${nav('cek','Workload')}${nav('tiket','Issues')}${nav('riwayat','History')}${nav('report','Report')}${adm?nav('impor','Import'):''}${adm?nav('master','Settings'):''}<small>IKU</small>${adm?nav('penandaan','Assignment'):''}${nav('capaian','Performance')}</nav><div class="who">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<span class="ldn"><input id="ref_u" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_u" title="Load staff names from a file with code, name, and alias columns. Saved in this browser only."><span class="x1">Load names</span><span class="x2">Names</span></button></span>`:''}<span class="asof" title="Last import that added or updated tickets"><small><span class="x1">Data </span>as of</small><b>${impAsOf(1,DMON)||'No imports yet'}<span class="x1">${impAsOf()?impAsOf().slice(impAsOf(1).length):''}</span></b></span>${me}</div></header><main class="mn" id="mn">${main}</main></div><button class="mfab" data-a="mmenu" aria-label="Menu" aria-haspopup="menu"><s></s><s></s><s></s></button></div>`;
 }
 const KPIPAGES=['penandaan','capaian'];
 var NAVPOS=null;
@@ -123,7 +123,7 @@ function introTip(){
  const el=[...mn.querySelectorAll('.sub,.sep')].find(e=>!e.closest('.card')&&!e.previousElementSibling);
  if(!el)return;
  const text=el.textContent.replace(/\s+/g,' ').trim();if(!text||(S.page==='ringkasan'&&/No data yet/.test(text)))return;
- const ic=document.createElement('span');ic.className='inf pgtip';ic.tabIndex=0;ic.setAttribute('role','img');ic.setAttribute('aria-label','Info halaman');ic.setAttribute('data-tip',text);ic.textContent='i';
+ const ic=document.createElement('span');ic.className='inf pgtip';ic.tabIndex=0;ic.setAttribute('role','img');ic.setAttribute('aria-label','About this page');ic.setAttribute('data-tip',text);ic.textContent='i';
  el.remove();
  if(innerWidth<=1320){const top=document.querySelector('#app .top');if(top){top.appendChild(ic);return}}
  let bar=[...mn.querySelectorAll('.bar')].find(b=>!b.closest('.card'));
@@ -141,7 +141,7 @@ function render(){
  document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
 
  document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
- introTip();fitCk();fitTree();fitAtt();fitBeban();fitActs();fitBp();rgAnim();if(typeof fitTk==='function')fitTk();
+ introTip();fitCk();fitTree();fitAtt();fitBeban();fitBp();rgAnim();if(typeof fitTk==='function')fitTk();
  if(S.pen&&S.pen.msg){toast(S.pen.msg,S.pen.merr?'err':'');S.pen.msg='';S.pen.merr=false}
  if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
  if(aid){const e=document.getElementById(aid);if(e&&e.type!=='date'){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
@@ -149,11 +149,11 @@ function render(){
 ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const adm=Remote.on?Remote.role==='admin':true;
  const it=(k,l)=>`<a href="#${k}" class="${(S.page===k||(k==='ringkasan'&&S.page==='bp'))?'on':''}" data-a="nav" data-p="${k}">${l}</a>`;
- const me=Remote.on?`<div class="mme"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small>${esc(syncText())}</small></span><button class="btn" data-a="logout">Keluar</button></div>`:'';
- const sim=DB.now?`<div class="msim">Simulasi <b>${dshow(DB.now,1)}</b></div>`:'';
- const wr=Store.ok||Remote.on?'':'<div class="msim bad">Penyimpanan browser tidak tersedia. Data hilang saat ditutup.</div>';
+ const me=Remote.on?`<div class="mme"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small>${esc(syncText())}</small></span><button class="btn" data-a="logout">Sign out</button></div>`:'';
+ const sim=DB.now?`<div class="msim">Simulation <b>${dshowE(DB.now)} ${DB.now.slice(0,4)}</b></div>`:'';
+ const wr=Store.ok||Remote.on?'':'<div class="msim bad">Browser storage is off. Data is lost when you close this page.</div>';
  const bd=document.createElement('div');bd.className='msheet';
- bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Menu utama"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${it('report','Report')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Muat nama petugas (CSV)</button></div>`:''}<div class="masof">Data per <b>${impAsOf(1)||'belum ada impor'}</b></div>${me}</div></nav>`;
+ bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Main menu"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${it('report','Report')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Load staff names (CSV)</button></div>`:''}<div class="masof">Data as of <b>${impAsOf(1,DMON)||'no imports yet'}</b></div>${me}</div></nav>`;
  document.body.appendChild(bd);btn.setAttribute('aria-expanded','true');DD={el:bd,sel:btn};
  bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
@@ -176,19 +176,6 @@ function openAt(d){
   const o=back.get(h.id)||{};o[k]=h.from;back.set(h.id,o)} // History urut dari yang terbaru, jadi nilai terakhir yang tertulis adalah nilai pada tanggal d
  return DB.tickets.filter(t=>T(t.type).dash&&counted(t)&&(!isDate(t.rec)||t.rec<=d)&&!(t.done&&t.done<=d)&&!(t.cx&&String(t.cx)<=d)).map(t=>back.has(t.id)?Object.assign({},t,back.get(t.id)):t)}
 const vsWeek=(n,p)=>n===p?'Same as last week':Math.abs(n-p)+(n>p?' more':' fewer')+' than last week';
-/* aktivitas terbaru: tiket selesai, lewat End date, dan Not Proceeded, menurut tanggal kejadiannya */
-const ACTLB={cot:'Completed',cu:'Completed',cl:'Completed Late',od:'Overdue',np:'Not Proceeded'};
-function recentActs(n){const td=today(),A=[];
- for(const t of DB.tickets){if(!counted(t)||!T(t.type).dash)continue;
-  if(t.cx)A.push({t,d:String(t.cx),k:'np'});else if(t.done)A.push({t,d:t.done,k:!t.end?'cu':t.done>t.end?'cl':'cot'});else if(lateT(t,td))A.push({t,d:addDays(t.end,1),k:'od'})}
- return A.filter(a=>isDate(a.d)&&a.d<=td).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.t.id.localeCompare(a.t.id,'id',{numeric:true})).slice(0,n)}
-function actHtml(){const td=today(),yd=addDays(td,-1),L=recentActs(12);
- return L.map(({t,d,k})=>`<button class="acr" data-a="open" data-id="${esc(t.id)}" title="${esc(t.title)}"><span class="ac1"><b>${esc(t.id)}</b><span class="tag st-${k}">${ACTLB[k]}</span></span><span class="ac2">${esc(t.title)}</span><small>${esc(nm(t.pic))} · ${d===td?'Today':d===yd?'Yesterday':dshowE(d)}</small></button>`).join('')||'<p class="sub">No activity yet.</p>'}
-function fitActs(){ // desktop: tampilkan baris sebanyak yang muat utuh
- if(S.page!=='ringkasan')return;const c=$('.card.acts');if(!c)return;
- const rows=[...c.querySelectorAll('.acr')];rows.forEach(r=>r.style.display='');
- if(getComputedStyle(c).overflowY!=='hidden'){rows.slice(5).forEach(r=>r.style.display='none');return}
- let n=rows.length;while(n>1&&c.scrollHeight>c.clientHeight+1)rows[--n].style.display='none'}
 /* busur capaian: isian = realisasi, garis di luar busur = target triwulan */
 const RG={SW:200,W:312,H:172,cx:156,cy:140,r:98,w:24,kn:10};
 function ringSvg(p,t,has){
@@ -308,7 +295,6 @@ ${ringCard}
 <div class="ib"><div class="ih"><b>IKU year not set</b><span class="tag">${nTk(ny.length)}</span></div><div class="bdgs" data-k="nokpi">${nyH||'<p class="sub">None.</p>'}</div></div>
 ${nb.length?`<div class="ib"><div class="ih"><b>Missing BP or parent</b><span class="tag warn">${nTk(nb.length)}</span></div><div class="bdgs" data-k="nobp">${nbH}</div></div>`:''}
 <div class="ib"><div class="ih"><b>${w.next?'Due Next Week':'Due This Week'}</b><span class="tag">${nTk(dueL.length)}</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">None.</p>'}</div></div></div>
-<div class="card acts"><h2>Recent activity</h2>${actHtml()}</div>
 ${qbarHtml(y)}</div></div>`;
 };
 ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:''});go('tiket')};

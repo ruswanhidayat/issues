@@ -452,8 +452,8 @@ function importRows(rows,map,opts){
 }
 
 /* penanda cutoff data: waktu impor terakhir yang menambah atau memperbarui tiket */
-function impAsOf(short){
+function impAsOf(short,mon=MON){
  const e=(DB.impLog||[]).find(x=>(x.added||0)+(x.updated||0)>0);if(!e)return '';
  const d=new Date(e.ts);if(isNaN(d))return '';
- return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+(short?'':', '+pad(d.getHours())+':'+pad(d.getMinutes()));
+ return d.getDate()+' '+mon[d.getMonth()]+' '+d.getFullYear()+(short?'':', '+pad(d.getHours())+':'+pad(d.getMinutes()));
 }

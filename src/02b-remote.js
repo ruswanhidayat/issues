@@ -31,9 +31,9 @@ const Remote={
   this.busy=true;const p=this.pend;this.pend={t:new Map(),h:[],m:false,d:false,clr:{}};setSync();
   let retry=false;
   try{
-   const send=async body=>{const r=await this.api('save',body);if(r.status===401){this.lost();const e=new Error('Sesi berakhir. Masuk lagi.');e.fatal=true;throw e}
-    if(r.status===400||r.status===403){const e=new Error((r.j&&r.j.error)||'Ditolak server.');e.fatal=true;throw e}
-    if(r.status!==200)throw new Error((r.j&&r.j.error)||'Server tidak merespons.')};
+   const send=async body=>{const r=await this.api('save',body);if(r.status===401){this.lost();const e=new Error('Your session has ended. Please sign in again.');e.fatal=true;throw e}
+    if(r.status===400||r.status===403){const e=new Error((r.j&&r.j.error)||'Rejected by the server.');e.fatal=true;throw e}
+    if(r.status!==200)throw new Error((r.j&&r.j.error)||'The server is not responding.')};
    const clear=Object.keys(p.clr),tix=[...p.t.values()],hist=p.h;
    if(clear.length)await send({clear});
    for(let i=0;i<tix.length;i+=800)await send({tickets:tix.slice(i,i+800)});
@@ -42,7 +42,7 @@ const Remote={
    if(p.d)await send({defaults:DB.defs||null});
    this.err='';
   }catch(e){
-   this.err=e.message||'Gagal menyimpan.';
+   this.err=e.message||'Could not save.';
    if(!e.fatal){ // kembalikan ke antrean supaya dicoba lagi
     const n=this.pend;for(const t of p.t.values())if(!n.t.has(t.id))n.t.set(t.id,t);
     n.h=p.h.concat(n.h);n.m=n.m||p.m;n.d=n.d||p.d;Object.assign(n.clr,p.clr);retry=true;
@@ -80,7 +80,7 @@ const Remote={
  }
 };
 function softRender(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(S.tiket.mode||S.pen.draft)return;render()}
-function syncText(){if(Remote.err)return 'Gagal menyimpan. '+(Remote.busy?'':'Mencoba lagi...');return (Remote.busy||Remote.hasPending())?'Menyimpan ke server...':'Tersimpan di server'}
+function syncText(){if(Remote.err)return 'Could not save. '+(Remote.busy?'':'Trying again...');return (Remote.busy||Remote.hasPending())?'Saving to server...':'Saved to server'}
 function setSync(){const e=document.getElementById('sync');if(e){e.textContent=syncText();e.className=Remote.err?'bad':''}}
 window.addEventListener('beforeunload',e=>{if(Remote.on&&(Remote.busy||Remote.hasPending())){e.preventDefault();e.returnValue=''}});
 
