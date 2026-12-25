@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.35**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.36**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,14 @@ Catatan yang sama tampil di file ini dan di kartu App version.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.36
+
+25 Desember 2026
+
+- Phone menu: the app version is now shown at the bottom, with a link when an update is available.
+- On phones, tapping outside an open list now only closes the list. The panel behind it stays open and nothing else is tapped.
+- Issues filter on phones: new Sort by and Order, with the same columns as the table on desktop. Reset puts the newest ID first again.
 
 ### rel.20261225.35
 

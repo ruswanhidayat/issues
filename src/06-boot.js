@@ -32,7 +32,7 @@ function routeHash(){const [p,id]=location.hash.slice(1).split('/');if(!PAGES[p]
  if(p==='tiket'&&id){let t=null;try{t=byId(decodeURIComponent(id))}catch(e){}
   if(t)Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
  return true}
-window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){routeHash();render()}});
+window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){fsClose();routeHash();render()}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
 (async function(){
  const rem=await Remote.detect();
@@ -124,6 +124,12 @@ function ddOpen(sel){
  el.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(!d||d.classList.contains('off'))return;
   const s=DD.sel,i=+d.dataset.i;ddClose();if(s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}))}try{s.focus()}catch(x){}});
 }
+/* HP: tap di luar daftar yang sedang terbuka hanya menutup daftarnya. Tap itu ditelan supaya panel atau tombol di belakangnya tidak ikut kena */
+let EATC=0;
+window.addEventListener('mousedown',e=>{EATC=0;if(innerWidth>1320)return;const dd=DD&&!DD.el.matches('.msheet')?DD.el:null;if(!dd&&!SGV)return;
+ if((dd&&dd.contains(e.target))||(SGV&&(SGV.el.contains(e.target)||e.target===SGV.inp)))return;
+ const inp=SGV&&SGV.inp;EATC=performance.now()+800;e.preventDefault();e.stopImmediatePropagation();ddClose();if(inp)inp.blur()},true);
+window.addEventListener('click',e=>{if(!EATC)return;const k=EATC>performance.now();EATC=0;if(k&&e.detail){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('mousedown',e=>{
  const s=e.target.closest&&e.target.closest('select');
  if(s){e.preventDefault();if(DD&&DD.sel===s){ddClose()}else{try{s.focus()}catch(x){}ddOpen(s)}return}
@@ -141,7 +147,7 @@ document.addEventListener('keydown',e=>{
 if(window.visualViewport){const vv=visualViewport;let kb=0;const f=()=>{const h=vv.scale>1.01?0:Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)),n=h>80?h:0;if(n===kb)return;kb=n;document.documentElement.style.setProperty('--kb',n+'px');
  const a=document.activeElement;if(n&&a&&a.closest('aside.pnl'))a.scrollIntoView({block:'nearest'})};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 let rzT=0;window.addEventListener('resize',()=>{if(SGV&&document.activeElement===SGV.inp){sgOpen(SGV.inp);return}ddClose();if(S.page!=='ringkasan'&&S.page!=='cek'&&S.page!=='tiket'&&S.page!=='riwayat'&&S.page!=='bp'&&S.page!=='report')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek'||S.page==='tiket'||S.page==='riwayat'||S.page==='bp'||S.page==='report')&&!(Remote.on&&!Remote.authed))render()},250)});
-window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd'))){if(document.activeElement===SGV.inp)sgOpen(SGV.inp);else sgClose()}if(DD&&!(DD.hold>performance.now())&&!(e.target.classList&&(e.target.classList.contains('dd')||e.target.closest('.cpop,.msheet'))))ddClose()},true);
+window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd'))){if(document.activeElement===SGV.inp)sgOpen(SGV.inp);else sgClose()}if(DD&&!(DD.hold>performance.now())&&!(e.target.classList&&DD.el.contains(e.target)))ddClose()},true);
 
 const BTT=document.createElement('button');BTT.type='button';BTT.id='btt';BTT.setAttribute('aria-label','Kembali ke atas');BTT.title='Kembali ke atas';BTT.hidden=true;BTT.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';document.body.appendChild(BTT);
 function bttUpd(){const d=document.documentElement,y=window.scrollY||d.scrollTop||0;BTT.hidden=!(d.scrollHeight>innerHeight*1.2&&y>300)}
