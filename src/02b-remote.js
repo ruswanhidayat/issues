@@ -107,7 +107,7 @@ ACT.login=async()=>{
  try{r=await Remote.api('login',{username:u.value,password:p.value})}catch(e){S.loginErr='Could not reach the server.';render();return}
  if(r.status!==200){S.loginErr=(r.j&&r.j.error)||'Sign in failed.';render();return}
  Remote.authed=true;Remote.role=r.j.role;Remote.cursor='';
- await Remote.pull(true);Remote.startPolling();setTimeout(checkUpd,300);S.page='ringkasan';render();
+ await Remote.pull(true);Remote.startPolling();setTimeout(checkUpd,300);S.page='ringkasan';render();tourAuto();
 };
 ACT.logout=async()=>{
  if(Remote.hasPending()||Remote.busy)await Remote.flush();
