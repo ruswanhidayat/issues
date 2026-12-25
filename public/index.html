@@ -67,6 +67,7 @@ table.nw td:first-child,table.nw td:nth-child(6),table.nw td:nth-child(7){white-
 .pnb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .pdt td:nth-child(2),.pdt td:nth-child(3),.pog td:nth-child(3){white-space:nowrap}.pdt td small{line-height:1.45}.pfm td .lnk{padding:0}
 .how summary{cursor:pointer;font-size:15px;font-weight:500}.how dl{margin:14px 0 0;display:grid;gap:10px}.how dl>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;font-size:13px;line-height:1.5}.how dt{font-weight:600}.how dd{margin:0;color:var(--mute)}.how ul{margin:0;padding-left:16px}
+.ppl small.nt{display:block;margin-top:2px;color:var(--mute);font-weight:400}
 @media (min-width:1001px){.how dl{display:block;columns:2;column-gap:48px}.how dl>div{break-inside:avoid;padding-bottom:12px}}
 @media (max-width:1100px){.pts{gap:8px}.pti{padding:12px}.ptv{font-size:24px}.pti .tag{padding:2px 8px;font-size:11px}}@media (max-width:1000px){.pfg{grid-template-columns:minmax(0,1fr);gap:0}}
 @media (max-width:820px){.pts{grid-template-columns:repeat(2,minmax(0,1fr))}.pti:last-child{grid-column:1/-1}.ptt{min-height:0}.pfm>.card,.pfg .card{margin-bottom:10px;padding:16px 14px}
@@ -576,7 +577,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.25';
+const APP_VERSION='rel.20261225.26';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2596,9 +2597,13 @@ function capUnit(y,res){
  if(C.lv==null&&all.length)C.lv=all[0][0];if(C.lv)C.lvp=C.lv;
  const pool=all.filter(x=>x[0]===C.lvp);if(C.per&&!pool.some(x=>x[1]===C.per))C.per='';
  const pick=C.per||(wide?((pool.find(([k,n])=>cur(k,n).rows.length)||pool[0]||[])[1]||''):'');
+ /* orang tanpa tiket di periode yang dipilih: tunjukkan triwulan terdekat yang ada tiketnya, berikutnya dulu lalu sebelumnya */
+ const none=(k,n)=>{if(cur(k,n).rows.length)return '';const cnt=i=>{const p=res('saja',i)[k].persons.find(x=>x.name===n);return p?p.rows.length:0};
+  const nx=C.fy?0:[1,2,3,4].find(i=>i>q&&cnt(i)),pv=C.fy||nx?0:[4,3,2,1].find(i=>i<q&&cnt(i));
+  return `<small class="nt">${nx&&qRange(y,nx)[1]>=today()?`No tickets yet · <span style="white-space:nowrap">${cnt(nx)} due in Q${nx}</span>`:nx||pv?`No tickets · ${cnt(nx||pv)} in Q${nx||pv}`:'No tickets'}</small>`};
  const td=(c,v)=>`<td class="${c.on?'cu':''}">${!c.sh||v==null?capMut('–'):pctE(v)}</td>`;
  const body=LV.map(([k,l,nt])=>{const L=names(k),op=C.lv===k;if(!L.length)return '';
-  return `<tr class="lv clk" data-a="caplv" data-l="${k}"><td><button class="pnb" aria-expanded="${op}">${l}</button><small>${L.length} ${L.length>1?'people':'person'}${nt?', '+nt:''}</small></td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+(op?L:[]).map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button></td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
+  return `<tr class="lv clk" data-a="caplv" data-l="${k}"><td><button class="pnb" aria-expanded="${op}">${l}</button><small>${L.length} ${L.length>1?'people':'person'}${nt?', '+nt:''}</small></td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+(op?L:[]).map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button>${none(k,n)}</td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
  const ppl=`<div class="card"><h2>People</h2><table class="ppl"><tr><th>${cm==='akum'?'Cumulative':'Quarter only'}</th>${cols.map((c,i)=>`<th class="${c.on?'cu':''}">${i<4?'Q'+(i+1):'Full year'}</th>`).join('')}</tr>${body||'<tr><td colspan="6" class="mut">No people in Settings yet.</td></tr>'}</table></div>`;
  const pk=all.find(x=>x[1]===pick);
  return `<div class="pfg"><div>${card}${ppl}</div>${wide&&pk?`<div class="card pdc">${capPerson(cur(pk[0],pick),pk[0]==='staf')}</div>`:''}</div>`;

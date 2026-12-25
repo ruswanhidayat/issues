@@ -128,7 +128,7 @@ Teks di halaman ini berbahasa Inggris. Pilih Unit atau Organization, lalu Tahun 
 - **Quarter only / Cumulative:** menentukan angka di bagian bawah halaman, yaitu triwulan itu saja atau gabungan Q1 sampai triwulan itu. Halaman terbuka di Cumulative.
 - **Bar di angka utama** (Unit dan Organization): isian adalah capaian, garis tegak adalah target. Triwulan yang belum mulai memakai bar abu-abu, dan tanpa data bar tidak ditampilkan. Quarter only tampil tanpa target, karena target hanya untuk akumulatif.
 - **Unit:** jumlah personil bertiket, proporsi, hasil, dan sumbangan poin tiap level.
-- **People:** hasil tiap orang per triwulan dan setahun penuh, dibagi menjadi Staff, Specialist, dan Lead Specialist. Hanya satu bagian yang terbuka, dan judul tiap bagian menunjukkan jumlah orang dan rata-ratanya. Pilih nama untuk melihat tiket dan skornya, di samping (layar lebar) atau di bawah namanya (layar kecil). Skor Work Package membuka penandaannya di Assignment.
+- **People:** hasil tiap orang per triwulan dan setahun penuh, dibagi menjadi Staff, Specialist, dan Lead Specialist. Hanya satu bagian yang terbuka, dan judul tiap bagian menunjukkan jumlah orang dan rata-ratanya. Pilih nama untuk melihat tiket dan skornya, di samping (layar lebar) atau di bawah namanya (layar kecil). Skor Work Package membuka penandaannya di Assignment. Orang tanpa tiket di periode yang dipilih diberi keterangan triwulan terdekat yang ada tiketnya, misalnya "No tickets yet · 1 due in Q2".
 - **Organization:** daftar Work Package target organisasi dengan nilai tiap tahap.
 - **How it is counted:** aturan hitung yang sedang aktif, termasuk patokan triwulan.
 
