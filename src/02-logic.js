@@ -83,7 +83,7 @@ const DEFAULT_HOL={
   {d:'2027-12-25',n:'Kelahiran Yesus Kristus (Natal)'},
   {d:'2027-12-26',n:'Isra Mikraj Nabi Muhammad SAW'}]
 };
-const EL_META={plan:{n:'Perencanaan',d:'Proporsi dari User Requirement'},handover:{n:'Penyerahan',d:'Tanggal dan tepat waktu'},test:{n:'Pengujian',d:'Tanggal dan tepat waktu'},survey:{n:'Survei',d:'Target organisasi: nilai 0 sampai 100. Target unit: berhasil deploy'}};
+const EL_META={plan:{n:'Planning',d:'Share of User Requirements on time'},handover:{n:'Handover',d:'On time or not'},test:{n:'Testing',d:'On time or not'},survey:{n:'Survey',d:'Organization target: survey score. Unit target: deployed or not'}};
 const defFormula=()=>({children:[{w:40,children:[{el:'plan',w:30},{el:'handover',w:40},{el:'test',w:30}]},{el:'survey',w:60}]});
 function defKpi(y){return {recFrom:(y-1)+'-10-01',recTo:y+'-09-30',endYear:y,targets:{unit:[70,75,78,80],org:[72,76,80,82]},formula:defFormula()}}
 
@@ -318,7 +318,7 @@ function wpVals(wp,asOf){return {plan:planVal(wp,asOf),handover:stageVal(wp,'han
 function wpScore(wp,year,asOf){return evalNode(kcfg(year).formula,wpVals(wp,asOf))}
 function formulaOk(n){if(n.el)return true;if(!n.children.length)return false;const s=n.children.reduce((a,c)=>a+(+c.w||0),0);if(n.children.length&&Math.abs(s-100)>0.001)return false;return n.children.every(formulaOk)}
 function formulaText(n,top){if(n.el)return EL_META[n.el].n;const parts=n.children.map(c=>(c.w)+'% × '+(c.children?'('+formulaText(c)+')':EL_META[c.el].n));return parts.join(' + ')}
-function formulaFlat(n,mult,out){mult=mult==null?1:mult;out=out||[];if(n.el){out.push({el:n.el,w:mult});return out}n.children.forEach(c=>formulaFlat(c,mult*(n.w!=null?n.w/100:1)*(c.w/100),out));return out}
+function formulaFlat(n,mult,out){mult=mult==null?1:mult;out=out||[];if(n.el){out.push({el:n.el,w:mult});return out}n.children.forEach(c=>formulaFlat(c,mult*(c.w/100),out));return out}
 
 /* Hotfix untuk specialist: pemegang tiket anak dinilai (skor Hotfix + skor tiketnya) / 2.
    Pemegang Hotfix dinilai rata-rata nilai pasangan semua anaknya, atau skor Hotfix sendiri kalau tanpa anak. */

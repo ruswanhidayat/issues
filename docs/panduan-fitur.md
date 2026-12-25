@@ -206,7 +206,7 @@ Tahun IKU dihitung otomatis dari tanggal rekam dan End date menurut aturan di Se
 
 ## Settings
 
-Tab **Umum**:
+Tab **General**:
 
 - **Business process**, **Personil**, dan **Tipe tiket** (aturan induk, satuan hitung Dashboard, cara penilaian IKU, dan aturan PIC untuk impor).
 - **Hari libur** dan **Aturan pemantauan** (batas Due Soon, akhir pekan, impor data tidak lengkap, dan tautan tiket).
@@ -215,4 +215,4 @@ Tab **Umum**:
 - **Log impor**, **Hapus data per jenis**, dan **Versi aplikasi** ([cara mengambil pembaruan](panduan-fork.md#mengambil-pembaruan)).
 - **Reset ke setelan awal**: mengosongkan data dan mengembalikan pengaturan. Tombol **Jadikan setelan awal** menyimpan tipe tiket dan hari libur yang sekarang sebagai setelan awal. Kalau belum pernah dipakai, yang berlaku adalah bawaan aplikasi (`DEFAULT_TYPES` dan `DEFAULT_HOL` di `src/02-logic.js`). Tahun libur yang belum ada di sebuah instance diisi otomatis dari bawaan itu.
 
-Tab **IKU** (per Tahun IKU): aturan Tahun IKU otomatis, target triwulan, dan rumus penilaian.
+Tab **IKU** (per Tahun IKU, teksnya berbahasa Inggris): aturan Tahun IKU otomatis (Automatic IKU year), target triwulan dan patokan triwulannya (Quarter targets), rumus Work Package beserta contoh hasilnya, dan aturan skor lain yang tetap (Other scores).
