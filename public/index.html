@@ -218,7 +218,7 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 #sync.bad{color:var(--bad)}
 
 .ckg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:14px;align-items:start}
-.bhd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.lgd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ckg h2{font-weight:500}.ckg .hm td{vertical-align:middle}.bhd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.lgd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
 .rh{background:var(--tint);border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .rhh{display:flex;justify-content:space-between;align-items:center}
@@ -550,7 +550,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.2';
+const APP_VERSION='rel.20261225.3';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1337,7 +1337,7 @@ function qbarHtml(y){
  const cells=[1,2,3,4].map(i=>{const st=quarterStarted(y,i);const v=st?pctE(unitCapaian(y,'akum',i).unit):'Not started';return `<a href="#capaian" data-a="qgo" data-y="${y}" data-q="${i}" class="${i===cq?'on':''}"><b>Q${i}</b><span>${v}</span></a>`}).join('');
  return `<div class="qbar"><div><span class="y">IKU ${y}</span><small>Cumulative achievement</small></div><div class="qs">${cells}</div></div>`;
 }
-ACT.ckcopy=async a=>{const t=a.dataset.t;let ok=await copyText(t);if(!ok){try{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e){}}toast(ok?'Disalin: '+t:'Tidak bisa menyalin. Salin manual: '+t)};
+ACT.ckcopy=async a=>{const t=a.dataset.t;let ok=await copyText(t);if(!ok){try{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e){}}toast(ok?'Copied: '+t:'Could not copy. Copy it manually: '+t)};
 ACT.qgo=a=>{Object.assign(S.cap,{tab:'unit',year:+a.dataset.y,q:+a.dataset.q,mode:'akum'});go('capaian')};
 PAGES.ringkasan=()=>{
  const td=today(),w=weekRange();
@@ -1414,8 +1414,8 @@ PAGES.cek=()=>{
  const load=new Map();
  for(const p of ppl){const arr=new Array(days.length).fill(0);for(const t of (BYPIC.get(p.name)||[])){if(t.done||t.cx||t.type==='AD Request'||t.type==='RFC Request')continue;if(t.end<c.from||t.start>c.to)continue;for(let i=0;i<days.length;i++)if(days[i]>=t.start&&days[i]<=t.end)arr[i]++}load.set(p.name,arr)}
  const cls=r=>r>=1?'l3':r>=.8?'l2':r>=.5?'l1':'l0';
- const head=days.map((d,i)=>hol[i]?`<th class="c hol" style="text-align:center;padding:8px 2px" title="Libur: ${esc(hol[i])}">${d.slice(8)}<small>Libur</small></th>`:`<th class="c" style="text-align:center;padding:8px 2px">${d.slice(8)}<small>${MON[+d.slice(5,7)-1]}</small></th>`).join('');
- const rowsH=ppl.map(p=>{const a=load.get(p.name);const cap=p.cap||1;const aw=wl(a);const avg=aw.length?mean(aw)/cap:0;return `<tr><td><b>${esc(nm(p.name))}</b><small>${esc(p.level)}</small></td>${a.map((x,i)=>hol[i]?`<td class="c hol" title="Libur: ${esc(hol[i])}">–</td>`:`<td class="c ${cls(x/cap)}" title="${x} tiket dari kapasitas ${cap}">${x}</td>`).join('')}<td style="white-space:nowrap">${Math.round(avg*100)}%</td></tr>`}).join('');
+ const head=days.map((d,i)=>hol[i]?`<th class="c hol" style="text-align:center;padding:8px 2px" title="Holiday: ${esc(hol[i])}">${d.slice(8)}<small>Off</small></th>`:`<th class="c" style="text-align:center;padding:8px 2px">${d.slice(8)}<small>${DMON[+d.slice(5,7)-1]}</small></th>`).join('');
+ const rowsH=ppl.map(p=>{const a=load.get(p.name);const cap=p.cap||1;const aw=wl(a);const avg=aw.length?mean(aw)/cap:0;return `<tr><td><b>${esc(nm(p.name))}</b><small>${esc(p.level)}</small></td>${a.map((x,i)=>hol[i]?`<td class="c hol" title="Holiday: ${esc(hol[i])}">–</td>`:`<td class="c ${cls(x/cap)}" title="${nTk(x)}, capacity ${cap}">${x}</td>`).join('')}<td style="white-space:nowrap">${Math.round(avg*100)}%</td></tr>`}).join('');
  const dur=Math.max(1,Math.min(+c.dur||1,wd.length||1));
  const LR={'Lead Specialist':0,'Specialist':1,'Staff':2};
  const cand=[];for(const p of ppl){const a=wl(load.get(p.name)),cap=p.cap||1;if(a.length<dur)continue;const ra=mean(a)/cap;let b=null;
@@ -1426,37 +1426,37 @@ PAGES.cek=()=>{
  const best=cand.slice(0,5);
  const over=days.map((d,i)=>({d,n:hol[i]?[]:ppl.filter(p=>load.get(p.name)[i]/(p.cap||1)>=1).map(p=>nm(p.name))})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length||(a.d<b.d?-1:1));
  const filt=`<div class="card"><div class="ckf">
-<label class="f" style="margin:0">Dari<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
-<label class="f" style="margin:0">Sampai${MB?' (maks. 5 hari kerja)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
-<label class="f" style="margin:0">Durasi (hari kerja)<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
-<label class="f" style="margin:0">Tim business process<select id="ck_bp" data-c="ck">${opts(bpList(),c.bp,'Semua')}</select></label>
-<div class="lvg"><span class="sub" style="margin:0">Level PIC</span><div>${LEVELS.filter(l=>l!=='Manager').map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filter</button></div></div>`;
- const left=!ppl.length?`${filt}<div class="card"><p class="sub">Belum ada personil yang cocok. Tambahkan di Settings.</p></div>`:`${filt}
-<div class="card beban"><div class="bhd"><div><h2>Beban per orang per hari</h2><span class="sub">Angka adalah jumlah tiket aktif. Warna menunjukkan perbandingan dengan kapasitas per hari.</span></div><div class="lgd"><span class="tag l0">di bawah 50%</span><span class="tag l1">50–79%</span><span class="tag l2">80–99%</span><span class="tag l3">100% atau lebih</span></div></div>
-<div class="sc"><table class="hm"><tr><th>PIC</th>${head}<th>Rata-rata</th></tr>${rowsH}</table></div>
+<label class="f" style="margin:0">From<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
+<label class="f" style="margin:0">To${MB?' (max. 5 working days)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
+<label class="f" style="margin:0">Duration (working days)<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
+<label class="f" style="margin:0">Business process team<select id="ck_bp" data-c="ck">${opts(bpList(),c.bp,'All')}</select></label>
+<div class="lvg"><span class="sub" style="margin:0">PIC level</span><div>${LEVELS.filter(l=>l!=='Manager').map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filters</button></div></div>`;
+ const left=!ppl.length?`${filt}<div class="card"><p class="sub">No matching people. Add them in Settings.</p></div>`:`${filt}
+<div class="card beban"><div class="bhd"><div><h2>Load per person per day</h2><span class="sub">Open tickets, colored by daily capacity</span></div><div class="lgd"><span class="tag l0">Below 50%</span><span class="tag l1">50–79%</span><span class="tag l2">80–99%</span><span class="tag l3">100% or more</span></div></div>
+<div class="sc"><table class="hm"><tr><th>PIC</th>${head}<th>Average</th></tr>${rowsH}</table></div>
 </div>`;
   const nR=4;
  const nH=FIT()?12:5;
  const ini=n=>{const w=String(n).trim().split(/\s+/);if(w.length>1&&w[w.length-1].length<=2)return w[w.length-1].toUpperCase();if(/^P\d+$/i.test(n))return n.slice(1);return w.slice(0,2).map(x=>x[0]).join('').toUpperCase()};
  const pct=r=>Math.round(r.avg*100);
  const rbar=r=>`<div class="rbar"><i style="width:${Math.min(100,pct(r))}%${r.max>=1?';background:var(--coral)':''}"></i></div>`;
- const hero=best[0]?`<div class="rh"><div class="rhh"><span class="rpill">Prioritas</span><button class="btn" data-a="ckcopy" data-t="${esc(nm(best[0].p.name)+', '+dshow(best[0].from)+' – '+dshow(best[0].to))}">Salin</button></div>
-<div class="rhn">${esc(nm(best[0].p.name))}</div><div class="rhd">${dshow(best[0].from)} – ${dshow(best[0].to)}</div>
-<div class="rhb">${rbar(best[0])}<b>${pct(best[0])}%</b></div><div class="rhs">${esc(best[0].p.level)}, rata-rata ${num1(best[0].raw)} tiket per hari di jendela ini, ${Math.round(best[0].ra*100)}% di seluruh rentang${best[0].max>=1?' <span class="rwarn">Ada hari penuh</span>':''}</div></div>`:'<p class="sub">Rentang tanggal terlalu pendek untuk durasi ini.</p>';
- const rrows=best.slice(1,1+nR).map((r,i)=>`<div class="rrow"><span class="rrk">${i+2}</span><div class="rm"><b>${esc(nm(r.p.name))}</b><small>${esc(r.p.level)} · ${dshow(r.from)} – ${dshow(r.to)} · rentang ${Math.round(r.ra*100)}%${r.max>=1?', ada hari penuh':''}</small></div>${rbar(r)}<b class="rpc">${pct(r)}%</b></div>`).join('');
+ const hero=best[0]?`<div class="rh"><div class="rhh"><span class="rpill">Top pick</span><button class="btn" data-a="ckcopy" data-t="${esc(nm(best[0].p.name)+', '+dshowE(best[0].from)+' – '+dshowE(best[0].to))}">Copy</button></div>
+<div class="rhn">${esc(nm(best[0].p.name))}</div><div class="rhd">${dshowE(best[0].from)} – ${dshowE(best[0].to)}</div>
+<div class="rhb">${rbar(best[0])}<b>${pct(best[0])}%</b></div><div class="rhs">${esc(best[0].p.level)} · ${best[0].raw.toFixed(1)} tickets per day · ${Math.round(best[0].ra*100)}% over the full range${best[0].max>=1?' <span class="rwarn">Has a full day</span>':''}</div></div>`:'<p class="sub">The date range is too short for this duration.</p>';
+ const rrows=best.slice(1,1+nR).map((r,i)=>`<div class="rrow" title="${Math.round(r.ra*100)}% over the full range${r.max>=1?', has a full day':''}"><span class="rrk">${i+2}</span><div class="rm"><b>${esc(nm(r.p.name))}</b><small>${esc(r.p.level)}<br>${dshowE(r.from)} – ${dshowE(r.to)}</small></div>${rbar(r)}<b class="rpc">${pct(r)}%</b></div>`).join('');
  const omax=over.length?over[0].n.length:0;
- const orows=over.slice(0,nH).map(o=>`<div class="rrow"><div class="hdt${o.n.length>=omax*.8?'':' w'}"><b>${o.d.slice(8)}</b><small>${MON[+o.d.slice(5,7)-1]}</small></div><div class="rm"><b>${o.n.length} PIC penuh</b><div class="hav">${o.n.slice(0,4).map(x=>`<span title="${esc(x)}">${esc(ini(x))}</span>`).join('')}${o.n.length>4?`<span class="mo" title="${esc(o.n.slice(4).join(', '))}">+${o.n.length-4}</span>`:''}</div></div></div>`).join('');
- const right=`<div class="card"><h2>Rekomendasi ${dur} hari kerja</h2><span class="sub" title="Tiap PIC diambil satu jendela dengan rata-rata beban terendah (kalau sama, yang paling awal). Urutan: level (Lead Specialist, Specialist, Staff), lalu tanggal mulai, lalu beban. Yang mulainya lebih dari satu durasi setelah yang paling awal ditaruh di bawah.">Urut level, lalu tanggal mulai</span>${hero}${rrows}</div>
-<div class="card"><h2>Hindari</h2><span class="sub">Hari dengan PIC yang sudah penuh</span>${over.length?orows:'<p class="sub" style="margin-top:12px">Tidak ada hari yang penuh di rentang ini.</p>'}</div>`;
- return `<div class="fitpg"><div class="ttl"><div><h1>Workload</h1><p class="sub" title="Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).">Dipakai sebelum kamu menentukan mulai dan selesai di aplikasi utama. Beban tiap orang dihitung dari tiket yang belum selesai pada setiap hari kerja (semua level tiket, kecuali AD dan RFC Request).</p></div></div>
+ const orows=over.slice(0,nH).map(o=>`<div class="rrow"><div class="hdt${o.n.length>=omax*.8?'':' w'}"><b>${o.d.slice(8)}</b><small>${DMON[+o.d.slice(5,7)-1]}</small></div><div class="rm"><b>${o.n.length} PIC${o.n.length===1?'':'s'} at full load</b><div class="hav">${o.n.slice(0,4).map(x=>`<span title="${esc(x)}">${esc(ini(x))}</span>`).join('')}${o.n.length>4?`<span class="mo" title="${esc(o.n.slice(4).join(', '))}">+${o.n.length-4}</span>`:''}</div></div></div>`).join('');
+ const right=`<div class="card"><h2>Best picks for ${dur} working day${dur===1?'':'s'}</h2><span class="sub" title="Shows the lightest window for each PIC. Windows that start much later are listed last.">Sorted by level, then start date</span>${hero}${rrows}</div>
+<div class="card"><h2>Days to avoid</h2>${over.length?orows:'<p class="sub" style="margin-top:12px">No full days in this range.</p>'}</div>`;
+ return `<div class="fitpg"><div class="ttl"><div><h1>Workload</h1><p class="sub">Load counts open tickets on each working day, except AD and RFC Requests.</p></div></div>
 <div class="ckg"><div class="ckl">${left}</div><div class="ckr">${right}</div></div></div>`;
 };
 ACT.ckreset=()=>{S.cek={from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''};render()};
 CHG.ck=()=>{const c=S.cek;c.from=val('ck_from')||c.from;c.to=val('ck_to')||c.to;c.dur=+val('ck_dur')||1;c.bp=val('ck_bp');
  let msg='';
- if(c.to<c.from){c.from=today();c.to=addDays(c.from,13);msg='Tanggal "Sampai" tidak boleh lebih awal dari "Dari". Rentang dikembalikan ke 14 hari dari hari ini.'}
- else if(diffDays(c.from,c.to)>30){c.to=addDays(c.from,30);msg='Rentang maksimal 30 hari. Tanggal "Sampai" disesuaikan ke '+dshow(c.to)+'.'}
- if(c.dur>30){c.dur=30;msg=msg||'Durasi maksimal 30 hari kerja.'}
+ if(c.to<c.from){c.from=today();c.to=addDays(c.from,13);msg='"To" cannot be before "From". The range was reset to 14 days from today.'}
+ else if(diffDays(c.from,c.to)>30){c.to=addDays(c.from,30);msg='The range is limited to 30 days. "To" was changed to '+dshowE(c.to)+'.'}
+ if(c.dur>30){c.dur=30;msg=msg||'The duration is limited to 30 working days.'}
  render();if(msg)toast(msg)};
 CHG.cklv=a=>{S.cek.lv[a.dataset.l]=a.checked;render()};
 /* ============ mode server (opsional): sinkronisasi ke /api, login 2 peran ============ */

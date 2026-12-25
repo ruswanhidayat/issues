@@ -27,7 +27,7 @@ Dashboard hanya mengganti label kartunya, cara hitungnya tetap. Kartu **Overdue*
 Di Settings ada kartu **Hari libur**: daftar tanggal dan keterangan, dipisah per tahun (dropdown tahun berisi tahun depan, tahun ini, dan tahun lalu). Tahun yang belum diisi dianggap tidak ada libur. Sabtu dan Minggu otomatis bukan hari kerja, kecuali opsi "Akhir pekan dihitung sebagai hari kerja" dinyalakan.
 
 - **Keterlambatan dan waktu penyelesaian** dihitung dalam Hari Kerja: jumlah hari kerja setelah tanggal awal sampai tanggal akhir (tanggal awal tidak dihitung, tanggal akhir dihitung). Contoh: end date Jumat dan hari ini Senin berarti "Overdue 1 Hari Kerja". Berlaku untuk label status, Average Delay dan waktu penyelesaian di Report, termasuk PDF.
-- **Workload dan Dashboard** menandai hari libur sebagai kolom abu-abu bertulisan "Libur". Kolom libur tidak ikut rata-rata beban dan tidak ikut hitungan rekomendasi (durasi dihitung dalam hari kerja biasa). Sabtu dan Minggu tetap tidak muncul sebagai kolom.
+- **Workload dan Dashboard** menandai hari libur sebagai kolom abu-abu bertulisan "Off". Kolom libur tidak ikut rata-rata beban dan tidak ikut hitungan rekomendasi (durasi dihitung dalam hari kerja biasa). Sabtu dan Minggu tetap tidak muncul sebagai kolom.
 - **Penilaian IKU tidak berubah.** Skor hanya membandingkan tanggal selesai dengan end date, tanpa menghitung hari.
 - Daftar libur ikut tersimpan di data meta (sinkron di mode server) dan di cadangan.
 
@@ -65,9 +65,9 @@ Tata letaknya menyesuaikan lebar layar. Di layar lebar dan cukup tinggi semuanya
 
 ## Workload dan rekomendasi
 
-Tabel beban per personil per hari, dengan kolom Libur untuk hari libur.
+Teks di halaman ini berbahasa Inggris. Tabel **Load per person per day** berisi beban per personil per hari, dengan kolom Off untuk hari libur.
 
-Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC. Tiap PIC diambil satu jendela dengan rata-rata beban terendah (kalau sama, yang paling awal). Urutan daftar: level (Lead Specialist, Specialist, Staff), lalu tanggal mulai, lalu beban. PIC yang jendelanya mulai lebih dari satu durasi setelah yang paling awal ditaruh di bawah. Hari libur tidak dihitung, dan personil Eksternal tidak ikut.
+Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC (**Best picks**). Tiap PIC diambil satu jendela dengan rata-rata beban terendah (kalau sama, yang paling awal). Urutan daftar: level (Lead Specialist, Specialist, Staff), lalu tanggal mulai, lalu beban. PIC yang jendelanya mulai lebih dari satu durasi setelah yang paling awal ditaruh di bawah. Hari libur tidak dihitung, dan personil Eksternal tidak ikut. Arahkan kursor ke baris rekomendasi untuk melihat beban di seluruh rentang. **Days to avoid** berisi hari dengan PIC yang sudah penuh.
 
 ## Issues dan rantai tiket
 
