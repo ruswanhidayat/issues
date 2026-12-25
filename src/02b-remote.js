@@ -2,7 +2,7 @@
 const metaObj=()=>({bps:DB.bps,people:DB.people,types:DB.types,rules:DB.rules,kpi:DB.kpi,now:DB.now,impLog:DB.impLog||[],hol:DB.hol||{}});
 function applyMeta(m){Object.assign(DB,{bps:m.bps||[],people:m.people||[],types:m.types||DB.types,rules:m.rules||DB.rules,kpi:m.kpi||{},now:m.now||'',impLog:m.impLog||[],hol:m.hol||{}});holFill();fixLv();ensureYears();NOW_OVERRIDE=DB.now||''}
 const Remote={
- on:false,authed:false,role:'',cursor:'',busy:false,err:'',timer:null,
+ on:false,authed:false,role:'',main:false,cursor:'',busy:false,err:'',timer:null,
  pend:{t:new Map(),h:[],m:false,d:false,clr:{}},
  async api(path,body){
   const o=body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'ticketops'},body:JSON.stringify(body)};
@@ -58,7 +58,7 @@ const Remote={
   const r=await this.api('state'+since);
   if(r.status===401){this.lost();return false}
   if(r.status!==200||!r.j)return false;
-  const j=r.j;this.cursor=j.at;let changed=false;const pt=this.pend.t;
+  const j=r.j;this.cursor=j.at;this.main=j.main===true;let changed=false;const pt=this.pend.t;
   if(j.defaults!==undefined&&!this.pend.d)DB.defs=j.defaults||null;
   if(j.full){
    DB.tickets=j.tickets.filter(t=>!pt.has(t.id)&&!t.del).concat([...pt.values()].filter(t=>!t.del));

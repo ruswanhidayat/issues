@@ -1,5 +1,5 @@
 'use strict';
-const { q, schema, handler } = require('./_lib');
+const { q, schema, handler, isMainInstance, stripLocked } = require('./_lib');
 
 // GET /api/state            -> seluruh data
 // GET /api/state?since=ISO  -> hanya yang berubah sejak waktu itu (klien memberi jeda aman)
@@ -21,12 +21,14 @@ module.exports = handler({ method: 'GET', role: 'any' }, async (req, send) => {
     meta = await q("SELECT data FROM kv WHERE key = 'meta'");
     defs = await q("SELECT data FROM kv WHERE key = 'defaults'");
   }
+  const main = isMainInstance();
   send(200, {
+    main,
     at: new Date(at).toISOString(),
     full: !since,
     tickets: tickets.map((r) => r.data),
     history: history.map((r) => r.data),
-    meta: meta[0] ? meta[0].data : null,
+    meta: meta[0] ? (main ? meta[0].data : stripLocked(meta[0].data)) : null,
     // setelan awal: selalu ada di muatan penuh (null = bawaan aplikasi), di muatan ?since hanya kalau berubah
     defaults: defs[0] ? defs[0].data : (since ? undefined : null),
   });

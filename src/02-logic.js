@@ -335,7 +335,11 @@ function inUnit(p,year,mode,q){const [qs,qe]=qRange(year,q);return !extIn(p,mode
    Akumulatif = gabungan TW 1 sampai triwulan yang dipilih, sehingga di TW 1 sama dengan triwulan itu saja. Tanpa End date tidak dihitung. */
 /* Aturan triwulan per Tahun IKU (Settings > IKU): 'parent' = tiket Staff dan Specialist ikut End date induk penilaiannya (WP/Hotfix),
    selain itu (bawaan) = ikut End date tiketnya sendiri. Skor tidak berubah. */
-const qByParent=year=>kcfg(year).qBy==='parent';
+/* Terkunci: hanya instance repo utama yang memakai pilihan tersimpan. Fork dan mode browser selalu ikut QBY_DEFAULT (berubah lewat Sync fork). */
+const QBY_DEFAULT='ticket';
+const qbyLocked=()=>!(typeof Remote!=='undefined'&&Remote.on&&Remote.main);
+const qByOf=year=>qbyLocked()?QBY_DEFAULT:(kcfg(year).qBy==='parent'?'parent':'ticket');
+const qByParent=year=>qByOf(year)==='parent';
 function inQuarter(e0,year,mode,q){if(!e0)return false;const [qs,qe]=qRange(year,q);const upTo=q===4||e0<=qe;return mode==='saja'?upTo&&(q===1||e0>=qs):upTo}
 function itemsFor(year,mode,q){ // rows per person
  const [qs,qe]=qRange(year,q);const rows=new Map();const hk=hotfixKids();

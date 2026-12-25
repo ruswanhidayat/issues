@@ -97,4 +97,20 @@ function handler(opts, fn) {
   };
 }
 
-module.exports = { q, schema, HttpError, makeToken, readToken, cookieHeader, safeEqual, handler, TTL_SEC };
+/* ---------- instance utama vs fork ---------- */
+// Repo utama ditulis tetap di kode (bukan dari UPSTREAM_REPO) supaya fork tidak bisa mengaku sebagai repo utama lewat env.
+// Repo deploy dibaca dari variabel sistem Vercel. Kalau tidak terbaca, dianggap fork (terkunci).
+const MAIN_REPO = 'ruswanhidayat/issues';
+function isMainInstance() {
+  const o = process.env.VERCEL_GIT_REPO_OWNER, s = process.env.VERCEL_GIT_REPO_SLUG;
+  return !!(o && s) && (o + '/' + s).toLowerCase() === MAIN_REPO;
+}
+// Pilihan yang dikunci: di fork tidak pernah disimpan, selalu ikut nilai bawaan di kode (berubah lewat Sync fork).
+const LOCKED_KPI_KEYS = ['qBy'];
+function stripLocked(meta) {
+  if (!meta || !meta.kpi || typeof meta.kpi !== 'object') return meta;
+  for (const y of Object.keys(meta.kpi)) { const c = meta.kpi[y]; if (c && typeof c === 'object') for (const k of LOCKED_KPI_KEYS) delete c[k]; }
+  return meta;
+}
+
+module.exports = { isMainInstance, stripLocked, q, schema, HttpError, makeToken, readToken, cookieHeader, safeEqual, handler, TTL_SEC };
