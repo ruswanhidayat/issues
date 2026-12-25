@@ -455,7 +455,7 @@ input[type=date]{position:relative;-webkit-appearance:none;appearance:none;paddi
 .tkpg table.tk:not(.rw) td:nth-child(4){grid-area:bp;color:var(--mute);font-size:12px}.tkpg table.tk:not(.rw) td:nth-child(5){grid-area:ty;color:var(--mute);font-size:12px}.tkpg table.tk:not(.rw) td:nth-child(5)::before{content:"· "}
 .tkpg table.tk:not(.rw) td:nth-child(7){grid-area:pc;font-size:12px}.tkpg table.tk:not(.rw) td:nth-child(9){grid-area:pr;font-size:12px;color:var(--mute)}.tkpg table.tk:not(.rw) td:nth-child(1){grid-area:ky;justify-self:end;align-self:start}
 .tkpg table.tk:not(.rw) td:nth-child(6),.tkpg table.tk:not(.rw) td:nth-child(8),.tkpg table.tk:not(.rw) td:nth-child(11){display:none}.tkpg table.tk td[colspan]{display:block}
-.fsheet .mpn{padding-bottom:22px}.fsb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.fsb .btn{height:46px}.fsheet select{width:100%}
+.fsheet .mpn{padding-bottom:22px}.fsb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.fsb .btn{height:46px}.fsheet select{width:100%}.fss{margin-top:14px;padding-top:4px;border-top:1px solid var(--line2)}
 .tkpg .row{display:block!important}
 aside.pnl{position:fixed!important;inset:0;align-self:stretch!important;height:auto;z-index:150;width:auto!important;border-radius:0;padding:12px 16px 0;overflow:auto;overflow-x:hidden;background:var(--card);margin:0}
 aside.pnl .pnh{display:block;margin:0 0 10px}aside.pnl .pnh .btn{height:40px;padding:0 14px}
@@ -633,12 +633,13 @@ table.rpt td[data-l="On-Time Rate"] .rb{width:26px}table.rpt td:not(.rpn){overfl
 .pul td,.pul th,.ppl td,.ppl th{padding-left:1px;padding-right:1px;font-size:10.5px}.pfm>.card,.pfg .card{padding-left:10px;padding-right:10px}
 .cal .dh b{font-size:11px}.cal .dh .tag{width:14px;min-width:14px;font-size:9px}
 }
+@media (max-width:1320px){.masof{margin:0}.masof+.masof{margin-top:-6px}}@media (max-width:1320px) and (max-height:760px){.mpn>a{padding:10px 0}}@media (max-width:1320px) and (max-height:600px){.mpn>a{padding:8px 0}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.35';
+const APP_VERSION='rel.20261225.36';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1358,15 +1359,16 @@ function render(){hpHide();
 }
 ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const adm=Remote.on?Remote.role==='admin':true;
- const it=(k,l)=>`<a href="#${k}" class="${(S.page===k||(k==='ringkasan'&&S.page==='bp'))?'on':''}" data-a="nav" data-p="${k}">${l}</a>`;
+ const it=(k,l)=>`<a href="#${k}" class="${(S.page===k||(k==='ringkasan'&&S.page==='bp'))?'on':''}" data-a="nav" data-p="${k}">${l}${k==='master'&&updAvail()?'<i class="udot" title="Update available"></i>':''}</a>`;
  const me=Remote.on?`<div class="mme"><i>${Remote.role==='admin'?'AD':'US'}</i><span>${Remote.role==='admin'?'Admin':'User'}<small>${esc(syncText())}</small></span><button class="btn" data-a="logout">Sign out</button></div>`:'';
  const sim=DB.now?`<div class="msim">Simulation <b>${dshowE(DB.now)} ${DB.now.slice(0,4)}</b></div>`:'';
  const wr=Store.ok||Remote.on?'':'<div class="msim bad">Browser storage is off. Data is lost when you close this page.</div>';
  const bd=document.createElement('div');bd.className='msheet';
- bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Main menu"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${it('report','Report')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Load staff names (CSV)</button></div>`:''}<div class="masof">Data as of <b>${impAsOf(1,DMON)||'no imports yet'}</b><button type="button" class="lnk" data-a="tour">Take the tour</button></div>${me}</div></nav>`;
+ bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Main menu"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${it('report','Report')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Load staff names (CSV)</button></div>`:''}<div class="masof">Data as of <b>${impAsOf(1,DMON)||'no imports yet'}</b><button type="button" class="lnk" data-a="tour">Take the tour</button></div><div class="masof">App version <b>${esc(APP_VERSION)}</b>${updAvail()?'<button type="button" class="lnk" data-a="goupd">Update available</button>':''}</div>${me}</div></nav>`;
  document.body.appendChild(bd);btn.setAttribute('aria-expanded','true');DD={el:bd,sel:btn};
  bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
 function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
+ACT.goupd=()=>{Object.assign(S.master,{tab:'data',ed:null});go('master')};
 ACT.nav=a=>go(a.dataset.p);
 ACT.pg=a=>{const [o,k]=a.dataset.k.split('.');const go=a.dataset.go,pg=+a.dataset.pages||1;S[o][k]=go==='first'?1:go==='last'?pg:Math.max(1,Math.min(pg,S[o][k]+(go==='prev'?-1:1)));render()};
 const cardNames={late:'Overdue',today:'Due Today',week:'Due This Week',run:'In Progress',soon:'Upcoming'};
@@ -1739,20 +1741,23 @@ const BPF=()=>[{v:'__inc',l:'(incomplete data)'},{v:'__none',l:'(no BP)'}].conca
 const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(not set)'}]:[]).concat(bpList());
 const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due||!!f.ld||!!f.rp};
 function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)+(f.noext?1:0)}
-function fsClose(){const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
-ACT.tflt=()=>{fsClose();const f=S.tiket;const bd=document.createElement('div');bd.className='msheet fsheet';
+function fsClose(){ddClose();const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
+ACT.tflt=()=>{fsClose();const f=S.tiket,so=f.sort||{k:'id',d:-1};const bd=document.createElement('div');bd.className='msheet fsheet';
  bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tickets"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
 <label class="f">Status<select id="fs_status">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}],f.status,'All statuses')}</select></label>
 <label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'All business processes')}</select></label>
 <label class="f">Ticket type<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select></label>
 <label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'All PICs')}</select></label>
-<label class="sw" style="margin:12px 0 4px"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Needs IKU year</span></label>
-<label class="sw" style="margin:8px 0 4px"><input type="checkbox" id="fs_noext"${f.noext?' checked':''}><i></i><span>Hide external</span></label>
+<div class="r2" style="margin:12px 0 0"><label class="sw"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Needs IKU year</span></label>
+<label class="sw"><input type="checkbox" id="fs_noext"${f.noext?' checked':''}><i></i><span>Hide external</span></label></div>
+<div class="r2 fss"><label class="f">Sort by<select id="fs_sort">${opts(TCOLS.map(([v,l])=>({v,l})),so.k)}</select></label><label class="f">Order<select id="fs_dir">${opts([{v:'1',l:'Ascending'},{v:'-1',l:'Descending'}],so.d)}</select></label></div>
 <div class="fsb"><button class="btn" data-a="fsreset">Reset</button><button class="btn pri" data-a="fsapply">Apply</button></div></div>`;
- document.body.appendChild(bd);bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()})};
-ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,noext:document.getElementById('fs_noext').checked,page:1});fsClose();render()};
+ document.body.appendChild(bd);bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()});
+ // ganti kolom: arah awalnya sama dengan klik pertama di judul kolom desktop, kecuali ID yang bawaannya terbaru dulu
+ $('#fs_sort',bd).addEventListener('change',e=>{$('#fs_dir',bd).value=e.target.value==='id'?'-1':'1'})};
+ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,noext:document.getElementById('fs_noext').checked,sort:{k:g('fs_sort'),d:+g('fs_dir')},page:1});fsClose();render()};
 ACT.tfreset=()=>{Object.assign(S.tiket,{q:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,card:'',due:'',ld:'',page:1});render()};
-ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,page:1});fsClose();render()};
+ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,sort:null,page:1});fsClose();render()};
 ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
@@ -3513,7 +3518,7 @@ function routeHash(){const [p,id]=location.hash.slice(1).split('/');if(!PAGES[p]
  if(p==='tiket'&&id){let t=null;try{t=byId(decodeURIComponent(id))}catch(e){}
   if(t)Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
  return true}
-window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){routeHash();render()}});
+window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){fsClose();routeHash();render()}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
 (async function(){
  const rem=await Remote.detect();
@@ -3605,6 +3610,12 @@ function ddOpen(sel){
  el.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(!d||d.classList.contains('off'))return;
   const s=DD.sel,i=+d.dataset.i;ddClose();if(s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}))}try{s.focus()}catch(x){}});
 }
+/* HP: tap di luar daftar yang sedang terbuka hanya menutup daftarnya. Tap itu ditelan supaya panel atau tombol di belakangnya tidak ikut kena */
+let EATC=0;
+window.addEventListener('mousedown',e=>{EATC=0;if(innerWidth>1320)return;const dd=DD&&!DD.el.matches('.msheet')?DD.el:null;if(!dd&&!SGV)return;
+ if((dd&&dd.contains(e.target))||(SGV&&(SGV.el.contains(e.target)||e.target===SGV.inp)))return;
+ const inp=SGV&&SGV.inp;EATC=performance.now()+800;e.preventDefault();e.stopImmediatePropagation();ddClose();if(inp)inp.blur()},true);
+window.addEventListener('click',e=>{if(!EATC)return;const k=EATC>performance.now();EATC=0;if(k&&e.detail){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('mousedown',e=>{
  const s=e.target.closest&&e.target.closest('select');
  if(s){e.preventDefault();if(DD&&DD.sel===s){ddClose()}else{try{s.focus()}catch(x){}ddOpen(s)}return}
@@ -3622,7 +3633,7 @@ document.addEventListener('keydown',e=>{
 if(window.visualViewport){const vv=visualViewport;let kb=0;const f=()=>{const h=vv.scale>1.01?0:Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)),n=h>80?h:0;if(n===kb)return;kb=n;document.documentElement.style.setProperty('--kb',n+'px');
  const a=document.activeElement;if(n&&a&&a.closest('aside.pnl'))a.scrollIntoView({block:'nearest'})};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 let rzT=0;window.addEventListener('resize',()=>{if(SGV&&document.activeElement===SGV.inp){sgOpen(SGV.inp);return}ddClose();if(S.page!=='ringkasan'&&S.page!=='cek'&&S.page!=='tiket'&&S.page!=='riwayat'&&S.page!=='bp'&&S.page!=='report')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek'||S.page==='tiket'||S.page==='riwayat'||S.page==='bp'||S.page==='report')&&!(Remote.on&&!Remote.authed))render()},250)});
-window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd'))){if(document.activeElement===SGV.inp)sgOpen(SGV.inp);else sgClose()}if(DD&&!(DD.hold>performance.now())&&!(e.target.classList&&(e.target.classList.contains('dd')||e.target.closest('.cpop,.msheet'))))ddClose()},true);
+window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd'))){if(document.activeElement===SGV.inp)sgOpen(SGV.inp);else sgClose()}if(DD&&!(DD.hold>performance.now())&&!(e.target.classList&&DD.el.contains(e.target)))ddClose()},true);
 
 const BTT=document.createElement('button');BTT.type='button';BTT.id='btt';BTT.setAttribute('aria-label','Kembali ke atas');BTT.title='Kembali ke atas';BTT.hidden=true;BTT.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';document.body.appendChild(BTT);
 function bttUpd(){const d=document.documentElement,y=window.scrollY||d.scrollTop||0;BTT.hidden=!(d.scrollHeight>innerHeight*1.2&&y>300)}

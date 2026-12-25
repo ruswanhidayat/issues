@@ -1,18 +1,26 @@
 {
-  "version": "rel.20261225.35",
+  "version": "rel.20261225.36",
   "notes": [
+    "Phone menu: the app version is now shown at the bottom, with a link when an update is available.",
+    "On phones, tapping outside an open list now only closes the list. The panel behind it stays open and nothing else is tapped.",
+    "Issues filter on phones: new Sort by and Order, with the same columns as the table on desktop. Reset puts the newest ID first again.",
     "Edit ticket on phones: the completion date and the Mark completed button now have the same width as the other fields.",
     "Settings on phones: business processes of a person and allowed parents of a ticket type are now picked from a list, without the keyboard. The list stays open so you can pick several, and picked items have a check mark. On desktop you can still type to search.",
     "On phones, the edit panels in Settings and Assignment now fill the whole screen, without a strip of the list showing at the bottom.",
     "On phones, the Back button is now at the bottom of every full-screen panel, next to Save where there is one, and stays above the keyboard.",
     "Phone layout fixes. Page titles are no longer cut off, target badges and the People table in Performance stay inside their cards, and dates in the Workload filter show the full year.",
     "Issues, History and Assignment on phones: ticket numbers, dates and business processes stay on one line, and longer names wrap instead of being cut off.",
-    "Settings on phones: the fields for adding a person or a holiday are full width again, and labels no longer overlap the target boxes.",
-    "Small links and close buttons are easier to tap, and iPhone no longer zooms in when you tap a field.",
-    "A short tour now appears the first time you sign in on a browser. It points out the main menus for your role and can be skipped.",
-    "Open the tour again with the ? button at the top, or Take the tour in the menu on a phone."
+    "Settings on phones: the fields for adding a person or a holiday are full width again, and labels no longer overlap the target boxes."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.36",
+      "notes": [
+        "Phone menu: the app version is now shown at the bottom, with a link when an update is available.",
+        "On phones, tapping outside an open list now only closes the list. The panel behind it stays open and nothing else is tapped.",
+        "Issues filter on phones: new Sort by and Order, with the same columns as the table on desktop. Reset puts the newest ID first again."
+      ]
+    },
     {
       "version": "rel.20261225.35",
       "notes": [
