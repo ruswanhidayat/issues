@@ -28,19 +28,20 @@ function sqTree(wts,W,H){const n=wts.length,tot=wts.reduce((a,b)=>a+b,0),k=W*H/t
  return R}
 function pager(total,page,per,key,compact){
  const pages=Math.max(1,Math.ceil(total/per));const a=(page-1)*per+1,b0=Math.min(total,page*per);
- const sel=`<select class="pgsel" aria-label="Pilih halaman" data-c="pgsel" data-k="${key}">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>${i+1}</option>`).join('')}</select>`;
+ const sel=`<select class="pgsel" aria-label="Choose page" data-c="pgsel" data-k="${key}">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>${i+1}</option>`).join('')}</select>`;
  const ic=n=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${n}</svg>`;
  const L1='<path d="M15 6l-6 6 6 6"/>',L2='<path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/>',R1='<path d="M9 6l6 6-6 6"/>',R2='<path d="M13 6l6 6-6 6M5 6l6 6-6 6"/>';
  const b=(lab,svg,go,off)=>`<button class="btn pgb" aria-label="${lab}" title="${lab}" data-a="pg" data-k="${key}" data-go="${go}" data-pages="${pages}"${off?' disabled':''}>${ic(svg)}</button>`;
  const first=page<=1,last=page>=pages;
- return `<div class="pg${compact?' cpt':''}">${compact?'':`<span class="pgi">${total?`Menampilkan ${a}–${b0} dari ${total}`:'Tidak ada data'}</span>`}${b('Halaman pertama',L2,'first',first)}${b('Sebelumnya',L1,'prev',first)}<span class="pgn">${compact?'':'<span class="pgl">Halaman </span>'}${sel} dari ${pages}</span>${b('Berikutnya',R1,'next',last)}${b('Halaman terakhir',R2,'last',last)}</div>`;
+ return `<div class="pg${compact?' cpt':''}">${compact?'':`<span class="pgi">${total?`Showing ${a}–${b0} of ${total}`:'No data'}</span>`}${b('First page',L2,'first',first)}${b('Previous page',L1,'prev',first)}<span class="pgn">${compact?'':'<span class="pgl">Page </span>'}${sel} of ${pages}</span>${b('Next page',R1,'next',last)}${b('Last page',R2,'last',last)}</div>`;
 }
 var FN={};
-function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</span><div class="fp"><input id="${id}" type="file" accept="${accept}" data-c="${dc}" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="${id}">Pilih file</button><span class="fn">${FN[id]?esc(FN[id]):'Belum ada file'}</span></div></div>`}
+function fileBtn(id,dc,accept,label){return `<div class="fb"><span>${label}</span><div class="fp"><input id="${id}" type="file" accept="${accept}" data-c="${dc}" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="${id}">Choose file</button><span class="fn">${FN[id]?esc(FN[id]):'No file chosen'}</span></div></div>`}
 ACT.pickfile=a=>{const e=document.getElementById(a.dataset.for);if(e)e.click()};
 CHG.pgsel=a=>{const [o,kk]=a.dataset.k.split('.');S[o][kk]=Math.max(1,+a.value||1);render()};
 const slice=(L,page,per)=>L.slice((page-1)*per,page*per);
-function stTag(t){const s=status(t);return `<span class="tag st-${s.k}"${s.date?` title="Selesai ${esc(dshow(s.date,1))}"`:''}>${esc(s.label)}</span>`}
+/* sh: versi pendek untuk tabel ("Overdue 12d"), lengkapnya di tooltip */
+function stTag(t,sh){const s=status(t);if(sh&&s.k==='od'&&s.n>0)return `<span class="tag st-od" title="${esc(s.label)}">Overdue ${s.n}d</span>`;return `<span class="tag st-${s.k}"${s.date?` title="Completed ${esc(dshowE(s.date,1))}"`:''}>${esc(s.label)}</span>`}
 const BDGP=[['#CAF0F8','#03045E'],['#FFD9D2','#7A2418'],['#FFE8B8','#6B4300'],['#D4F0D8','#1E5B2C'],['#E4DBFA','#43287F'],['#C9DEF7','#12356B'],['#FBD7EA','#7A1F55'],['#D6EFEA','#14554B']];
 const bpColor=n=>{let ix=DB.bps.findIndex(b=>b.name===n);if(ix<0)ix=0;return BDGP[ix%BDGP.length]};
 function toast(m,kind,ms){S.toast=m;const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast'+(kind==='err'?' err':'');d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.remove();if(S.toast===m)S.toast=''},ms||3200)}
@@ -140,7 +141,7 @@ function render(){hpHide();
  if(pg0===S.page){const el=[...document.querySelectorAll('#app aside, #app .att, #app .sc')];isc.forEach((x,i)=>{const e=el[i];if(x.t>0&&e&&((e.querySelector('h2,h3')||{}).textContent||'')===x.sig)e.scrollTop=x.t})}
  document.querySelectorAll('#app input:not([type=checkbox]):not([type=file]),#app textarea').forEach(e=>e.setAttribute('autocomplete','off'));
 
- document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Hapus isian');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
+ document.querySelectorAll('#app input[data-clr]').forEach(i=>{const w=document.createElement('span');w.className='clr';w.style.width=i.style.width;i.style.width='100%';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='clx';b.setAttribute('aria-label','Clear');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';b.hidden=!i.value;w.appendChild(b)});
  introTip();fitCk();fitTree();fitAtt();fitBeban();fitBp();rgAnim();if(typeof fitTk==='function')fitTk();
  if(S.pen&&S.pen.msg){toast(S.pen.msg,S.pen.merr?'err':'');S.pen.msg='';S.pen.merr=false}
  if(S.master&&(S.master.ok||S.master.err)){const e=S.master.err;toast(e||S.master.ok,e?'err':'');S.master.ok='';S.master.err=''}
@@ -165,7 +166,7 @@ function cardTest(t,k,td=today()){if(k==='late')return lateT(t,td);if(k==='today
 
 /* ============ Dashboard (teksnya berbahasa Inggris) ============ */
 const DMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const dshowE=s=>s?s.slice(8)+' '+DMON[+s.slice(5,7)-1]:'–';
+const dshowE=(s,y)=>s?s.slice(8)+' '+DMON[+s.slice(5,7)-1]+(y?' '+s.slice(0,4):''):'–';
 const pctE=x=>(x*100).toFixed(1)+'%';
 const nTk=n=>n+(n===1?' ticket':' tickets');
 /* pekerjaan yang masih terbuka di akhir tanggal d. End date dan tanggal mulai yang diubah setelah d dikembalikan dari History */
@@ -302,7 +303,7 @@ ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__inc',type:a.
 ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}
  if(a.dataset.k==='nokpi'){const P=S.pen;P.year=P.year||defYear();P.ys='blank';P.bp=a.dataset.bp==='__none'?'':a.dataset.bp;P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;return go('penandaan')}
 Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
-ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d});go('tiket')};
+ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
 ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:a.dataset.id,errs:[]});go('tiket')};
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};

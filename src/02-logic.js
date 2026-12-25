@@ -115,15 +115,15 @@ const extB=t=>{const b=t.bp&&DB.bps.find(x=>x.name===t.bp);return !!(b&&b.ext)};
 const isExt=t=>extP(t)||extB(t);
 const counted=t=>!(extP(t)&&extB(t));
 const bpOk=t=>!extB(t);
-const extWhy=t=>extP(t)&&extB(t)?'PIC dan BP eksternal, tidak dihitung di capaian unit':extP(t)?'PIC eksternal, tidak masuk capaian personil unit':extB(t)?'BP eksternal, tidak masuk capaian BP unit':'';
+const extWhy=t=>extP(t)&&extB(t)?'External PIC and BP, not counted in unit achievement':extP(t)?'External PIC, not counted in personal achievement':extB(t)?'External BP, not counted in BP achievement':'';
 const exMark=w=>`<sup class="exb" title="${esc(w)}">ex</sup>`;
-const exPic=t=>t&&extP(t)?exMark(t.pic===UNK?'PIC tidak diketahui, tidak masuk capaian personil unit':'PIC eksternal, tidak masuk capaian personil unit'):'';
-const exBp=n=>bpIsExt(n)?exMark('BP eksternal, tidak masuk capaian BP unit'):'';
+const exPic=t=>t&&extP(t)?exMark(t.pic===UNK?'Unknown PIC, not counted in personal achievement':'External PIC, not counted in personal achievement'):'';
+const exBp=n=>bpIsExt(n)?exMark('External BP, not counted in BP achievement'):'';
 const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup>`:'';
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
 let REF={},ALIAS={};
 const UNK='UNK';
-const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c===UNK?'Tidak diketahui':c;
+const nm=c=>(REF[c]!=null&&REF[c]!=='')?REF[c]:c===UNK?'Unknown':c;
 const looseOn=()=>!!(DB.rules&&DB.rules.loose);
 function ensureUnk(){if(!personOf(UNK)){DB.people.push({name:UNK,level:'Staff',cap:0,teams:[],ext:true});return true}return false}
 /* impor data tidak lengkap: isi otomatis yang aman dan catat apa saja yang diisi */
@@ -174,7 +174,7 @@ async function loadAll(){
 }
 
 /* ============ status & validation ============ */
-const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},dt:{n:'Due Today',c:'#DD2590',bg:'#FCE7F6',fg:'#9E165F'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'},cu:{n:'Completed (tanpa End date)',c:'#7BB89A',bg:'#E4F1EA',fg:'#2F6B4A'}};
+const ST={ns:{n:'Not Started',c:'#8FA3B5',bg:'#E6EEF7',fg:'#3D5A80'},ip:{n:'In Progress',c:'#0096C7',bg:'#D6EFFA',fg:'#00678A'},dt:{n:'Due Today',c:'#DD2590',bg:'#FCE7F6',fg:'#9E165F'},ds:{n:'Due Soon',c:'#E0A400',bg:'#FFF1C7',fg:'#8A6100'},od:{n:'Overdue',c:'#D92D20',bg:'#FDE2DE',fg:'#B42318'},cot:{n:'Completed On Time',c:'#2E9E5B',bg:'#DDF3E5',fg:'#1F7A45'},cl:{n:'Completed Late',c:'#E8761C',bg:'#FFE5D0',fg:'#A84A07'},np:{n:'Not Proceeded',c:'#8794A3',bg:'#E7E9EC',fg:'#5A6775'},cu:{n:'Completed (no end date)',c:'#7BB89A',bg:'#E4F1EA',fg:'#2F6B4A'}};
 const STK=['ns','ip','dt','ds','od','cot','cl','np','cu'];
 /* tiket tanpa End date hanya bisa masuk lewat impor data tidak lengkap (Settings): tidak pernah Overdue/Due Today/Due Soon dan tidak ikut On-Time Rate */
 const lateT=(t,td)=>!!t.end&&t.end<td;
@@ -186,33 +186,33 @@ function status(t){
  const td=today();
  if(td<t.start)return {k:'ns',label:ST.ns.n};
  if(!t.end)return {k:'ip',label:ST.ip.n};
- if(td>t.end){const n=workBetween(t.end,td);return {k:'od',label:n>0?'Overdue '+n+' Hari Kerja':'Overdue',n}}
+ if(td>t.end){const n=workBetween(t.end,td);return {k:'od',label:n>0?'Overdue '+n+(n===1?' workday':' workdays'):'Overdue',n}}
  if(td===t.end)return {k:'dt',label:ST.dt.n};
  if(workBetween(td,t.end)<=(+DB.rules.soon||0))return {k:'ds',label:ST.ds.n};
  return {k:'ip',label:ST.ip.n};
 }
 function validateTicket(t,isNew,len){
  const e=[];
- if(!t.id)e.push('ID tiket wajib diisi.');
- else if(isNew&&byId(t.id))e.push('ID '+t.id+' sudah ada. Pakai Edit untuk mengubahnya.');
- if(!t.title)e.push('Judul wajib diisi.');
- if(!TYPEMAP.has(t.type))e.push('Tipe tiket tidak dikenal.');
+ if(!t.id)e.push('Ticket ID is required.');
+ else if(isNew&&byId(t.id))e.push('ID '+t.id+' already exists. Use Edit to change it.');
+ if(!t.title)e.push('Title is required.');
+ if(!TYPEMAP.has(t.type))e.push('Unknown ticket type.');
  const lz=len&&looseOn();
- if(!((len&&bpOpt(t.type)||lz)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" belum ada di Settings.');
- if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" belum ada di Settings.');
- ['rec','start','end'].forEach(k=>{if(k==='end'&&lz&&!t.end)return;if(!isDate(t[k]))e.push((k==='rec'?'Tanggal rekam':k==='start'?'Tanggal mulai':'End date')+' wajib diisi dengan tanggal yang valid.')});
- if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date tidak boleh sebelum tanggal mulai.');
+ if(!((len&&bpOpt(t.type)||lz)&&!t.bp)&&!DB.bps.some(b=>b.name===t.bp))e.push('Business process "'+(t.bp||'')+'" is not in Settings yet.');
+ if(!personOf(t.pic))e.push('PIC "'+(t.pic||'')+'" is not in Settings yet.');
+ ['rec','start','end'].forEach(k=>{if(k==='end'&&lz&&!t.end)return;if(!isDate(t[k]))e.push((k==='rec'?'Recorded date':k==='start'?'Start date':'End date')+' must be a valid date.')});
+ if(isDate(t.start)&&isDate(t.end)&&t.end<t.start)e.push('End date cannot be before the start date.');
  if(TYPEMAP.has(t.type)){
   const ty=T(t.type);
   if(ty.parents.length){
    if(t.parent){const p=byId(t.parent);
-    if(!p)e.push('Induk '+t.parent+' belum ada. Tambahkan induknya dulu.');
-    else if(!ty.parents.includes(p.type))e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+', bukan '+p.type+'.');
-    else if(t.parent===t.id)e.push('Tiket tidak boleh menjadi induk dirinya sendiri.');
-   }else if(ty.req&&!len)e.push(t.id+' ('+t.type+') belum bisa disimpan. Induk wajib bertipe '+ty.parents.join(' atau ')+'.');
-  }else if(t.parent)e.push('Tipe '+t.type+' tidak memakai induk. Kosongkan kolom induk.');
+    if(!p)e.push('Parent '+t.parent+' does not exist yet. Add the parent first.');
+    else if(!ty.parents.includes(p.type))e.push(t.id+' ('+t.type+') cannot be saved yet. The parent must be of type '+ty.parents.join(' or ')+', not '+p.type+'.');
+    else if(t.parent===t.id)e.push('A ticket cannot be its own parent.');
+   }else if(ty.req&&!len)e.push(t.id+' ('+t.type+') cannot be saved yet. The parent must be of type '+ty.parents.join(' or ')+'.');
+  }else if(t.parent)e.push('Type '+t.type+' does not use a parent. Leave the parent empty.');
  }
- if(t.related&&!byId(t.related)&&isNew&&!len)e.push('Tiket terkait '+t.related+' belum ada.');
+ if(t.related&&!byId(t.related)&&isNew&&!len)e.push('Related ticket '+t.related+' does not exist yet.');
  return e;
 }
 
@@ -233,24 +233,24 @@ function topAncestor(t){let p=t,g=0;while(p.parent&&byId(p.parent)&&g++<8)p=byId
 let HIST_SEQ=0;
 function logChange(id,field,from,to,reason,sys){const h={ts:new Date().toISOString()+'#'+(HIST_SEQ++)+'-'+Math.random().toString(36).slice(2,6),id,field,from:from==null?'':String(from),to:to==null?'':String(to),reason:reason||'',sys:!!sys};DB.history.unshift(h);Store.put('history',h);return h}
 function applyEdit(id,patch,reason){
- const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
+ const t=byId(id);if(!t)return ['Ticket not found.'];
  const n=Object.assign({},t,patch);const e=[];
- if(!isDate(n.start)||!isDate(n.end))e.push('Tanggal mulai dan end date wajib diisi.');
- else if(n.end<n.start)e.push('End date tidak boleh sebelum tanggal mulai.');
- if(!(bpOpt(t.type)&&!n.bp&&!t.bp)&&!DB.bps.some(b=>b.name===n.bp))e.push('Business process tidak valid.');
+ if(!isDate(n.start)||!isDate(n.end))e.push('Start date and end date are required.');
+ else if(n.end<n.start)e.push('End date cannot be before the start date.');
+ if(!(bpOpt(t.type)&&!n.bp&&!t.bp)&&!DB.bps.some(b=>b.name===n.bp))e.push('Invalid business process.');
  n.parent=String(n.parent||'').trim().toUpperCase();n.related=String(n.related||'').trim().toUpperCase();
  const ty0=T(t.type);
  if(n.parent!==(t.parent||'')){
   if(n.parent){const p=byId(n.parent);
-   if(!ty0.parents.length)e.push('Tipe '+t.type+' tidak memakai induk.');
-   else if(!p)e.push('Induk '+n.parent+' belum ada.');
-   else if(!ty0.parents.includes(p.type))e.push('Induk wajib bertipe '+ty0.parents.join(' atau ')+', bukan '+p.type+'.');
-   else if(n.parent===id)e.push('Tiket tidak boleh menjadi induk dirinya sendiri.');
-   else{let q=p,g=0;while(q&&g++<20){if(q.id===id){e.push('Induk tidak boleh membuat lingkaran.');break}q=q.parent?byId(q.parent):null}}
-  }else if(ty0.req&&ty0.parents.length&&t.parent)e.push('Induk wajib diisi untuk tipe '+t.type+'.');
+   if(!ty0.parents.length)e.push('Type '+t.type+' does not use a parent.');
+   else if(!p)e.push('Parent '+n.parent+' does not exist yet.');
+   else if(!ty0.parents.includes(p.type))e.push('The parent must be of type '+ty0.parents.join(' or ')+', not '+p.type+'.');
+   else if(n.parent===id)e.push('A ticket cannot be its own parent.');
+   else{let q=p,g=0;while(q&&g++<20){if(q.id===id){e.push('This parent would create a loop.');break}q=q.parent?byId(q.parent):null}}
+  }else if(ty0.req&&ty0.parents.length&&t.parent)e.push('A parent is required for type '+t.type+'.');
  }
- if(n.related!==(t.related||'')&&n.related){if(n.related===id)e.push('Tiket terkait tidak boleh dirinya sendiri.');else if(!byId(n.related))e.push('Tiket terkait '+n.related+' belum ada.')}
- if(!personOf(n.pic))e.push('PIC tidak valid.');
+ if(n.related!==(t.related||'')&&n.related){if(n.related===id)e.push('A ticket cannot be related to itself.');else if(!byId(n.related))e.push('Related ticket '+n.related+' does not exist yet.')}
+ if(!personOf(n.pic))e.push('Invalid PIC.');
  if(e.length)return e;
  const labels={bp:'Business process',pic:'PIC',start:'Tanggal mulai',end:'End date',parent:'Induk',related:'Tiket terkait'};
  for(const k of ['bp','pic','start','end','parent','related']){if((n[k]||'')!==(t[k]||'')){logChange(id,labels[k],t[k],n[k],reason,false)}}
@@ -280,19 +280,19 @@ function addTicket(t,len){
  DB.tickets.push(t);indexAdd(t);if(BATCH)BATCH.push(t);else saveTicket(t);return [];
 }
 function descOf(id,acc){acc=acc||[];for(const k of kids(id)){if(acc.includes(k))continue;acc.push(k);descOf(k.id,acc)}return acc}
-function cancelTicket(id,reason,date){const t=byId(id);if(!t)return ['Tiket tidak ditemukan.'];
- const d=date||today();if(!isDate(d))return ['Tanggal Not Proceeded tidak valid.'];
- if(t.cx)return ['Tiket sudah berstatus Not Proceeded.'];
- if(t.done)return ['Tiket sudah ditandai selesai. Batalkan tanda selesainya dulu.'];
+function cancelTicket(id,reason,date){const t=byId(id);if(!t)return ['Ticket not found.'];
+ const d=date||today();if(!isDate(d))return ['Invalid Not Proceeded date.'];
+ if(t.cx)return ['This ticket is already Not Proceeded.'];
+ if(t.done)return ['This ticket is already marked as completed. Undo the completion first.'];
  const list=[t].concat(descOf(id).filter(x=>!x.cx&&!x.done));
  for(const x of list){x.cx=d;if(x!==t)x.cxBy=id;else delete x.cxBy;logChange(x.id,'Status','Active','Not Proceeded',x===t?reason:('Ikut induk '+id+(reason?': '+reason:'')),false)}
  if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
 // ubah tanggal Not Proceeded (tanggal tiket ditolak/dibatalkan); anak yang ikut dibatalkan oleh tiket ini ikut berubah
-function setCxDate(id,date,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];if(!isDate(date))return ['Tanggal Not Proceeded tidak valid.'];
+function setCxDate(id,date,reason){const t=byId(id);if(!t||!t.cx)return ['This ticket is not Not Proceeded.'];if(!isDate(date))return ['Invalid Not Proceeded date.'];
  if(t.cx===date)return [];const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
  for(const x of list){logChange(x.id,'Tanggal Not Proceeded',x.cx,date,x===t?(reason||''):('Ikut induk '+id),false);x.cx=date}
  if(BATCH)list.forEach(x=>BATCH.push(x));else list.forEach(saveTicket);return [];}
-function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['Tiket tidak berstatus Not Proceeded.'];
+function restoreTicket(id,reason){const t=byId(id);if(!t||!t.cx)return ['This ticket is not Not Proceeded.'];
  const list=[t].concat(descOf(id).filter(x=>x.cx&&x.cxBy===id));
  for(const x of list){x.cx='';delete x.cxBy;logChange(x.id,'Status','Not Proceeded','Active',x===t?reason:('Ikut induk '+id),false)}
  list.forEach(saveTicket);return [];}
@@ -436,7 +436,7 @@ function importRows(rows,map,opts){
    fillBp(x.t);if(x.lz&&!x.t.bp&&!bpOpt(x.t.type))x.lz.push('Tanpa BP');const e=validateTicket(x.t,true,true);
    if(x.rs==='bad')e.push('Resolution "'+x.rraw+'" tidak dikenali (yang dikenali: Done, Won\'t Do, Rejected, Reject, Cancel, Cancelled, Unresolved)');
    else if(x.rs==='done'&&!x.t.done)e.push('Resolution Done tapi tanggal Resolved kosong');
-   const parentMissing=e.some(m=>/belum ada\. Tambahkan/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
+   const parentMissing=e.some(m=>/does not exist yet\. Add the parent/.test(m))&&recs.some(y=>y.t.id===x.t.parent&&!byId(y.t.id));
    if(parentMissing){next.push(x);continue}
    if(e.length){res.errors.push('Baris '+x.line+' ('+(x.t.id||'tanpa ID')+'): '+e[0]);res.skipped++;progress=true;continue}
    if(x.np){x.t.cx=x.npd;x.t.done=''}

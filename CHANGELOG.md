@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.6**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.7**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,15 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.7
+
+25 Desember 2026
+
+- Issues, the ticket chain and BP details are now in English, with shorter texts and English month names.
+- Issues filter: the switches are now called Needs IKU year and Hide ex, matching what they do.
+- Issues filters stay on one row while a ticket panel is open. On medium screens the table hides a few columns so the rest stays readable.
+- Overdue status in the Issues table is shorter (Overdue 12d, counted in workdays).
 
 ### rel.20261225.6
 
