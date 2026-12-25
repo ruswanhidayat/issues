@@ -35,9 +35,9 @@ class PdfDoc{
   for(const wd of words){const t=cur?cur+' '+wd:wd;if(cur&&pdfW(t,size,o.bold)>w){lines.push(cur);cur=wd}else cur=t}
   if(cur)lines.push(cur);lines.forEach((l,i)=>this.text(l,x,y+size+i*lh-size*0.15,o));return lines.length*lh}
  legend(items,x,y,w){let cx=x,cy=y;const size=7.2;
-  for(const [c,l,,h] of items){const iw=11+pdfW(l,size)+10;if(cx>x&&cx+iw>x+w){cx=x;cy+=11}
+  for(const [c,l,,h] of items){const mx=Array.isArray(c)?(c.length-1)*7:0,iw=11+mx+pdfW(l,size)+10;if(cx>x&&cx+iw>x+w){cx=x;cy+=11}
    if(h){this.rect(cx+.3,cy+1.3,6.4,6.4,{fill:h.bg,stroke:h.ln,lw:.6,r:1.5});for(const d of [3.5,7,10.5]){const a=Math.max(.6,d-6.4),b=Math.min(6.4,d-.6);this.line(cx+a,cy+1+d-a,cx+b,cy+1+d-b,{stroke:h.ln,lw:.6})}}
-   else this.rect(cx,cy+1,7,7,{fill:c,r:1.5});this.text(l,cx+11,cy+7.4,{size,color:'#6B7A8C'});cx+=iw}
+   else if(mx)c.forEach((q,i)=>this.rect(cx+i*7,cy+1,7,7,{fill:q}));else this.rect(cx,cy+1,7,7,{fill:c,r:1.5});this.text(l,cx+11+mx,cy+7.4,{size,color:'#6B7A8C'});cx+=iw}
   return cy-y+12}
  svg(str,x,y,w,maxH,maxSc){
   const doc=new DOMParser().parseFromString(str.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '),'image/svg+xml');const root=doc.documentElement;
@@ -89,12 +89,11 @@ function rpPdfBuild(){
  // 16:9 (960x540 pt, cocok untuk presentasi): cover, ringkasan (kartu angka), lalu satu halaman per bagian yang dicentang di Report
  const PW=960,PH=540,M=34,CW=PW-2*M,INK='#03045E',TX='#1B2A41',GR='#6B7A8C',LN='#D5DDE5',BOT=PH-M-8;
  const P=new PdfDoc(PW,PH);
- const D=rpData(),N=rpNotes(D),u=D.unit,W=D.W,asof=impAsOf()||'belum ada impor',made=dshow(today(),1);
- const per=W.all?'Semua periode':W.label,secs=RPSEC.filter(x=>rpOn(x[0]));
+ const D=rpData(),N=rpNotes(D),u=D.unit,W=D.W,asof=impAsOf(0,DMON)||'no imports yet',made=dshowE(today(),1);
+ const per=W.all?'All periods':W.label,secs=RPSEC.filter(x=>rpOn(x[0]));
  const t1=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r1,b:x.a1}));
  const t2=D.ty.filter(x=>x.n>0).map(x=>({label:x.name+' ('+x.n+')',a:x.r2,b:x.a2}));
  const miss=D.ty.filter(x=>x.n===0).map(x=>x.name);
- const rateSer=[{name:String(W.all?'Semua':W.yr),c:'#0077B6',v:D.rc}].concat(D.rp?[{name:String(W.yr-1),c:'#8794A3',v:D.rp}]:[]);
  const vb=str=>{const m=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(str);return m?[+m[1],+m[2]]:[640,230]};
 
  /* ----- cover ----- */
@@ -108,19 +107,19 @@ function rpPdfBuild(){
  const X0=PW*0.52;
 
  let cy0=PH/2-82;
- const big=W.all?'SEMUA PERIODE':String(W.yr);P.text(big,X0,cy0,{size:W.all?30:46,bold:1,color:'#8FA9C4'});cy0+=50;
+ const big=W.all?'ALL PERIODS':String(W.yr);P.text(big,X0,cy0,{size:W.all?30:46,bold:1,color:'#8FA9C4'});cy0+=50;
  P.text('ISSUES',X0,cy0,{size:46,color:'#3A4A5E'});cy0+=48;
  P.text('REPORT',X0,cy0,{size:46,bold:1,color:INK});cy0+=18;
  P.line(X0,cy0,X0+170,cy0,{stroke:'#00B4D8',lw:1.6});cy0+=26;
- for(const [l,v] of [['PERIODE',per],['DATA PER',asof],['DIBUAT',made]]){P.text(l,X0,cy0,{size:7.5,color:GR});P.text(v,X0+70,cy0,{size:11,bold:1,color:TX});cy0+=19}
+ for(const [l,v] of [['PERIOD',per],['DATA AS OF',asof],['CREATED',made]]){P.text(l,X0,cy0,{size:7.5,color:GR});P.text(v,X0+70,cy0,{size:11,bold:1,color:TX});cy0+=19}
 
  /* ----- halaman isi ----- */
  let y=0;
  const page=(title,grp,cont)=>{P.addPage();P.dry=false;
   P.text('Issues Report',M,M+4,{size:8,bold:1,color:INK});P.text('  ·  '+per,M+pdfW('Issues Report',8,1),M+4,{size:8,color:GR});
-  P.text('Data per '+asof,PW-M,M+4,{size:8,color:GR,anchor:'end'});P.line(M,M+11,PW-M,M+11,{stroke:LN,lw:0.7});
+  P.text('Data as of '+asof,PW-M,M+4,{size:8,color:GR,anchor:'end'});P.line(M,M+11,PW-M,M+11,{stroke:LN,lw:0.7});
   y=M+30;if(grp){P.text(grp.toUpperCase(),M,y,{size:7.5,color:GR});y+=19}
-  P.text(title+(cont?' (lanjutan)':''),M,y,{size:17,bold:1,color:INK});y+=14};
+  P.text(title+(cont?' (continued)':''),M,y,{size:17,bold:1,color:INK});y+=14};
  const NS={size:9.2,color:GR,lh:1.45};
  const noteH=t=>{if(!t)return 0;P.dry=true;const h=P.para(t,M,0,CW,NS);P.dry=false;return h+8};
  const legend=it=>{if(it){y+=4;y+=P.legend(it,M,y,CW)+4}};
@@ -132,7 +131,7 @@ function rpPdfBuild(){
   if(note)P.para(note,M,y,CW,NS)};
 
  // ringkasan: kartu angka selalu ada
- page('Ringkasan',null);y+=10;
+ page('Summary',null);y+=10;
  const tiles=rpTileList(D,u),gap=12,tw=(CW-3*gap)/4,th=104;
  tiles.forEach((t,i)=>{const x=M+(i%4)*(tw+gap),yy=y+Math.floor(i/4)*(th+gap),c=t[3]||INK;
   P.rect(x,yy,tw,th,{fill:'#F7FAFD',stroke:LN,lw:0.8,r:10});P.rect(x,yy+14,3,28,{fill:c,r:1.5});
@@ -141,31 +140,32 @@ function rpPdfBuild(){
   if(t[2])P.text(t[2],x+16,yy+88,{size:8.5,color:GR})});
  y+=2*th+gap+22;
  y+=P.para(N.tot,M,y,CW,{size:10.5,color:TX,lh:1.5})+10;
- P.para('Realisasi pekerjaan dari tiket pada periode yang dipilih, termasuk yang batal/ditolak. Tiket yang dihapus tidak dihitung. Ini bukan penilaian IKU. '+(W.all?'Rentang: seluruh tiket.':'Periode: '+W.label+' (tiket yang direkam pada periode ini).'),M,y,CW,NS);
+ P.para((W.all?'All tickets.':'Tickets recorded in '+W.label+'.')+' This is not an IKU score.',M,y,CW,NS);
 
  RPDESK=1;try{
   for(const [k,title,grp] of secs){
-   if(k==='mon')chartPage(title,grp,RPLEG.mon,rpMonChart(D,0,1),N.mon.replace(/ Arahkan kursor.*$/,'')+' '+RPMONDEF.map(d=>d[0]+': '+d[1]+'.').join(' ')+' Tanda * pada Not Proceeded: sebagian dari tiket bulan sebelumnya.');
-   else if(k==='rate')chartPage(title,grp,rateSer.map(x=>[x.c,x.name]),rpLine(D.mons,rateSer,!D.rp&&D.mons.length<=12),N.rate);
+   if(k==='mon'||k==='rate'||k==='blg'){ // paling banyak 24 bulan per halaman supaya tabel angkanya terbaca
+    const n=D.mons.length,pg=Math.ceil(n/24),leg=k==='rate'?rpRateLeg(D):RPLEG[k],fn=k==='mon'?rpMonChart:k==='blg'?rpBlgChart:rpRateChart;
+    for(let i=0;i<pg;i++)chartPage(title,grp,leg,fn(D,{pdf:1,rg:[Math.max(0,n-(pg-i)*24),n-(pg-1-i)*24]}),N[k]+' '+RPDEF[k],{cont:i>0})}
    else if(k==='don')chartPage(title,grp,null,rpDonut(rpDonParts(D),D.tot.n),N.don);
    else if(k==='bp'){ // semua BP, dipecah per halaman dengan skala yang sama
     const rows=D.bp.map(g=>({label:g.k,v:rpSegV(D,g.c),tot:g.n})),mx=Math.max(1,...rows.map(r=>r.tot)),PER=16;
-    const note=(N.bp||'')+(rows.length>PER?' Menampilkan semua '+rows.length+' BP.':'');
-    if(!rows.length){chartPage(title,grp,null,'',note,{empty:'Belum ada tiket.'});continue}
+    const note=(N.bp||'')+(rows.length>PER?' All '+rows.length+' business processes.':'');
+    if(!rows.length){chartPage(title,grp,null,'',note,{empty:'No tickets.'});continue}
     const chunks=[];for(let i=0;i<rows.length;i+=PER)chunks.push(rows.slice(i,i+PER));
     P.dry=true;const avail=BOT-(M+30+19+14+4+12+4+6)-noteH(note);const sc=Math.min(CW/640,avail/(PER*26+4));
     chunks.forEach((c,i)=>chartPage(title,grp,rpSeg(D).map(x=>[x.c,x.name]),rpHStack(c,rpSeg(D),mx),i===chunks.length-1?note:'',{cont:i>0,sc}))}
-   else if(k==='t1')chartPage(title,grp,RPLEG.t1,t1.length?rpHPair(t1,'Rencana','Nyata'):'',N.t1,{empty:'Belum ada tiket selesai.'});
-   else if(k==='t2')chartPage(title,grp,RPLEG.t2,t2.length?rpHPair(t2,'Rencana','Nyata'):'',N.t2+(miss.length?' Belum ada tiket selesai untuk: '+miss.join(', ')+'.':''),{empty:'Belum ada tiket selesai.'});
+   else if(k==='t1')chartPage(title,grp,RPLEG.t1,t1.length?rpHPair(t1,'Plan','Actual'):'',N.t1,{empty:'No completed tickets yet.'});
+   else if(k==='t2')chartPage(title,grp,RPLEG.t2,t2.length?rpHPair(t2,'Plan','Actual'):'',N.t2+(miss.length?' No completed tickets yet: '+miss.join(', ')+'.':''),{empty:'No completed tickets yet.'});
    else if(k==='pbp'||k==='ppic'){
     const rows=k==='pbp'?D.bp:D.pic,fn=k==='pbp'?(r=>r.k):(r=>nm(r.k));
-    const note=k==='pbp'?'On-Time Rate dihitung dari tiket Completed (tanggal selesai tidak melewati end date). Batal ditampilkan sebagai jumlah dan persentase dari total tiket kelompok itu.':N.pic;
+    const note=k==='pbp'?'On-Time Rate: share of completed tickets finished by their end date.':N.pic;
     const cols=[0.28,0.1,0.11,0.21,0.16,0.14].map(v=>v*CW),xs=[];{let a=M;for(const c of cols){xs.push(a);a+=c}}
-    const hd=['Nama','Total','Completed','On-Time Rate','Average Delay','Not Proceeded'],RH=19,nh=noteH(note);
+    const hd=['Name','Total','Completed','On-Time Rate','Average Delay','Not Proceeded'],RH=19,nh=noteH(note);
     let i=0,first=true;
     do{page(title,grp,!first);y+=8;
      const room=Math.max(1,Math.floor((BOT-y-22-nh)/RH)),end=Math.min(rows.length,i+room);
-     if(rows.length)P.text('Baris '+(i+1)+'–'+end+' dari '+rows.length,PW-M,y-22,{size:8.5,color:GR,anchor:'end'});
+     if(rows.length)P.text('Rows '+(i+1)+'–'+end+' of '+rows.length,PW-M,y-22,{size:8.5,color:GR,anchor:'end'});
      P.rect(M,y,CW,22,{fill:'#F2F6FA',r:5});hd.forEach((h,j)=>P.text(h,xs[j]+8,y+14.5,{size:8.8,bold:1,color:GR}));y+=22;
      for(;i<end;i++){const r=rows[i],c=rpCells(r,fn),ty=y+12.8;
       let nmT=c.name;if(pdfW(nmT,9.5)>cols[0]-14){while(nmT.length>1&&pdfW(nmT+'…',9.5)>cols[0]-14)nmT=nmT.slice(0,-1);nmT+='…'}
@@ -173,18 +173,18 @@ function rpPdfBuild(){
       if(c.ont!=null){P.rect(xs[3]+8,ty-6,46,5,{fill:'#E3EAF1',r:2.5});if(c.ont>0)P.rect(xs[3]+8,ty-6,Math.max(5,46*c.ont),5,{fill:'#0077B6',r:2.5});P.text(c.ontTxt,xs[3]+62,ty,{size:9.5,color:TX})}else P.text('–',xs[3]+8,ty,{size:9.5,color:TX});
       P.text(c.late,xs[4]+8,ty,{size:9.5,color:TX});P.text(String(c.cx),xs[5]+8,ty,{size:9.5,color:TX});
       y+=RH;P.line(M,y,M+CW,y,{stroke:'#E3EAF1',lw:0.6})}
-     if(!rows.length){P.text('Belum ada data.',M+8,y+14,{size:9.5,color:GR});y+=RH}
+     if(!rows.length){P.text('No data.',M+8,y+14,{size:9.5,color:GR});y+=RH}
      first=false}while(i<rows.length);
     y+=10;P.para(note,M,y,CW,NS)}
   }}finally{RPDESK=0;P.dry=false}
  // nomor halaman (cover tanpa nomor)
- P.pages.forEach((ops,i)=>{if(i)ops.push(`BT ${pdfCol(GR)} rg /F1 7.5 Tf ${pdfN(PW-M-58)} ${pdfN(18)} Td (Halaman ${i+1} dari ${P.pages.length}) Tj ET`)});
+ P.pages.forEach((ops,i)=>{if(i)ops.push(`BT ${pdfCol(GR)} rg /F1 7.5 Tf ${pdfN(PW-M-58)} ${pdfN(18)} Td (Page ${i+1} of ${P.pages.length}) Tj ET`)});
  return P.build('Issues Report '+per);
 }
 ACT.reppdf=()=>{
  try{
   const u8=rpPdfBuild();const blob=new Blob([u8],{type:'application/pdf'});const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download='Issues-Report-'+today()+'.pdf';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);toast('PDF diunduh.');
- }catch(e){console.error(e);toast('Gagal membuat PDF.','err')}
+  setTimeout(()=>URL.revokeObjectURL(url),4000);toast('PDF downloaded.');
+ }catch(e){console.error(e);toast('Could not create the PDF.','err')}
 };

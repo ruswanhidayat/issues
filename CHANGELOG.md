@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.8**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.9**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,16 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.9
+
+25 Desember 2026
+
+- Report and its PDF are now in English, with shorter texts.
+- New Completion chart: Recorded, Completed and Not Proceeded per month, split by the month the ticket was recorded (this month, M-1, M-2, M-3 or earlier).
+- New Monthly rate chart: Same month as bars and On-time rate as a line on one scale, with last year as an option.
+- New Backlog chart: tickets still open at the end of each month, with the same split.
+- Click a block to open exactly those tickets in Issues.
 
 ### rel.20261225.8
 

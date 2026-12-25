@@ -82,27 +82,35 @@ Diagram menampilkan paling banyak 40 kartu. Kalau rantainya lebih besar, jumlah 
 
 ## Report
 
-Menu ini menampilkan realisasi pekerjaan dari seluruh tiket (bukan penilaian IKU; tiket yang dihapus tidak dihitung, tiket Not Proceeded ikut dihitung di status tetapi tidak di penyelesaian dan completion rate).
+Menu ini menampilkan realisasi pekerjaan dari seluruh tiket, bukan penilaian IKU. Tiket yang dihapus tidak dihitung, begitu juga tiket yang PIC dan BP-nya sama-sama eksternal. Teks di halaman ini dan di PDF berbahasa Inggris.
 
-**Filter** (semua isi halaman, termasuk PDF, mengikuti pilihan ini): rentang 3, 6, atau 12 bulan atau semua data, periode di dalam rentang itu, tahun, dan sakelar **Bandingkan dengan tahun sebelumnya**.
+**Filter** (semua isi halaman, termasuk PDF, mengikuti pilihan ini): **Range** 3, 6, atau 12 bulan atau semua data, **Period** di dalam rentang itu, **Year**, dan sakelar **Compare with last year** (mati di awal).
 
-Tombol **Tampilkan** memilih bagian yang tampil. Pilihannya disimpan di browser dan juga menentukan isi PDF. Kartu angka selalu tampil.
+Tombol **Sections** memilih bagian yang tampil. Pilihannya disimpan di browser dan juga menentukan isi PDF. Kartu angka selalu tampil.
+
+Arti istilah, sama di semua grafik:
+
+- **Completed**: punya tanggal selesai, termasuk yang telat. Masuk ke bulan tanggal selesainya.
+- **Not Proceeded**: ditolak atau dibatalkan, menurut tanggal keputusannya. Tidak ikut di persentase mana pun di Monthly rate.
+- **Backlog**: tiket yang masih terbuka di akhir bulan (bulan berjalan per hari ini).
 
 Isi halaman:
 
-- Kartu angka: Total tiket, Completed On Time, Completed Late, Active, Overdue, Not Proceeded, **On-Time Rate**, dan **Average Delay** (Hari Kerja).
-- **Penyelesaian per bulan**: di atas sumbu, batang **Recorded** (semua tiket yang direkam, tanggal rekam) dan batang bertumpuk **Completed Within Period** (selesai di bulan rekamnya), **Completed Beyond Period** (selesai di bulan itu untuk tiket bulan sebelumnya), dan **Not Proceeded** (tanggal keputusan). Di bawah sumbu, dua batang berdampingan tanpa tanda minus: **Outstanding** (tiket yang direkam bulan itu dan belum selesai di akhir bulan) dan **Cumulative Outstanding** (semua tiket yang belum selesai dan belum Not Proceeded di akhir bulan, bulan berjalan per hari ini). Tiap bagian digambar sebagai blok bersudut bulat dengan celah kecil, dan Outstanding diarsir. Tinggi total batang sesuai skala dan tinggi blok di dalamnya sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit. Angka yang tidak muat di bagian batang yang tipis muncul saat hover; tooltip merinci Not Proceeded dan Cumulative Outstanding menurut bulan asal tiket. Semua bulan dalam periode tetap ditampilkan, dan tinggi grafiknya sama dengan Completion rate per bulan. Penjelasan tiap istilah muncul saat kursor diarahkan ke legenda (di PDF ditulis di bawah grafik). PDF menambahkan tabel angka per bulan di bawah grafik. Bagian batang bisa diklik untuk membuka daftar tiketnya di Issues.
-- **Klik ke Issues**: batang bulanan, titik Completion rate (per bulan End date, tidak termasuk batal), irisan donat, segmen dan nama BP di Sebaran per BP, serta nama dan angka Total, Completed, Not Proceeded di tabel Performa per BP dan per personil bisa diklik. Issues terbuka dengan filter yang sama persis dengan angka di grafik, lengkap dengan keterangan "Filter Report", tombol Hapus filter, dan Kembali ke Report. Kartu angka di atas tidak dibuat bisa diklik.
-- **Completion rate per bulan** (garis, bisa dibandingkan dengan tahun sebelumnya): dari tiket yang end date-nya jatuh di bulan itu, berapa persen selesai tidak melewati end date.
-- **Sebaran per business process** dan **Status tiket** (donat). Keduanya memakai lima kelompok: Completed On Time, Completed Late, Active (Not Started, In Progress, Due Today, Due Soon), Overdue, Not Proceeded. Gayanya sama dengan Penyelesaian per bulan: blok bersudut bulat dengan celah kecil, ukurannya sebanding dengan jumlah tiket.
-- Performa per BP dan per personil (Completed, On-Time Rate, Average Delay, Not Proceeded), 10 teratas atau semua.
-- Rata-rata waktu penyelesaian per jenis tiket (rencana dibanding nyata, dari mulai dan dari rekam).
+- Kartu angka: Total tickets, Completed On Time, Completed Late, Active, Overdue, Not Proceeded, **On-Time Rate** (dari tiket Completed), dan **Average Delay** (hari kerja).
+- **Completion**: tiap bulan ada batang Recorded, Completed, dan Not Proceeded. Completed dan Not Proceeded dipecah menurut bulan tiketnya direkam, dari gelap ke terang: **This month** (bulan batang itu), **M-1**, **M-2**, dan **M-3+** (tiga bulan sebelumnya atau lebih lama). Di batang November, M-1 berarti Oktober. Tiket batal tanpa tanggal rekam masuk M-3+.
+- **Monthly rate**: batang dan garis pada satu skala 0-100%. Batang **Same month** adalah tiket yang selesai di bulan rekamnya dibagi semua tiket yang direkam bulan itu. Garis **On-time rate** adalah tiket yang selesai tidak melewati end date dibagi semua tiket yang end date-nya di bulan itu. Tiket yang telat tetapi selesai di bulan rekamnya masuk batang, tidak masuk garis. Kalau perbandingan dinyalakan, tahun sebelumnya tampil sebagai batang pucat dan garis putus-putus.
+- **Backlog**: tiket yang masih terbuka di akhir tiap bulan, dipecah dengan 4 bagian yang sama.
+- **Tickets by business process** dan **Ticket status** (donat). Keduanya memakai lima kelompok: Completed On Time, Completed Late, Active (Not Started, In Progress, Due Today, Due Soon), Overdue, Not Proceeded.
+- **Performance** per BP dan per personil (Completed, On-Time Rate, Average Delay, Not Proceeded), 10 teratas atau semua.
+- **Time to complete** per jenis tiket (Plan dibanding Actual), dari tanggal mulai dan dari tanggal rekam. Tidak pernah minus: tiket yang selesai sebelum tanggal mulai atau rekamnya dihitung 0 hari kerja.
 
-Di grafik Waktu penyelesaian, batang Rencana diarsir dan batang Nyata berwarna penuh. Waktu penyelesaian tidak pernah minus: tiket yang selesai sebelum tanggal mulai atau tanggal rekamnya dihitung 0 Hari Kerja.
+Tinggi batang sesuai skala, dan tinggi blok di dalamnya sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit. Hover di sebuah blok menampilkan satu baris, misalnya "8 from Nov" atau "3 from Sep or earlier". Arti istilah muncul saat kursor diarahkan ke legenda.
 
-Tiap grafik punya ringkasan teks otomatis. Di layar kecil, filter, kartu angka, dan grafik menyesuaikan lebar layar, dan tabel performa tampil sebagai kartu per baris.
+**Klik ke Issues**: blok di Completion dan Backlog, batang dan titik di Monthly rate, irisan donat, segmen dan nama BP, serta nama dan angka di tabel Performance bisa diklik. Issues terbuka dengan daftar tiket yang jumlahnya sama dengan angka di grafik. Titik On-time rate membuka semua tiket yang jatuh tempo di bulan itu (penyebutnya). Kartu angka di atas tidak bisa diklik.
 
-**PDF.** Tombol **Unduh PDF** langsung mengunduh `Issues-Report-<tanggal>.pdf` tanpa dialog cetak, juga dari layar kecil. Ukurannya 16:9 untuk presentasi: cover (periode, Data per, dan tanggal dibuat), kartu angka satu halaman, lalu halaman untuk tiap bagian yang dipilih di **Tampilkan**. Sebaran per BP dan tabel performa memuat semua data dan bersambung ke halaman berikutnya bila perlu. PDF dibuat di browser oleh `src/05d-pdf.js` tanpa library.
+Di layar kecil, filter, kartu angka, dan grafik menyesuaikan lebar layar, dan tabel Performance tampil sebagai kartu per baris.
+
+**PDF.** Tombol **Download PDF** langsung mengunduh `Issues-Report-<tanggal>.pdf` tanpa dialog cetak, juga dari layar kecil. Ukurannya 16:9 untuk presentasi: cover, kartu angka satu halaman, lalu halaman untuk tiap bagian yang dipilih di **Sections**. Di bawah Completion, Monthly rate, dan Backlog ada tabel angka per bulan, paling banyak 24 bulan per halaman. Tickets by business process dan tabel Performance memuat semua data dan bersambung ke halaman berikutnya bila perlu. PDF dibuat di browser oleh `src/05d-pdf.js` tanpa library.
 
 ## Import
 
