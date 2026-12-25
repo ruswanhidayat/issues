@@ -22,7 +22,7 @@ Data dan kata sandi tidak ikut ter-fork. Semuanya ada di Neon dan di Environment
 2. **Vercel**: Add New > Project > pilih repo hasil fork. Framework: Other. Biarkan Build Command kosong, Output Directory `public`.
 3. Isi empat variabel wajib di [Variabel lingkungan](#variabel-lingkungan) (Settings > Environment Variables).
 4. Deploy. Buka situsnya, masuk sebagai Admin.
-5. Muat data awal: Settings > Umum > Referensi nama petugas > unggah referensi, lalu impor tiket (menu Import)
+5. Muat data awal: Settings > People > Names > unggah referensi, lalu impor tiket (menu Import)
    atau Pulihkan dari file cadangan yang dibuat di mode browser.
 
 Setiap push ke cabang `main` otomatis dideploy oleh Vercel.
@@ -48,7 +48,7 @@ Diisi di Vercel: Project > Settings > Environment Variables. Setelah mengubahnya
 
 ## Setelan awal setelah deploy
 
-- Settings > Umum > **Tautan tiket**: isi pola tautan tiket aplikasi utama Anda
+- Settings > Tickets > **Ticket links**: isi pola tautan tiket aplikasi utama Anda
   (alamat internal tidak disimpan di repo ini, jadi tiap pemasang mengisinya sendiri).
 - Ganti kata sandi dengan mengubah `ADMIN_PASSWORD` / `USER_PASSWORD` di Vercel lalu Redeploy.
 
@@ -58,32 +58,32 @@ Di mode server, data di Neon dicadangkan otomatis setiap hari sekitar pukul **02
 
 Urutannya simpan dulu, baru hapus: file baru disimpan, dibaca ulang dan dicocokkan isinya, setelah itu cadangan lama di luar **7 cadangan terakhir** dihapus (ubah lewat `BACKUP_KEEP`). Kalau ada langkah yang gagal, cadangan lama tidak disentuh dan Settings menampilkan pesan gagalnya.
 
-Di Settings > Umum > Cadangan dan pulihkan data (Admin) ada daftar cadangan otomatis dengan tombol **Unduh**, **Pulihkan** (klik dua kali), **Cadangkan sekarang**, dan status cadangan terakhir.
+Di Settings > Data > Backup and restore (Admin) ada daftar cadangan otomatis dengan tombol **Download**, **Restore** (klik dua kali), **Back up now**, dan status cadangan terakhir.
 
 Pengaturan di Vercel (sekali saja):
 
 1. Project > **Storage** > **Create** > **Blob**. Pilih akses **Private**, beri nama, lalu **Connect** ke project ini (centang Production). Vercel otomatis menambah `BLOB_READ_WRITE_TOKEN`.
 2. Project > **Settings** > **Environment Variables** > tambah `CRON_SECRET` berisi teks acak (mis. `openssl rand -base64 32`), environment Production.
 3. **Redeploy** supaya variabel terbaca. Jadwal terdaftar otomatis dari `vercel.json` (cek di Settings > **Cron Jobs**).
-4. Uji: masuk sebagai Admin > Settings > **Cadangkan sekarang**.
+4. Uji: masuk sebagai Admin > Settings > **Back up now**.
 
 ## Mengambil pembaruan
 
-Pembaruan hanya mengubah kode, bukan data di Neon. Bila perlu, unduh cadangan dulu dari Settings > Umum.
+Pembaruan hanya mengubah kode, bukan data di Neon. Bila perlu, unduh cadangan dulu dari Settings > Data.
 
-Admin otomatis mengecek versi repo asli saat masuk. Kalau ada versi yang lebih baru, muncul titik merah di menu Settings, dan kartu **Versi aplikasi** (Settings > Umum) menampilkan catatan tiap versi di antara yang terpasang dan yang terbaru. Pengecekan dilakukan server (bukan browser), jadi repo asli harus **public**.
+Admin otomatis mengecek versi repo asli saat masuk. Kalau ada versi yang lebih baru, muncul titik merah di menu Settings, dan kartu **App version** (Settings > Data) menampilkan catatan tiap versi di antara yang terpasang dan yang terbaru. Pengecekan dilakukan server (bukan browser), jadi repo asli harus **public**.
 
 Ada tiga cara mengambilnya:
 
 | Cara | Butuh token | Halaman dimuat ulang otomatis |
 |---|---|---|
-| Tombol **Sync dari repo asli** di aplikasi | ya | ya |
+| Tombol **Sync from the main app** di aplikasi | ya | ya |
 | **Sync fork** di GitHub | tidak | tidak |
 | Terminal | tidak | tidak |
 
 ### Lewat aplikasi
 
-Tombol **Sync dari repo asli** menggabungkan repo asli ke cabang `main` fork Anda, lalu Vercel deploy ulang otomatis (sekitar 1 sampai 2 menit).
+Tombol **Sync from the main app** menggabungkan repo asli ke cabang `main` fork Anda, lalu Vercel deploy ulang otomatis (sekitar 1 sampai 2 menit).
 Biarkan halaman terbuka: aplikasi memantau `/version.json` di situs Anda, lalu menyegarkan cache halaman dan memuat ulang sendiri begitu versi baru aktif.
 Kalau ada isian yang belum disimpan, muat ulang menunggu sampai isian itu selesai. Data di browser tidak dihapus. Kalau setelah 10 menit belum aktif, muncul pesan untuk mengecek Deployments di Vercel.
 

@@ -16,7 +16,7 @@ Berdiri sendiri, tidak terhubung ke aplikasi tiket utama. Data dimasukkan manual
 
 - Di server (Neon) petugas hanya berupa **kode** (P01, P02, ...). Tidak ada nama asli di database.
 - Nama asli hanya ada di **tabel referensi** yang disimpan di browser (IndexedDB) dan dimuat lewat
-  Settings > Umum > Referensi nama petugas (CSV: `kode,nama,level`).
+  Settings > People > Names (CSV: `kode,nama,level`).
 - Jangan pernah commit file referensi atau file cadangan ke repo ini (sudah ada di `.gitignore`).
 - Judul tiket dan alasan perubahan adalah teks bebas dan ikut tersimpan di server. Jangan menulis nama orang di sana.
 

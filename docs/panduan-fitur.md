@@ -54,7 +54,7 @@ Centang Eksternal lama yang belum punya tanggal tetap berlaku sejak awal, jadi a
 
 Nama asli dan alias hanya disimpan di browser (lihat [Privasi data petugas](../README.md#privasi-data-petugas)), jadi perlu dimuat di tiap browser.
 
-- **Admin:** Settings > Umum > Referensi nama petugas.
+- **Admin:** Settings > People > Names.
 - **User:** Akun User tidak punya akses Settings, jadi di header (dan di menu pada mobile) ada tombol **Load names**. Pilih file CSV referensi (kolom kode, nama, dan alias; boleh file unduhan dari Settings). Hanya kode yang sudah ada yang dimuat. Nama dan alias disimpan di browser itu saja (IndexedDB), sedangkan level dan kapasitas diabaikan karena itu data bersama. Jadi setelah login sebagai Admin di browser yang sama, alias sudah ada dan tidak perlu unggah ulang.
 
 Kode pengguna yang tampil sebagai JIRAUSERxxxxx diisi di tabel **Personil** (Settings), kolom **Alias** di antara Kode dan Nama. Satu personil boleh punya beberapa alias (pisahkan dengan titik koma), dan satu alias hanya boleh milik satu kode. Alias juga bisa ikut diunggah lewat kolom `alias` di file referensi petugas. Seperti nama, alias hanya tersimpan di browser dan tidak masuk server atau cadangan.
@@ -167,7 +167,7 @@ Tiket baru dari impor yang induknya ikut ada di file diproses dengan urutan indu
   Nilai Resolution lain dan `Done` tanpa tanggal Resolved ditandai Problem. Syarat tiket tetap sama (BP, PIC, tanggal lengkap).
   Tiket anak tidak ikut dibatalkan, mengikuti data aslinya. Untuk tiket yang sudah ada, kolom **Not Proceeded** membatalkan tiket aktif;
   tiket yang sudah selesai di aplikasi tidak bisa dibatalkan, dan tiket Not Proceeded tidak bisa ditandai selesai (baris Problem).
-- Setiap perubahan lewat impor tercatat di History (alasan "CSV import"), dan ringkasan tiap impor ada di Settings > Umum > **Log impor** (50 terakhir).
+- Setiap perubahan lewat impor tercatat di History (alasan "CSV import"), dan ringkasan tiap impor ada di Settings > Data > **Import log** (50 terakhir).
 
 ### Impor data tidak lengkap
 
@@ -206,13 +206,23 @@ Tahun IKU dihitung otomatis dari tanggal rekam dan End date menurut aturan di Se
 
 ## Settings
 
-Tab **General**:
+Teks Settings berbahasa Inggris. Personil, business process, dan tipe tiket tampil sebagai daftar. Pilih satu baris untuk membuka panel edit, dan setiap perubahan di panel langsung tersimpan.
 
-- **Business process**, **Personil**, dan **Tipe tiket** (aturan induk, satuan hitung Dashboard, cara penilaian IKU, dan aturan PIC untuk impor).
-- **Hari libur** dan **Aturan pemantauan** (batas Due Soon, akhir pekan, impor data tidak lengkap, dan tautan tiket).
-- **Referensi nama petugas** (hanya di browser).
-- **Cadangan dan pulihkan data**, termasuk [cadangan otomatis harian](panduan-fork.md#cadangan-otomatis-harian).
-- **Log impor**, **Hapus data per jenis**, dan **Versi aplikasi** ([cara mengambil pembaruan](panduan-fork.md#mengambil-pembaruan)).
-- **Reset ke setelan awal**: mengosongkan data dan mengembalikan pengaturan. Tombol **Jadikan setelan awal** menyimpan tipe tiket dan hari libur yang sekarang sebagai setelan awal. Kalau belum pernah dipakai, yang berlaku adalah bawaan aplikasi (`DEFAULT_TYPES` dan `DEFAULT_HOL` di `src/02-logic.js`). Tahun libur yang belum ada di sebuah instance diisi otomatis dari bawaan itu.
+Tab **People**:
+
+- **People:** level, kapasitas, business process (hanya untuk filter Workload), nama dan alias (hanya di browser ini), serta status External beserta tanggal mulainya. Tanggal kosong berarti berlaku sejak awal.
+- **Business processes:** nama dan status External.
+- **Names:** muat atau unduh file nama. Nama asli hanya tersimpan di browser.
+
+Tab **Tickets**:
+
+- **Ticket types:** aturan induk, hitungan Dashboard, cara penilaian IKU, dan kolom PIC untuk impor.
+- **Holidays** dan **Monitoring** (batas Due Soon, akhir pekan, impor data tidak lengkap, dan tautan tiket).
+
+Tab **Data**:
+
+- **Backup and restore**, termasuk [cadangan otomatis harian](panduan-fork.md#cadangan-otomatis-harian).
+- **Import log**, **App version** ([cara mengambil pembaruan](panduan-fork.md#mengambil-pembaruan)), **Test date**, dan data contoh.
+- **Delete data:** hapus per jenis, atau **Reset everything** yang mengosongkan data dan mengembalikan semua pengaturan. **Use the current ones** menyimpan tipe tiket dan hari libur yang sekarang untuk dipakai setelah reset. Kalau belum pernah dipakai, yang berlaku adalah bawaan aplikasi (`DEFAULT_TYPES` dan `DEFAULT_HOL` di `src/02-logic.js`). Tahun libur yang belum ada di sebuah instance diisi otomatis dari bawaan itu.
 
 Tab **IKU** (per Tahun IKU, teksnya berbahasa Inggris): aturan Tahun IKU otomatis (Automatic IKU year), target triwulan dan patokan triwulannya (Quarter targets), rumus Work Package beserta contoh hasilnya, dan aturan skor lain yang tetap (Other scores).
