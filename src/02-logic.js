@@ -109,16 +109,23 @@ const byId=id=>IDX.get(id);
 const T=n=>TYPEMAP.get(n)||{name:n,parents:[],req:false,dash:false,kpi:''};
 const kids=id=>KIDS.get(id)||[];
 const personOf=n=>DB.people.find(p=>p.name===n);
-/* Eksternal: PIC level Eksternal atau BP bertanda ext. Sumbu personil dan sumbu BP berdiri sendiri. */
-const extP=t=>{const p=personOf(t.pic);return !!p&&!!p.ext};
-const extB=t=>{const b=t.bp&&DB.bps.find(x=>x.name===t.bp);return !!(b&&b.ext)};
+/* Eksternal: PIC level Eksternal atau BP bertanda ext. Sumbu personil dan sumbu BP berdiri sendiri.
+   Status per periode: exh=[{on,from}] urut tanggal, bergantian on/off. Sebelum entri pertama berlaku kebalikannya.
+   Tanpa exh (data lama), ext berlaku untuk semua tanggal. ext selalu = status hari ini.
+   Tiket dinilai menurut status di tanggal selesainya (atau tanggal Not Proceeded); kalau belum selesai, status hari ini. */
+const extAt=(o,d)=>{if(!o)return false;const h=o.exh;if(!h||!h.length)return !!o.ext;d=d||today();let s=!h[0].on;for(const x of h){if(x.from<=d)s=x.on;else break}return s};
+const extIn=(o,a,b)=>extAt(o,a)&&!(o&&o.exh||[]).some(x=>x.from>a&&x.from<=b&&!x.on);
+const tkDate=t=>t.done&&isDate(t.done)?t.done:t.cx&&isDate(String(t.cx))?String(t.cx):today();
+const bpOf=n=>n?DB.bps.find(x=>x.name===n):null;
+const extP=(t,d)=>extAt(personOf(t.pic),d||tkDate(t));
+const extB=(t,d)=>!!t.bp&&extAt(bpOf(t.bp),d||tkDate(t));
 const isExt=t=>extP(t)||extB(t);
 const counted=t=>!(extP(t)&&extB(t));
 const bpOk=t=>!extB(t);
 const extWhy=t=>extP(t)&&extB(t)?'External PIC and BP, not counted in unit achievement':extP(t)?'External PIC, not counted in personal achievement':extB(t)?'External BP, not counted in BP achievement':'';
 const exMark=w=>`<sup class="exb" title="${esc(w)}">ex</sup>`;
 const exPic=t=>t&&extP(t)?exMark(t.pic===UNK?'Unknown PIC, not counted in personal achievement':'External PIC, not counted in personal achievement'):'';
-const exBp=n=>bpIsExt(n)?exMark('External BP, not counted in BP achievement'):'';
+const exBp=(n,d)=>bpIsExt(n,d)?exMark('External BP, not counted in BP achievement'):'';
 const exBadge=t=>t&&isExt(t)?`<sup class="exb" title="${esc(extWhy(t))}">ex</sup>`:'';
 /* Pseudonimisasi: identitas petugas di semua data = KODE (people[].name). Nama asli hanya di REF (lokal, tidak masuk backup/server). */
 let REF={},ALIAS={};
@@ -133,9 +140,9 @@ function looseFill(t){const n=[];if(!looseOn())return n;
  if(!t.end)n.push('Tanpa End date');
  if(picEmpty(t.pic)){t.pic=UNK;n.push('PIC tidak diketahui')}
  return n}
-const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name),ex:!!p.ext}));
-const bpList=()=>DB.bps.map(b=>({v:b.name,l:b.name,ex:!!b.ext}));
-const bpIsExt=n=>!!n&&DB.bps.some(b=>b.name===n&&b.ext);
+const picOpts=()=>DB.people.map(p=>({v:p.name,l:nm(p.name),ex:extAt(p)}));
+const bpList=()=>DB.bps.map(b=>({v:b.name,l:b.name,ex:extAt(b)}));
+const bpIsExt=(n,d)=>!!n&&extAt(bpOf(n),d);
 const saveRef=()=>Store.put('kv',REF,'ref');
 const saveAlias=()=>Store.put('kv',ALIAS,'refalias');
 const picEmpty=v=>{v=String(v||'').trim().toLowerCase();return !v||v==='none'||v==='-'||v==='null'};
@@ -321,13 +328,15 @@ function hotfixVal(o,t,asOf,hk){const h=ticketScore(o,asOf);
  const ks=(hk||hotfixKids()).get(o.id)||[];
  if(!ks.length)return {v:h,h,n:0};
  return {v:mean(ks.map(k=>(h+ticketScore(k,asOf))/2)),h,n:ks.length,ok:ks.filter(k=>ticketScore(k,asOf)).length}}
+/* Personil dihitung di periode itu kalau pernah internal di dalamnya. Akumulatif: sejak awal tahun. */
+function inUnit(p,year,mode,q){const [qs,qe]=qRange(year,q);return !extIn(p,mode==='saja'?qs:year+'-01-01',qe)}
 function itemsFor(year,mode,q){ // rows per person
  const [qs,qe]=qRange(year,q);const rows=new Map();const hk=hotfixKids();
  for(const p of DB.people){
-  if(p.ext||!['Staff','Specialist','Lead Specialist'].includes(p.level))continue;
+  if(!['Staff','Specialist','Lead Specialist'].includes(p.level)||!inUnit(p,year,mode,q))continue;
   const list=[];
   for(const t of (BYPIC.get(p.name)||[])){
-   if(t.cx)continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
+   if(t.cx||extAt(p,tkDate(t)))continue;const o=owner(t);if(!o||o.cx||+o.kpiYear!==+year)continue;
    let s0,e0,score,subject=o,hf=null;
    if(p.level==='Staff'||extP(o)){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
    else if(o.type==='Hotfix'){s0=o.start;e0=o.end;hf=hotfixVal(o,t,qe,hk);score=hf.v}
@@ -341,7 +350,7 @@ function itemsFor(year,mode,q){ // rows per person
 }
 function unitCapaian(year,mode,q){
  const rows=itemsFor(year,mode,q);
- const lv=l=>{const ps=DB.people.filter(p=>p.level===l&&!p.ext);const persons=ps.map(p=>{const r=rows.get(p.name)||[];return {name:p.name,rows:r,avg:r.length?mean(r.map(x=>x.score)):null}});
+ const lv=l=>{const ps=DB.people.filter(p=>p.level===l&&inUnit(p,year,mode,q));const persons=ps.map(p=>{const r=rows.get(p.name)||[];return {name:p.name,rows:r,avg:r.length?mean(r.map(x=>x.score)):null}});
   const withRows=persons.filter(x=>x.avg!==null);return {n:ps.length,persons,avg:withRows.length?mean(withRows.map(x=>x.avg)):0,hasData:withRows.length>0}};
  const staf=lv('Staff'),spec=lv('Specialist'),lead=lv('Lead Specialist');
  const N=staf.n+spec.n;const unit=N?(staf.n/N)*staf.avg+(spec.n/N)*spec.avg:0;

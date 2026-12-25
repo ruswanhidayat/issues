@@ -42,6 +42,14 @@ Kedua sumbu ini berdiri sendiri. Tiket dengan PIC milik unitmu tetap masuk capai
 
 Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (Issues, Assignment, diagram rantai), dan Issues punya sakelar **Eksternal** untuk menyembunyikannya. Specialist dan Lead Specialist yang tiketnya berinduk tiket milik personil eksternal dinilai dari tiket miliknya sendiri, bukan dari induk. Impor tidak menandai apa pun otomatis: personil dan BP baru dibuat seperti biasa dan namanya dicatat di log impor, lalu kamu yang menandai Eksternal.
 
+### Status eksternal per periode
+
+Centang Eksternal berlaku mulai tanggal tertentu, bukan untuk semua waktu. Saat dicentang atau dilepas, tanggal berlakunya diisi hari ini dan tampil di bawah centang (personil) atau di bawah nama (BP). Tanggal itu bisa diubah, misalnya kalau orangnya pindah 1 Maret tapi baru dicentang 10 Maret. Kosongkan tanggal untuk memberlakukan status itu sejak awal (hanya untuk perubahan pertama). Personil bisa keluar masuk berkali-kali, dan tiap perubahan tercatat di History.
+
+Tiap tiket dinilai menurut status PIC dan BP-nya pada tanggal selesai tiket itu, atau tanggal Not Proceeded. Tiket yang belum selesai mengikuti status hari ini. Satu tiket selalu dihitung atau tidak dihitung secara utuh, jadi di Report tiket itu juga ikut atau tidak ikut di bulan rekamnya. Contoh: personil eksternal mulai 1 Maret. Tiketnya yang selesai Januari dan Februari tetap masuk Triwulan I dan angka tahunan, sedangkan tiket yang selesai mulai Maret dan tiket yang masih terbuka tidak dihitung. Di Performance, personil ikut dihitung di sebuah triwulan (atau sejak awal tahun untuk mode akumulatif) kalau pernah internal di dalamnya. Workload dan rekomendasi PIC memakai status hari ini.
+
+Centang Eksternal lama yang belum punya tanggal tetap berlaku sejak awal, jadi angka yang sudah ada tidak berubah.
+
 ## Nama dan alias petugas
 
 Nama asli dan alias hanya disimpan di browser (lihat [Privasi data petugas](../README.md#privasi-data-petugas)), jadi perlu dimuat di tiap browser.
