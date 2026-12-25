@@ -333,6 +333,9 @@ function inUnit(p,year,mode,q){const [qs,qe]=qRange(year,q);return !extIn(p,mode
 /* Tiket masuk triwulan berdasarkan End date (unit dan organisasi). TW 1 juga menampung End date sebelum 1 Januari tahun IKU (rekam lebih awal),
    TW 4 juga menampung End date sesudah 31 Desember (Tahun IKU diatur manual), jadi tidak ada tiket bertahun IKU itu yang hilang.
    Akumulatif = gabungan TW 1 sampai triwulan yang dipilih, sehingga di TW 1 sama dengan triwulan itu saja. Tanpa End date tidak dihitung. */
+/* Aturan triwulan per Tahun IKU (Settings > IKU): 'parent' = tiket Staff dan Specialist ikut End date induk penilaiannya (WP/Hotfix),
+   selain itu (bawaan) = ikut End date tiketnya sendiri. Skor tidak berubah. */
+const qByParent=year=>kcfg(year).qBy==='parent';
 function inQuarter(e0,year,mode,q){if(!e0)return false;const [qs,qe]=qRange(year,q);const upTo=q===4||e0<=qe;return mode==='saja'?upTo&&(q===1||e0>=qs):upTo}
 function itemsFor(year,mode,q){ // rows per person
  const [qs,qe]=qRange(year,q);const rows=new Map();const hk=hotfixKids();
@@ -345,7 +348,7 @@ function itemsFor(year,mode,q){ // rows per person
    if(p.level==='Staff'||extP(o)){s0=t.start;e0=t.end;score=ticketScore(t,qe);subject=t}
    else if(o.type==='Hotfix'){s0=o.start;e0=o.end;hf=hotfixVal(o,t,qe,hk);score=hf.v}
    else{s0=o.start;e0=o.end;score=T(o.type).kpi==='wp'?wpScore(o,year,qe):ticketScore(o,qe)}
-   const inc=inQuarter(e0,year,mode,q);
+   const inc=inQuarter(qByParent(year)?(o.end||t.end):t.end,year,mode,q);
    if(inc)list.push({t,o,score,s0,e0,own:p.level!=='Staff'&&extP(o),hf});
   }
   rows.set(p.name,list);

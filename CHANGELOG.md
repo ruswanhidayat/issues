@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.15**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.16**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,13 @@ Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.16
+
+25 Desember 2026
+
+- Settings IKU: new switch Quarter follows parent target, per IKU year. On: Staff and Specialist tickets count in the quarter of their Work Package or Hotfix End date, so one activity is counted at the same time. Off (default): every ticket counts in the quarter of its own End date, also for Specialists. Ticket scores do not change, and switching recalculates the whole IKU year.
+- Performance and Settings explanations follow the active rule.
 
 ### rel.20261225.15
 
