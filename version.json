@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261225.2",
+  "version": "rel.20261225.3",
   "notes": [
+    "Workload: text, dates, and tooltips are now in English, with shorter explanations.",
     "Dashboard: the Recent activity card is removed, and Open work by business process uses the full space again.",
     "Header and mobile menu: text, dates, and tooltips are now in English.",
     "Dashboard: text is now in English with shorter explanations. Number cards compare with last week, Overdue is red, a Recent activity card is added, the business process chart is smaller, dark areas are lighter, and numbers are bolder.",
@@ -9,10 +10,15 @@
     "Report: Sebaran per business process, Waktu penyelesaian, dan ring Status tiket kini memakai gaya blok bersudut bulat yang sama dengan Penyelesaian per bulan, juga di PDF. Ukuran blok tetap sebanding dengan angkanya, jumlah tiket tertulis di blok Sebaran yang cukup lebar, dan batang Rencana diarsir.",
     "Report: batang grafik Penyelesaian per bulan kini berupa blok bersudut bulat dengan celah kecil, dan Outstanding diarsir. Tinggi blok tetap sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit tanpa mengubah total batang. Tampilan yang sama dipakai di PDF.",
     "Dashboard: ring Capaian unit diganti busur setengah lingkaran yang lebih besar: angka realisasi di tengah, selisih ke target di bawahnya (Gap to Target atau Exceeded by, dalam pp), penanda target triwulan di luar busur, dan animasi isian mengalir dari nol ke realisasi. Baris Beban kerja menyesuaikan tinggi kartunya.",
-    "Settings IKU: penjelasan Tahun IKU diringkas dan disesuaikan. Tahun IKU yang diisi manual tidak ikut berubah saat End date berubah.",
-    "Dokumentasi: README dipisah jadi informasi umum, panduan fitur, panduan pasang dan fork, dan riwayat versi. Isinya disesuaikan dengan perilaku aplikasi terbaru. Tidak ada perubahan di aplikasi."
+    "Settings IKU: penjelasan Tahun IKU diringkas dan disesuaikan. Tahun IKU yang diisi manual tidak ikut berubah saat End date berubah."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.3",
+      "notes": [
+        "Workload: text, dates, and tooltips are now in English, with shorter explanations."
+      ]
+    },
     {
       "version": "rel.20261225.2",
       "notes": [
