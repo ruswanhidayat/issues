@@ -210,7 +210,7 @@ Teks Settings berbahasa Inggris. Personil, business process, dan tipe tiket tamp
 
 Tab **People**:
 
-- **People:** level, kapasitas, business process (hanya untuk filter Workload), nama dan alias (hanya di browser ini), serta status External beserta tanggal mulainya. Tanggal kosong berarti berlaku sejak awal.
+- **People:** level, kapasitas (bawaan per level: Manager 25, Lead Specialist 6, Specialist 4, Staff 2; terisi saat menambah orang dan saat level diganti, lalu bisa diubah manual), business process (hanya untuk filter Workload), nama dan alias (hanya di browser ini), serta status External beserta tanggal mulainya. Yang External diberi badge **ex** di daftar, dan yang dijadwalkan diberi tanda bergaris tepi dengan tanggalnya. Tanggal kosong berarti berlaku sejak awal.
 - **Business processes:** nama dan status External.
 - **Names:** muat atau unduh file nama. Nama asli hanya tersimpan di browser.
 

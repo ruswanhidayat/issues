@@ -79,6 +79,6 @@ function seedData(nChains){
  return Store.clear('tickets').then(()=>Store.clear('history')).then(()=>Store.many('tickets',b)).then(saveMeta);
 }
 function clearAll(){
- DB.tickets=[];DB.history=[];DB.bps=[];DB.people=[];REF={};saveRef();ALIAS={};saveAlias();DB.now='';NOW_OVERRIDE='';DB.types=defTypes();DB.hol=DB.defs&&DB.defs.hol?clone(DB.defs.hol):{};holFill();DB.rules={soon:2,weekend:false};DB.kpi={};ensureYears();reindex();
+ DB.tickets=[];DB.history=[];DB.bps=[];DB.people=[];REF={};saveRef();ALIAS={};saveAlias();DB.now='';NOW_OVERRIDE='';DB.types=defTypes();DB.hol=DB.defs&&DB.defs.hol?clone(DB.defs.hol):{};holFill();DB.rules={soon:2,weekend:false,capStd:DB.rules.capStd};DB.kpi={};ensureYears();reindex();
  return Store.clear('tickets').then(()=>Store.clear('history')).then(saveMeta);
 }

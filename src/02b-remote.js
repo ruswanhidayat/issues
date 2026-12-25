@@ -71,6 +71,7 @@ const Remote={
    if(j.meta&&!this.pend.m){applyMeta(j.meta);changed=true}
   }
   if(changed){reindex();if(!j.full)softRender()}
+  if(j.full)capStdOnce();
   return true;
  },
  startPolling(){
@@ -79,6 +80,13 @@ const Remote={
   document.addEventListener('visibilitychange',()=>{if(this.authed&&!document.hidden&&!this.busy)this.pull(false)});
  }
 };
+/* Sekali saja, diminta pemilik aplikasi utama 25 Des 2026: kapasitas semua orang disamakan dengan bawaan levelnya.
+   Tidak jalan di fork atau mode browser. Penandanya rules.capStd, nilai lama dan baru dicatat di History. */
+const CAPSTD_END='2027-01-31';
+function capStdOnce(){
+ if(!Remote.main||Remote.role!=='admin'||DB.rules.capStd||fmtD(new Date())>CAPSTD_END)return;
+ let n=0;for(const p of DB.people){const to=DEFCAP[p.level];if(!to||p.name===UNK||p.cap===to)continue;logExt('p',p.name,'Capacity',String(p.cap),String(to),'Matched to the level default');p.cap=to;n++}
+ DB.rules.capStd=true;saveMeta();if(n)setTimeout(()=>toast('Capacity of '+n+(n===1?' person':' people')+' now matches their level. Old values are in History.','',8000),600)}
 function softRender(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(S.tiket.mode||S.pen.draft)return;render()}
 function syncText(){if(Remote.err)return 'Could not save. '+(Remote.busy?'':'Trying again...');return (Remote.busy||Remote.hasPending())?'Saving to server...':'Saved to server'}
 function setSync(){const e=document.getElementById('sync');if(e){e.textContent=syncText();e.className=Remote.err?'bad':''}}
