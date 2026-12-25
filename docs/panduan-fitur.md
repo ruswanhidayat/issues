@@ -2,6 +2,7 @@
 
 Cara kerja tiap menu dan aturan hitungnya. Informasi umum ada di [README](../README.md), pemasangan di [Panduan pasang dan fork](panduan-fork.md).
 
+- [Tur singkat](#tur-singkat)
 - [Status tiket](#status-tiket)
 - [Hari libur dan hari kerja](#hari-libur-dan-hari-kerja)
 - [Tiket dan personil dari unit lain (Eksternal)](#tiket-dan-personil-dari-unit-lain-eksternal)
@@ -14,6 +15,12 @@ Cara kerja tiap menu dan aturan hitungnya. Informasi umum ada di [README](../REA
 - [Import](#import)
 - [Assignment dan penilaian IKU](#assignment-dan-penilaian-iku)
 - [Settings](#settings)
+
+## Tur singkat
+
+Saat pertama kali masuk, aplikasi menampilkan tur 4 sampai 5 langkah yang menyorot kartu Dashboard dan menu. Isinya mengikuti peran: User tidak diajak ke Import, Settings, atau Assignment. Kalau aplikasi masih kosong, Admin diarahkan mengisi data lebih dulu.
+
+Tur bisa dilewati dengan **Skip tour** atau tombol Esc. Untuk membukanya lagi, pilih tombol **?** di header, atau **Take the tour** di menu pada mobile. Penanda "sudah pernah" disimpan di browser, jadi tur muncul sekali lagi di browser atau perangkat lain. User yang kemudian masuk sebagai Admin melihat tur versi Admin.
 
 ## Status tiket
 

@@ -1,18 +1,26 @@
 {
-  "version": "rel.20261225.31",
+  "version": "rel.20261225.32",
   "notes": [
+    "A short tour now appears the first time you sign in on a browser. It points out the main menus for your role and can be skipped.",
+    "Open the tour again with the ? button at the top, or Take the tour in the menu on a phone.",
+    "On a phone, scrolling the main menu no longer closes it.",
     "Documentation: the README, feature guide, and fork guide now match the current app, including the English pages, the four Settings tabs, how quarters and the unit result are counted, and what is locked on forks. The app itself has not changed.",
     "Settings: external people and business processes now carry the same ex badge as in Issues, next to the name, so every row has the same height. A scheduled change shows as an outlined badge with its date.",
     "Capacity follows the level: Manager 25, Lead Specialist 6, Specialist 4, Staff 2. It is filled in when a person is added or their level changes, and can still be edited.",
     "Main app only: everyone's capacity is matched to their level once. The old values are kept in History.",
     "An IKU year now turns inactive by itself on 1 January of the next year. You can turn it back on in Settings, IKU.",
     "Tickets and results of an inactive year stay as they are, and unfinished marking can still be completed in Assignment.",
-    "Settings is now in plain English and split into People, Tickets, Data, and IKU.",
-    "People, business processes, and ticket types are short lists. Select a row to edit it in a side panel, including the external status and its date.",
-    "Settings, IKU tab is now in plain English. Each setting says what changes when you edit it, with short examples for the harder ones.",
-    "The example result now shows the correct weight and points for stages inside a group. Real scores were not affected."
+    "Settings is now in plain English and split into People, Tickets, Data, and IKU."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.32",
+      "notes": [
+        "A short tour now appears the first time you sign in on a browser. It points out the main menus for your role and can be skipped.",
+        "Open the tour again with the ? button at the top, or Take the tour in the menu on a phone.",
+        "On a phone, scrolling the main menu no longer closes it."
+      ]
+    },
     {
       "version": "rel.20261225.31",
       "notes": [
