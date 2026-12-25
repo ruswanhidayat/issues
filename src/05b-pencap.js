@@ -154,9 +154,13 @@ function capUnit(y,res){
  if(C.lv==null&&all.length)C.lv=all[0][0];if(C.lv)C.lvp=C.lv;
  const pool=all.filter(x=>x[0]===C.lvp);if(C.per&&!pool.some(x=>x[1]===C.per))C.per='';
  const pick=C.per||(wide?((pool.find(([k,n])=>cur(k,n).rows.length)||pool[0]||[])[1]||''):'');
+ /* orang tanpa tiket di periode yang dipilih: tunjukkan triwulan terdekat yang ada tiketnya, berikutnya dulu lalu sebelumnya */
+ const none=(k,n)=>{if(cur(k,n).rows.length)return '';const cnt=i=>{const p=res('saja',i)[k].persons.find(x=>x.name===n);return p?p.rows.length:0};
+  const nx=C.fy?0:[1,2,3,4].find(i=>i>q&&cnt(i)),pv=C.fy||nx?0:[4,3,2,1].find(i=>i<q&&cnt(i));
+  return `<small class="nt">${nx&&qRange(y,nx)[1]>=today()?`No tickets yet · <span style="white-space:nowrap">${cnt(nx)} due in Q${nx}</span>`:nx||pv?`No tickets · ${cnt(nx||pv)} in Q${nx||pv}`:'No tickets'}</small>`};
  const td=(c,v)=>`<td class="${c.on?'cu':''}">${!c.sh||v==null?capMut('–'):pctE(v)}</td>`;
  const body=LV.map(([k,l,nt])=>{const L=names(k),op=C.lv===k;if(!L.length)return '';
-  return `<tr class="lv clk" data-a="caplv" data-l="${k}"><td><button class="pnb" aria-expanded="${op}">${l}</button><small>${L.length} ${L.length>1?'people':'person'}${nt?', '+nt:''}</small></td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+(op?L:[]).map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button></td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
+  return `<tr class="lv clk" data-a="caplv" data-l="${k}"><td><button class="pnb" aria-expanded="${op}">${l}</button><small>${L.length} ${L.length>1?'people':'person'}${nt?', '+nt:''}</small></td>${cols.map(c=>td(c,c.r[k].hasData?c.r[k].avg:null)).join('')}</tr>`+(op?L:[]).map(n=>`<tr class="clk${n===pick?' sel':''}" data-a="cappers" data-n="${esc(n)}"><td><button class="pnb" aria-expanded="${n===pick}">${esc(nm(n))}</button>${none(k,n)}</td>${cols.map(c=>{const p=c.r[k].persons.find(x=>x.name===n);return td(c,p?p.avg:null)}).join('')}</tr>${!wide&&n===pick?`<tr class="pdr"><td colspan="6">${capPerson(cur(k,n),k==='staf')}</td></tr>`:''}`).join('')}).join('');
  const ppl=`<div class="card"><h2>People</h2><table class="ppl"><tr><th>${cm==='akum'?'Cumulative':'Quarter only'}</th>${cols.map((c,i)=>`<th class="${c.on?'cu':''}">${i<4?'Q'+(i+1):'Full year'}</th>`).join('')}</tr>${body||'<tr><td colspan="6" class="mut">No people in Settings yet.</td></tr>'}</table></div>`;
  const pk=all.find(x=>x[1]===pick);
  return `<div class="pfg"><div>${card}${ppl}</div>${wide&&pk?`<div class="card pdc">${capPerson(cur(pk[0],pick),pk[0]==='staf')}</div>`:''}</div>`;
