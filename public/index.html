@@ -216,7 +216,7 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .lghd{display:none}.login .err{margin-top:10px}.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}.login .card{width:100%;max-width:400px}.lgv{text-align:center;font-size:12px;color:var(--mute);margin:14px 0 0}
 #sync.bad{color:var(--bad)}
 
-.ckg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:14px;align-items:start}
+.ckg{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,1fr);gap:14px;align-items:start}
 .ckg h2{font-weight:500}.bhd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.lgd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
 .rh{background:var(--tint);border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;flex-direction:column;gap:6px}
@@ -243,17 +243,20 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .lvg{display:flex;flex-direction:column;gap:4px}.lvg>div{display:flex;gap:6px 20px;align-items:center;min-height:42px;flex-wrap:wrap}
 @media (max-width:1100px){.ckf{grid-template-columns:repeat(2,minmax(0,1fr))}.ckf .lvg>div{flex-wrap:wrap}.lvg{grid-column:1/-1}.ckf>.btn{justify-self:start}}
 /* tabel beban: kotak per orang per hari, tinggi baris mengisi kartu */
-.hg{display:grid;grid-template-columns:minmax(84px,150px) repeat(var(--n),minmax(0,1fr)) 64px;grid-template-rows:auto;grid-auto-rows:minmax(38px,60px);align-content:start;gap:5px;margin-top:12px}
+.hg{display:grid;grid-template-columns:minmax(120px,300px) repeat(var(--n),minmax(0,62px)) 64px;grid-template-rows:auto;grid-auto-rows:minmax(38px,60px);align-content:start;gap:5px;margin-top:12px}
+@media (min-width:1700px){.hg{grid-template-columns:minmax(120px,300px) repeat(var(--n),minmax(0,72px)) 64px;grid-auto-rows:minmax(42px,60px)}}
 .hgd{position:sticky;top:0;z-index:1;background:#fff;text-align:center;font-size:12.5px;line-height:1.15;padding:2px 0 4px;color:var(--mute)}.hgd small{display:block;font-size:10.5px}.hgd.l{text-align:left}.hgd.l,.hgd.r{align-self:stretch;display:flex;align-items:center}.hgd.r{justify-content:flex-end}
 .hn{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.25}.hn b{font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hn small{font-size:11px;color:var(--mute)}
 .ha{display:flex;align-items:center;justify-content:flex-end;font-size:13px;font-variant-numeric:tabular-nums}
 .hc{appearance:none;border:0;margin:0;padding:0;min-width:0;border-radius:9px;font-family:inherit;font-size:13px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer}
 .hc.hol{background:repeating-linear-gradient(45deg,#E9EDF2,#E9EDF2 5px,#F4F6F9 5px,#F4F6F9 10px)}
 .hc.hon,.hc:focus-visible{outline:2px solid var(--ink);outline-offset:1px}.hgd.hon,.hgd.hon small,.hn.hon b{color:var(--ink);font-weight:600}
-.hpop{position:fixed;z-index:80;min-width:176px;max-width:260px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 14px 12px;box-shadow:0 10px 28px rgba(3,4,94,.18)}
+.hpop{position:fixed;z-index:80;max-width:280px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 12px 10px;box-shadow:0 10px 28px rgba(3,4,94,.18)}
 .hph{display:flex;justify-content:space-between;gap:16px;font-size:12px;padding-bottom:7px;border-bottom:1px solid var(--line2)}.hph b{font-weight:500}.hph span{color:var(--mute);white-space:nowrap}
-.hpm{margin-top:8px;font-size:20px;line-height:1.2}.hpm .lnk{padding:0}.hpm b,.hpm .lnk{font-size:20px;font-weight:600}
-.hps{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12.5px;color:var(--mute)}.hps i{width:12px;height:12px;border-radius:4px;flex:none}
+.hps{margin-top:7px;font-size:12px;color:var(--mute)}
+.hpg{display:grid;grid-template-columns:auto auto;margin-top:8px}.hpg>div{min-width:0}.hpg>div+div{border-left:1px solid var(--line2);padding-left:12px;margin-left:12px}
+.hpg span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);white-space:nowrap}.hpg svg{flex:none;color:var(--cy)}.hpg i{width:11px;height:11px;border-radius:3.5px;flex:none;box-shadow:inset 0 0 0 1px rgba(3,4,94,.12)}
+.hpg b,.hpg .lnk{display:block;padding:0;margin-top:3px;font-size:14px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}
 @media (max-width:1100px){.ckg{grid-template-columns:1fr}}
 .srt{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .srt:hover,.srt.on{color:var(--ink)}
@@ -458,7 +461,9 @@ body:has(aside.pnl:not(.idle)){overflow:hidden}.app:has(aside.pnl:not(.idle))>.m
 .tkpg .row{flex-wrap:wrap!important}.tkpg .bar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tkpg .bar input,.tkpg .bar select{width:100%!important}.tkpg .bar>.sub{grid-column:1/-1;margin:0!important;justify-content:flex-end}
 
 .ckf input[readonly]{background:var(--tint);color:var(--mute)}.ckf label.f{font-size:12px}
-.hg{grid-template-columns:minmax(72px,31%) repeat(var(--n),minmax(0,1fr)) 46px;grid-auto-rows:40px;gap:4px}.hgd.r{font-size:11px}.ha{font-size:12px}.beban .sc{overflow:visible}
+.hg{grid-auto-rows:40px;gap:4px}
+@media (max-width:699px){.hg{grid-template-columns:minmax(72px,30%) repeat(var(--n),minmax(0,1fr))}.hgd.r,.ha{display:none}}
+.beban .sc{overflow:visible}
 
 .bpbar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bpbar select{width:100%!important}.bpbar select:first-child{grid-column:1/-1}.bpseg{display:none}
 .card .bar:has(.smx){display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;text-align:center;margin-bottom:12px}.card .bar:has(.smx)>.sub{display:none}.lgx{display:none}.smx{display:inline;font-size:22px;line-height:1}.card .bar:has(.smx) .btn{padding:0;height:40px}
@@ -562,7 +567,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.4';
+const APP_VERSION='rel.20261225.5';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1422,11 +1427,12 @@ const AVC=[['#EF6F6C','#D94F52'],['#4FA3F0','#2F7FDB'],['#8B6CF0','#6D45E0'],['#
 const avIni=n=>{const w=String(n).trim().split(/\s+/);if(w.length>1&&w[w.length-1].length<=2)return w[w.length-1].toUpperCase();if(/^P\d+$/i.test(n))return n.slice(1);return w.slice(0,2).map(x=>x[0]).join('').toUpperCase()};
 const avatars=(L,max)=>{const m=L.length>max+1?max:L.length;return `<div class="avs" role="img" aria-label="${esc(L.map(p=>nm(p.name)).join(', '))}">${L.slice(0,m).map(p=>{const c=AVC[Math.max(0,DB.people.indexOf(p))%AVC.length];return `<span class="av" style="--a:${c[0]};--b:${c[1]}" data-tip="${esc(nm(p.name))}">${esc(avIni(nm(p.name)))}</span>`}).join('')}${L.length>m?`<span class="av mo" data-tip="${esc(L.slice(m).map(p=>nm(p.name)).join(', '))}">+${L.length-m}</span>`:''}</div>`};
 /* info kotak beban: muncul saat hover, fokus, atau tap; angkanya membuka Issues */
+const TKI='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/></svg>';
 var HPOP=null,HPT=0;
 function hpHide(){clearTimeout(HPT);if(!HPOP)return;HPOP.el.remove();document.querySelectorAll('.hg .hon').forEach(e=>e.classList.remove('hon'));HPOP=null}
 function hpShow(b){clearTimeout(HPT);if(HPOP&&HPOP.b===b)return;hpHide();
  const {p,d,n,q,h,r,c}=b.dataset,g=b.closest('.hg'),e=document.createElement('div');e.className='hpop';
- e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+(h!=null?`<div class="hps">Holiday: ${esc(h)}</div>`:`<div class="hpm">${+n?`<button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}">${nTk(+n)}</button>`:'<b>No tickets</b>'}</div><div class="hps"><i class="${b.classList[1]}"></i>${q}% of capacity</div>`);
+ e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+(h!=null?`<div class="hps">Holiday: ${esc(h)}</div>`:`<div class="hpg"><div><span>${TKI}Tickets</span>${+n?`<button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}" aria-label="${nTk(+n)}, open in Issues">${n}</button>`:'<b>0</b>'}</div><div><span><i class="${b.classList[1]}"></i>Capacity used</span><b>${q}%</b></div></div>`);
  e.style.visibility='hidden';document.body.appendChild(e);
  const R=b.getBoundingClientRect(),w=e.offsetWidth,H=e.offsetHeight,M=8;
  let y=R.bottom+6;if(y+H>innerHeight-M)y=Math.max(M,R.top-H-6);
@@ -1460,7 +1466,7 @@ PAGES.cek=()=>{
  const filt=`<div class="card"><div class="ckf">
 <label class="f" style="margin:0">From<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
 <label class="f" style="margin:0">To${MB?' (max. 5 working days)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
-<label class="f" style="margin:0">Duration (working days)<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
+<label class="f" style="margin:0">Working days<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
 <label class="f" style="margin:0">Business process team<select id="ck_bp" data-c="ck">${opts(bpList(),c.bp,'All')}</select></label>
 <div class="lvg"><span class="sub" style="margin:0">PIC level</span><div>${LEVELS.filter(l=>l!=='Manager').map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filters</button></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">No matching people. Add them in Settings.</p></div>`:`${filt}

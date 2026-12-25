@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261225.4",
+  "version": "rel.20261225.5",
   "notes": [
+    "Workload: day boxes are narrower on desktop, the hover info is smaller and shows tickets and capacity used side by side, and the Average column is hidden on phones so the boxes are wider.",
     "Workload: the load table is now a heatmap. Hover or tap a box to see the ticket count and percent of capacity, then click the count to open those tickets in Issues.",
     "Workload: people in Days to avoid now have their own avatar color, and their name shows on hover or tap.",
     "Workload: text, dates, and tooltips are now in English, with shorter explanations.",
@@ -9,10 +10,15 @@
     "Dashboard: text is now in English with shorter explanations. Number cards compare with last week, Overdue is red, a Recent activity card is added, the business process chart is smaller, dark areas are lighter, and numbers are bolder.",
     "Dashboard: animasi air di busur Capaian unit diganti: muka air yang meliuk mengalir pelan dari nol ke titik realisasi, diam beberapa detik di ujung, lalu mengulang dari awal. Busurnya sedikit lebih tebal.",
     "Dashboard: busur Capaian unit langsung tampil di angka realisasi, dan isiannya punya gelombang air yang terus mengalir dari nol ke titik realisasi.",
-    "Report: Sebaran per business process, Waktu penyelesaian, dan ring Status tiket kini memakai gaya blok bersudut bulat yang sama dengan Penyelesaian per bulan, juga di PDF. Ukuran blok tetap sebanding dengan angkanya, jumlah tiket tertulis di blok Sebaran yang cukup lebar, dan batang Rencana diarsir.",
-    "Report: batang grafik Penyelesaian per bulan kini berupa blok bersudut bulat dengan celah kecil, dan Outstanding diarsir. Tinggi blok tetap sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit tanpa mengubah total batang. Tampilan yang sama dipakai di PDF."
+    "Report: Sebaran per business process, Waktu penyelesaian, dan ring Status tiket kini memakai gaya blok bersudut bulat yang sama dengan Penyelesaian per bulan, juga di PDF. Ukuran blok tetap sebanding dengan angkanya, jumlah tiket tertulis di blok Sebaran yang cukup lebar, dan batang Rencana diarsir."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.5",
+      "notes": [
+        "Workload: day boxes are narrower on desktop, the hover info is smaller and shows tickets and capacity used side by side, and the Average column is hidden on phones so the boxes are wider."
+      ]
+    },
     {
       "version": "rel.20261225.4",
       "notes": [

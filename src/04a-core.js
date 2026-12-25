@@ -316,11 +316,12 @@ const AVC=[['#EF6F6C','#D94F52'],['#4FA3F0','#2F7FDB'],['#8B6CF0','#6D45E0'],['#
 const avIni=n=>{const w=String(n).trim().split(/\s+/);if(w.length>1&&w[w.length-1].length<=2)return w[w.length-1].toUpperCase();if(/^P\d+$/i.test(n))return n.slice(1);return w.slice(0,2).map(x=>x[0]).join('').toUpperCase()};
 const avatars=(L,max)=>{const m=L.length>max+1?max:L.length;return `<div class="avs" role="img" aria-label="${esc(L.map(p=>nm(p.name)).join(', '))}">${L.slice(0,m).map(p=>{const c=AVC[Math.max(0,DB.people.indexOf(p))%AVC.length];return `<span class="av" style="--a:${c[0]};--b:${c[1]}" data-tip="${esc(nm(p.name))}">${esc(avIni(nm(p.name)))}</span>`}).join('')}${L.length>m?`<span class="av mo" data-tip="${esc(L.slice(m).map(p=>nm(p.name)).join(', '))}">+${L.length-m}</span>`:''}</div>`};
 /* info kotak beban: muncul saat hover, fokus, atau tap; angkanya membuka Issues */
+const TKI='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/></svg>';
 var HPOP=null,HPT=0;
 function hpHide(){clearTimeout(HPT);if(!HPOP)return;HPOP.el.remove();document.querySelectorAll('.hg .hon').forEach(e=>e.classList.remove('hon'));HPOP=null}
 function hpShow(b){clearTimeout(HPT);if(HPOP&&HPOP.b===b)return;hpHide();
  const {p,d,n,q,h,r,c}=b.dataset,g=b.closest('.hg'),e=document.createElement('div');e.className='hpop';
- e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+(h!=null?`<div class="hps">Holiday: ${esc(h)}</div>`:`<div class="hpm">${+n?`<button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}">${nTk(+n)}</button>`:'<b>No tickets</b>'}</div><div class="hps"><i class="${b.classList[1]}"></i>${q}% of capacity</div>`);
+ e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+(h!=null?`<div class="hps">Holiday: ${esc(h)}</div>`:`<div class="hpg"><div><span>${TKI}Tickets</span>${+n?`<button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}" aria-label="${nTk(+n)}, open in Issues">${n}</button>`:'<b>0</b>'}</div><div><span><i class="${b.classList[1]}"></i>Capacity used</span><b>${q}%</b></div></div>`);
  e.style.visibility='hidden';document.body.appendChild(e);
  const R=b.getBoundingClientRect(),w=e.offsetWidth,H=e.offsetHeight,M=8;
  let y=R.bottom+6;if(y+H>innerHeight-M)y=Math.max(M,R.top-H-6);
@@ -354,7 +355,7 @@ PAGES.cek=()=>{
  const filt=`<div class="card"><div class="ckf">
 <label class="f" style="margin:0">From<input id="ck_from" type="date" value="${c.from}" data-c="ck"></label>
 <label class="f" style="margin:0">To${MB?' (max. 5 working days)':''}<input id="ck_to" type="date" value="${c.to}" data-c="ck"${MB?' readonly':''}></label>
-<label class="f" style="margin:0">Duration (working days)<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
+<label class="f" style="margin:0">Working days<input id="ck_dur" type="number" min="1" max="${MB?5:30}" value="${c.dur}" data-c="ck"></label>
 <label class="f" style="margin:0">Business process team<select id="ck_bp" data-c="ck">${opts(bpList(),c.bp,'All')}</select></label>
 <div class="lvg"><span class="sub" style="margin:0">PIC level</span><div>${LEVELS.filter(l=>l!=='Manager').map(l=>`<label class="chk"><input type="checkbox" data-c="cklv" data-l="${l}"${c.lv[l]?' checked':''}>${l}</label>`).join('')}</div></div><button class="btn" data-a="ckreset">Reset filters</button></div></div>`;
  const left=!ppl.length?`${filt}<div class="card"><p class="sub">No matching people. Add them in Settings.</p></div>`:`${filt}
