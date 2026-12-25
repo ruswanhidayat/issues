@@ -129,7 +129,7 @@ function introTip(){
  let bar=[...mn.querySelectorAll('.bar')].find(b=>!b.closest('.card'));
  if(bar){const ex=bar.querySelector('.inf');if(ex){ex.setAttribute('data-tip',text+' '+(ex.getAttribute('data-tip')||''));return}bar.appendChild(ic);return}
  const ttl=mn.querySelector('.ttl');if(ttl)ttl.appendChild(ic)}
-function render(){
+function render(){hpHide();
  try{ddClose()}catch(e){}
  if(Remote.on&&!Remote.authed){$('#app').innerHTML=loginView();return}
  if(Remote.on&&Remote.role!=='admin'&&(S.page==='master'||S.page==='penandaan'||S.page==='impor'))S.page='ringkasan';if(S.page==='impor'&&innerWidth<=1320)S.page='ringkasan';
@@ -320,8 +320,8 @@ const TKI='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="c
 var HPOP=null,HPT=0;
 function hpHide(){clearTimeout(HPT);if(!HPOP)return;HPOP.el.remove();document.querySelectorAll('.hg .hon').forEach(e=>e.classList.remove('hon'));HPOP=null}
 function hpShow(b){clearTimeout(HPT);if(HPOP&&HPOP.b===b)return;hpHide();
- const {p,d,n,q,h,r,c}=b.dataset,g=b.closest('.hg'),e=document.createElement('div');e.className='hpop';
- e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+(h!=null?`<div class="hps">Holiday: ${esc(h)}</div>`:`<div class="hpg"><div><span>${TKI}Tickets</span>${+n?`<button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}" aria-label="${nTk(+n)}, open in Issues">${n}</button>`:'<b>0</b>'}</div><div><span><i class="${b.classList[1]}"></i>Capacity used</span><b>${q}%</b></div></div>`);
+ const {p,d,n,q,r,c}=b.dataset,g=b.closest('.hg'),e=document.createElement('div');e.className='hpop';
+ e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+`<div class="hpg"><div><span>${TKI}Tickets</span><button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}" aria-label="${nTk(+n)}, open in Issues">${n}</button></div><div><span><i class="${b.classList[1]}"></i>Capacity used</span><b>${q}%</b></div></div>`;
  e.style.visibility='hidden';document.body.appendChild(e);
  const R=b.getBoundingClientRect(),w=e.offsetWidth,H=e.offsetHeight,M=8;
  let y=R.bottom+6;if(y+H>innerHeight-M)y=Math.max(M,R.top-H-6);
@@ -342,7 +342,7 @@ PAGES.cek=()=>{
  const head=days.map((d,i)=>`<span class="hgd" data-c="${i}"${hol[i]?` title="Holiday: ${esc(hol[i])}"`:''}>${d.slice(8)}<small>${hol[i]?'Off':DMON[+d.slice(5,7)-1]}</small></span>`).join('');
  const rowsH=ppl.map((p,r)=>{const a=load.get(p.name),cap=p.cap||1,aw=wl(a),avg=aw.length?mean(aw)/cap:0,who=esc(nm(p.name));
   return `<span class="hn" data-r="${r}"><b title="${who}">${who}</b><small>${esc(p.level)}</small></span>${a.map((x,i)=>{const q=Math.round(x/cap*100),at=`data-r="${r}" data-c="${i}" data-d="${days[i]}" data-p="${esc(p.name)}"`;
-   return hol[i]?`<button type="button" class="hc hol" ${at} data-h="${esc(hol[i])}" aria-label="${who}, ${dshowE(days[i])}: holiday, ${esc(hol[i])}"></button>`:`<button type="button" class="hc ${cls(x/cap)}" ${at} data-n="${x}" data-q="${q}" aria-label="${who}, ${dshowE(days[i])}: ${nTk(x)}, ${q}% of capacity">${x}</button>`}).join('')}<span class="ha">${Math.round(avg*100)}%</span>`}).join('');
+   return hol[i]?`<span class="hc hol" role="img" aria-label="${who}, ${dshowE(days[i])}: holiday, ${esc(hol[i])}"></span>`:x?`<button type="button" class="hc ${cls(x/cap)}" ${at} data-n="${x}" data-q="${q}" aria-label="${who}, ${dshowE(days[i])}: ${nTk(x)}, ${q}% of capacity">${x}</button>`:`<span class="hc l0">0</span>`}).join('')}<span class="ha">${Math.round(avg*100)}%</span>`}).join('');
  const dur=Math.max(1,Math.min(+c.dur||1,wd.length||1));
  const LR={'Lead Specialist':0,'Specialist':1,'Staff':2};
  const cand=[];for(const p of ppl){const a=wl(load.get(p.name)),cap=p.cap||1;if(a.length<dur)continue;const ra=mean(a)/cap;let b=null;
