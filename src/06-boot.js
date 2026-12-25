@@ -16,6 +16,10 @@ document.addEventListener('input',e=>{
  const el=e.target.closest('[data-i]');if(!el)return;
  const f=INP[el.dataset.i];if(f)f(el,e);
 });
+/* tap (jari atau pena) di grafik Report membuka kotak info; klik mouse di batang tetap langsung ke Issues. Posisi diambil dari pointerdown karena browser bisa menggeser posisi klik ke elemen lain di dekatnya */
+let PTR={t:'',x:0,y:0};document.addEventListener('pointerdown',e=>{PTR={t:e.pointerType,x:e.clientX,y:e.clientY}},true);
+document.addEventListener('click',e=>{if(!PTR.t||PTR.t==='mouse'||!e.detail||!e.target.closest)return;if(rpTap(e.target,PTR.x,PTR.y)){e.stopPropagation();tipHide()}},true);
+document.addEventListener('mousemove',e=>{if(PTR.t&&PTR.t!=='mouse')return;const b=e.target.closest&&e.target.closest('[data-j]'),g=b&&b.closest('svg[data-ch]');if(g)rpShow(g,e.clientX)});
 /* seret dan lepas pembuat rumus */
 let dragPayload=null;
 document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(!el)return;dragPayload=el.dataset.drag;try{e.dataTransfer.setData('text/plain',dragPayload);e.dataTransfer.effectAllowed='move'}catch(x){}});

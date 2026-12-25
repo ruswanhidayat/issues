@@ -251,6 +251,8 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .hc.hol{background:repeating-linear-gradient(45deg,#E9EDF2,#E9EDF2 5px,#F4F6F9 5px,#F4F6F9 10px)}
 .hc.hon,.hc:focus-visible{outline:2px solid var(--ink);outline-offset:1px}.hgd.hon,.hgd.hon small,.hn.hon b{color:var(--ink);font-weight:600}
 .hpop{position:fixed;z-index:80;max-width:280px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 12px 10px;box-shadow:0 10px 28px rgba(3,4,94,.18)}
+.rpop{min-width:150px}.rpop .hph+div{margin-top:7px}.rpop>div:not(.hph){display:flex;justify-content:space-between;align-items:center;gap:22px;font-size:12.5px;min-height:24px}.rpop>div:not(.hph) span{display:flex;align-items:center;gap:6px;color:var(--mute)}.rpop i{width:10px;height:10px;border-radius:3px;flex:none}.rpop:not(.hv)>div:not(.hph){position:relative;min-height:36px}.rpop:not(.hv) .lnk::after{content:"";position:absolute;inset:0 -12px}.rpop.hv{pointer-events:none}.rpop.hv .lnk{color:inherit;text-decoration:none}.rpop .ln i{height:3px;width:12px;border-radius:2px;background:currentColor}.rpop .ds i{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 6px)}.rpop .sb{padding-left:16px}.rpop .hph{font-size:12.5px}.rpop .hph b{font-weight:600}.rpop .hph span{color:var(--ink);font-weight:600}.rpop .hph:last-child{border:0;padding:0}.rpop b{font-weight:600}.rpop .hph span:empty{display:none}.rpop .lnk{padding:3px 0;font:inherit;font-weight:600;min-width:0}
+@media (hover:none){.rpcards svg{cursor:pointer;-webkit-tap-highlight-color:transparent}}
 .hph{display:flex;justify-content:space-between;gap:16px;font-size:12px;padding-bottom:7px;border-bottom:1px solid var(--line2)}.hph b{font-weight:500}.hph span{color:var(--mute);white-space:nowrap}
 .hpg{display:grid;grid-template-columns:auto auto;margin-top:8px}.hpg>div{min-width:0}.hpg>div+div{border-left:1px solid var(--line2);padding-left:12px;margin-left:12px}
 .hpg span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);white-space:nowrap}.hpg svg{flex:none;color:var(--cy)}.hpg i{width:11px;height:11px;border-radius:3.5px;flex:none;box-shadow:inset 0 0 0 1px rgba(3,4,94,.12)}
@@ -570,7 +572,7 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.11';
+const APP_VERSION='rel.20261225.12';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1433,7 +1435,7 @@ const avatars=(L,max)=>{const m=L.length>max+1?max:L.length;return `<div class="
 /* info kotak beban: muncul saat hover, fokus, atau tap; angkanya membuka Issues */
 const TKI='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/></svg>';
 var HPOP=null,HPT=0;
-function hpHide(){clearTimeout(HPT);if(!HPOP)return;HPOP.el.remove();document.querySelectorAll('.hg .hon').forEach(e=>e.classList.remove('hon'));HPOP=null}
+function hpHide(){clearTimeout(HPT);if(!HPOP)return;HPOP.el.remove();document.querySelectorAll('.hg .hon').forEach(e=>e.classList.remove('hon'));document.querySelectorAll('.rphl').forEach(e=>e.remove());HPOP=null}
 function hpShow(b){clearTimeout(HPT);if(HPOP&&HPOP.b===b)return;hpHide();
  const {p,d,n,q,r,c}=b.dataset,g=b.closest('.hg'),e=document.createElement('div');e.className='hpop';
  e.innerHTML=`<div class="hph"><b>${esc(nm(p))}</b><span>${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow(d)]}, ${dshowE(d)}</span></div>`+`<div class="hpg"><div><span>${TKI}Tickets</span><button type="button" class="lnk" data-a="ldgo" data-p="${esc(p)}" data-d="${d}" aria-label="${nTk(+n)}, open in Issues">${n}</button></div><div><span><i class="${b.classList[1]}"></i>Capacity used</span><b>${q}%</b></div></div>`;
@@ -2571,7 +2573,7 @@ function rpData(){
  for(const t of AA){const rm=isDate(t.rec)?t.rec.slice(0,7):'';
   if(t.cx){const m=String(t.cx).slice(0,7),i=ix.get(m);if(i!=null&&npm[i])npm[i][rpAge(t.rec,m)]++}
   else if(t.done){const m=String(t.done).slice(0,7),i=ix.get(m);if(i!=null)sel[i][rpAge(t.rec,m)]++}
-  if(!t.cx&&rm){let c=sr.get(rm);if(!c){c={d:0,o:0};sr.set(rm,c)}c.d++;if(t.done&&String(t.done).slice(0,7)===rm)c.o++}
+  if(rm){let c=sr.get(rm);if(!c){c={d:0,o:0,r:0};sr.set(rm,c)}c.r++;if(!t.cx)c.d++;if(!t.cx&&t.done&&String(t.done).slice(0,7)===rm)c.o++}
   if(rm)cuts.forEach((c,i)=>{if(c&&rpOutAt(t,c))out[i][rpAge(t.rec,mons[i])]++})}
  const tot={n:A.length,cot:0,cl:0,act:0,od:0,np:0,cu:0,done:0,run:0,late:0,cx:0};
  const grp=(f,S0)=>{const m=new Map();for(const t of (S0||A)){const k=f(t);if(!m.has(k))m.set(k,[]);m.get(k).push(t)}return [...m].map(([k,l])=>Object.assign({k,l},rpPerf(l))).sort((a,b)=>b.n-a.n)};
@@ -2590,7 +2592,7 @@ function rpData(){
  }).filter(x=>x.total>0);
  const bp=grp(t=>t.bp||NOBP,A.filter(bpOk)).map(g=>{const c={cot:0,cl:0,act:0,od:0,np:0,cu:0};for(const t of g.l){const k=status(t).k;c[k==='ns'||k==='ip'||k==='dt'||k==='ds'?'act':k]++}return Object.assign(g,{c})});
  const dn=new Map();for(const t of AA){if(t.cx||!isDate(t.end))continue;const k=t.end.slice(0,7);let c=dn.get(k);if(!c){c={d:0,o:0};dn.set(k,c)}c.d++;if(t.done&&t.done<=t.end)c.o++}
- const rate=M=>m=>{const c=M.get(m);return c&&m<=curM0?{v:c.o/c.d,o:c.o,d:c.d}:null},prev=m=>(W.yr-1)+m.slice(4),cmp=!W.all&&S.rep.cmp;
+ const rate=M=>m=>{const c=M.get(m);return c&&c.d&&m<=curM0?{v:c.d?c.o/c.d:0,o:c.o,d:c.d,r:c.r}:null},prev=m=>(W.yr-1)+m.slice(4),cmp=!W.all&&S.rep.cmp;
  const rc=mons.map(rate(dn)),rp=cmp?mons.map(prev).map(rate(dn)):null; // On-time rate
  const sc=mons.map(rate(sr)),sp=cmp?mons.map(prev).map(rate(sr)):null; // Same month
  const avg=a=>{let o=0,d=0;for(const x of a)if(x){o+=x.o;d+=x.d}return d?o/d:null};
@@ -2636,7 +2638,7 @@ function rpBlock(x,y,w,h,s,tip,j,hz){
  const r=Math.min(4.5,(hz?h:w)*0.26),all=[1,1,1,1],H=s.hat;let g;
  if(H&&w>=6&&h>=5)g=rpBar(x,y,w,h,r,H.bg,all,tip,j)+rpHatch(x,y,w,h,r,H)+`<path d="${rpRR(x+.45,y+.45,w-.9,h-.9,r-.45,all)}" fill="none" stroke="${H.ln}" stroke-width="0.9" pointer-events="none"/>`;
  else g=rpBar(x,y,w,h,r,s.c,all,tip,j);
- if((hz?w:h)<5){const hw=hz?5:w,hh=hz?h:5;g+=`<rect x="${_f(x+(w-hw)/2)}" y="${_f(y+(h-hh)/2)}" width="${_f(hw)}" height="${_f(hh)}" fill="none" pointer-events="all"${rpGo(j)}><title>${esc(tip)}</title></rect>`}
+ if((hz?w:h)<5){const hw=hz?5:w,hh=hz?h:5;g+=`<rect x="${_f(x+(w-hw)/2)}" y="${_f(y+(h-hh)/2)}" width="${_f(hw)}" height="${_f(hh)}" fill="none" pointer-events="all"${rpGo(j)}>${tip?`<title>${esc(tip)}</title>`:''}</rect>`}
  return g;
 }
 const rpSum=a=>a.reduce((x,y)=>x+y,0);
@@ -2654,10 +2656,11 @@ function rpMonFrame(mons,o){
  if(pdf)o.rows.forEach(([lb,a,b],r)=>{const yy=H0+8+r*rh;if(b)g+=`<rect x="0" y="${_f(yy-10.5)}" width="${W-pr}" height="${rh}" fill="#F0F5F9"/>`;
   gt+=`<text x="${b?4:12}" y="${_f(yy)}" font-size="8.5"${b?' font-weight="600"':''} fill="${b?'#1B2A41':'#6B7A8C'}">${esc(lb)}</text>`;
   a.forEach((v,i)=>{gt+=`<text x="${_f(pl+gw*(i+.5))}" y="${_f(yy)}" font-size="${n>14?7.5:8.5}"${b?' font-weight="600"':''} text-anchor="middle" fill="#1B2A41">${esc(v)}</text>`})});
- return {W,H,pl,gw,ph,y0:pt+ph,Y,g,gt,wrap:(body,lbl)=>`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="${lbl}">${body}</svg>`};
+ return {W,H,pl,gw,ph,y0:pt+ph,Y,g,gt,wrap:(body,lbl,at)=>`<svg${at?` data-ch="${at}" data-g="${_f(pl)},${_f(gw)},${pt}"`:''} viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="${lbl}">${body}</svg>`};
 }
 /* Batang bulanan bertumpuk (Completion dan Backlog). G: kelompok batang {name,k,c:[[warna,warna teks]..],v:[bulan][bagian]}. Batang dengan 4 bagian dipecah menurut umur (rpAge).
    o.rg: potongan bulan [awal,akhir] untuk PDF; skala tetap dihitung dari semua bulan */
+const rpBL=(b,m,q)=>b.name+' · '+rpMonFull(m)+(q<0?'':' · recorded '+(q===3?rpMonFull(rpMonAdd(m,-3))+' or earlier':rpMonFull(rpMonAdd(m,-q)))); // keterangan filter di Issues; q -1: tanpa bagian
 function rpBars(D,G,o){
  const [s0,s1]=o.rg||[0,D.mons.length],mons=D.mons.slice(s0,s1),val=(b,i)=>b.v[s0+i]||[],n=mons.length;
  const top=rpNice(Math.max(1,...G.flatMap(b=>b.v.map(a=>a?rpSum(a):0)))*1.06);
@@ -2666,13 +2669,14 @@ function rpBars(D,G,o){
  mons.forEach((m,i)=>G.forEach((b,j)=>{const a=val(b,i),tot=rpSum(a);if(!tot)return;
   const x=F.pl+F.gw*i+(F.gw-bw*G.length)/2+bw*j+bg/2,vis=a.map((v,q)=>q).filter(q=>a[q]>0),K=rpStackH(vis.map(q=>a[q]),Math.max(1,F.ph*tot/top));let yb=F.y0-1;
   vis.forEach((q,z)=>{const v=a[q],h=K.h[z],yy=yb-h,one=b.c.length<2;yb=yy-K.gap;
-   g+=rpBlock(x,yy,w,h,{c:b.c[q][0]},one?v+' '+b.name.toLowerCase():v+' from '+rpFrom(m,q),o.link?Object.assign({[b.k]:m,l:b.name+' · '+rpMonFull(m)+(one?'':' · recorded '+(q===3?rpMonFull(rpMonAdd(m,-3))+' or earlier':rpMonFull(rpMonAdd(m,-q))))},one?{}:{a:q}):null);
+   g+=rpBlock(x,yy,w,h,{c:b.c[q][0]},'',o.link?Object.assign({[b.k]:m,l:rpBL(b,m,one?-1:q)},one?{}:{a:q}):null);
    if(vis.length>1&&h>=fs+3&&tw(v)<=w)gt+=`<text x="${_f(x+w/2)}" y="${_f(yy+h/2+fs*0.36)}" font-size="${fs}" text-anchor="middle" fill="${b.c[q][1]}" pointer-events="none">${v}</text>`});
   if(lab)gt+=`<text x="${_f(x+w/2)}" y="${_f(yb+K.gap-3.5)}" font-size="9" font-weight="600" text-anchor="middle" fill="#3A4A5E">${tot}</text>`}));
- return F.wrap(F.g+g+F.gt+gt,o.lbl);
+ return F.wrap(F.g+g+F.gt+gt,o.lbl,o.link?(G.length>1?'mon,'+_f(bw):'blg,'+_f(bw)):'');
 }
-const rpMonChart=(D,o)=>rpBars(D,[{name:'Recorded',k:'r',c:[['#90E0EF','#1B2A41']],v:D.masuk.map(v=>[v])},{name:'Completed',k:'d',c:RPSH.d,v:D.sel},{name:'Not Proceeded',k:'x',c:RPSH.x,v:D.npm}],Object.assign({lbl:'Completion',W:rpCWW()},o));
-const rpBlgChart=(D,o)=>rpBars(D,[{name:'Backlog',k:'o',c:RPSH.o,v:D.out}],Object.assign({lbl:'Backlog'},o));
+const rpMonG=D=>[{name:'Recorded',k:'r',c:[['#90E0EF','#1B2A41']],v:D.masuk.map(v=>[v])},{name:'Completed',k:'d',c:RPSH.d,v:D.sel},{name:'Not Proceeded',k:'x',c:RPSH.x,v:D.npm}],rpBlgG=D=>[{name:'Backlog',k:'o',c:RPSH.o,v:D.out}];
+const rpMonChart=(D,o)=>rpBars(D,rpMonG(D),Object.assign({lbl:'Completion',W:rpCWW()},o));
+const rpBlgChart=(D,o)=>rpBars(D,rpBlgG(D),Object.assign({lbl:'Backlog'},o));
 /* Monthly rate: batang Same month dan garis On-time rate pada satu skala 0-100%. Saat perbandingan menyala, tahun lalu lebih pucat dan garisnya putus-putus */
 const rpRateSer=D=>[{y:rpYear(D),bar:D.sc,line:D.rc,bc:'#90E0EF',lc:'#03045E',m:m=>m}].concat(D.rp?[{y:String(D.W.yr-1),bar:D.sp,line:D.rp,bc:'#DCE3EA',lc:'#8794A3',dash:'5 4',m:m=>(D.W.yr-1)+m.slice(4)}]:[]);
 const rpRateLeg=D=>{const L=rpRateSer(D),y=x=>L.length>1?' '+x.y:'';return L.map(x=>[x.bc,'Same month'+y(x),'Tickets completed in the month they were recorded, out of all tickets recorded that month.']).concat(L.map(x=>[x.lc,'On-time rate'+y(x),'Tickets completed by their end date, out of all tickets due that month.',null,x.dash?2:1]))};
@@ -2692,16 +2696,15 @@ function rpRateChart(D,o){
  o=o||{};const [s0,s1]=o.rg||[0,D.mons.length],mons=D.mons.slice(s0,s1),L=rpRateSer(D).map(s=>Object.assign({},s,{bar:s.bar.slice(s0,s1),line:s.line.slice(s0,s1)})),two=L.length>1,P=x=>x?Math.round(x.v*100)+'%':'–',Q=x=>x?x.o+'/'+x.d:'–';
  const rows=o.pdf?L.flatMap(s=>{const y=two?' '+s.y:'';return [['Same month'+y,s.bar.map(P),1],['completed / recorded',s.bar.map(Q)],['On-time rate'+y,s.line.map(P),1],['on time / due',s.line.map(Q)]]}):null;
  const F=rpMonFrame(mons,{W:rpCW(),top:1,rows,pct:1}),bw=Math.max(3,Math.min(two?20:30,(F.gw-6)/L.length)),X=i=>F.pl+F.gw*(i+.5),lab=!two&&mons.length<=12&&F.gw>=30;let g='',gl='',gt='';
- const tip=(s,l,x)=>(two?s.y+' · ':'')+l+' '+P(x)+' ('+x.o+' of '+x.d+')';
  mons.forEach((m,i)=>L.slice().reverse().forEach((s,j)=>{const x=s.bar[i];if(!x)return;const h=Math.max(0,F.ph*x.v-1),bx=X(i)-bw*L.length/2+bw*j+.75,w=bw-1.5; // tahun lalu di kiri
-  if(x.v>0)g+=rpBlock(bx,F.y0-1-h,w,h,{c:s.bc},tip(s,'Same month',x),o.link?{s:s.m(m),l:'Completed in the month recorded · '+rpMonFull(s.m(m))}:null);
+  if(x.v>0)g+=rpBlock(bx,F.y0-1-h,w,h,{c:s.bc},'',o.link?{s:s.m(m),l:'Completed in the month recorded · '+rpMonFull(s.m(m))}:null);
   if(lab)gt+=`<text x="${_f(bx+w/2)}" y="${_f(F.y0-5)}" font-size="9" text-anchor="middle" fill="#1B2A41" pointer-events="none">${P(x)}</text>`}));
  for(const s of L.slice().reverse()){let seg=[];const y=i=>F.Y(s.line[i].v),flush=()=>{if(seg.length>1){const d=rpPath(seg.map(k=>[X(k),y(k)]),F.gw*.24,F.ph*.1);
    gl+=`<path d="${d}" fill="none" stroke="${s.lc}" stroke-width="${s.dash?1.8:2.4}"${s.dash?` stroke-dasharray="${s.dash}"`:''} stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`}seg=[]};
   mons.forEach((m,i)=>{if(s.line[i])seg.push(i);else flush()});flush();
-  mons.forEach((m,i)=>{const x=s.line[i];if(!x)return;gl+=`<rect x="${_f(X(i)-3.2)}" y="${_f(y(i)-3.2)}" width="6.4" height="6.4" rx="3.2" fill="#FFFFFF" stroke="${s.lc}" stroke-width="2"${o.link?rpGo({e:s.m(m),l:'Due in '+rpMonFull(s.m(m))+' · without Not Proceeded'}):''}><title>${esc(tip(s,'On time',x))}</title></rect>`;
+  mons.forEach((m,i)=>{const x=s.line[i];if(!x)return;gl+=`<rect x="${_f(X(i)-3.2)}" y="${_f(y(i)-3.2)}" width="6.4" height="6.4" rx="3.2" fill="#FFFFFF" stroke="${s.lc}" stroke-width="2"${o.link?rpGo({e:s.m(m),l:'Due in '+rpMonFull(s.m(m))+' · without Not Proceeded'}):''}/>`;
    if(lab){const nb=[i-1,i+1].filter(k=>s.line[k]).map(k=>s.line[k].v),low=nb.length&&rpSum(nb)/nb.length>x.v+.04&&y(i)+15<F.y0-14,yy=low?y(i)+15:y(i)-8; /* angka di bawah titik kalau garisnya datang dari atas */gl+=`<text x="${_f(X(i))}" y="${_f(yy<9?y(i)+15:yy)}" font-size="9" font-weight="600" text-anchor="middle" fill="${s.lc}" pointer-events="none" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${P(x)}</text>`}})}
- return F.wrap(F.g+g+F.gt+gt+gl,'Monthly rate');
+ return F.wrap(F.g+g+F.gt+gt+gl,'Monthly rate',o.link?'rate,0':'');
 }
 const rpMonFull=m=>DMON[+m.slice(5)-1]+' '+m.slice(0,4);
 function rpMonLbl(m){return DMON[+m.slice(5)-1]+(m.slice(5)==='01'?' '+m.slice(2,4):'')}
@@ -2870,6 +2873,43 @@ function rpMatch(t,p){
  return true;
 }
 ACT.rpgo=a=>{let j;try{j=JSON.parse(a.dataset.j)}catch(e){return}Object.assign(S.tiket,{rp:j,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,noext:false,card:'',due:'',ld:''});go('tiket')};
+/* Kotak info grafik bulanan (hover di desktop, tap di layar sentuh): judul, lalu satu baris per poin dengan kotak warna yang sama dengan legenda. Setelah tap, angkanya membuka Issues; saat hover kotaknya hanya info (tidak menghalangi batang di bawahnya) dan batangnya yang diklik.
+   Di layar sentuh seluruh kolom bulan bisa di-tap, karena batangnya terlalu tipis untuk jari */
+const rpLk=(n,j)=>n?`<button type="button" class="lnk"${rpGo(j)} aria-label="${nTk(n)}, open in Issues">${n}</button>`:'<b>0</b>';
+const rpRow=(c,l,v,cls)=>`<div${cls?` class="${cls}"`:''}><span><i${cls==='ln'||cls==='ln ds'?` style="color:${c}"`:` style="background:${c}"`}></i>${l}</span>${v}</div>`;
+function rpInfo(svg,px){ // px: posisi kursor atau jari. Isi kotak untuk batang terdekat di bulan itu, atau null kalau bulannya kosong
+ const box=svg.getBoundingClientRect(),k=box.width/svg.viewBox.baseVal.width,[ch,bw]=svg.dataset.ch.split(','),[pl,gw]=svg.dataset.g.split(',').map(Number),D=rpData(),x=(px-box.left)/k,i=Math.floor((x-pl)/gw),m=D.mons[i];if(!m)return null;
+ const mo=DMON[+m.slice(5)-1];
+ if(ch==='rate'){
+  let h='';rpRateSer(D).forEach((s,q)=>{const a=s.bar[i],b=s.line[i],mm=s.m(m),y=q?' '+s.y:'',P=v=>Math.round(v*100)+'%';
+   if(a){h+=rpRow(s.bc,'Same month'+y,`<b>${P(a.v)}</b>`);
+    if(!q)h+=rpRow('#90E0EF','Recorded',rpLk(a.r,{r:mm,l:'Recorded · '+rpMonFull(mm)}),'sb')+rpRow(RPSH.d[0][0],'Completed same month',rpLk(a.o,{s:mm,l:'Completed in the month recorded · '+rpMonFull(mm)}),'sb')+rpRow(ST.np.c,'Not proceeded',rpLk(a.r-a.d,{r:mm,g:'np',l:'Not Proceeded · recorded '+rpMonFull(mm)}),'sb')}
+   if(b)h+=rpRow(s.lc,'On-time rate'+y,`<b>${P(b.v)}</b>`,q?'ln ds':'ln')});
+  return h?{key:ch+m,h:[rpMonFull(m),''],body:h,x:pl+gw*i,w:gw,hit:j=>rpRateSer(D).some(s=>j.s===s.m(m)||j.e===s.m(m))}:null}
+ const G=ch==='mon'?rpMonG(D):rpBlgG(D),w=+bw,x0=pl+gw*i+(gw-w*G.length)/2,sum=b=>rpSum(b.v[i]||[]),far=q=>Math.abs(x-x0-w*(q+.5)),j=G.map((b,q)=>q).filter(q=>sum(G[q])).sort((a,b)=>far(a)-far(b))[0];
+ if(j==null)return null;
+ const b=G[j],one=b.c.length<2;
+ return {key:ch+m+j,h:one?[rpMonFull(m),'']:[mo+' · '+b.name,sum(b)],x:x0+w*j-1,w:w+2,hit:o=>o[b.k]===m,
+  body:one?rpRow(b.c[0][0],b.name,rpLk(sum(b),{[b.k]:m,l:rpBL(b,m,-1)})):b.v[i].map((v,q)=>rpRow(b.c[q][0],rpFrom(m,q),rpLk(v,{[b.k]:m,a:q,l:rpBL(b,m,q)}))).join('')};
+}
+function rpPop(svg,h,body,cx,top,o){ // kotak di atas batang, pindah ke bawah grafik kalau tidak muat
+ const el=document.createElement('div'),box=svg.getBoundingClientRect();el.className='hpop rpop'+(o.pin?'':' hv');el.innerHTML=`<div class="hph"><b>${h[0]}</b><span>${h[1]}</span></div>${body}`;
+ el.style.visibility='hidden';document.body.appendChild(el);
+ const w=el.offsetWidth,H=el.offsetHeight,M=8;let y=top-H-8;if(y<M)y=box.bottom+H+6<innerHeight?box.bottom+2:M;
+ el.style.left=Math.max(M,Math.min(cx-w/2,innerWidth-w-M))+'px';el.style.top=y+'px';el.style.visibility='';
+ HPOP=Object.assign({b:svg,el,y:box.top},o)}
+function rpShow(svg,px,pin){
+ const I=rpInfo(svg,px);if(!I){hpHide();return}
+ clearTimeout(HPT);if(HPOP&&HPOP.key===I.key){if(pin)HPOP.pin=1;return}
+ hpHide();const box=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,k=box.width/vb.width,pt=+svg.dataset.g.split(',')[2],tops=[...svg.querySelectorAll('[data-j]')].filter(e=>I.hit(JSON.parse(e.dataset.j))).map(e=>e.getBoundingClientRect().top);
+ const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('class','rphl');for(const [a,v] of [['x',I.x],['y',pt-6],['width',I.w],['height',vb.height-pt-16],['rx',4],['fill','#0077B6'],['fill-opacity',.1],['pointer-events','none']])r.setAttribute(a,v);svg.appendChild(r);
+ rpPop(svg,I.h,I.body,box.left+(I.x+I.w/2)*k,Math.min(...tops,box.bottom),{key:I.key,pin})}
+function rpTap(t,px,py){ // tap di grafik mana pun; true kalau sudah ditangani
+ const svg=t.closest('.rpcards svg');if(!svg)return false;
+ if(svg.dataset.ch){rpShow(svg,px,1);return true}
+ const el=t.closest('[data-j]')||t.closest('path,rect,text'),ti=el&&el.querySelector('title');hpHide();if(!ti)return true;
+ const j=el.dataset.j&&JSON.parse(el.dataset.j);
+ rpPop(svg,[esc(ti.textContent),''],j?`<div><button type="button" class="lnk"${rpGo(j)}>View ${nTk(DB.tickets.filter(x=>rpMatch(x,j)).length)}</button></div>`:'',px,py-10,{pin:1});return true}
 ACT.rpback=()=>go('report');
 /* ============ Unduh PDF Report: pembuat PDF kecil tanpa library ============ */
 const PDF_WH={ // lebar huruf Helvetica (per 1000 em), kode 32..126
@@ -3139,6 +3179,10 @@ document.addEventListener('input',e=>{
  const el=e.target.closest('[data-i]');if(!el)return;
  const f=INP[el.dataset.i];if(f)f(el,e);
 });
+/* tap (jari atau pena) di grafik Report membuka kotak info; klik mouse di batang tetap langsung ke Issues. Posisi diambil dari pointerdown karena browser bisa menggeser posisi klik ke elemen lain di dekatnya */
+let PTR={t:'',x:0,y:0};document.addEventListener('pointerdown',e=>{PTR={t:e.pointerType,x:e.clientX,y:e.clientY}},true);
+document.addEventListener('click',e=>{if(!PTR.t||PTR.t==='mouse'||!e.detail||!e.target.closest)return;if(rpTap(e.target,PTR.x,PTR.y)){e.stopPropagation();tipHide()}},true);
+document.addEventListener('mousemove',e=>{if(PTR.t&&PTR.t!=='mouse')return;const b=e.target.closest&&e.target.closest('[data-j]'),g=b&&b.closest('svg[data-ch]');if(g)rpShow(g,e.clientX)});
 /* seret dan lepas pembuat rumus */
 let dragPayload=null;
 document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(!el)return;dragPayload=el.dataset.drag;try{e.dataTransfer.setData('text/plain',dragPayload);e.dataTransfer.effectAllowed='move'}catch(x){}});
