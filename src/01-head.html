@@ -602,7 +602,11 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 .mst table.lty td[data-l^="On "],.mst table.lty td[data-l^="Parent"]{white-space:nowrap}
 .mst .chk:has(>[data-c=rsoon]){flex-wrap:wrap}
 .mst table.tgt td:first-child,.mst table.tgt th:first-child{width:30%}
-aside.pnl>.bar:has(>[data-a=closepanel]:only-child){padding:0}
+/* Panel satu layar penuh: margin kartu di bawahnya dibuang, dan tombol Back selalu menempel di dasar. --kb = tinggi keyboard (06-boot.js) */
+aside.card.pnl{margin:0!important;bottom:var(--kb,0px);box-shadow:0 50vh 0 var(--card);padding-top:20px;scroll-padding-bottom:110px}
+aside.pnl .pnh{order:9;position:sticky;bottom:0;z-index:2;margin:auto 0 0;padding:12px 0 16px;background:var(--card);border-top:1px solid var(--line2)}aside.pnl .pnh .btn{width:100%;height:46px}
+aside.pnl:has(>.bar>.btn.pri)>.pnh,aside.pnl>.bar:has(>[data-a=closepanel]:only-child){display:none}
+aside.pnl>.bar:has(>.btn.pri){order:9;border-radius:0}aside.pnl>.bar>.btn.pri{order:1}
 .chp button,.cpop .cx,table .lnk,.sub .lnk,.dsh .lnk{position:relative}
 .chp button::after,.cpop .cx::after,table .lnk::after,.sub .lnk::after,.dsh .lnk::after{content:"";position:absolute;inset:-5px 0}
 .chp button::after{inset:-8px -6px}.cpop .cx::after{inset:-12px}

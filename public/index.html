@@ -602,7 +602,11 @@ svg [data-a=rpgo]{cursor:pointer}svg path[data-a=rpgo]:hover,svg rect[data-a=rpg
 .mst table.lty td[data-l^="On "],.mst table.lty td[data-l^="Parent"]{white-space:nowrap}
 .mst .chk:has(>[data-c=rsoon]){flex-wrap:wrap}
 .mst table.tgt td:first-child,.mst table.tgt th:first-child{width:30%}
-aside.pnl>.bar:has(>[data-a=closepanel]:only-child){padding:0}
+/* Panel satu layar penuh: margin kartu di bawahnya dibuang, dan tombol Back selalu menempel di dasar. --kb = tinggi keyboard (06-boot.js) */
+aside.card.pnl{margin:0!important;bottom:var(--kb,0px);box-shadow:0 50vh 0 var(--card);padding-top:20px;scroll-padding-bottom:110px}
+aside.pnl .pnh{order:9;position:sticky;bottom:0;z-index:2;margin:auto 0 0;padding:12px 0 16px;background:var(--card);border-top:1px solid var(--line2)}aside.pnl .pnh .btn{width:100%;height:46px}
+aside.pnl:has(>.bar>.btn.pri)>.pnh,aside.pnl>.bar:has(>[data-a=closepanel]:only-child){display:none}
+aside.pnl>.bar:has(>.btn.pri){order:9;border-radius:0}aside.pnl>.bar>.btn.pri{order:1}
 .chp button,.cpop .cx,table .lnk,.sub .lnk,.dsh .lnk{position:relative}
 .chp button::after,.cpop .cx::after,table .lnk::after,.sub .lnk::after,.dsh .lnk::after{content:"";position:absolute;inset:-5px 0}
 .chp button::after{inset:-8px -6px}.cpop .cx::after{inset:-12px}
@@ -632,7 +636,7 @@ table.rpt td[data-l="On-Time Rate"] .rb{width:26px}table.rpt td:not(.rpn){overfl
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.33';
+const APP_VERSION='rel.20261225.34';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1781,7 +1785,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <div class="r2"><label class="f">Recorded date<input id="a_rec" type="date" value="${f.rec}" data-c="afield"></label></div>
 <div class="r2"><label class="f">Start date<input id="a_start" type="date" value="${f.start}"></label><label class="f">End date<input id="a_end" type="date" value="${f.end}" data-c="afield"></label></div>
 ${ty.kpi?`<p class="sub" style="font-size:12px;margin:10px 0 0">IKU year (preview): ${kp||'fill in the recorded date and end date first.'}</p>`:''}
-<div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Save ticket</button><label class="sw" title="Add another after saving"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Add another after saving"${getAgain()?' checked':''}><i></i><span class="mo-only">Add another after saving</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Keeps the form open for the next ticket.">i</span><button class="btn" data-a="closepanel">Cancel</button></div>`;
+<div class="bar addbar" style="margin:14px 0 0"><button class="btn pri" data-a="addsave">Save ticket</button><label class="sw" title="Add another after saving"><input type="checkbox" id="a_again" data-c="addagain" aria-label="Add another after saving"${getAgain()?' checked':''}><i></i><span class="mo-only">Add another after saving</span></label><span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="Keeps the form open for the next ticket.">i</span><button class="btn" data-a="closepanel"><span class="ond">Cancel</span><span class="onm">‹ Back</span></button></div>`;
 }
 function captureAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};S.tiket.form={bpTouched:!!S.tiket.form.bpTouched,idp:g('a_idp'),idn:g('a_idn').replace(/\D/g,''),id:g('a_idn').replace(/\D/g,'')?g('a_idp')+g('a_idn').replace(/\D/g,''):'',title:g('a_title'),type:g('a_type'),parent:g('a_parent'),related:g('a_related'),bp:g('a_bp'),pic:g('a_pic'),rec:g('a_rec'),start:g('a_start'),end:g('a_end')}}
 const EYE='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1800,7 +1804,7 @@ ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</d
 <label class="f">PIC${exPic(t)}<select id="e_pic">${opts(picOpts(),t.pic)}</select></label>
 <div class="r2"><label class="f">Start date<input id="e_start" type="date" value="${t.start}"></label><label class="f">End date<input id="e_end" type="date" value="${t.end}"></label></div>
 ${vw?'':`<label class="f">Reason for the change (optional)<input id="e_reason" placeholder="For example, waiting for review"></label>`}
-${vw?'<div class="bar" style="margin:12px 0 0"><button class="btn" data-a="closepanel">Close</button></div>':`<div class="bar" style="margin:12px 0 0"><button class="btn pri" data-a="editsave">Save changes</button><button class="btn" data-a="closepanel">Close</button></div>
+${vw?'<div class="bar" style="margin:12px 0 0"><button class="btn" data-a="closepanel">Close</button></div>':`<div class="bar" style="margin:12px 0 0"><button class="btn pri" data-a="editsave">Save changes</button><button class="btn" data-a="closepanel"><span class="ond">Close</span><span class="onm">‹ Back</span></button></div>
 <hr style="border:0;border-top:1px solid var(--line2);margin:14px 0 4px"><h3 style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">Mark as completed<span class="inf" tabindex="0" role="img" aria-label="Info" data-tip="The date is used for IKU scoring.">i</span></h3>
 <div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Completion date<input id="e_done" type="date" value="${t.done||''}"></label><button class="btn" data-a="markdone">${t.done?'Change date':'Mark completed'}</button></div>
 ${t.done&&!(Remote.on&&Remote.role!=='admin')?'<p style="margin:8px 0 0"><button class="lnk" data-a="undone">Undo completion</button></p>':''}
@@ -2614,7 +2618,7 @@ ${ur.length?`<table style="table-layout:fixed"><colgroup><col style="width:34%">
 ${stage('handover','Handover to testing')}${stage('test','Testing')}
 ${isOrg(wp)?`<h3>Survey</h3><div class="r2" style="align-items:flex-end"><label class="f" style="margin:0">Score (0–100)<input id="pd_score" type="number" min="0" max="100" value="${esc(d.survey.score)}" data-c="pdsv" placeholder="Not set"></label><label class="chk" style="min-height:38px"><input type="checkbox" id="pd_sok" data-c="pdsvok"${d.survey.ok?' checked':''}>Survey done</label></div>`:`<h3>Deploy</h3><label class="chk"><input type="checkbox" id="pd_dep" data-c="pddep"${d.deploy?' checked':''}>Deployed</label><p class="sub" style="font-size:12px;margin:6px 0 0">Unit targets have no survey. Deployed counts as 100%, otherwise 0%.</p>`}
 <p class="rule">No date: not done yet. With a date: late, unless On time is ticked.</p>
-<div class="bar" style="margin-top:14px"><button class="btn pri" data-a="pensave">Save</button><button class="btn" data-a="pencancel">Cancel</button></div>`;
+<div class="bar" style="margin-top:14px"><button class="btn pri" data-a="pensave">Save</button><button class="btn" data-a="pencancel"><span class="ond">Cancel</span><span class="onm">‹ Back</span></button></div>`;
 }
 INP.ptq=a=>{clearTimeout(INP._pt);INP._pt=setTimeout(()=>{let s=null;try{s=a.selectionStart}catch(x){}S.pen.tq=a.value;S.pen.p3=1;render();const e=$('#pen_tq');if(e){e.focus();try{e.setSelectionRange(s==null?e.value.length:s,s==null?e.value.length:s)}catch(x){}}},200)};
 ACT.penreset=()=>{const P=S.pen;P.year=defYear();P.bp='';P.ys='';P.tq='';P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;render()};
@@ -3591,6 +3595,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();const s=DD.sel;ddClose();s.dispatchEvent(new Event('change',{bubbles:true}));return}}
  else if(e.target&&e.target.tagName==='SELECT'&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();ddOpen(e.target)}
 },true);
+/* Keyboard HP menutupi halaman tanpa mengubah tinggi layar. Tingginya disimpan di --kb supaya tombol di dasar panel tetap terlihat, lalu isian yang sedang diketik digeser ke tempat yang terlihat */
+if(window.visualViewport){const vv=visualViewport;let kb=0;const f=()=>{const h=vv.scale>1.01?0:Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)),n=h>80?h:0;if(n===kb)return;kb=n;document.documentElement.style.setProperty('--kb',n+'px');
+ const a=document.activeElement;if(n&&a&&a.closest('aside.pnl'))a.scrollIntoView({block:'nearest'})};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 let rzT=0;window.addEventListener('resize',()=>{if(SGV&&document.activeElement===SGV.inp){sgOpen(SGV.inp);return}ddClose();if(S.page!=='ringkasan'&&S.page!=='cek'&&S.page!=='tiket'&&S.page!=='riwayat'&&S.page!=='bp'&&S.page!=='report')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek'||S.page==='tiket'||S.page==='riwayat'||S.page==='bp'||S.page==='report')&&!(Remote.on&&!Remote.authed))render()},250)});
 window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd'))){if(document.activeElement===SGV.inp)sgOpen(SGV.inp);else sgClose()}if(DD&&!(e.target.classList&&(e.target.classList.contains('dd')||e.target.closest('.cpop,.msheet'))))ddClose()},true);
 

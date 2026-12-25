@@ -137,6 +137,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();const s=DD.sel;ddClose();s.dispatchEvent(new Event('change',{bubbles:true}));return}}
  else if(e.target&&e.target.tagName==='SELECT'&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();ddOpen(e.target)}
 },true);
+/* Keyboard HP menutupi halaman tanpa mengubah tinggi layar. Tingginya disimpan di --kb supaya tombol di dasar panel tetap terlihat, lalu isian yang sedang diketik digeser ke tempat yang terlihat */
+if(window.visualViewport){const vv=visualViewport;let kb=0;const f=()=>{const h=vv.scale>1.01?0:Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)),n=h>80?h:0;if(n===kb)return;kb=n;document.documentElement.style.setProperty('--kb',n+'px');
+ const a=document.activeElement;if(n&&a&&a.closest('aside.pnl'))a.scrollIntoView({block:'nearest'})};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 let rzT=0;window.addEventListener('resize',()=>{if(SGV&&document.activeElement===SGV.inp){sgOpen(SGV.inp);return}ddClose();if(S.page!=='ringkasan'&&S.page!=='cek'&&S.page!=='tiket'&&S.page!=='riwayat'&&S.page!=='bp'&&S.page!=='report')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek'||S.page==='tiket'||S.page==='riwayat'||S.page==='bp'||S.page==='report')&&!(Remote.on&&!Remote.authed))render()},250)});
 window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd'))){if(document.activeElement===SGV.inp)sgOpen(SGV.inp);else sgClose()}if(DD&&!(e.target.classList&&(e.target.classList.contains('dd')||e.target.closest('.cpop,.msheet'))))ddClose()},true);
 

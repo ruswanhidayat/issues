@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.33",
+  "version": "rel.20261225.34",
   "notes": [
+    "On phones, the edit panels in Settings and Assignment now fill the whole screen, without a strip of the list showing at the bottom.",
+    "On phones, the Back button is now at the bottom of every full-screen panel, next to Save where there is one, and stays above the keyboard.",
     "Phone layout fixes. Page titles are no longer cut off, target badges and the People table in Performance stay inside their cards, and dates in the Workload filter show the full year.",
     "Issues, History and Assignment on phones: ticket numbers, dates and business processes stay on one line, and longer names wrap instead of being cut off.",
     "Settings on phones: the fields for adding a person or a holiday are full width again, and labels no longer overlap the target boxes.",
@@ -8,11 +10,16 @@
     "A short tour now appears the first time you sign in on a browser. It points out the main menus for your role and can be skipped.",
     "Open the tour again with the ? button at the top, or Take the tour in the menu on a phone.",
     "On a phone, scrolling the main menu no longer closes it.",
-    "Documentation: the README, feature guide, and fork guide now match the current app, including the English pages, the four Settings tabs, how quarters and the unit result are counted, and what is locked on forks. The app itself has not changed.",
-    "Settings: external people and business processes now carry the same ex badge as in Issues, next to the name, so every row has the same height. A scheduled change shows as an outlined badge with its date.",
-    "Capacity follows the level: Manager 25, Lead Specialist 6, Specialist 4, Staff 2. It is filled in when a person is added or their level changes, and can still be edited."
+    "Documentation: the README, feature guide, and fork guide now match the current app, including the English pages, the four Settings tabs, how quarters and the unit result are counted, and what is locked on forks. The app itself has not changed."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.34",
+      "notes": [
+        "On phones, the edit panels in Settings and Assignment now fill the whole screen, without a strip of the list showing at the bottom.",
+        "On phones, the Back button is now at the bottom of every full-screen panel, next to Save where there is one, and stays above the keyboard."
+      ]
+    },
     {
       "version": "rel.20261225.33",
       "notes": [
