@@ -1,5 +1,5 @@
 'use strict';
-const { q, schema, HttpError, handler } = require('./_lib');
+const { q, schema, HttpError, handler, isMainInstance, stripLocked } = require('./_lib');
 
 const MAX_ROWS = 1500;
 
@@ -24,7 +24,7 @@ module.exports = handler({ method: 'POST', role: 'admin' }, async (req, send, ro
   let meta = null;
   if (b.meta !== undefined) {
     if (!b.meta || typeof b.meta !== 'object' || Array.isArray(b.meta)) throw new HttpError(400, 'Meta tidak valid.');
-    meta = b.meta;
+    meta = isMainInstance() ? b.meta : stripLocked(b.meta);
   }
   // setelan awal (tipe tiket dan hari libur); null berarti kembali ke bawaan aplikasi
   let defaults;
