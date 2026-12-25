@@ -87,17 +87,17 @@ window.addEventListener('beforeunload',e=>{if(Remote.on&&(Remote.busy||Remote.ha
 /* layar masuk */
 const LOGO='<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 24a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v4a4 4 0 0 0 0 8v4a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4v-4a4 4 0 0 0 0-8z" fill="none" stroke="#00B4D8" stroke-width="4" stroke-linejoin="round"/><path d="m24 32 6 6 11-12" fill="none" stroke="#CAF0F8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function loginView(){
- return `<div class="login"><div class="lghd"><div class="lgt"><small>Ticket Ops</small><b>Masuk</b></div><i class="lgi">${LOGO}</i></div><form data-form="login" class="card" autocomplete="on"><h1 style="margin:0 0 4px">Ticket Ops</h1><p class="sub" style="margin:0 0 16px">Masuk untuk melanjutkan.</p>
-<label class="f">Masuk sebagai<select id="lg_user" name="username"><option value="user"${S.loginUser==='admin'?'':' selected'}>User</option><option value="admin"${S.loginUser==='admin'?' selected':''}>Admin</option></select></label>
-<label class="f">Kata sandi<input id="lg_pass" name="password" type="password" autocomplete="current-password" required></label>
+ return `<div class="login"><div class="lghd"><div class="lgt"><small>Ticket Ops</small><b>Sign in</b></div><i class="lgi">${LOGO}</i></div><form data-form="login" class="card" autocomplete="on"><h1 style="margin:0 0 4px">Ticket Ops</h1><p class="sub" style="margin:0 0 16px">Sign in to continue.</p>
+<label class="f">Sign in as<select id="lg_user" name="username"><option value="user"${S.loginUser==='admin'?'':' selected'}>User</option><option value="admin"${S.loginUser==='admin'?' selected':''}>Admin</option></select></label>
+<label class="f">Password<input id="lg_pass" name="password" type="password" autocomplete="current-password" required></label>
 ${S.loginErr?`<div class="err" role="alert">${esc(S.loginErr)}</div>`:''}
-<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Masuk</button><p class="lgv">Ticket Ops ${APP_VERSION}</p></form></div>`;
+<button class="btn pri" type="submit" style="width:100%;margin-top:12px">Sign in</button><p class="lgv">Ticket Ops ${APP_VERSION}</p></form></div>`;
 }
 ACT.login=async()=>{
  const u=document.getElementById('lg_user'),p=document.getElementById('lg_pass');if(!u||!p)return;
  S.loginErr='';S.loginUser=u.value;let r;
- try{r=await Remote.api('login',{username:u.value,password:p.value})}catch(e){S.loginErr='Tidak bisa menghubungi server.';render();return}
- if(r.status!==200){S.loginErr=(r.j&&r.j.error)||'Gagal masuk.';render();return}
+ try{r=await Remote.api('login',{username:u.value,password:p.value})}catch(e){S.loginErr='Could not reach the server.';render();return}
+ if(r.status!==200){S.loginErr=(r.j&&r.j.error)||'Sign in failed.';render();return}
  Remote.authed=true;Remote.role=r.j.role;Remote.cursor='';
  await Remote.pull(true);Remote.startPolling();setTimeout(checkUpd,300);S.page='ringkasan';render();
 };

@@ -80,8 +80,8 @@ function handler(opts, fn) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     const send = (status, obj) => { res.statusCode = status; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); };
     try {
-      if (req.method !== opts.method) return send(405, { error: 'Metode tidak diizinkan.' });
-      if (opts.method === 'POST' && req.headers['x-requested-with'] !== 'ticketops') return send(403, { error: 'Permintaan ditolak.' });
+      if (req.method !== opts.method) return send(405, { error: 'Method not allowed.' });
+      if (opts.method === 'POST' && req.headers['x-requested-with'] !== 'ticketops') return send(403, { error: 'Request rejected.' });
       let role = null;
       if (opts.role !== null) {
         role = readToken(req);
@@ -92,7 +92,7 @@ function handler(opts, fn) {
     } catch (e) {
       if (e instanceof HttpError) return send(e.status, { error: e.message });
       console.error(e);
-      return send(500, { error: 'Terjadi kesalahan di server.' });
+      return send(500, { error: 'Something went wrong on the server.' });
     }
   };
 }

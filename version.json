@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261225.19",
+  "version": "rel.20261225.20",
   "notes": [
+    "The sign-in page and its messages are now in English. Signing in works as before.",
     "Performance: the main Unit and Organization result now has a progress bar with a marker at the target. A quarter that has not started uses a gray bar, and a period without data has no bar. Quarter only has no target marker, because targets apply to the cumulative result.",
     "Performance opens on Cumulative instead of Quarter only. Ticket dates outside the selected year now show the year.",
     "Performance is now in English with a new layout: cards for Q1 to Q4 and Full year (the same as cumulative Q4), the unit by level, and a People table with Q1 to Q4 and Full year for each person. Select a person to see their tickets and scores.",
@@ -9,10 +10,15 @@
     "Settings IKU: the switch Quarter follows parent target is locked on forks. A fork always uses the app default (End date of each ticket) and only changes it through Sync fork. The server also ignores this setting when a fork saves or restores data, and a value a fork saved earlier is no longer used.",
     "On the main app the switch works as before.",
     "Settings IKU: new switch Quarter follows parent target, per IKU year. On: Staff and Specialist tickets count in the quarter of their Work Package or Hotfix End date, so one activity is counted at the same time. Off (default): every ticket counts in the quarter of its own End date, also for Specialists. Ticket scores do not change, and switching recalculates the whole IKU year.",
-    "Performance and Settings explanations follow the active rule.",
-    "Performance: Quarter only and Cumulative now both pick tickets by End date. Q1 also holds End dates before 1 January of the IKU year (recorded early), Q4 also holds End dates after 31 December, and Cumulative is Q1 through the selected quarter, so in Q1 both numbers are the same. Start date and record date no longer decide the quarter. Past quarters are recalculated."
+    "Performance and Settings explanations follow the active rule."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.20",
+      "notes": [
+        "The sign-in page and its messages are now in English. Signing in works as before."
+      ]
+    },
     {
       "version": "rel.20261225.19",
       "notes": [
