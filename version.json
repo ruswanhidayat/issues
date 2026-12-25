@@ -1,6 +1,8 @@
 {
-  "version": "rel.20261225.34",
+  "version": "rel.20261225.35",
   "notes": [
+    "Edit ticket on phones: the completion date and the Mark completed button now have the same width as the other fields.",
+    "Settings on phones: business processes of a person and allowed parents of a ticket type are now picked from a list, without the keyboard. The list stays open so you can pick several, and picked items have a check mark. On desktop you can still type to search.",
     "On phones, the edit panels in Settings and Assignment now fill the whole screen, without a strip of the list showing at the bottom.",
     "On phones, the Back button is now at the bottom of every full-screen panel, next to Save where there is one, and stays above the keyboard.",
     "Phone layout fixes. Page titles are no longer cut off, target badges and the People table in Performance stay inside their cards, and dates in the Workload filter show the full year.",
@@ -8,11 +10,16 @@
     "Settings on phones: the fields for adding a person or a holiday are full width again, and labels no longer overlap the target boxes.",
     "Small links and close buttons are easier to tap, and iPhone no longer zooms in when you tap a field.",
     "A short tour now appears the first time you sign in on a browser. It points out the main menus for your role and can be skipped.",
-    "Open the tour again with the ? button at the top, or Take the tour in the menu on a phone.",
-    "On a phone, scrolling the main menu no longer closes it.",
-    "Documentation: the README, feature guide, and fork guide now match the current app, including the English pages, the four Settings tabs, how quarters and the unit result are counted, and what is locked on forks. The app itself has not changed."
+    "Open the tour again with the ? button at the top, or Take the tour in the menu on a phone."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.35",
+      "notes": [
+        "Edit ticket on phones: the completion date and the Mark completed button now have the same width as the other fields.",
+        "Settings on phones: business processes of a person and allowed parents of a ticket type are now picked from a list, without the keyboard. The list stays open so you can pick several, and picked items have a check mark. On desktop you can still type to search."
+      ]
+    },
     {
       "version": "rel.20261225.34",
       "notes": [
