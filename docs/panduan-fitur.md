@@ -182,7 +182,15 @@ Sakelar di Settings > Aturan pemantauan, bawaannya mati. Saat mati, impor dan se
 
 ## Assignment dan penilaian IKU
 
-Penandaan tahap (Perencanaan, Penyerahan, Pengujian, Survei atau Deploy) hanya untuk Work Package. Di Perencanaan, tanggal selesai tiket User Requirement (dari Issues) tampil di bawah isian Tanggal realisasi sebagai info saja. User Requirement yang Not Proceeded tidak ikut hitungan Perencanaan, sama dengan Performance. Nilai survei (0 sampai 100) hanya untuk Work Package yang AD/RFC induknya target organisasi. Untuk target unit cukup checklist **Berhasil deploy**, yang mengisi elemen Survei di rumus dengan 100% atau 0%. Data lama target unit yang surveinya sudah dilakukan dianggap sudah deploy.
+Teks di halaman ini berbahasa Inggris. Isinya tiga daftar:
+
+- **Organization targets:** AD atau RFC Request yang punya Work Package. Centang Organization berlaku untuk semua Work Package di bawahnya, selain itu target unit.
+- **Work Packages:** pilih satu baris untuk membuka panel penandaan tahap (Planning, Handover, Testing, Survey atau Deploy).
+- **Hotfix, Infra Change Request, and standalone tickets:** tanpa penandaan tahap, hanya Tahun IKU.
+
+Dua daftar pertama memakai urutan yang sama, yaitu nomor tiket Work Package dari kecil ke besar. Request dengan beberapa Work Package memakai nomor terkecil yang lolos filter. ID tanpa angka ada di akhir.
+
+Di Planning, tanggal selesai tiket User Requirement (dari Issues) tampil di bawah isian Actual date sebagai info saja. User Requirement yang Not Proceeded tidak ikut hitungan Planning, sama dengan Performance. Nilai survei (0 sampai 100) hanya untuk Work Package yang AD/RFC induknya target organisasi. Untuk target unit cukup centang **Deployed**, yang mengisi elemen Survey di rumus dengan 100% atau 0%. Data lama target unit yang surveinya sudah dilakukan dianggap sudah deploy.
 
 Cara menilai:
 
@@ -194,7 +202,7 @@ Penjelasan lengkap rumus beserta contohnya ada di aplikasi, Settings > IKU.
 
 ### Tahun IKU saat End date berubah
 
-Tahun IKU dihitung otomatis dari tanggal rekam dan End date menurut aturan di Settings IKU. Saat End date berubah (edit atau impor), tahun itu dihitung ulang hanya kalau nilainya memang hasil otomatis atau masih kosong. Tahun yang kamu atur manual di Assignment, termasuk "Tidak diukur", tidak diubah. Kalau hasil hitungan otomatis kosong (misalnya End date pindah ke tahun yang tidak diatur), tahunnya jadi kosong dan tercatat di History.
+Tahun IKU dihitung otomatis dari tanggal rekam dan End date menurut aturan di Settings IKU. Saat End date berubah (edit atau impor), tahun itu dihitung ulang hanya kalau nilainya memang hasil otomatis atau masih kosong. Tahun yang kamu atur manual di Assignment, termasuk "Not measured", tidak diubah. Kalau hasil hitungan otomatis kosong (misalnya End date pindah ke tahun yang tidak diatur), tahunnya jadi kosong dan tercatat di History.
 
 ## Settings
 

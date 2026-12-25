@@ -1,18 +1,26 @@
 {
-  "version": "rel.20261225.23",
+  "version": "rel.20261225.24",
   "notes": [
+    "Assignment is now in short English, in the same style as the other pages.",
+    "Organization targets and Work Packages are both sorted by Work Package number, so the two lists follow the same order.",
+    "The marking panel opens only when a Work Package is selected, so the list uses the full width, and it stays in view while you scroll.",
     "Import: after a successful import the page is ready for the next file right away. The summary of the last import stays at the top, including rows left out because of problems in the file. If a row fails to save, the file and its preview stay open so you can try again.",
     "Import is now in English with a shorter layout. Columns are matched automatically and stay folded unless a required one is missing, and the Import button is at the top of the preview. How files are read and matched has not changed.",
     "Performance: How it is counted now fills the card in two columns on wide screens.",
     "Performance: the People table is split into Staff, Specialist and Lead Specialist. Only one group is open at a time, and each group always shows its number of people and averages.",
     "Performance, Assignment and Settings IKU now open on the current calendar year. Other years can still be selected, and the rule that sets the IKU year of a ticket has not changed.",
     "The sign-in page and its messages are now in English. Signing in works as before.",
-    "Performance: the main Unit and Organization result now has a progress bar with a marker at the target. A quarter that has not started uses a gray bar, and a period without data has no bar. Quarter only has no target marker, because targets apply to the cumulative result.",
-    "Performance opens on Cumulative instead of Quarter only. Ticket dates outside the selected year now show the year.",
-    "Performance is now in English with a new layout: cards for Q1 to Q4 and Full year (the same as cumulative Q4), the unit by level, and a People table with Q1 to Q4 and Full year for each person. Select a person to see their tickets and scores.",
-    "A quarter that has not started shows Not started and the result so far, without a target status. A quarter with no organization Work Packages shows No data instead of 0%."
+    "Performance: the main Unit and Organization result now has a progress bar with a marker at the target. A quarter that has not started uses a gray bar, and a period without data has no bar. Quarter only has no target marker, because targets apply to the cumulative result."
   ],
   "releases": [
+    {
+      "version": "rel.20261225.24",
+      "notes": [
+        "Assignment is now in short English, in the same style as the other pages.",
+        "Organization targets and Work Packages are both sorted by Work Package number, so the two lists follow the same order.",
+        "The marking panel opens only when a Work Package is selected, so the list uses the full width, and it stays in view while you scroll."
+      ]
+    },
     {
       "version": "rel.20261225.23",
       "notes": [
