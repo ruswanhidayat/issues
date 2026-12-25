@@ -17,16 +17,16 @@ module.exports = handler({ method: 'GET', role: 'admin' }, async (req, send) => 
   const info = { repo, upstream: UPSTREAM, isUpstream, canSync: !!process.env.GITHUB_TOKEN && !!repo && !isUpstream, hasToken: !!process.env.GITHUB_TOKEN };
   try {
     const r = await fetch('https://raw.githubusercontent.com/' + UPSTREAM + '/main/version.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-    if (!r.ok) return send(200, Object.assign(info, { error: 'Repo asli tidak bisa dibaca (' + r.status + '). Pastikan repo asli public.' }));
+    if (!r.ok) return send(200, Object.assign(info, { error: 'The main repo could not be read (' + r.status + '). Make sure it is public.' }));
     const j = JSON.parse((await r.text()).replace(/^\uFEFF/, ''));
     const v = String(j.version || '');
-    if (!/^rel\.\d{8}(\.\d+)?$/.test(v)) return send(200, Object.assign(info, { error: 'Format version.json repo asli tidak valid (terbaca: ' + v.slice(0, 30) + '). Harus berformat rel.YYYYMMDD.' }));
+    if (!/^rel\.\d{8}(\.\d+)?$/.test(v)) return send(200, Object.assign(info, { error: 'The version.json of the main repo is not valid (read: ' + v.slice(0, 30) + '). It must look like rel.YYYYMMDD.' }));
     const notes = Array.isArray(j.notes) ? j.notes.slice(0, 10).map((x) => String(x).slice(0, 200)) : [];
     // Catatan per versi, terbaru dulu. Browser menyaring hanya yang lebih baru dari versi terpasang.
     const releases = (Array.isArray(j.releases) ? j.releases : []).filter((x) => x && /^rel\.\d{8}(\.\d+)?$/.test(x.version) && Array.isArray(x.notes)).slice(0, 200)
       .map((x) => ({ version: x.version, notes: x.notes.slice(0, 20).map((n) => String(n).slice(0, 600)) }));
     return send(200, Object.assign(info, { version: v, notes, releases }));
   } catch (e) {
-    return send(200, Object.assign(info, { error: 'Tidak bisa menghubungi GitHub.' }));
+    return send(200, Object.assign(info, { error: 'Could not reach GitHub.' }));
   }
 });

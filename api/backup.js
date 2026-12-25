@@ -49,7 +49,7 @@ async function getStatus() {
 async function runBackup(by) {
   const at = new Date();
   try {
-    if (!blobReady()) throw new Error('Blob store belum terhubung ke project Vercel ini.');
+    if (!blobReady()) throw new Error('Blob storage is not connected to this Vercel project.');
     await schema();
     const tickets = (await q('SELECT data FROM tickets ORDER BY id')).map((r) => r.data).filter((t) => t && !t.del);
     const history = (await q('SELECT data FROM history ORDER BY ts DESC')).map((r) => r.data);
@@ -63,9 +63,9 @@ async function runBackup(by) {
     await put(pathname, text, { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
     // 2. baca ulang dan cocokkan
     const g = await get(pathname, { access: 'private', useCache: false });
-    if (!g || g.statusCode !== 200 || !g.stream) throw new Error('Cadangan baru tidak bisa dibaca ulang.');
+    if (!g || g.statusCode !== 200 || !g.stream) throw new Error('The new backup could not be read back.');
     const back = await streamText(g.stream);
-    if (sha(back) !== sha(text)) throw new Error('Isi cadangan baru tidak cocok saat diperiksa.');
+    if (sha(back) !== sha(text)) throw new Error('The new backup failed its check.');
     // 3. baru hapus cadangan lama di luar jumlah yang disimpan
     const all = [];
     let cursor;
@@ -116,7 +116,7 @@ module.exports = async (req, res) => {
     const auth = String(req.headers.authorization || '');
     const cron = process.env.CRON_SECRET;
     if (req.method === 'GET' && auth.startsWith('Bearer ')) {
-      if (!cron || !safeEqual(auth.slice(7), cron)) return send(401, { error: 'Tidak diizinkan.' });
+      if (!cron || !safeEqual(auth.slice(7), cron)) return send(401, { error: 'Not allowed.' });
       const st = await runBackup('cron');
       return send(st.ok ? 200 : 500, st);
     }
@@ -124,21 +124,21 @@ module.exports = async (req, res) => {
     let role;
     try { role = readToken(req); } catch (e) { role = null; }
     if (!role) return send(401, { error: 'Belum masuk.' });
-    if (role !== 'admin') return send(403, { error: 'Hanya admin.' });
+    if (role !== 'admin') return send(403, { error: 'Admin only.' });
 
     if (req.method === 'POST') {
-      if (req.headers['x-requested-with'] !== 'ticketops') return send(403, { error: 'Permintaan ditolak.' });
+      if (req.headers['x-requested-with'] !== 'ticketops') return send(403, { error: 'Request refused.' });
       const st = await runBackup('manual');
       return send(st.ok ? 200 : 500, st);
     }
-    if (req.method !== 'GET') return send(405, { error: 'Metode tidak diizinkan.' });
+    if (req.method !== 'GET') return send(405, { error: 'Method not allowed.' });
 
     const file = String((req.query && req.query.file) || '');
     if (file) {
-      if (!NAME_RE.test(file)) return send(400, { error: 'Nama file tidak valid.' });
-      if (!blobReady()) return send(400, { error: 'Blob store belum terhubung.' });
+      if (!NAME_RE.test(file)) return send(400, { error: 'Invalid file name.' });
+      if (!blobReady()) return send(400, { error: 'Blob storage is not connected.' });
       const g = await blob().get(file, { access: 'private', useCache: false });
-      if (!g || g.statusCode !== 200 || !g.stream) return send(404, { error: 'Cadangan tidak ditemukan.' });
+      if (!g || g.statusCode !== 200 || !g.stream) return send(404, { error: 'Backup not found.' });
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader('Content-Disposition', 'attachment; filename="' + file.slice(PREFIX.length) + '"');
@@ -151,6 +151,6 @@ module.exports = async (req, res) => {
     return send(200, { blob: blobReady(), cron: !!cron, keep: keep(), status, items });
   } catch (e) {
     console.error(e);
-    return send(500, { error: 'Terjadi kesalahan di server.' });
+    return send(500, { error: 'Something went wrong on the server.' });
   }
 };
