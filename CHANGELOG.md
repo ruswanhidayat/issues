@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261225.30**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Umum > Versi aplikasi. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261225.31**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -14,11 +14,17 @@ Untuk membuat rilis baru:
 2. Isi `notes` di entri itu dengan catatan singkat. Kolom `notes` di luar `releases` diisi otomatis.
 3. Jalankan `node build.js` lagi, lalu commit semua file yang berubah.
 
-Catatan yang sama tampil di file ini dan di kartu Versi aplikasi.
+Catatan yang sama tampil di file ini dan di kartu App version.
 
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261225.31
+
+25 Desember 2026
+
+- Documentation: the README, feature guide, and fork guide now match the current app, including the English pages, the four Settings tabs, how quarters and the unit result are counted, and what is locked on forks. The app itself has not changed.
 
 ### rel.20261225.30
 
