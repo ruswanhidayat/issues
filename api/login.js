@@ -9,14 +9,14 @@ module.exports = handler({ method: 'POST', role: null }, async (req, send, _role
   const username = body.username === 'admin' ? 'admin' : body.username === 'user' ? 'user' : '';
   const password = typeof body.password === 'string' ? body.password : '';
   const want = username === 'admin' ? process.env.ADMIN_PASSWORD : process.env.USER_PASSWORD;
-  if (!username || !password || password.length > 200) throw new HttpError(400, 'Isi nama pengguna dan kata sandi.');
-  if (!want) throw new HttpError(500, 'Kata sandi belum diatur di server.');
+  if (!username || !password || password.length > 200) throw new HttpError(400, 'Enter your password.');
+  if (!want) throw new HttpError(500, 'The password for this account is not set on the server.');
 
   await schema();
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   const key = ip + '|' + username;
   const rows = await q('SELECT n, locked_until > now() AS locked FROM auth_fail WHERE k = $1', [key]);
-  if (rows[0] && rows[0].locked) throw new HttpError(429, 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.');
+  if (rows[0] && rows[0].locked) throw new HttpError(429, 'Too many attempts. Try again in a few minutes.');
 
   if (!safeEqual(password, want)) {
     await q(
@@ -27,7 +27,7 @@ module.exports = handler({ method: 'POST', role: null }, async (req, send, _role
                              THEN now() + interval '${LOCK_MIN} minutes' ELSE NULL END`,
       [key]
     );
-    throw new HttpError(401, 'Nama pengguna atau kata sandi salah.');
+    throw new HttpError(401, 'Wrong password.');
   }
   await q('DELETE FROM auth_fail WHERE k = $1', [key]);
   res.setHeader('Set-Cookie', cookieHeader(makeToken(username), TTL_SEC));
