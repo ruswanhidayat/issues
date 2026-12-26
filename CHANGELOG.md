@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261226**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261226.2**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,12 @@ Catatan yang sama tampil di file ini dan di kartu App version.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261226.2
+
+26 Desember 2026
+
+- Phone menu: the bottom part is tidier. Your account and Sign out come first, with the data date, app version and Take the tour on one small line below.
 
 ### rel.20261226
 
