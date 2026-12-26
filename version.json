@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261226.6",
+  "version": "rel.20261226.7",
   "notes": [
+    "Report: the top line in Completion and Backlog now follows the highest value, so the bars fill the chart. A highest value of 194 gives a top line of 200, and 230 gives 300. The PDF uses the same scale.",
     "Ticket numbers outside Issues now open the ticket in Issues instead of going straight to the main app. The browser's back button returns to the page you came from.",
     "Links to the main app are now only in Issues: on the ticket numbers in the list and at the top of the ticket details panel.",
     "Documentation: the README and guides now cover how the app works on phones and the step by step guide on each page. The app itself has not changed.",
@@ -9,10 +10,15 @@
     "Assignment is explained in three steps, and Performance shows how the unit result is made with your own numbers.",
     "Settings now has a step by step guide for each tab, on desktop. It is offered the first time you open a tab, and the Guide button opens it again.",
     "The guide highlights one part at a time and opens the edit panel as an example. It does not change your data.",
-    "Phone menu: the bottom part is tidier. Your account and Sign out come first, with the data date, app version and Take the tour on one small line below.",
-    "On phones, the back button or back gesture now closes what is open first: a list, then the panel, menu or filter. With nothing open it goes back a page as before."
+    "Phone menu: the bottom part is tidier. Your account and Sign out come first, with the data date, app version and Take the tour on one small line below."
   ],
   "releases": [
+    {
+      "version": "rel.20261226.7",
+      "notes": [
+        "Report: the top line in Completion and Backlog now follows the highest value, so the bars fill the chart. A highest value of 194 gives a top line of 200, and 230 gives 300. The PDF uses the same scale."
+      ]
+    },
     {
       "version": "rel.20261226.6",
       "notes": [
