@@ -9,7 +9,7 @@ Tampilan aplikasi berbahasa Inggris, dokumentasinya berbahasa Indonesia.
 | Dokumen | Isi |
 |---|---|
 | README ini | Informasi umum: privasi data, mode, menu, dan peran |
-| [Panduan fitur](docs/panduan-fitur.md) | Cara kerja tiap menu, status tiket, aturan hitung, dan impor CSV |
+| [Panduan fitur](docs/panduan-fitur.md) | Cara kerja tiap menu, tampilan di HP, status tiket, aturan hitung, dan impor CSV |
 | [Panduan pasang dan fork](docs/panduan-fork.md) | Pasang di Vercel dan Neon, variabel lingkungan, `GITHUB_TOKEN`, cadangan otomatis, Sync fork, dan mengubah kode |
 | [Riwayat versi](CHANGELOG.md) | Perubahan di setiap versi dan aturan penomorannya |
 
@@ -42,6 +42,8 @@ Penjelasan rinci tiap menu ada di [Panduan fitur](docs/panduan-fitur.md).
 | **Settings** (Admin) | Empat tab: People, Tickets, Data (cadangan, log impor, versi aplikasi), dan IKU |
 | **Assignment** (Admin) | Target organisasi, penandaan tahap Work Package, dan Tahun IKU tiket |
 | **Performance** | Capaian IKU per triwulan dan setahun penuh (unit, organisasi, personil) |
+
+Saat pertama kali masuk, aplikasi menampilkan tur singkat. Di desktop, tiap halaman juga punya panduan langkah demi langkah lewat tombol **Guide**.
 
 Detail business process (BP), berupa Gantt dan kalender, dibuka dari Dashboard. "Desktop" di dokumentasi ini berarti lebar layar di atas 1320 px.
 

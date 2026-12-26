@@ -2,7 +2,8 @@
 
 Cara kerja tiap menu dan aturan hitungnya. Informasi umum ada di [README](../README.md), pemasangan di [Panduan pasang dan fork](panduan-fork.md).
 
-- [Tur singkat](#tur-singkat)
+- [Tur singkat dan panduan per halaman](#tur-singkat-dan-panduan-per-halaman)
+- [Tampilan di HP](#tampilan-di-hp)
 - [Status tiket](#status-tiket)
 - [Hari libur dan hari kerja](#hari-libur-dan-hari-kerja)
 - [Tiket dan personil dari unit lain (Eksternal)](#tiket-dan-personil-dari-unit-lain-eksternal)
@@ -16,7 +17,7 @@ Cara kerja tiap menu dan aturan hitungnya. Informasi umum ada di [README](../REA
 - [Assignment dan penilaian IKU](#assignment-dan-penilaian-iku)
 - [Settings](#settings)
 
-## Tur singkat
+## Tur singkat dan panduan per halaman
 
 Saat pertama kali masuk, aplikasi menampilkan tur 4 sampai 5 langkah yang menyorot kartu Dashboard dan menu. Isinya mengikuti peran: User tidak diajak ke Import, Settings, atau Assignment. Kalau aplikasi masih kosong, Admin diarahkan mengisi data lebih dulu.
 
@@ -28,6 +29,16 @@ Tur bisa dilewati dengan **Skip tour** atau tombol Esc. Untuk membukanya lagi, p
 - Import punya dua panduan: sebelum file dipilih, dan di layar pratinjau.
 - Menutup tawaran dengan tanda silang berlaku untuk semua halaman. Sesudahnya panduan tetap bisa dibuka lewat tombol **? Guide** di tempat yang sama.
 - Di Issues, panduan tidak bisa dimulai saat form tambah atau edit terbuka, supaya isiannya tidak hilang.
+
+## Tampilan di HP
+
+Semua menu bisa dibuka di HP kecuali Import. Bedanya dengan desktop:
+
+- Panel detail dan edit memenuhi layar, dengan tombol **Back** di bawah.
+- Tombol atau gestur kembali di HP menutup yang sedang terbuka lebih dulu (daftar pilihan, panel, menu, atau filter), baru pindah halaman.
+- Urutan tiket di Issues diatur lewat **Sort by** dan **Order** di panel filter. Di desktop, klik judul kolom tabel.
+- Akun, **Sign out**, Data as of, versi aplikasi, dan **Take the tour** ada di bagian bawah menu.
+- Rantai tiket, panduan per halaman, dan pengubahan rumus Work Package hanya ada di desktop.
 
 ## Status tiket
 
