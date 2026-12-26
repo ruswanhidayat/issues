@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261226.3**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261226.4**. Versi yang terpasang tampil di halaman masuk, di header, dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,14 @@ Catatan yang sama tampil di file ini dan di kartu App version.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261226.4
+
+26 Desember 2026
+
+- Every page now has its own step by step guide on desktop, in the same style as Settings: Dashboard, BP details, Workload, Issues, History, Report, Import, Assignment, and Performance.
+- The guide is offered the first time you open a page. Closing the offer hides it on every page, and the Guide button always opens it again.
+- Assignment is explained in three steps, and Performance shows how the unit result is made with your own numbers.
 
 ### rel.20261226.3
 

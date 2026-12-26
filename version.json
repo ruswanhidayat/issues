@@ -1,18 +1,26 @@
 {
-  "version": "rel.20261226.3",
+  "version": "rel.20261226.4",
   "notes": [
+    "Every page now has its own step by step guide on desktop, in the same style as Settings: Dashboard, BP details, Workload, Issues, History, Report, Import, Assignment, and Performance.",
+    "The guide is offered the first time you open a page. Closing the offer hides it on every page, and the Guide button always opens it again.",
+    "Assignment is explained in three steps, and Performance shows how the unit result is made with your own numbers.",
     "Settings now has a step by step guide for each tab, on desktop. It is offered the first time you open a tab, and the Guide button opens it again.",
     "The guide highlights one part at a time and opens the edit panel as an example. It does not change your data.",
     "Phone menu: the bottom part is tidier. Your account and Sign out come first, with the data date, app version and Take the tour on one small line below.",
     "On phones, the back button or back gesture now closes what is open first: a list, then the panel, menu or filter. With nothing open it goes back a page as before.",
     "Phone menu: the app version is now shown at the bottom, with a link when an update is available.",
     "On phones, tapping outside an open list now only closes the list. The panel behind it stays open and nothing else is tapped.",
-    "Issues filter on phones: new Sort by and Order, with the same columns as the table on desktop. Reset puts the newest ID first again.",
-    "Edit ticket on phones: the completion date and the Mark completed button now have the same width as the other fields.",
-    "Settings on phones: business processes of a person and allowed parents of a ticket type are now picked from a list, without the keyboard. The list stays open so you can pick several, and picked items have a check mark. On desktop you can still type to search.",
-    "On phones, the edit panels in Settings and Assignment now fill the whole screen, without a strip of the list showing at the bottom."
+    "Issues filter on phones: new Sort by and Order, with the same columns as the table on desktop. Reset puts the newest ID first again."
   ],
   "releases": [
+    {
+      "version": "rel.20261226.4",
+      "notes": [
+        "Every page now has its own step by step guide on desktop, in the same style as Settings: Dashboard, BP details, Workload, Issues, History, Report, Import, Assignment, and Performance.",
+        "The guide is offered the first time you open a page. Closing the offer hides it on every page, and the Guide button always opens it again.",
+        "Assignment is explained in three steps, and Performance shows how the unit result is made with your own numbers."
+      ]
+    },
     {
       "version": "rel.20261226.3",
       "notes": [
