@@ -6,7 +6,9 @@ const RPST=Object.fromEntries(STK.map(k=>[k,[ST[k].n,ST[k].c]]));
 const rpDonParts=D=>[{g:'cot',name:'Completed On Time',v:D.tot.cot,c:ST.cot.c,t:'#FFFFFF'},{g:'cl',name:'Completed Late',v:D.tot.cl,c:ST.cl.c,t:'#FFFFFF'},{g:'act',name:'Active',v:D.tot.act,c:'#90E0EF',t:'#1B2A41'},{g:'od',name:'Overdue',v:D.tot.od,c:ST.od.c,t:'#FFFFFF'},{g:'np',name:'Not Proceeded',v:D.tot.np,c:ST.np.c,t:'#1B2A41'}].concat(D.tot.cu?[{g:'cu',name:ST.cu.n,v:D.tot.cu,c:ST.cu.c,t:'#1B2A41'}]:[]);
 const rpTileList=(D,u)=>[['Total tickets',D.tot.n,D.tot.cu?D.tot.cu+' completed without an end date':'',null],['Completed On Time',D.tot.cot,'',ST.cot.c],['Completed Late',D.tot.cl,'',ST.cl.c],['Active',D.tot.act,'',ST.ip.c],['Overdue',D.tot.od,'',ST.od.c],['Not Proceeded',D.tot.np,u.n?pctE(u.cxp):'',ST.np.c],['On-Time Rate',u.ont==null?'–':pctE(u.ont),'of completed tickets',null],['Average Delay',u.lateAvg==null?'–':numE(u.lateAvg),'workdays, late tickets',null]];
 const rpTr=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s};
-const rpNice=m=>{const q=Math.max(1,m/4);const b=Math.pow(10,Math.floor(Math.log10(q)));const st=[1,2,5,10].map(x=>x*b).find(x=>x>=q);return st*4};
+/* Skala grafik jumlah: garis teratas adalah nilai tertinggi yang dibulatkan ke atas pada angka depannya (79 jadi 80, 194 jadi 200, 230 jadi 300).
+   step: jarak antar garis, selalu bilangan bulat dan habis membagi garis teratas */
+const rpNice=m=>{m=Math.max(1,Math.ceil(m));const b=Math.pow(10,String(m).length-1),k=Math.ceil(m/b),top=k*b;return {top,step:k===1||k===10?(top>=100?top/4:top===10?2:1):k===2&&b>1?b/2:k===6||k===8?2*b:k===9?3*b:b}};
 const NOBP='(No BP)';
 // bagian Report yang bisa disembunyikan (kartu angka selalu tampil); pilihan disimpan di browser dan menentukan isi PDF
 const RPSEC=[['mon','Completion','Charts'],['rate','Monthly rate','Charts'],['blg','Backlog','Charts'],['bp','Tickets by business process','Charts'],['don','Ticket status','Charts'],['pbp','Performance by business process','Performance'],['ppic','Performance by person','Performance'],['t1','Time to complete, from start date','Time to complete'],['t2','Time to complete, from recorded date','Time to complete']];
@@ -138,7 +140,7 @@ const rpYear=D=>String(D.W.all?'All':D.W.yr);
 function rpMonFrame(mons,o){
  const n=mons.length,pdf=!!o.rows,W=pdf?760:o.W,H0=rpMB()?200:230,pl=pdf?150:o.pct?34:32,pr=6,pt=16,rh=15,H=H0+(pdf?o.rows.length*rh+10:0),gw=(W-pl-pr)/n,ph=H0-pt-24;
  const Y=v=>pt+ph*(1-v/o.top);let g='',gt='';
- for(let i=0;i<=4;i++){const v=o.top*i/4,yy=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${_f(yy)}" y2="${_f(yy)}" stroke="${i?'#E3EAF1':'#B8C4D0'}"/><text x="${pl-5}" y="${_f(yy+3)}" font-size="9.5" text-anchor="end" fill="#6B7A8C">${o.pct?Math.round(v*100)+'%':Math.round(v)}</text>`}
+ const st=o.step||o.top/4;for(let i=0;i<=Math.round(o.top/st);i++){const v=st*i,yy=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${_f(yy)}" y2="${_f(yy)}" stroke="${i?'#E3EAF1':'#B8C4D0'}"/><text x="${pl-5}" y="${_f(yy+3)}" font-size="9.5" text-anchor="end" fill="#6B7A8C">${o.pct?Math.round(v*100)+'%':Math.round(v)}</text>`}
  let every=n>24?4:n>14?2:1;while(gw*every<30)every++;
  mons.forEach((m,i)=>{if(i%every===0)gt+=`<text x="${_f(pl+gw*(i+.5))}" y="${H0-8}" font-size="10" text-anchor="middle" fill="#6B7A8C">${rpMonLbl(m)}</text>`});
  if(pdf)o.rows.forEach(([lb,a,b],r)=>{const yy=H0+8+r*rh;if(b)g+=`<rect x="0" y="${_f(yy-10.5)}" width="${W-pr}" height="${rh}" fill="#F0F5F9"/>`;
@@ -151,16 +153,16 @@ function rpMonFrame(mons,o){
 const rpBL=(b,m,q)=>b.name+' · '+rpMonFull(m)+(q<0?'':' · recorded '+(q===3?rpMonFull(rpMonAdd(m,-3))+' or earlier':rpMonFull(rpMonAdd(m,-q)))); // keterangan filter di Issues; q -1: tanpa bagian
 function rpBars(D,G,o){
  const [s0,s1]=o.rg||[0,D.mons.length],mons=D.mons.slice(s0,s1),val=(b,i)=>b.v[s0+i]||[],n=mons.length;
- const top=rpNice(Math.max(1,...G.flatMap(b=>b.v.map(a=>a?rpSum(a):0)))*1.06);
+ const {top,step}=rpNice(Math.max(1,...G.flatMap(b=>b.v.map(a=>a?rpSum(a):0))));
  const rows=o.pdf?G.flatMap(b=>[[b.name,mons.map((m,i)=>b.v[s0+i]?rpSum(val(b,i)):'–'),1]].concat(b.c.length>1?RPAGE.map((l,a)=>[l,mons.map((m,i)=>b.v[s0+i]?val(b,i)[a]:'–')]):[])):null;
- const F=rpMonFrame(mons,{W:o.W||rpCW(),top,rows}),bw=Math.max(3,Math.min(G.length>1?32:36,(F.gw-(rows?3:6))/G.length)),bg=bw>=10?2.5:bw*0.2,w=bw-bg,fs=8.5,tw=v=>String(v).length*fs*0.56+2,lab=Math.max(...G.flatMap(b=>b.v.map(a=>a?tw(rpSum(a)):0)))<=bw+1;let g='',gt=''; // lab: angka total tampil hanya kalau semuanya muat
+ const F=rpMonFrame(mons,{W:o.W||rpCW(),top,step,rows}),bw=Math.max(3,Math.min(G.length>1?32:36,(F.gw-(rows?3:6))/G.length)),bg=bw>=10?2.5:bw*0.2,w=bw-bg,fs=8.5,tw=v=>String(v).length*fs*0.56+2,lab=Math.max(...G.flatMap(b=>b.v.map(a=>a?tw(rpSum(a)):0)))<=bw+1;let g='',gt='',gw=''; // lab: angka total tampil hanya kalau semuanya muat. gw: alas putih di belakang batang supaya garis bantu tidak memotong angka
  mons.forEach((m,i)=>G.forEach((b,j)=>{const a=val(b,i),tot=rpSum(a);if(!tot)return;
   const x=F.pl+F.gw*i+(F.gw-bw*G.length)/2+bw*j+bg/2,vis=a.map((v,q)=>q).filter(q=>a[q]>0),K=rpStackH(vis.map(q=>a[q]),Math.max(1,F.ph*tot/top));let yb=F.y0-1;
   vis.forEach((q,z)=>{const v=a[q],h=K.h[z],yy=yb-h,one=b.c.length<2;yb=yy-K.gap;
    g+=rpBlock(x,yy,w,h,{c:b.c[q][0]},'',o.link?Object.assign({[b.k]:m,l:rpBL(b,m,one?-1:q)},one?{}:{a:q}):null);
    if(vis.length>1&&h>=fs+3&&tw(v)<=w)gt+=`<text x="${_f(x+w/2)}" y="${_f(yy+h/2+fs*0.36)}" font-size="${fs}" text-anchor="middle" fill="${b.c[q][1]}" pointer-events="none">${v}</text>`});
-  if(lab)gt+=`<text x="${_f(x+w/2)}" y="${_f(yb+K.gap-3.5)}" font-size="9" font-weight="600" text-anchor="middle" fill="#3A4A5E">${tot}</text>`}));
- return F.wrap(F.g+g+F.gt+gt,o.lbl,o.link?(G.length>1?'mon,'+_f(bw):'blg,'+_f(bw)):'');
+  if(lab)gw+=`<rect x="${_f(x+w/2-tw(tot)/2)}" y="${_f(yb+K.gap-11.5)}" width="${_f(tw(tot))}" height="10" fill="#FFFFFF"/>`,gt+=`<text x="${_f(x+w/2)}" y="${_f(yb+K.gap-3.5)}" font-size="9" font-weight="600" text-anchor="middle" fill="#3A4A5E">${tot}</text>`}));
+ return F.wrap(F.g+gw+g+F.gt+gt,o.lbl,o.link?(G.length>1?'mon,'+_f(bw):'blg,'+_f(bw)):'');
 }
 const rpMonG=D=>[{name:'Recorded',k:'r',c:[['#90E0EF','#1B2A41']],v:D.masuk.map(v=>[v])},{name:'Completed',k:'d',c:RPSH.d,v:D.sel},{name:'Not Proceeded',k:'x',c:RPSH.x,v:D.npm}],rpBlgG=D=>[{name:'Backlog',k:'o',c:RPSH.o,v:D.out}];
 const rpMonChart=(D,o)=>rpBars(D,rpMonG(D),Object.assign({lbl:'Completion',W:rpCWW()},o));
