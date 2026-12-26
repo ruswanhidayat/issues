@@ -1,7 +1,7 @@
 /* ============ Master data (umum) ============ */
 function bpCount(n){return DB.tickets.reduce((a,t)=>a+(t.bp===n?1:0),0)}
 const MTAB=[['umum','People'],['tik','Tickets'],['data','Data'],['kpi','IKU']];
-function masterTabs(){return `<div class="bar"><div class="seg">${MTAB.map(([k,l])=>`<button class="${S.master.tab===k?'on':''}" data-a="mtab" data-t="${k}">${l}${k==='data'&&updAvail()?'<i class="udot" title="Update available"></i>':''}</button>`).join('')}</div></div>`}
+function masterTabs(){return `<div class="bar"><div class="seg">${MTAB.map(([k,l])=>`<button class="${S.master.tab===k?'on':''}" data-a="mtab" data-t="${k}">${l}${k==='data'&&updAvail()?'<i class="udot" title="Update available"></i>':''}</button>`).join('')}</div>${guideBtn('master.'+S.master.tab)}</div>`}
 ACT.mtab=a=>{S.master.tab=a.dataset.t;S.master.ed=null;S.master.ok='';S.master.err='';render()};
 PAGES.master=()=>S.master.tab==='kpi'?PAGES.masterKpi():masterUmum();
 function vcmp(a,b){const k=v=>{const m=/^rel\.(\d{8})(?:\.(\d+))?$/.exec(String(v));return m?[+m[1],+m[2]||1]:[0,0]};const x=k(a),y=k(b);for(let i=0;i<2;i++){if(x[i]!==y[i])return x[i]>y[i]?1:-1}return 0}

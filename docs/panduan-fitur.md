@@ -22,6 +22,8 @@ Saat pertama kali masuk, aplikasi menampilkan tur 4 sampai 5 langkah yang menyor
 
 Tur bisa dilewati dengan **Skip tour** atau tombol Esc. Untuk membukanya lagi, pilih tombol **?** di header, atau **Take the tour** di menu pada mobile. Penanda "sudah pernah" disimpan di browser, jadi tur muncul sekali lagi di browser atau perangkat lain. User yang kemudian masuk sebagai Admin melihat tur versi Admin.
 
+**Panduan per bagian** baru ada di Settings dan hanya di desktop. Saat sebuah tab pertama kali dibuka, di kanan atas muncul tawaran **Show me around**. Panduannya 3 sampai 6 langkah, menyorot bagian tab itu satu per satu, dan bila perlu membuka panel edit sebagai contoh. Panduan tidak mengubah data. Menutup tawaran dengan tanda silang berlaku untuk semua tab Settings, dan sesudahnya panduan tetap bisa dibuka lewat tombol **? Guide**.
+
 ## Status tiket
 
 Delapan status yang sama di semua halaman: Not Started, In Progress, Due Today (end date hari ini), Due Soon (N hari kerja sebelum end date, diatur di Settings, tidak termasuk hari ini), Overdue, Completed On Time, Completed Late, dan Not Proceeded. Badge diberi warna per status. Status tambahan **Completed (no end date)** hanya muncul kalau [impor data tidak lengkap](#impor-data-tidak-lengkap) dipakai. Report dan PDF mengelompokkan Not Started, In Progress, Due Today, dan Due Soon sebagai Active.
