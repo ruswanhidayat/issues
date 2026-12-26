@@ -43,7 +43,7 @@ const GUIDES={
    {set:{ed:{k:'t',i}},el:()=>gSec(gPan(),'PIC when importing'),h:'Who holds the ticket',p:'Import files can have several name columns. Write which one holds the PIC for this type, and which one to use if it is empty.'}]:[]),
   {el:()=>[gCard('Holidays')],h:'Holidays',p:'Add your days off for each year. They are skipped when the app counts how many days a ticket is late, and shown as Off in Workload.'},
   {el:()=>gIn(gCard('Monitoring'),'.chk,.chk+.hlp'),h:'Due Soon and imports',p:'Choose how many working days before the end date a ticket turns Due Soon. Allow incomplete tickets only if your files often miss dates or a PIC.'},
-  {el:()=>gSec(gCard('Monitoring'),'Ticket links'),h:'Ticket links',p:'Paste the web address of a ticket and put {nomor_tiket} where its number goes. Ticket numbers then open the main app.'}]},
+  {el:()=>gSec(gCard('Monitoring'),'Ticket links'),h:'Ticket links',p:'Paste the web address of a ticket and put {nomor_tiket} where its number goes. Ticket numbers in Issues then open the main app.'}]},
  'master.data':()=>[
   {el:()=>gIn(gCard('Backup'),'h2,h2~.bar').slice(0,2),h:'Back up your data',p:'Download backup saves everything except real names to one file.'+(Remote.on?' The server can also make a backup every day, listed under Daily backup.':' Your data is only in this browser, so do this regularly.')},
   {el:()=>gSec(gCard('Backup'),'Restore'),h:'Restore',p:'Restoring replaces everything you have now. It does not add to it, so download a fresh backup first.'},
@@ -79,7 +79,7 @@ const GUIDES={
  tiket:()=>{const id=(($('#tlist [data-a=edit]')||{}).dataset||{}).id,adm=tourAdm();return [
   {el:()=>gAll('.mn .tb'),h:'Find a ticket',p:'Search by number, title, or PIC, and combine it with the filters. Filters stay on when you leave the page, until you select Reset.'},
   {el:()=>gAll('.tsw'),h:'Two quick switches',p:'Needs IKU year shows tickets that count toward IKU but have no year yet. Hide ex hides tickets that involve another unit.'},
-  {el:()=>gAll('#tlist tr').slice(0,6),h:'Read the list',p:'Select a column title to sort. In Status, "Overdue 12d" means 12 working days past the end date.'},
+  {el:()=>gAll('#tlist tr').slice(0,6),h:'Read the list',p:'Select a column title to sort. In Status, "Overdue 12d" means 12 working days past the end date.'+(tkUrl('1')?' Select a ticket number to open it in the main app.':'')},
   ...(id?[{set:{mode:'view',sel:id},el:()=>gAll('aside.pnl'),h:'Ticket details',p:'Select the eye icon to open this panel. '+(adm?'The pencil at the top lets you change the ticket, mark it completed, or set it to Not Proceeded.':'Only an Admin can change a ticket.')}]:[]),
   {el:()=>gAll('#tlist [data-a=chain]').slice(0,1),h:'Related tickets',p:'This icon opens a diagram of the ticket with its parent, child, and related tickets.'},
   ...(adm?[{el:()=>gAll('.mn [data-a=newtiket],.mn [data-a=goimp]'),h:'Add tickets',p:'Add one ticket by hand, or import many at once from a CSV file.'}]:[])]},
