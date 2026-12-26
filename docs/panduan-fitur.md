@@ -22,7 +22,12 @@ Saat pertama kali masuk, aplikasi menampilkan tur 4 sampai 5 langkah yang menyor
 
 Tur bisa dilewati dengan **Skip tour** atau tombol Esc. Untuk membukanya lagi, pilih tombol **?** di header, atau **Take the tour** di menu pada mobile. Penanda "sudah pernah" disimpan di browser, jadi tur muncul sekali lagi di browser atau perangkat lain. User yang kemudian masuk sebagai Admin melihat tur versi Admin.
 
-**Panduan per bagian** baru ada di Settings dan hanya di desktop. Saat sebuah tab pertama kali dibuka, di kanan atas muncul tawaran **Show me around**. Panduannya 3 sampai 6 langkah, menyorot bagian tab itu satu per satu, dan bila perlu membuka panel edit sebagai contoh. Panduan tidak mengubah data. Menutup tawaran dengan tanda silang berlaku untuk semua tab Settings, dan sesudahnya panduan tetap bisa dibuka lewat tombol **? Guide**.
+**Panduan per halaman** ada di semua menu, termasuk Detail BP dan tiap tab Settings, dan hanya di desktop. Saat sebuah halaman pertama kali dibuka, di kanan atas muncul tawaran **Show me around**. Panduannya menyorot bagian halaman itu satu per satu, dan bila perlu membuka panel sebagai contoh. Panduan tidak mengubah data, dan panel yang tadinya terbuka dikembalikan setelah selesai.
+
+- Isinya mengikuti peran dan isi halaman. Bagian yang tidak tampil, misalnya grafik yang dimatikan di **Sections** Report, dilewati.
+- Import punya dua panduan: sebelum file dipilih, dan di layar pratinjau.
+- Menutup tawaran dengan tanda silang berlaku untuk semua halaman. Sesudahnya panduan tetap bisa dibuka lewat tombol **? Guide** di tempat yang sama.
+- Di Issues, panduan tidak bisa dimulai saat form tambah atau edit terbuka, supaya isiannya tidak hilang.
 
 ## Status tiket
 
