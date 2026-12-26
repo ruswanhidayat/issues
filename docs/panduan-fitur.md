@@ -107,6 +107,8 @@ Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC (**Best picks*
 
 Daftar tiket dengan pencarian dan filter status, BP, tipe, dan PIC. Sakelar **Needs IKU year** hanya menampilkan tiket yang tipenya masuk IKU tetapi tahunnya belum ditentukan, dan sakelar **Hide ex** menyembunyikan tiket eksternal (PIC atau BP bertanda ex). Status **Overdue 12d** berarti lewat 12 hari kerja dari end date. Ikon mata membuka detail tiket, dan Admin mengubahnya lewat ikon pensil.
 
+**Nomor tiket sebagai tautan:** di halaman selain Issues (Detail BP, History, Performance, Assignment), nomor tiket membuka tiket itu di Issues beserta panel detailnya. Filter Issues yang sedang aktif dilepas supaya tiketnya pasti terlihat, dan tombol kembali di browser membawa ke halaman asal. Tautan ke aplikasi utama hanya ada di Issues, yaitu nomor tiket di tabel dan di judul panel detail. Polanya diisi di Settings > Tickets > **Ticket links**.
+
 ### Rantai tiket (desktop saja)
 
 Di tabel Issues, tiket yang punya induk, anak, atau tiket terkait memiliki ikon diagram di samping ikon mata. Klik untuk membuka modal berisi
@@ -256,7 +258,7 @@ Tab **People**:
 Tab **Tickets**:
 
 - **Ticket types:** aturan induk, hitungan Dashboard, cara penilaian IKU, dan kolom PIC untuk impor.
-- **Holidays** dan **Monitoring** (batas Due Soon, akhir pekan, impor data tidak lengkap, dan tautan tiket).
+- **Holidays** dan **Monitoring** (batas Due Soon, akhir pekan, impor data tidak lengkap, dan tautan nomor tiket di Issues ke aplikasi utama).
 
 Tab **Data**:
 

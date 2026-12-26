@@ -226,7 +226,7 @@ label.f>input,label.f>select{display:block;width:100%;margin-top:4px}
 .cal .h{min-height:0;background:none;border:0;color:var(--mute);font-weight:500;padding:0}
 .cal .x{background:var(--page)}.smx,.dots{display:none}.flt,.mo-only,.pnh,.fnote,.tws,.onm{display:none}
 .ch{display:flex;align-items:center;gap:6px;margin-top:2px;padding:1px 8px;border-radius:999px;background:var(--tint);white-space:nowrap;color:inherit;text-decoration:none}
-.ch>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.ch .ex{flex:none}
+.ch>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 a.ch:hover{filter:brightness(.95)}
 button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var(--ink);cursor:pointer;width:auto;display:inline-block;padding:1px 8px}
 .cpop{position:fixed;z-index:300;width:320px;background:#fff;border:1px solid var(--tint2);border-radius:14px;box-shadow:0 12px 32px rgba(3,4,94,.18);padding:12px 14px;overflow:auto;font-size:12px}
@@ -644,7 +644,7 @@ table.rpt td[data-l="On-Time Rate"] .rb{width:26px}table.rpt td:not(.rpn){overfl
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261226.5';
+const APP_VERSION='rel.20261226.6';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1521,7 +1521,8 @@ ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}
  if(a.dataset.k==='nokpi'){const P=S.pen;P.year=P.year||defYear();P.ys='blank';P.bp=a.dataset.bp==='__none'?'':a.dataset.bp;P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;return go('penandaan')}
 Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
 ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
-ACT.open=a=>{Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:a.dataset.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:a.dataset.id,errs:[]});go('tiket')};
+/* tampilkan satu tiket di Issues: semua saringan dilepas supaya tiketnya pasti terlihat */
+const tkShow=id=>Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',rp:null,q:id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:id,errs:[]});
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
 
@@ -1768,7 +1769,7 @@ ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k==
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
  const rin=new Set(DB.tickets.map(x=>x.related).filter(Boolean));
- const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" data-mo="edit" data-id="${esc(t.id)}"><td>${yearBadge(t)}</td><td title="${esc(t.id)}">${tkLink(t.id,1)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${t.bp?`<span class="exw"><span class="ext">${esc(t.bp)}</span>${exBp(t.bp)}</span>`:'<span class="tag warn">Not set</span>'}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkLink(t.parent,1):(T(t.type).req&&T(t.type).parents.length?'<span class="tag warn">Not set</span>':'–')}</td><td><span class="exw"><span class="ext">${esc(nm(t.pic))}</span>${exPic(t)}</span></td><td>${dshowE(t.rec)}</td><td>${dshowE(t.start)}–${dshowE(t.end)}</td><td>${stTag(t,1)}</td><td><button class="ib2" data-a="edit" data-id="${esc(t.id)}" aria-label="View ticket ${esc(t.id)}" title="View">${EYE}</button>${chHas(t,rin)?`<button class="ib2 dkonly" data-a="chain" data-id="${esc(t.id)}" aria-label="View ticket chain ${esc(t.id)}" title="View ticket chain">${FLOW}</button>`:''}</td></tr>`).join('');
+ const rows=slice(L,f.page,per).map(t=>`<tr class="${f.sel===t.id?'sel':''}" data-mo="edit" data-id="${esc(t.id)}"><td>${yearBadge(t)}</td><td title="${esc(t.id)}">${tkMain(t.id,1)}</td><td title="${esc(t.title)}">${esc(t.title)}</td><td title="${esc(t.bp)}">${t.bp?`<span class="exw"><span class="ext">${esc(t.bp)}</span>${exBp(t.bp)}</span>`:'<span class="tag warn">Not set</span>'}</td><td title="${esc(t.type)}">${esc(t.type)}</td><td>${t.parent?tkMain(t.parent,1):(T(t.type).req&&T(t.type).parents.length?'<span class="tag warn">Not set</span>':'–')}</td><td><span class="exw"><span class="ext">${esc(nm(t.pic))}</span>${exPic(t)}</span></td><td>${dshowE(t.rec)}</td><td>${dshowE(t.start)}–${dshowE(t.end)}</td><td>${stTag(t,1)}</td><td><button class="ib2" data-a="edit" data-id="${esc(t.id)}" aria-label="View ticket ${esc(t.id)}" title="View">${EYE}</button>${chHas(t,rin)?`<button class="ib2 dkonly" data-a="chain" data-id="${esc(t.id)}" aria-label="View ticket chain ${esc(t.id)}" title="View ticket chain">${FLOW}</button>`:''}</td></tr>`).join('');
  const th=TCOLS.map(([k,l])=>`<th aria-sort="${s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${s.k===k?' on':''}" data-a="tsort" data-k="${k}">${l}<i class="ar ${s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('')+'<th></th>';
  return `<div class="tkw"><table class="nw tk"><colgroup>${TCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}<col style="width:6%"></colgroup><tr>${th}</tr>${rows||'<tr><td colspan="11" class="mut">No matching tickets.</td></tr>'}</table></div>${pager(L.length,f.page,per,'tiket.page')}`;
 }
@@ -1808,7 +1809,7 @@ function editPanel(){
  const vw=S.tiket.mode!=='edit';
  const t=byId(S.tiket.sel);if(!t)return '<p class="sub">Ticket not found.</p>';
  const ty=T(t.type);const ay=ty.kpi?(t.kpiYear===''||t.kpiYear==null?'<span class="tag warn">No IKU year</span>':t.kpiYear==='none'?'<span class="tag">Not measured</span>':`<span class="tag ok">IKU year ${t.kpiYear}</span>`):'';
- return `<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><span>${vw?'Ticket details':'Edit ticket'} ${esc(t.id)}</span><span style="display:flex;gap:2px;flex:none">${isUser()?'':vw?`<button class="ib2 pb" data-a="editmode" aria-label="Edit ticket" title="Edit">${PEN}</button>`:`<button class="ib2 pb" data-a="viewmode" aria-label="Back to view mode" title="View">${EYE}</button>`}</span></h2>${vw?'':''}
+ return `<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><span>${vw?'Ticket details':'Edit ticket'} ${tkMain(t.id,1)}</span><span style="display:flex;gap:2px;flex:none">${isUser()?'':vw?`<button class="ib2 pb" data-a="editmode" aria-label="Edit ticket" title="Edit">${PEN}</button>`:`<button class="ib2 pb" data-a="viewmode" aria-label="Back to view mode" title="View">${EYE}</button>`}</span></h2>${vw?'':''}
 ${S.tiket.errs.length?`<div class="err">${S.tiket.errs.map(esc).join('<br>')}</div>`:''}
 <div class="rule" style="margin:0 0 4px"><div><b>Title</b> ${esc(t.title)}</div><div><b>Type</b> ${esc(t.type)} ${ay}</div><div><b>Recorded</b> ${dshowE(t.rec,1)}</div><div><b>Status</b> ${stTag(t)}</div></div>
 <div class="r2"><label class="f">Parent${ty.req&&ty.parents.length?' (required)':''}<input id="e_parent" data-sg="parent" data-up data-type="${esc(t.type)}" data-self="${esc(t.id)}" autocomplete="off" value="${esc(t.parent||'')}" placeholder="${ty.parents.length?esc(ty.parents.join(' / ')):'No parent for this type'}"${ty.parents.length?'':' disabled'}></label>
@@ -1913,7 +1914,7 @@ function rwTable(){
  const f=S.rw;const L=rwList();const per=rper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'ts',d:-1};
  const fmtTs=ts=>{const s=ts.split('#')[0];const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+' '+DMON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
  const sh=(h,k)=>/^\d{4}-\d\d-\d\d$/.test(h[k])?dshowE(h[k],1):(hVal(h,k)||(h.field==='External date'?'From the start':'–'));
- const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id),r=hReason(h);return `<tr><td>${fmtTs(h.ts)}</td><td>${h.kind?`<b>${esc(h.kind==='p'?nm(h.id):h.id)}</b><small>${h.kind==='p'?'Person':'Business process'}</small>`:`<button class="lnk" data-a="open" data-id="${esc(h.id)}"><b>${esc(h.id)}</b></button><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small>`}</td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">System</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${r?'':' class="nor"'} title="${esc(r)}">${esc(r||'–')}</td></tr>`}).join('');
+ const rows=slice(L,f.page,per).map(h=>{const t=byId(h.id),r=hReason(h);return `<tr><td>${fmtTs(h.ts)}</td><td>${h.kind?`<b>${esc(h.kind==='p'?nm(h.id):h.id)}</b><small>${h.kind==='p'?'Person':'Business process'}</small>`:`<b>${t?tkLink(h.id,1):esc(h.id)}</b><small title="${t?esc(t.title):''}">${t?esc(t.title):''}</small>`}</td><td>${esc(FLB(h.field))}${h.sys?' <span class="tag">System</span>':''}</td><td class="mut" style="text-decoration:line-through" title="${esc(sh(h,'from'))}">${esc(sh(h,'from'))}</td><td title="${esc(sh(h,'to'))}">${esc(sh(h,'to'))}</td><td${r?'':' class="nor"'} title="${esc(r)}">${esc(r||'–')}</td></tr>`}).join('');
  const th=RCOLS.map(([k,l])=>`<th aria-sort="${f.sort&&s.k===k?(s.d>0?'ascending':'descending'):'none'}"><button class="srt${f.sort&&s.k===k?' on':''}" data-a="rsort" data-k="${k}">${l}<i class="ar ${f.sort&&s.k===k?(s.d>0?'asc':'desc'):''}"></i></button></th>`).join('');
  return `<div class="tkw"><table class="nw tk rw"><colgroup>${RCOLS.map(x=>`<col style="width:${x[2]}%">`).join('')}</colgroup><tr>${th}</tr>${rows||'<tr><td colspan="6" class="mut">No changes yet.</td></tr>'}</table></div>${pager(L.length,f.page,per,'rw.page')}`;
 }
@@ -1929,9 +1930,8 @@ INP.rq=a=>{S.rw.q=a.value;S.rw.page=1;clearTimeout(INP._r);INP._r=setTimeout(ren
 CHG.rf=a=>{S.rw.field=a.value;S.rw.page=1;render()};
 
 /* ============ Detail business process: Gantt dan Kalender ============ */
-const ICX='<svg class="ex" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-function calChip(t,td,col){const late=lateT(t,td)?' late':'',st=col&&!late?` style="background:${bpColor(t.bp)[0]};color:${bpColor(t.bp)[1]}"`:'',txt=esc(t.id)+' · '+esc(nm(t.pic))+exPic(t),h=tkUrl(t.id);
- return h?`<a class="ch${late}"${st} href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="${esc(col?t.bp+' · '+t.title:t.title)}"><span>${txt}</span>${ICX}</a>`:`<span class="ch${late}"${st} title="${esc(col?t.bp+' · '+t.title:t.title)}"><span>${txt}</span></span>`}
+function calChip(t,td,col){const late=lateT(t,td)?' late':'',st=col&&!late?` style="background:${bpColor(t.bp)[0]};color:${bpColor(t.bp)[1]}"`:'',txt=esc(t.id)+' · '+esc(nm(t.pic))+exPic(t);
+ return `<a class="ch${late}"${st} href="${esc(tkHash(t.id))}" title="${esc(col?t.bp+' · '+t.title:t.title)}"><span>${txt}</span></a>`}
 const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 ACT.calmore=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  const ds=btn.dataset.d,td=today(),b=S.bp,allBp=b.name==='*';
@@ -2208,7 +2208,7 @@ function ruleCard(){const R=DB.rules;
  return `<div class="card"><h2>Monitoring</h2><label class="chk" style="margin-top:10px">Due Soon starts<input type="number" min="0" value="${R.soon}" data-c="rsoon" aria-label="Due Soon, working days before the end date" style="width:64px">working days before the end date</label>
 <label class="chk" style="margin-top:12px"><input type="checkbox" data-c="rweek"${R.weekend?' checked':''}>Count weekends as working days</label>
 <label class="chk" style="margin-top:12px"><input type="checkbox" data-c="rloose"${R.loose?' checked':''}>Import incomplete tickets</label><p class="hlp">Accepts new tickets with a missing start date, end date, BP, or PIC. Without an end date, a ticket is left out of the on-time rate.</p>
-<hr class="dv"><h3>Ticket links</h3><p class="sub">Turns ticket numbers into links to the main app. Leave empty for no links.</p><input aria-label="Link pattern" data-c="rlink" value="${esc(R.link||'')}" placeholder="https://app.example/browse/{nomor_tiket}" style="width:100%"><p class="hlp">Use {nomor_tiket} where the ticket number goes.</p></div>`}
+<hr class="dv"><h3>Ticket links</h3><p class="sub">Turns ticket numbers in Issues into links to the main app. On other pages, ticket numbers open Issues. Leave empty for no links to the main app.</p><input aria-label="Link pattern" data-c="rlink" value="${esc(R.link||'')}" placeholder="https://app.example/browse/{nomor_tiket}" style="width:100%"><p class="hlp">Use {nomor_tiket} where the ticket number goes.</p></div>`}
 function sysCard(){return `<div class="card"><h2>Test date</h2><p class="sub">The app acts as if today is this date. Leave empty to use the real date.</p><div class="bar"><input id="now_in" type="date" aria-label="Test date" value="${DB.now}" style="width:160px"><button class="btn" data-a="nowset">Apply</button></div>
 <hr class="dv"><h3>Sample data</h3>${Remote.on?'<p class="sub">Not available here, so your real data cannot be replaced.</p>':'<p class="sub">Replaces all data with sample tickets and sets the test date to 15 Jun 2027.</p><div class="bar"><button class="btn" data-a="seed" data-n="12">Small, about 200 tickets</button><button class="btn" data-a="seed" data-n="215">Large, 3,200 tickets</button></div>'}</div>`}
 function bkCard(){const M=S.master;
@@ -2595,7 +2595,10 @@ const PP=15;
 function yearTag(t){const v=t.kpiYear;if(v===''||v==null)return '<span class="tag warn">Not set</span>';if(v==='none')return '<span class="tag yr-none">Not measured</span>';return autoYear(t)===v?'<span class="tag yr-auto">Auto</span>':'<span class="tag yr-man">Manual</span>'}
 const cut=(v,n)=>{v=String(v==null?'':v);return v.length>n?v.slice(0,n)+'...':v};
 function tkUrl(id){const u=(DB.rules.link||'').trim();if(!/^https?:\/\//i.test(u)||!u.includes('{nomor_tiket}'))return '';return u.split('{nomor_tiket}').join(encodeURIComponent(id))}
-function tkLink(id,nb){const h=tkUrl(id),b=nb?'':exBadge(byId(id));if(!h)return esc(id)+b;return `<a class="tl" href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(id)} in the main app">${esc(id)}</a>${b}`}
+/* Nomor tiket di luar menu Issues membuka tiketnya di Issues (tkLink). Hanya Issues yang menautkan ke aplikasi utama (tkMain). */
+const tkHash=id=>'#tiket/'+encodeURIComponent(id);
+function tkLink(id,nb){return `<a class="tl" href="${esc(tkHash(id))}" title="Open ${esc(id)} in Issues">${esc(id)}</a>${nb?'':exBadge(byId(id))}`}
+function tkMain(id,nb){const h=tkUrl(id),b=nb?'':exBadge(byId(id));if(!h)return esc(id)+b;return `<a class="tl" href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(id)} in the main app">${esc(id)}</a>${b}`}
 function bpTag(n){if(!n)return '<span class="no">–</span>';const c=bpColor(n);return `<span class="tag" style="background:${c[0]};color:${c[1]}">${esc(n)}</span>`}
 function yearWarn(t){const v=t.kpiYear;if(typeof v!=='number'||!t.end)return '';const e=+String(t.end).slice(0,4);if(e===v)return '';
  const tip=e>v?'End date in '+e+' is after IKU year '+v+'.':'End date in '+e+' is before IKU year '+v+'.';
@@ -3407,7 +3410,7 @@ function rpChainSvg(c,sel){
  }
  for(const n of c.nodes){const t=n.t,p=pos(n),s=status(t),cl=RPST[s.k],isS=t.id===sel,x=p.x,y=p.y;
   const dt=dshowE(t.start)+' – '+dshowE(t.end,t.start.slice(0,4)!==t.end.slice(0,4));
-  k+=`<a href="${esc(location.href.split('#')[0]+'#tiket/'+encodeURIComponent(t.id))}" target="_blank" rel="noopener" style="cursor:pointer"><title>${esc(t.id+' · '+t.title)}</title><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="#fff" stroke="${isS?'#03045E':'#C9D6E2'}" stroke-width="${isS?2.2:1}"${s.k==='np'?' stroke-dasharray="4 3"':''}/><rect x="${x+1}" y="${y+12}" width="4" height="${H-24}" rx="2" fill="${cl[1]}"/><text x="${x+15}" y="${y+21}" font-size="12.5" font-weight="700" fill="#03045E">${esc(t.id)}</text>${isExt(t)?`<rect x="${(x+15+t.id.length*7.7+4).toFixed(1)}" y="${y+10}" width="17" height="11" rx="5.5" fill="#C2255C"/><text x="${(x+15+t.id.length*7.7+12.5).toFixed(1)}" y="${y+18.6}" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">ex</text>`:''}<text x="${x+W-11}" y="${y+21}" font-size="10.5" font-weight="600" text-anchor="end" fill="${cl[1]}">${cl[0]}</text><text x="${x+15}" y="${y+39}" font-size="11.5" fill="#1B2A41">${esc(rpTr(t.title,30))}</text><text x="${x+15}" y="${y+56}" font-size="10.5" fill="#6B7A8C">${esc(rpTr(t.type+' · '+nm(t.pic),34))}</text><text x="${x+15}" y="${y+73}" font-size="10.5" fill="#6B7A8C">${esc(dt)}</text></a>`}
+  k+=`<a href="${esc(location.href.split('#')[0]+tkHash(t.id))}" target="_blank" rel="noopener" style="cursor:pointer"><title>${esc(t.id+' · '+t.title)}</title><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="12" fill="#fff" stroke="${isS?'#03045E':'#C9D6E2'}" stroke-width="${isS?2.2:1}"${s.k==='np'?' stroke-dasharray="4 3"':''}/><rect x="${x+1}" y="${y+12}" width="4" height="${H-24}" rx="2" fill="${cl[1]}"/><text x="${x+15}" y="${y+21}" font-size="12.5" font-weight="700" fill="#03045E">${esc(t.id)}</text>${isExt(t)?`<rect x="${(x+15+t.id.length*7.7+4).toFixed(1)}" y="${y+10}" width="17" height="11" rx="5.5" fill="#C2255C"/><text x="${(x+15+t.id.length*7.7+12.5).toFixed(1)}" y="${y+18.6}" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">ex</text>`:''}<text x="${x+W-11}" y="${y+21}" font-size="10.5" font-weight="600" text-anchor="end" fill="${cl[1]}">${cl[0]}</text><text x="${x+15}" y="${y+39}" font-size="11.5" fill="#1B2A41">${esc(rpTr(t.title,30))}</text><text x="${x+15}" y="${y+56}" font-size="10.5" fill="#6B7A8C">${esc(rpTr(t.type+' · '+nm(t.pic),34))}</text><text x="${x+15}" y="${y+73}" font-size="10.5" fill="#6B7A8C">${esc(dt)}</text></a>`}
  return `<svg viewBox="0 0 ${VW} ${VH}" style="width:${VW}px;max-width:100%;height:auto;display:block" font-family="inherit" role="img" aria-label="Ticket chain diagram">${e}${k}</svg>`;
 }
 
@@ -3469,7 +3472,7 @@ const GUIDES={
    {set:{ed:{k:'t',i}},el:()=>gSec(gPan(),'PIC when importing'),h:'Who holds the ticket',p:'Import files can have several name columns. Write which one holds the PIC for this type, and which one to use if it is empty.'}]:[]),
   {el:()=>[gCard('Holidays')],h:'Holidays',p:'Add your days off for each year. They are skipped when the app counts how many days a ticket is late, and shown as Off in Workload.'},
   {el:()=>gIn(gCard('Monitoring'),'.chk,.chk+.hlp'),h:'Due Soon and imports',p:'Choose how many working days before the end date a ticket turns Due Soon. Allow incomplete tickets only if your files often miss dates or a PIC.'},
-  {el:()=>gSec(gCard('Monitoring'),'Ticket links'),h:'Ticket links',p:'Paste the web address of a ticket and put {nomor_tiket} where its number goes. Ticket numbers then open the main app.'}]},
+  {el:()=>gSec(gCard('Monitoring'),'Ticket links'),h:'Ticket links',p:'Paste the web address of a ticket and put {nomor_tiket} where its number goes. Ticket numbers in Issues then open the main app.'}]},
  'master.data':()=>[
   {el:()=>gIn(gCard('Backup'),'h2,h2~.bar').slice(0,2),h:'Back up your data',p:'Download backup saves everything except real names to one file.'+(Remote.on?' The server can also make a backup every day, listed under Daily backup.':' Your data is only in this browser, so do this regularly.')},
   {el:()=>gSec(gCard('Backup'),'Restore'),h:'Restore',p:'Restoring replaces everything you have now. It does not add to it, so download a fresh backup first.'},
@@ -3505,7 +3508,7 @@ const GUIDES={
  tiket:()=>{const id=(($('#tlist [data-a=edit]')||{}).dataset||{}).id,adm=tourAdm();return [
   {el:()=>gAll('.mn .tb'),h:'Find a ticket',p:'Search by number, title, or PIC, and combine it with the filters. Filters stay on when you leave the page, until you select Reset.'},
   {el:()=>gAll('.tsw'),h:'Two quick switches',p:'Needs IKU year shows tickets that count toward IKU but have no year yet. Hide ex hides tickets that involve another unit.'},
-  {el:()=>gAll('#tlist tr').slice(0,6),h:'Read the list',p:'Select a column title to sort. In Status, "Overdue 12d" means 12 working days past the end date.'},
+  {el:()=>gAll('#tlist tr').slice(0,6),h:'Read the list',p:'Select a column title to sort. In Status, "Overdue 12d" means 12 working days past the end date.'+(tkUrl('1')?' Select a ticket number to open it in the main app.':'')},
   ...(id?[{set:{mode:'view',sel:id},el:()=>gAll('aside.pnl'),h:'Ticket details',p:'Select the eye icon to open this panel. '+(adm?'The pencil at the top lets you change the ticket, mark it completed, or set it to Not Proceeded.':'Only an Admin can change a ticket.')}]:[]),
   {el:()=>gAll('#tlist [data-a=chain]').slice(0,1),h:'Related tickets',p:'This icon opens a diagram of the ticket with its parent, child, and related tickets.'},
   ...(adm?[{el:()=>gAll('.mn [data-a=newtiket],.mn [data-a=goimp]'),h:'Add tickets',p:'Add one ticket by hand, or import many at once from a CSV file.'}]:[])]},
@@ -3674,9 +3677,13 @@ document.addEventListener('dragend',()=>{dragPayload=null;document.querySelector
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z||dragPayload==null)return;e.preventDefault();const p=dragPayload;dragPayload=null;try{fbDrop(p,z.dataset.drop)}catch(x){console.error(x)}render()});
 function routeHash(){const [p,id]=location.hash.slice(1).split('/');if(!PAGES[p])return false;S.page=p;
  if(p==='tiket'&&id){let t=null;try{t=byId(decodeURIComponent(id))}catch(e){}
-  if(t)Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
+  if(t)tkShow(t.id)}
  return true}
-window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){fsClose();routeHash();render()}});
+/* posisi gulir halaman asal saat nomor tiketnya diklik, dipulihkan ketika kembali dari Issues */
+let TKRET=null;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#tiket/"]');if(a)TKRET={h:a.getAttribute('href'),p:S.page,y:window.scrollY}});
+window.addEventListener('hashchange',e=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){fsClose();routeHash();render();
+ if(id)window.scrollTo(0,0);else if(TKRET&&TKRET.p===p&&e.oldURL.endsWith(TKRET.h)){window.scrollTo(0,TKRET.y);TKRET=null}}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
 (async function(){
  const rem=await Remote.detect();
@@ -3813,6 +3820,7 @@ function ovSync(){
 window.addEventListener('popstate',()=>{
  const n=ovHave();if(!n)try{history.scrollRestoration='auto'}catch(e){}
  if(OVP){clearTimeout(OVP);OVP=0;ovSync();return}
+ const hp=location.hash.slice(1).split('/')[0];if(PAGES[hp]&&hp!==S.page)return; // pindah halaman: hashchange menyusul, lalu ovSync jalan setelah render
  let L=ovLayers();for(let g=0;L.length>n&&g<5;g++){L.pop()();L=ovLayers()}
  ovSync()});
 new MutationObserver(ovSync).observe(document.body,{childList:true});

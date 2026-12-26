@@ -30,9 +30,13 @@ document.addEventListener('dragend',()=>{dragPayload=null;document.querySelector
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z||dragPayload==null)return;e.preventDefault();const p=dragPayload;dragPayload=null;try{fbDrop(p,z.dataset.drop)}catch(x){console.error(x)}render()});
 function routeHash(){const [p,id]=location.hash.slice(1).split('/');if(!PAGES[p])return false;S.page=p;
  if(p==='tiket'&&id){let t=null;try{t=byId(decodeURIComponent(id))}catch(e){}
-  if(t)Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',q:t.id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:t.id,errs:[]})}
+  if(t)tkShow(t.id)}
  return true}
-window.addEventListener('hashchange',()=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){fsClose();routeHash();render()}});
+/* posisi gulir halaman asal saat nomor tiketnya diklik, dipulihkan ketika kembali dari Issues */
+let TKRET=null;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#tiket/"]');if(a)TKRET={h:a.getAttribute('href'),p:S.page,y:window.scrollY}});
+window.addEventListener('hashchange',e=>{const [p,id]=location.hash.slice(1).split('/');if(PAGES[p]&&(p!==S.page||id)){fsClose();routeHash();render();
+ if(id)window.scrollTo(0,0);else if(TKRET&&TKRET.p===p&&e.oldURL.endsWith(TKRET.h)){window.scrollTo(0,TKRET.y);TKRET=null}}});
 document.addEventListener('submit',e=>{if(e.target&&e.target.dataset&&e.target.dataset.form==='login'){e.preventDefault();ACT.login()}});
 (async function(){
  const rem=await Remote.detect();
@@ -169,6 +173,7 @@ function ovSync(){
 window.addEventListener('popstate',()=>{
  const n=ovHave();if(!n)try{history.scrollRestoration='auto'}catch(e){}
  if(OVP){clearTimeout(OVP);OVP=0;ovSync();return}
+ const hp=location.hash.slice(1).split('/')[0];if(PAGES[hp]&&hp!==S.page)return; // pindah halaman: hashchange menyusul, lalu ovSync jalan setelah render
  let L=ovLayers();for(let g=0;L.length>n&&g<5;g++){L.pop()();L=ovLayers()}
  ovSync()});
 new MutationObserver(ovSync).observe(document.body,{childList:true});
