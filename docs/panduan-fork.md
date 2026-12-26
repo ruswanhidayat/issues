@@ -72,7 +72,7 @@ Pengaturan di Vercel (sekali saja):
 
 Pembaruan hanya mengubah kode, bukan data di Neon. Bila perlu, unduh cadangan dulu dari Settings > Data.
 
-Admin otomatis mengecek versi repo asli saat masuk. Kalau ada versi yang lebih baru, muncul titik merah di menu Settings, dan kartu **App version** (Settings > Data) menampilkan catatan tiap versi di antara yang terpasang dan yang terbaru. Pengecekan dilakukan server (bukan browser), jadi repo asli harus **public**.
+Admin otomatis mengecek versi repo asli saat masuk. Kalau ada versi yang lebih baru, muncul titik oranye di menu Settings (di HP juga ada **Update available** di menu), dan kartu **App version** (Settings > Data) menampilkan catatan tiap versi di antara yang terpasang dan yang terbaru. Pengecekan dilakukan server (bukan browser), jadi repo asli harus **public**.
 
 Ada tiga cara mengambilnya:
 

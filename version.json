@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261226.4",
+  "version": "rel.20261226.5",
   "notes": [
+    "Documentation: the README and guides now cover how the app works on phones and the step by step guide on each page. The app itself has not changed.",
     "Every page now has its own step by step guide on desktop, in the same style as Settings: Dashboard, BP details, Workload, Issues, History, Report, Import, Assignment, and Performance.",
     "The guide is offered the first time you open a page. Closing the offer hides it on every page, and the Guide button always opens it again.",
     "Assignment is explained in three steps, and Performance shows how the unit result is made with your own numbers.",
@@ -9,10 +10,15 @@
     "Phone menu: the bottom part is tidier. Your account and Sign out come first, with the data date, app version and Take the tour on one small line below.",
     "On phones, the back button or back gesture now closes what is open first: a list, then the panel, menu or filter. With nothing open it goes back a page as before.",
     "Phone menu: the app version is now shown at the bottom, with a link when an update is available.",
-    "On phones, tapping outside an open list now only closes the list. The panel behind it stays open and nothing else is tapped.",
-    "Issues filter on phones: new Sort by and Order, with the same columns as the table on desktop. Reset puts the newest ID first again."
+    "On phones, tapping outside an open list now only closes the list. The panel behind it stays open and nothing else is tapped."
   ],
   "releases": [
+    {
+      "version": "rel.20261226.5",
+      "notes": [
+        "Documentation: the README and guides now cover how the app works on phones and the step by step guide on each page. The app itself has not changed."
+      ]
+    },
     {
       "version": "rel.20261226.4",
       "notes": [
