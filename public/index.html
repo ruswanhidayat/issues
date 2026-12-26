@@ -644,7 +644,7 @@ table.rpt td[data-l="On-Time Rate"] .rb{width:26px}table.rpt td:not(.rpn){overfl
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261226.7';
+const APP_VERSION='rel.20261226.8';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2784,9 +2784,9 @@ const RPST=Object.fromEntries(STK.map(k=>[k,[ST[k].n,ST[k].c]]));
 const rpDonParts=D=>[{g:'cot',name:'Completed On Time',v:D.tot.cot,c:ST.cot.c,t:'#FFFFFF'},{g:'cl',name:'Completed Late',v:D.tot.cl,c:ST.cl.c,t:'#FFFFFF'},{g:'act',name:'Active',v:D.tot.act,c:'#90E0EF',t:'#1B2A41'},{g:'od',name:'Overdue',v:D.tot.od,c:ST.od.c,t:'#FFFFFF'},{g:'np',name:'Not Proceeded',v:D.tot.np,c:ST.np.c,t:'#1B2A41'}].concat(D.tot.cu?[{g:'cu',name:ST.cu.n,v:D.tot.cu,c:ST.cu.c,t:'#1B2A41'}]:[]);
 const rpTileList=(D,u)=>[['Total tickets',D.tot.n,D.tot.cu?D.tot.cu+' completed without an end date':'',null],['Completed On Time',D.tot.cot,'',ST.cot.c],['Completed Late',D.tot.cl,'',ST.cl.c],['Active',D.tot.act,'',ST.ip.c],['Overdue',D.tot.od,'',ST.od.c],['Not Proceeded',D.tot.np,u.n?pctE(u.cxp):'',ST.np.c],['On-Time Rate',u.ont==null?'–':pctE(u.ont),'of completed tickets',null],['Average Delay',u.lateAvg==null?'–':numE(u.lateAvg),'workdays, late tickets',null]];
 const rpTr=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s};
-/* Skala grafik jumlah: garis teratas adalah nilai tertinggi yang dibulatkan ke atas pada angka depannya (79 jadi 80, 194 jadi 200, 230 jadi 300).
-   step: jarak antar garis, selalu bilangan bulat dan habis membagi garis teratas */
-const rpNice=m=>{m=Math.max(1,Math.ceil(m));const b=Math.pow(10,String(m).length-1),k=Math.ceil(m/b),top=k*b;return {top,step:k===1||k===10?(top>=100?top/4:top===10?2:1):k===2&&b>1?b/2:k===6||k===8?2*b:k===9?3*b:b}};
+/* Skala grafik jumlah. Jarak antar garis (step) menurut nilai tertinggi: sampai 200 per 20, sampai 500 per 50, sampai 1000 per 100; di atasnya 200, 500, 1000, dst.
+   Nilai kecil per 1 (sampai 10) atau per 2 (sampai 20). Garis teratas: kelipatan step terdekat di atas nilai tertinggi, paling banyak 10 garis di atas nol */
+const rpNice=m=>{m=Math.max(1,Math.ceil(m));let step=m<=10?1:m<=20?2:m<=200?20:m<=500?50:100;for(let b=100;m>step*10;b*=10)step=[1,2,5,10].map(x=>x*b).find(x=>m<=x*10)||step;return {top:Math.ceil(m/step)*step,step}};
 const NOBP='(No BP)';
 // bagian Report yang bisa disembunyikan (kartu angka selalu tampil); pilihan disimpan di browser dan menentukan isi PDF
 const RPSEC=[['mon','Completion','Charts'],['rate','Monthly rate','Charts'],['blg','Backlog','Charts'],['bp','Tickets by business process','Charts'],['don','Ticket status','Charts'],['pbp','Performance by business process','Performance'],['ppic','Performance by person','Performance'],['t1','Time to complete, from start date','Time to complete'],['t2','Time to complete, from recorded date','Time to complete']];

@@ -140,7 +140,7 @@ Isi halaman:
 - **Performance** per BP dan per personil (Completed, On-Time Rate, Average Delay, Not Proceeded), 10 teratas atau semua.
 - **Time to complete** per jenis tiket (Plan dibanding Actual), dari tanggal mulai dan dari tanggal rekam. Tidak pernah minus: tiket yang selesai sebelum tanggal mulai atau rekamnya dihitung 0 hari kerja.
 
-Garis teratas di Completion dan Backlog mengikuti nilai tertinggi pada periode yang tampil, dibulatkan ke atas pada angka depannya: 79 jadi 80, 194 jadi 200, 230 jadi 300. Monthly rate selalu 0-100%.
+Garis teratas di Completion dan Backlog mengikuti nilai tertinggi pada periode yang tampil, dibulatkan ke garis terdekat di atasnya. Jarak antar garis: per 20 kalau nilai tertingginya sampai 200, per 50 sampai 500, dan per 100 di atas itu (misalnya 130 jadi 140, 230 jadi 250). Garisnya paling banyak 10, jadi di atas 1.000 jaraknya membesar (200, 500, dan seterusnya). Nilai sampai 20 memakai jarak 1 atau 2. Monthly rate selalu 0-100%.
 
 Tinggi batang sesuai skala, dan tinggi blok di dalamnya sebanding dengan angkanya; hanya blok yang nyaris tidak terlihat ditebalkan sedikit. Di ketiga grafik bulanan, hover di batang (atau tap di mana saja pada kolom bulannya di layar sentuh) membuka kotak info: judul, lalu satu baris per poin dengan kotak warna yang sama dengan legenda. Di desktop, klik batangnya untuk membuka daftar tiketnya di Issues; di layar sentuh, tap baris yang angkanya bergaris bawah. Persentase hanya teks, karena bukan jumlah tiket. Di grafik lain, tap menampilkan nama bagian dan link ke daftar tiketnya. Arti istilah muncul saat kursor diarahkan ke legenda.
 
