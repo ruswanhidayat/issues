@@ -639,7 +639,7 @@ table.rpt td[data-l="On-Time Rate"] .rb{width:26px}table.rpt td:not(.rpn){overfl
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261225.36';
+const APP_VERSION='rel.20261226';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1367,7 +1367,8 @@ ACT.mmenu=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
  bd.innerHTML=`<div class="mbd" data-x></div><nav class="mpn" aria-label="Main menu"><i class="mgr"></i>${it('ringkasan','Dashboard')}${it('cek','Workload')}${it('tiket','Issues')}${it('riwayat','History')}${it('report','Report')}${adm?it('master','Settings'):''}<b class="mgl">IKU</b>${adm?it('penandaan','Assignment'):''}${it('capaian','Performance')}<div class="mft">${wr}${sim}${Remote.on&&Remote.role!=='admin'?`<div class="ldn m"><input id="ref_um" type="file" accept=".csv,.txt,text/csv" data-c="reffileu" tabindex="-1"><button type="button" class="btn" data-a="pickfile" data-for="ref_um">Load staff names (CSV)</button></div>`:''}<div class="masof">Data as of <b>${impAsOf(1,DMON)||'no imports yet'}</b><button type="button" class="lnk" data-a="tour">Take the tour</button></div><div class="masof">App version <b>${esc(APP_VERSION)}</b>${updAvail()?'<button type="button" class="lnk" data-a="goupd">Update available</button>':''}</div>${me}</div></nav>`;
  document.body.appendChild(bd);btn.setAttribute('aria-expanded','true');DD={el:bd,sel:btn};
  bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
-function go(p){S.page=p;if(location.hash!=='#'+p){try{location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
+const ovHave=()=>(history.state&&history.state.ov)||0; // jumlah lapisan yang tercatat di riwayat, lihat ovSync di 06-boot
+function go(p){S.page=p;if(location.hash!=='#'+p){try{if(ovHave())history.replaceState(null,'','#'+p);else location.hash=p}catch(e){}}window.scrollTo(0,0);render()}
 ACT.goupd=()=>{Object.assign(S.master,{tab:'data',ed:null});go('master')};
 ACT.nav=a=>go(a.dataset.p);
 ACT.pg=a=>{const [o,k]=a.dataset.k.split('.');const go=a.dataset.go,pg=+a.dataset.pages||1;S[o][k]=go==='first'?1:go==='last'?pg:Math.max(1,Math.min(pg,S[o][k]+(go==='prev'?-1:1)));render()};
@@ -3634,6 +3635,31 @@ if(window.visualViewport){const vv=visualViewport;let kb=0;const f=()=>{const h=
  const a=document.activeElement;if(n&&a&&a.closest('aside.pnl'))a.scrollIntoView({block:'nearest'})};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 let rzT=0;window.addEventListener('resize',()=>{if(SGV&&document.activeElement===SGV.inp){sgOpen(SGV.inp);return}ddClose();if(S.page!=='ringkasan'&&S.page!=='cek'&&S.page!=='tiket'&&S.page!=='riwayat'&&S.page!=='bp'&&S.page!=='report')return;clearTimeout(rzT);rzT=setTimeout(()=>{if((S.page==='ringkasan'||S.page==='cek'||S.page==='tiket'||S.page==='riwayat'||S.page==='bp'||S.page==='report')&&!(Remote.on&&!Remote.authed))render()},250)});
 window.addEventListener('scroll',e=>{if(SGV&&!(e.target.classList&&e.target.classList.contains('dd'))){if(document.activeElement===SGV.inp)sgOpen(SGV.inp);else sgClose()}if(DD&&!(DD.hold>performance.now())&&!(e.target.classList&&DD.el.contains(e.target)))ddClose()},true);
+
+/* Tombol kembali HP: menutup lapisan teratas (dropdown, panel, menu, filter, tur) dulu, baru pindah halaman.
+   Tiap lapisan yang terbuka punya satu entri riwayat {ov:n}. Kalau lapisan ditutup lewat tombol di layar, entrinya dibuang dengan history.go. */
+function ovLayers(){
+ if(innerWidth>1320||(Remote.on&&!Remote.authed))return [];
+ if(TOUR)return [()=>tourEnd(true)];
+ const L=[];
+ if(document.querySelector('#app aside.pnl:not(.idle)'))L.push(S.page==='tiket'?ACT.closepanel:S.page==='master'?ACT.edclose:ACT.pencancel);
+ if(document.querySelector('.fsheet'))L.push(fsClose);
+ if(DD||SGV)L.push(()=>{const i=SGV&&SGV.inp;ddClose();if(i)i.blur()});
+ return L}
+let OVP=0; // menunggu history.go milik sendiri selesai
+function ovSync(){
+ if(OVP)return;const want=ovLayers().length;let have=ovHave();
+ try{
+  if(want>have){if(!have)history.scrollRestoration='manual';while(have<want)history.pushState({ov:++have},'')}
+  else if(want<have){OVP=setTimeout(()=>{OVP=0;ovSync()},1000);history.go(want-have)}
+ }catch(e){}}
+window.addEventListener('popstate',()=>{
+ const n=ovHave();if(!n)try{history.scrollRestoration='auto'}catch(e){}
+ if(OVP){clearTimeout(OVP);OVP=0;ovSync();return}
+ let L=ovLayers();for(let g=0;L.length>n&&g<5;g++){L.pop()();L=ovLayers()}
+ ovSync()});
+new MutationObserver(ovSync).observe(document.body,{childList:true});
+new MutationObserver(ovSync).observe(document.getElementById('app'),{childList:true});
 
 const BTT=document.createElement('button');BTT.type='button';BTT.id='btt';BTT.setAttribute('aria-label','Kembali ke atas');BTT.title='Kembali ke atas';BTT.hidden=true;BTT.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';document.body.appendChild(BTT);
 function bttUpd(){const d=document.documentElement,y=window.scrollY||d.scrollTop||0;BTT.hidden=!(d.scrollHeight>innerHeight*1.2&&y>300)}
