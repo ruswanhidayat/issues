@@ -307,12 +307,12 @@ ${nb.length?`<div class="ib"><div class="ih"><b>Missing BP or parent</b><span cl
 <div class="ib"><div class="ih"><b>${w.next?'Due Next Week':'Due This Week'}</b><span class="tag">${nTk(dueL.length)}</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">None.</p>'}</div></div></div>
 ${qbarHtml(y)}</div></div>`;
 };
-ACT.card=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
-ACT.attnobp=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
+ACT.card=a=>{Object.assign(S.tiket,{cf:'',ct:'',rp:null,noext:false,card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
+ACT.attnobp=a=>{Object.assign(S.tiket,{cf:'',ct:'',rp:null,noext:false,card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
 ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}
  if(a.dataset.k==='nokpi'){const P=S.pen;P.year=P.year||defYear();P.ys='blank';P.bp=a.dataset.bp==='__none'?'':a.dataset.bp;P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;return go('penandaan')}
-Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
-ACT.attdue=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
+Object.assign(S.tiket,{cf:'',ct:'',rp:null,noext:false,card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
+ACT.attdue=a=>{Object.assign(S.tiket,{cf:'',ct:'',rp:null,noext:false,card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
 /* tampilkan satu tiket di Issues: semua saringan dilepas supaya tiketnya pasti terlihat */
 const tkShow=id=>Object.assign(S.tiket,{cf:'',ct:'',nokpi:false,noext:false,due:'',ld:'',card:'',rp:null,q:id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:id,errs:[]});
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};

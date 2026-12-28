@@ -66,7 +66,7 @@ Tiket induk, anak, atau tiket lain milik unit lain boleh ikut diimpor supaya ran
 
 Kedua sumbu ini berdiri sendiri. Tiket dengan PIC milik unitmu tetap masuk capaian personil walaupun BP-nya eksternal, dan tiket dengan BP milikmu tetap masuk capaian BP walaupun PIC-nya eksternal. Tiket keluar dari angka keseluruhan hanya kalau PIC dan BP-nya sama-sama eksternal.
 
-Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (Issues, Assignment, diagram rantai), dan Issues punya sakelar **Hide ex** untuk menyembunyikannya. Specialist dan Lead Specialist yang tiketnya berinduk tiket milik personil eksternal dinilai dari tiket miliknya sendiri, bukan dari induk. Impor tidak menandai apa pun otomatis: personil dan BP baru dibuat seperti biasa dan namanya dicatat di log impor, lalu kamu yang menandai External.
+Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (Issues, Assignment, diagram rantai), dan Issues punya filter **Hide external** untuk menyembunyikannya. Specialist dan Lead Specialist yang tiketnya berinduk tiket milik personil eksternal dinilai dari tiket miliknya sendiri, bukan dari induk. Impor tidak menandai apa pun otomatis: personil dan BP baru dibuat seperti biasa dan namanya dicatat di log impor, lalu kamu yang menandai External.
 
 ### Status eksternal per periode
 
@@ -105,7 +105,9 @@ Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC (**Best picks*
 
 ## Issues dan rantai tiket
 
-Daftar tiket dengan pencarian dan filter status, BP, tipe, dan PIC. Sakelar **Needs IKU year** hanya menampilkan tiket yang tipenya masuk IKU tetapi tahunnya belum ditentukan, dan sakelar **Hide ex** menyembunyikan tiket eksternal (PIC atau BP bertanda ex). Tombol **Completed** menampilkan tiket yang selesai pada tanggal tertentu atau di antara dua tanggal: isi **Completed from**, dan **Completed to** otomatis sama untuk satu hari. Salah satunya boleh dikosongkan. Di HP isiannya ada di tombol **Filter**. Hasilnya ikut ke Export CSV sesuai filter Issues. Status **Overdue 12d** berarti lewat 12 hari kerja dari end date. Ikon mata membuka detail tiket, dan Admin mengubahnya lewat ikon pensil.
+Daftar tiket dengan pencarian dan satu tombol **Filter**. Di desktop tombolnya membuka kartu yang melayang di atas tabel, di HP membuka lembar dari bawah. Isinya status, BP, tipe, PIC, tanggal selesai (**Completed from** dan **Completed to**), **Needs IKU year** (tiket yang tipenya masuk IKU tetapi tahunnya belum ditentukan), dan **Hide external** (menyembunyikan tiket dengan PIC atau BP bertanda ex). Filter berlaku setelah **Apply**, lalu kartunya menutup. Untuk satu hari cukup isi Completed from, dan salah satu tanggal boleh dikosongkan.
+
+Filter yang aktif tampil sebagai chip kecil di bawah pencarian. Hapus satu per satu lewat ✕ atau semuanya lewat **Clear all**. Tautan dari Report, Dashboard, dan Workload memasang filternya sendiri, yang juga tampil sebagai chip. Hasil filter ikut ke Export CSV sesuai filter Issues. Status **Overdue 12d** berarti lewat 12 hari kerja dari end date. Ikon mata membuka detail tiket, dan Admin mengubahnya lewat ikon pensil.
 
 **Nomor tiket sebagai tautan:** di halaman selain Issues (Detail BP, History, Performance, Assignment), nomor tiket membuka tiket itu di Issues beserta panel detailnya. Filter Issues yang sedang aktif dilepas supaya tiketnya pasti terlihat, dan tombol kembali di browser membawa ke halaman asal. Tautan ke aplikasi utama hanya ada di Issues, yaitu nomor tiket di tabel dan di judul panel detail. Polanya diisi di Settings > Tickets > **Ticket links**.
 

@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261228**. Versi yang terpasang tampil di halaman masuk, di header (di HP: di bagian bawah menu), dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261228.2**. Versi yang terpasang tampil di halaman masuk, di header (di HP: di bagian bawah menu), dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,14 @@ Catatan yang sama tampil di file ini dan di kartu App version.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261228.2
+
+28 Desember 2026
+
+- Issues: all filters are now in one Filter button, which opens a card over the list, so the list has more room. The filters take effect when you select Apply.
+- Issues: active filters are listed below the search box, where you can remove them one by one or all at once. This includes filters set by links from Report, Dashboard, and Workload.
+- Links from Dashboard now clear a filter left over from Report, so the list matches the number you selected.
 
 ### rel.20261228
 
