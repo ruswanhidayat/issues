@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261226.8**. Versi yang terpasang tampil di halaman masuk, di header (di HP: di bagian bawah menu), dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261228**. Versi yang terpasang tampil di halaman masuk, di header (di HP: di bagian bawah menu), dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,12 @@ Catatan yang sama tampil di file ini dan di kartu App version.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261228
+
+28 Desember 2026
+
+- Issues: the new Completed button shows tickets completed on a date or between two dates. Fill in the first date and the second follows, so one day needs only one entry. It works together with the other filters and Export CSV. On phones it is in Filter.
 
 ### rel.20261226.8
 

@@ -362,7 +362,7 @@ function rpMatch(t,p){
  if(p.p!==undefined){const q=personOf(t.pic);if(t.pic!==p.p||extP(t)||(q&&q.level==='Manager'))return false}
  return true;
 }
-ACT.rpgo=a=>{let j;try{j=JSON.parse(a.dataset.j)}catch(e){return}Object.assign(S.tiket,{rp:j,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,noext:false,card:'',due:'',ld:''});go('tiket')};
+ACT.rpgo=a=>{let j;try{j=JSON.parse(a.dataset.j)}catch(e){return}Object.assign(S.tiket,{rp:j,cf:'',ct:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,noext:false,card:'',due:'',ld:''});go('tiket')};
 /* Kotak info grafik bulanan (hover di desktop, tap di layar sentuh): judul, lalu satu baris per poin dengan kotak warna yang sama dengan legenda. Setelah tap, angkanya membuka Issues; saat hover kotaknya hanya info (tidak menghalangi batang di bawahnya) dan batangnya yang diklik.
    Di layar sentuh seluruh kolom bulan bisa di-tap, karena batangnya terlalu tipis untuk jari */
 const rpLk=(n,j)=>n?`<button type="button" class="lnk"${rpGo(j)} aria-label="${nTk(n)}, open in Issues">${n}</button>`:'<b>0</b>';

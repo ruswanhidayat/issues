@@ -105,7 +105,7 @@ Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC (**Best picks*
 
 ## Issues dan rantai tiket
 
-Daftar tiket dengan pencarian dan filter status, BP, tipe, dan PIC. Sakelar **Needs IKU year** hanya menampilkan tiket yang tipenya masuk IKU tetapi tahunnya belum ditentukan, dan sakelar **Hide ex** menyembunyikan tiket eksternal (PIC atau BP bertanda ex). Status **Overdue 12d** berarti lewat 12 hari kerja dari end date. Ikon mata membuka detail tiket, dan Admin mengubahnya lewat ikon pensil.
+Daftar tiket dengan pencarian dan filter status, BP, tipe, dan PIC. Sakelar **Needs IKU year** hanya menampilkan tiket yang tipenya masuk IKU tetapi tahunnya belum ditentukan, dan sakelar **Hide ex** menyembunyikan tiket eksternal (PIC atau BP bertanda ex). Tombol **Completed** menampilkan tiket yang selesai pada tanggal tertentu atau di antara dua tanggal: isi **Completed from**, dan **Completed to** otomatis sama untuk satu hari. Salah satunya boleh dikosongkan. Di HP isiannya ada di tombol **Filter**. Hasilnya ikut ke Export CSV sesuai filter Issues. Status **Overdue 12d** berarti lewat 12 hari kerja dari end date. Ikon mata membuka detail tiket, dan Admin mengubahnya lewat ikon pensil.
 
 **Nomor tiket sebagai tautan:** di halaman selain Issues (Detail BP, History, Performance, Assignment), nomor tiket membuka tiket itu di Issues beserta panel detailnya. Filter Issues yang sedang aktif dilepas supaya tiketnya pasti terlihat, dan tombol kembali di browser membawa ke halaman asal. Tautan ke aplikasi utama hanya ada di Issues, yaitu nomor tiket di tabel dan di judul panel detail. Polanya diisi di Settings > Tickets > **Ticket links**.
 

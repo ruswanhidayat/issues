@@ -344,6 +344,8 @@ button.ch.more{border:0;font:inherit;font-size:12px;background:#D2E3EE;color:var
 .dd.sg div{display:flex;gap:10px;align-items:baseline}.dd.sg b{font-weight:600;flex:none}.dd.sg span{color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .tkl{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}.tkl>.bar{margin:0;gap:8px}.tkl>.bar>.btn{padding:0 14px}.tkl>.bar>.clr{flex:1 1 110px;min-width:100px;max-width:240px;width:auto!important}.tkl>.sub,.tkl>.okm{margin:0}
 .tb{display:flex;flex-direction:column;gap:10px}.tb>.bar{margin:0;gap:8px}.tb>.bar.b1>.clr{flex:1 1 auto;min-width:120px;max-width:none;width:auto!important}.tb>.bar.b1>.btn{padding:0 14px}
+@media (min-width:1321px){.bar.b1:has(.cfb){flex-wrap:nowrap}.bar.b1:has(.cfb)>*{flex-shrink:0}.tb>.bar.b1>.clr:has(#tq){flex:0 1 340px}.bar.b1>.cfb{flex-shrink:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.cfb.on{border-color:var(--ac);background-color:var(--tint);color:var(--ink)}.cfp{width:340px}.cfp .f{margin:4px 0 0;min-width:0}.cfp .fsb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cfp input{width:100%}
+@media (max-width:1320px){.cfb{display:none!important}}
 .tkpg table.tk{table-layout:fixed}.tkpg table.tk td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:44px;padding:0 8px;vertical-align:middle}.tkpg table.tk th{height:40px}
 .tkpg table.tk.rw td{height:52px}.tkpg table.tk td small{display:block;overflow:hidden;text-overflow:ellipsis}.tkpg table.tk td .lnk{padding:0}
 .sumg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;align-items:stretch}
@@ -644,7 +646,7 @@ table.rpt td[data-l="On-Time Rate"] .rb{width:26px}table.rpt td:not(.rpn){overfl
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261226.8';
+const APP_VERSION='rel.20261228';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1208,7 +1210,7 @@ function clearAll(){
 }
 /* ============ UI core ============ */
 const S={upd:{},page:'ringkasan',toast:'',
- tiket:{nokpi:false,noext:false,due:'',ld:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
+ tiket:{cf:'',ct:'',nokpi:false,noext:false,due:'',ld:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
  imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''},
  cek:{from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''},
  rw:{q:'',field:'',page:1,sort:null},
@@ -1515,14 +1517,14 @@ ${nb.length?`<div class="ib"><div class="ih"><b>Missing BP or parent</b><span cl
 <div class="ib"><div class="ih"><b>${w.next?'Due Next Week':'Due This Week'}</b><span class="tag">${nTk(dueL.length)}</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">None.</p>'}</div></div></div>
 ${qbarHtml(y)}</div></div>`;
 };
-ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
-ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
+ACT.card=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
+ACT.attnobp=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
 ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}
  if(a.dataset.k==='nokpi'){const P=S.pen;P.year=P.year||defYear();P.ys='blank';P.bp=a.dataset.bp==='__none'?'':a.dataset.bp;P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;return go('penandaan')}
-Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
-ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
+Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
+ACT.attdue=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
 /* tampilkan satu tiket di Issues: semua saringan dilepas supaya tiketnya pasti terlihat */
-const tkShow=id=>Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',rp:null,q:id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:id,errs:[]});
+const tkShow=id=>Object.assign(S.tiket,{cf:'',ct:'',nokpi:false,noext:false,due:'',ld:'',card:'',rp:null,q:id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:id,errs:[]});
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
 
@@ -1546,7 +1548,7 @@ function hpShow(b){clearTimeout(HPT);if(HPOP&&HPOP.b===b)return;hpHide();
  let y=R.bottom+6;if(y+H>innerHeight-M)y=Math.max(M,R.top-H-6);
  e.style.left=Math.max(M,Math.min(R.left+R.width/2-w/2,innerWidth-w-M))+'px';e.style.top=y+'px';e.style.visibility='';
  [b,g.querySelector(`.hgd[data-c="${c}"]`),g.querySelector(`.hn[data-r="${r}"]`)].forEach(x=>x&&x.classList.add('hon'));HPOP={b,el:e,y:R.top}}
-ACT.ldgo=a=>{hpHide();Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:a.dataset.p,page:1,mode:null,sel:null,nokpi:false,noext:false,rp:null,due:'',ld:a.dataset.d});go('tiket')};
+ACT.ldgo=a=>{hpHide();Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:'',bp:'',type:'',pic:a.dataset.p,page:1,mode:null,sel:null,nokpi:false,noext:false,rp:null,due:'',ld:a.dataset.d});go('tiket')};
 PAGES.cek=()=>{
  const c=S.cek;if(!c.from)c.from=today();if(!c.to)c.to=addDays(c.from,13);
  const MB=innerWidth<=1320;
@@ -1733,6 +1735,7 @@ function tiketFiltered(){
  if(q)L=L.filter(t=>t.id.toLowerCase().includes(q)||t.title.toLowerCase().includes(q)||t.pic.toLowerCase().includes(q)||nm(t.pic).toLowerCase().includes(q));
  if(f.bp)L=L.filter(t=>f.bp==='__none'?!t.bp:f.bp==='__inc'?incomplete(t):t.bp===f.bp);if(f.type)L=L.filter(t=>t.type===f.type);if(f.pic)L=L.filter(t=>t.pic===f.pic);
  if(f.status)L=L.filter(f.status==='inc'?incT:t=>status(t).k===f.status);
+ if(f.cf||f.ct)L=L.filter(t=>t.done&&!t.cx&&(!f.cf||t.done>=f.cf)&&(!f.ct||t.done<=f.ct));
  if(f.nokpi)L=L.filter(t=>!t.cx&&T(t.type).kpi&&(t.kpiYear===''||t.kpiYear==null));
  if(f.noext)L=L.filter(t=>!isExt(t));
  if(f.rp)L=L.filter(t=>rpMatch(t,f.rp));
@@ -1747,7 +1750,23 @@ const incomplete=t=>!t.cx&&(!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!
 const BPF=()=>[{v:'__inc',l:'(incomplete data)'},{v:'__none',l:'(no BP)'}].concat(bpList());
 const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(not set)'}]:[]).concat(bpList());
 const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due||!!f.ld||!!f.rp};
-function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)+(f.noext?1:0)}
+function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)+(f.noext?1:0)+(f.cf||f.ct?1:0)}
+/* Filter tanggal selesai (cf sampai ct, keduanya boleh kosong). Desktop: tombol Completed dengan panel kecil. HP: isian di lembar Filter */
+const cfDay=d=>dshowE(d,d.slice(0,4)!==today().slice(0,4));
+const cfLbl=()=>{const {cf:a,ct:b}=S.tiket;return !a&&!b?'Completed':'Completed: '+(a===b?cfDay(a):a&&b?cfDay(a)+' – '+cfDay(b):a?'from '+cfDay(a):'until '+cfDay(b))};
+const cfFields=()=>`<div class="r2"><label class="f">Completed from<input id="cf_from" type="date" value="${S.tiket.cf}" data-p="${S.tiket.cf}" data-c="cfrom"></label><label class="f">Completed to<input id="cf_to" type="date" value="${S.tiket.ct}"></label></div>`;
+const cfRead=()=>{let a=val('cf_from'),b=val('cf_to');if(!isDate(a))a='';if(!isDate(b))b='';if(a&&b&&a>b)[a,b]=[b,a];return {cf:a,ct:b}};
+// tanggal akhir ikut tanggal awal selama belum diubah sendiri, jadi untuk satu hari cukup isi sekali
+CHG.cfrom=a=>{const b=document.getElementById('cf_to'),v=a.value;if(b&&v&&(!b.value||b.value===a.dataset.p||b.value<v))b.value=v;a.dataset.p=v};
+ACT.cfopen=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
+ const el=document.createElement('div');el.className='cpop cfp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Completion date');
+ el.innerHTML=`<header><b>Completion date</b><button class="cx" aria-label="Close" data-x>✕</button></header>${cfFields()}<div class="fsb"><button class="btn" data-a="cfclear">Clear</button><button class="btn pri" data-a="cfapply">Apply</button></div>`;
+ document.body.appendChild(el);const r=btn.getBoundingClientRect();el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left))+'px';el.style.top=(r.bottom+6)+'px';
+ btn.setAttribute('aria-expanded','true');DD={el,sel:btn};document.getElementById('cf_from').focus();
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();ACT.cfapply()}});
+ el.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
+ACT.cfapply=()=>{Object.assign(S.tiket,cfRead(),{page:1});ddClose();render()};
+ACT.cfclear=()=>{Object.assign(S.tiket,{cf:'',ct:'',page:1});ddClose();render()};
 function fsClose(){ddClose();const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
 ACT.tflt=()=>{fsClose();const f=S.tiket,so=f.sort||{k:'id',d:-1};const bd=document.createElement('div');bd.className='msheet fsheet';
  bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tickets"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
@@ -1755,6 +1774,7 @@ ACT.tflt=()=>{fsClose();const f=S.tiket,so=f.sort||{k:'id',d:-1};const bd=docume
 <label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'All business processes')}</select></label>
 <label class="f">Ticket type<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select></label>
 <label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'All PICs')}</select></label>
+${cfFields()}
 <div class="r2" style="margin:12px 0 0"><label class="sw"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Needs IKU year</span></label>
 <label class="sw"><input type="checkbox" id="fs_noext"${f.noext?' checked':''}><i></i><span>Hide external</span></label></div>
 <div class="r2 fss"><label class="f">Sort by<select id="fs_sort">${opts(TCOLS.map(([v,l])=>({v,l})),so.k)}</select></label><label class="f">Order<select id="fs_dir">${opts([{v:'1',l:'Ascending'},{v:'-1',l:'Descending'}],so.d)}</select></label></div>
@@ -1762,9 +1782,9 @@ ACT.tflt=()=>{fsClose();const f=S.tiket,so=f.sort||{k:'id',d:-1};const bd=docume
  document.body.appendChild(bd);bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()});
  // ganti kolom: arah awalnya sama dengan klik pertama di judul kolom desktop, kecuali ID yang bawaannya terbaru dulu
  $('#fs_sort',bd).addEventListener('change',e=>{$('#fs_dir',bd).value=e.target.value==='id'?'-1':'1'})};
-ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,noext:document.getElementById('fs_noext').checked,sort:{k:g('fs_sort'),d:+g('fs_dir')},page:1});fsClose();render()};
-ACT.tfreset=()=>{Object.assign(S.tiket,{q:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,card:'',due:'',ld:'',page:1});render()};
-ACT.fsreset=()=>{Object.assign(S.tiket,{status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,sort:null,page:1});fsClose();render()};
+ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,cfRead(),{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,noext:document.getElementById('fs_noext').checked,sort:{k:g('fs_sort'),d:+g('fs_dir')},page:1});fsClose();render()};
+ACT.tfreset=()=>{Object.assign(S.tiket,{cf:'',ct:'',q:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,card:'',due:'',ld:'',page:1});render()};
+ACT.fsreset=()=>{Object.assign(S.tiket,{cf:'',ct:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,sort:null,page:1});fsClose();render()};
 ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
@@ -1833,7 +1853,7 @@ PAGES.tiket=()=>{
  let panel=f.mode==='add'?addPanel():(f.mode==='edit'||f.mode==='view')?editPanel():'';if(f.mode==='view')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled');
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Status follows the ticket dates. A ticket is completed only when you mark it.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Search tickets" placeholder="Search tickets" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can add tickets"':''}>Add ticket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${innerWidth>1320?`<button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can import"':''}>Import</button>`:''}</div>
+<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Search tickets" placeholder="Search tickets" value="${esc(f.q)}" style="width:160px"><button class="btn cm cfb${f.cf||f.ct?' on':''}" data-a="cfopen" aria-haspopup="dialog" title="Show tickets completed on a date or between two dates">${cfLbl()}</button><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can add tickets"':''}>Add ticket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${innerWidth>1320?`<button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can import"':''}>Import</button>`:''}</div>
 <div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}],f.status,'All statuses')}</select>
 <select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'All business processes')}</select>
 <select aria-label="Ticket type" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select>
@@ -3140,7 +3160,7 @@ function rpMatch(t,p){
  if(p.p!==undefined){const q=personOf(t.pic);if(t.pic!==p.p||extP(t)||(q&&q.level==='Manager'))return false}
  return true;
 }
-ACT.rpgo=a=>{let j;try{j=JSON.parse(a.dataset.j)}catch(e){return}Object.assign(S.tiket,{rp:j,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,noext:false,card:'',due:'',ld:''});go('tiket')};
+ACT.rpgo=a=>{let j;try{j=JSON.parse(a.dataset.j)}catch(e){return}Object.assign(S.tiket,{rp:j,cf:'',ct:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,noext:false,card:'',due:'',ld:''});go('tiket')};
 /* Kotak info grafik bulanan (hover di desktop, tap di layar sentuh): judul, lalu satu baris per poin dengan kotak warna yang sama dengan legenda. Setelah tap, angkanya membuka Issues; saat hover kotaknya hanya info (tidak menghalangi batang di bawahnya) dan batangnya yang diklik.
    Di layar sentuh seluruh kolom bulan bisa di-tap, karena batangnya terlalu tipis untuk jari */
 const rpLk=(n,j)=>n?`<button type="button" class="lnk"${rpGo(j)} aria-label="${nTk(n)}, open in Issues">${n}</button>`:'<b>0</b>';
@@ -3508,7 +3528,7 @@ const GUIDES={
   {el:()=>gAll('.ckr>.card').slice(0,1),h:'Who can take new work',p:'For each person, the app finds their lightest days for work of this length. The list is sorted by level, then by start date, so also compare the percentages.'},
   {el:()=>gAll('.ckr>.card').slice(1,2),h:'Days to avoid',p:'On these days, the people shown already have a full load. Try not to start new work with them there.'}],
  tiket:()=>{const id=(($('#tlist [data-a=edit]')||{}).dataset||{}).id,adm=tourAdm();return [
-  {el:()=>gAll('.mn .tb'),h:'Find a ticket',p:'Search by number, title, or PIC, and combine it with the filters. Filters stay on when you leave the page, until you select Reset.'},
+  {el:()=>gAll('.mn .tb'),h:'Find a ticket',p:'Search by number, title, or PIC, and combine it with the filters. Completed shows tickets finished on a date or between two dates. Filters stay on when you leave the page, until you select Reset.'},
   {el:()=>gAll('.tsw'),h:'Two quick switches',p:'Needs IKU year shows tickets that count toward IKU but have no year yet. Hide ex hides tickets that involve another unit.'},
   {el:()=>gAll('#tlist tr').slice(0,6),h:'Read the list',p:'Select a column title to sort. In Status, "Overdue 12d" means 12 working days past the end date.'+(tkUrl('1')?' Select a ticket number to open it in the main app.':'')},
   ...(id?[{set:{mode:'view',sel:id},el:()=>gAll('aside.pnl'),h:'Ticket details',p:'Select the eye icon to open this panel. '+(adm?'The pencil at the top lets you change the ticket, mark it completed, or set it to Not Proceeded.':'Only an Admin can change a ticket.')}]:[]),
@@ -3786,10 +3806,10 @@ window.addEventListener('click',e=>{if(!EATC)return;const k=EATC>performance.now
 document.addEventListener('mousedown',e=>{
  const s=e.target.closest&&e.target.closest('select');
  if(s){e.preventDefault();if(DD&&DD.sel===s){ddClose()}else{try{s.focus()}catch(x){}ddOpen(s)}return}
- if(DD&&!e.target.closest('.dd,.cpop,.msheet,.tour')&&!e.target.closest('[data-a=csvmenu],[data-a=calmore],[data-a=mmenu],[data-a=repsec],[data-a=mpick]'))ddClose();
+ if(DD&&!e.target.closest('.dd,.cpop,.msheet,.tour')&&!e.target.closest('[data-a=csvmenu],[data-a=calmore],[data-a=mmenu],[data-a=repsec],[data-a=mpick],[data-a=cfopen]'))ddClose();
 },true);
 document.addEventListener('keydown',e=>{
- if(DD){if(e.key==='Escape'||e.key==='Tab'){ddClose();return}
+ if(DD){if(e.key==='Escape'||(e.key==='Tab'&&!DD.el.matches('.cfp'))){ddClose();return}
   if(!DD.sel.options)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const s=DD.sel,n=s.options.length;let i=s.selectedIndex+(e.key==='ArrowDown'?1:-1);i=Math.max(0,Math.min(n-1,i));
    if(!s.options[i].disabled){s.selectedIndex=i;DD.el.querySelectorAll('div').forEach((d,k)=>d.classList.toggle('on',k===i));const on=DD.el.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}return}
