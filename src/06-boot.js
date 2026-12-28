@@ -137,10 +137,10 @@ window.addEventListener('click',e=>{if(!EATC)return;const k=EATC>performance.now
 document.addEventListener('mousedown',e=>{
  const s=e.target.closest&&e.target.closest('select');
  if(s){e.preventDefault();if(DD&&DD.sel===s){ddClose()}else{try{s.focus()}catch(x){}ddOpen(s)}return}
- if(DD&&!e.target.closest('.dd,.cpop,.msheet,.tour')&&!e.target.closest('[data-a=csvmenu],[data-a=calmore],[data-a=mmenu],[data-a=repsec],[data-a=mpick]'))ddClose();
+ if(DD&&!e.target.closest('.dd,.cpop,.msheet,.tour')&&!e.target.closest('[data-a=csvmenu],[data-a=calmore],[data-a=mmenu],[data-a=repsec],[data-a=mpick],[data-a=cfopen]'))ddClose();
 },true);
 document.addEventListener('keydown',e=>{
- if(DD){if(e.key==='Escape'||e.key==='Tab'){ddClose();return}
+ if(DD){if(e.key==='Escape'||(e.key==='Tab'&&!DD.el.matches('.cfp'))){ddClose();return}
   if(!DD.sel.options)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const s=DD.sel,n=s.options.length;let i=s.selectedIndex+(e.key==='ArrowDown'?1:-1);i=Math.max(0,Math.min(n-1,i));
    if(!s.options[i].disabled){s.selectedIndex=i;DD.el.querySelectorAll('div').forEach((d,k)=>d.classList.toggle('on',k===i));const on=DD.el.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}return}

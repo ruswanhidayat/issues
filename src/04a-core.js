@@ -1,6 +1,6 @@
 /* ============ UI core ============ */
 const S={upd:{},page:'ringkasan',toast:'',
- tiket:{nokpi:false,noext:false,due:'',ld:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
+ tiket:{cf:'',ct:'',nokpi:false,noext:false,due:'',ld:'',q:'',status:'',bp:'',type:'',pic:'',card:'',page:1,mode:null,sel:null,errs:[],form:{},msg:''},
  imp:{text:'',hdr:null,rows:null,map:{},auto:true,update:false,cols:{},res:null,name:''},
  cek:{from:'',to:'',dur:3,lv:{'Manager':false,'Lead Specialist':true,'Specialist':true,'Staff':true},bp:''},
  rw:{q:'',field:'',page:1,sort:null},
@@ -307,14 +307,14 @@ ${nb.length?`<div class="ib"><div class="ih"><b>Missing BP or parent</b><span cl
 <div class="ib"><div class="ih"><b>${w.next?'Due Next Week':'Due This Week'}</b><span class="tag">${nTk(dueL.length)}</span></div><div class="bdgs" data-k="due">${dueH||'<p class="sub">None.</p>'}</div></div></div>
 ${qbarHtml(y)}</div></div>`;
 };
-ACT.card=a=>{Object.assign(S.tiket,{card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
-ACT.attnobp=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
+ACT.card=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:a.dataset.k,q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
+ACT.attnobp=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:'',bp:'__inc',type:a.dataset.t||'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:'',ld:''});go('tiket')};
 ACT.attbp=a=>{if(a.dataset.k==='nobp'){a.dataset.t='';return ACT.attnobp(a)}
  if(a.dataset.k==='nokpi'){const P=S.pen;P.year=P.year||defYear();P.ys='blank';P.bp=a.dataset.bp==='__none'?'':a.dataset.bp;P.p1=P.p2=P.p3=1;P.sel=null;P.draft=null;return go('penandaan')}
-Object.assign(S.tiket,{card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
-ACT.attdue=a=>{Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
+Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:a.dataset.k==='late'?'od':'',bp:a.dataset.bp,type:'',pic:'',page:1,mode:null,sel:null,nokpi:a.dataset.k==='nokpi',due:'',ld:''});go('tiket')};
+ACT.attdue=a=>{Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:'',bp:'',type:'',pic:'',page:1,mode:null,sel:null,nokpi:false,due:a.dataset.d,ld:''});go('tiket')};
 /* tampilkan satu tiket di Issues: semua saringan dilepas supaya tiketnya pasti terlihat */
-const tkShow=id=>Object.assign(S.tiket,{nokpi:false,noext:false,due:'',ld:'',card:'',rp:null,q:id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:id,errs:[]});
+const tkShow=id=>Object.assign(S.tiket,{cf:'',ct:'',nokpi:false,noext:false,due:'',ld:'',card:'',rp:null,q:id,status:'',bp:'',type:'',pic:'',page:1,mode:'view',sel:id,errs:[]});
 ACT.openpen=a=>{const o=owner(byId(a.dataset.id))||byId(a.dataset.id);S.pen.year=S.pen.year||defYear();S.pen.ys='blank';S.pen.sel=T(o.type).kpi==='wp'?o.id:null;S.pen.draft=null;go('penandaan')};
 ACT.openbp=a=>{S.bp.name=a.dataset.bp;S.bp.page=1;S.bp.from='';go('bp')};
 
@@ -338,7 +338,7 @@ function hpShow(b){clearTimeout(HPT);if(HPOP&&HPOP.b===b)return;hpHide();
  let y=R.bottom+6;if(y+H>innerHeight-M)y=Math.max(M,R.top-H-6);
  e.style.left=Math.max(M,Math.min(R.left+R.width/2-w/2,innerWidth-w-M))+'px';e.style.top=y+'px';e.style.visibility='';
  [b,g.querySelector(`.hgd[data-c="${c}"]`),g.querySelector(`.hn[data-r="${r}"]`)].forEach(x=>x&&x.classList.add('hon'));HPOP={b,el:e,y:R.top}}
-ACT.ldgo=a=>{hpHide();Object.assign(S.tiket,{card:'',q:'',status:'',bp:'',type:'',pic:a.dataset.p,page:1,mode:null,sel:null,nokpi:false,noext:false,rp:null,due:'',ld:a.dataset.d});go('tiket')};
+ACT.ldgo=a=>{hpHide();Object.assign(S.tiket,{cf:'',ct:'',card:'',q:'',status:'',bp:'',type:'',pic:a.dataset.p,page:1,mode:null,sel:null,nokpi:false,noext:false,rp:null,due:'',ld:a.dataset.d});go('tiket')};
 PAGES.cek=()=>{
  const c=S.cek;if(!c.from)c.from=today();if(!c.to)c.to=addDays(c.from,13);
  const MB=innerWidth<=1320;
