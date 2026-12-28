@@ -25,42 +25,55 @@ function tiketFiltered(){
 const incomplete=t=>!t.cx&&(!t.bp||(T(t.type).req&&T(t.type).parents.length>0&&!t.parent));
 const BPF=()=>[{v:'__inc',l:'(incomplete data)'},{v:'__none',l:'(no BP)'}].concat(bpList());
 const BPE=ty=>(bpOpt(ty)?[{v:'',l:'(not set)'}]:[]).concat(bpList());
-const tfActive=()=>{const f=S.tiket;return tfCount()>0||!!f.q||!!f.card||!!f.due||!!f.ld||!!f.rp};
 function tfCount(){const f=S.tiket;return [f.status,f.bp,f.type,f.pic].filter(Boolean).length+(f.nokpi?1:0)+(f.noext?1:0)+(f.cf||f.ct?1:0)}
-/* Filter tanggal selesai (cf sampai ct, keduanya boleh kosong). Desktop: tombol Completed dengan panel kecil. HP: isian di lembar Filter */
+/* Filter tanggal selesai: cf sampai ct, keduanya boleh kosong */
 const cfDay=d=>dshowE(d,d.slice(0,4)!==today().slice(0,4));
-const cfLbl=()=>{const {cf:a,ct:b}=S.tiket;return !a&&!b?'Completed':'Completed: '+(a===b?cfDay(a):a&&b?cfDay(a)+' – '+cfDay(b):a?'from '+cfDay(a):'until '+cfDay(b))};
+const cfLbl=()=>{const {cf:a,ct:b}=S.tiket;return a===b?cfDay(a):a&&b?cfDay(a)+' – '+cfDay(b):a?'from '+cfDay(a):'until '+cfDay(b)};
 const cfFields=()=>`<div class="r2"><label class="f">Completed from<input id="cf_from" type="date" value="${S.tiket.cf}" data-p="${S.tiket.cf}" data-c="cfrom"></label><label class="f">Completed to<input id="cf_to" type="date" value="${S.tiket.ct}"></label></div>`;
 const cfRead=()=>{let a=val('cf_from'),b=val('cf_to');if(!isDate(a))a='';if(!isDate(b))b='';if(a&&b&&a>b)[a,b]=[b,a];return {cf:a,ct:b}};
 // tanggal akhir ikut tanggal awal selama belum diubah sendiri, jadi untuk satu hari cukup isi sekali
 CHG.cfrom=a=>{const b=document.getElementById('cf_to'),v=a.value;if(b&&v&&(!b.value||b.value===a.dataset.p||b.value<v))b.value=v;a.dataset.p=v};
-ACT.cfopen=btn=>{if(DD&&DD.sel===btn){ddClose();return}ddClose();
- const el=document.createElement('div');el.className='cpop cfp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Completion date');
- el.innerHTML=`<header><b>Completion date</b><button class="cx" aria-label="Close" data-x>✕</button></header>${cfFields()}<div class="fsb"><button class="btn" data-a="cfclear">Clear</button><button class="btn pri" data-a="cfapply">Apply</button></div>`;
- document.body.appendChild(el);const r=btn.getBoundingClientRect();el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left))+'px';el.style.top=(r.bottom+6)+'px';
- btn.setAttribute('aria-expanded','true');DD={el,sel:btn};document.getElementById('cf_from').focus();
- el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();ACT.cfapply()}});
- el.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ddClose()})};
-ACT.cfapply=()=>{Object.assign(S.tiket,cfRead(),{page:1});ddClose();render()};
-ACT.cfclear=()=>{Object.assign(S.tiket,{cf:'',ct:'',page:1});ddClose();render()};
-function fsClose(){ddClose();const e=document.querySelector('.msheet.fsheet');if(e)e.remove()}
-ACT.tflt=()=>{fsClose();const f=S.tiket,so=f.sort||{k:'id',d:-1};const bd=document.createElement('div');bd.className='msheet fsheet';
- bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tickets"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
-<label class="f">Status<select id="fs_status">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}],f.status,'All statuses')}</select></label>
+const STOPT=[{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}];
+const TF0=()=>({cf:'',ct:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false});
+/* Isian filter, sama untuk kartu melayang (desktop) dan lembar Filter (HP). Baru berlaku setelah Apply */
+const fsFields=()=>{const f=S.tiket;return `<label class="f">Status<select id="fs_status">${opts(STOPT,f.status,'All statuses')}</select></label>
 <label class="f">Business process<select id="fs_bp">${opts(BPF(),f.bp,'All business processes')}</select></label>
 <label class="f">Ticket type<select id="fs_type">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select></label>
 <label class="f">PIC<select id="fs_pic">${opts(picOpts(),f.pic,'All PICs')}</select></label>
 ${cfFields()}
-<div class="r2" style="margin:12px 0 0"><label class="sw"><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Needs IKU year</span></label>
-<label class="sw"><input type="checkbox" id="fs_noext"${f.noext?' checked':''}><i></i><span>Hide external</span></label></div>
+<div class="r2" style="margin:12px 0 0"><label class="sw" title="Show only tickets that count toward IKU but have no year yet. Set it in Assignment."><input type="checkbox" id="fs_nokpi"${f.nokpi?' checked':''}><i></i><span>Needs IKU year</span></label>
+<label class="sw" title="Hide tickets with an external PIC or BP (ex badge)."><input type="checkbox" id="fs_noext"${f.noext?' checked':''}><i></i><span>Hide external</span></label></div>`};
+function fsClose(){ddClose();const e=document.querySelector('.fsheet');if(!e)return;e.remove();const b=$('.flt');if(b)b.removeAttribute('aria-expanded')}
+ACT.tflt=btn=>{const was=document.querySelector('.fcard');fsClose();if(was)return;if(innerWidth>1320){fcOpen(btn);return}
+ const so=S.tiket.sort||{k:'id',d:-1};const bd=document.createElement('div');bd.className='msheet fsheet';
+ bd.innerHTML=`<div class="mbd" data-x></div><div class="mpn" role="dialog" aria-label="Filter tickets"><i class="mgr"></i><h2 style="margin:6px 0 10px">Filter</h2>
+${fsFields()}
 <div class="r2 fss"><label class="f">Sort by<select id="fs_sort">${opts(TCOLS.map(([v,l])=>({v,l})),so.k)}</select></label><label class="f">Order<select id="fs_dir">${opts([{v:'1',l:'Ascending'},{v:'-1',l:'Descending'}],so.d)}</select></label></div>
 <div class="fsb"><button class="btn" data-a="fsreset">Reset</button><button class="btn pri" data-a="fsapply">Apply</button></div></div>`;
  document.body.appendChild(bd);bd.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()});
  // ganti kolom: arah awalnya sama dengan klik pertama di judul kolom desktop, kecuali ID yang bawaannya terbaru dulu
  $('#fs_sort',bd).addEventListener('change',e=>{$('#fs_dir',bd).value=e.target.value==='id'?'-1':'1'})};
-ACT.fsapply=()=>{const g=id=>document.getElementById(id).value;Object.assign(S.tiket,cfRead(),{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:document.getElementById('fs_nokpi').checked,noext:document.getElementById('fs_noext').checked,sort:{k:g('fs_sort'),d:+g('fs_dir')},page:1});fsClose();render()};
-ACT.tfreset=()=>{Object.assign(S.tiket,{cf:'',ct:'',q:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,card:'',due:'',ld:'',page:1});render()};
-ACT.fsreset=()=>{Object.assign(S.tiket,{cf:'',ct:'',status:'',bp:'',type:'',pic:'',nokpi:false,noext:false,sort:null,page:1});fsClose();render()};
+/* Kartu filter melayang (desktop): di atas tabel, jadi tabel tidak bergeser. Tidak memakai DD karena daftar pilihan di dalamnya memakai DD */
+function fcOpen(btn){const el=document.createElement('div');el.className='cpop fsheet fcard';el.setAttribute('role','dialog');el.setAttribute('aria-label','Filter tickets');
+ el.innerHTML=`<header><b>Filter</b><button class="cx" aria-label="Close" data-x>✕</button></header>${fsFields()}<div class="fsb"><button class="btn" data-a="tfreset">Clear all</button><button class="btn pri" data-a="fsapply">Apply</button></div>`;
+ document.body.appendChild(el);const r=btn.getBoundingClientRect(),top=Math.max(8,Math.min(r.bottom+6,innerHeight-el.offsetHeight-8));
+ el.style.left=Math.max(8,r.left)+'px';el.style.top=top+'px';el.style.maxHeight=(innerHeight-top-8)+'px';btn.setAttribute('aria-expanded','true');$('#fs_status',el).focus({preventScroll:true});
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();ACT.fsapply()}});
+ el.addEventListener('click',e=>{if(e.target.closest('[data-x]'))fsClose()})}
+document.addEventListener('mousedown',e=>{if(document.querySelector('.fcard')&&!e.target.closest('.fcard,.dd,.flt'))fsClose()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!DD&&document.querySelector('.fcard')){fsClose();const b=$('.flt');if(b)b.focus()}},true);
+window.addEventListener('resize',()=>{if(document.querySelector('.fcard'))fsClose()});
+window.addEventListener('scroll',e=>{if(e.target===document&&document.querySelector('.fcard'))fsClose()},true);
+/* Filter aktif sebagai chip kecil di bawah pencarian: [kunci, nama, nilai]. rp, card, due, dan ld dipasang oleh tautan dari Report, Dashboard, dan Workload, dan tidak punya isian di kartu */
+function tfChips(){const f=S.tiket,L=[],lb=(O,v)=>{const o=O.find(x=>x.v===v);return o?o.l:v};
+ if(f.rp)L.push(['rp','Report',f.rp.l]);if(f.card)L.push(['card','Dashboard',cardNames[f.card]]);if(f.due)L.push(['due','Due',dshowE(f.due,1)]);if(f.ld)L.push(['ld','Workload',dshowE(f.ld,1)]);
+ if(f.status)L.push(['status','Status',lb(STOPT,f.status)]);if(f.bp)L.push(['bp','Business process',f.bp.startsWith('__')?lb(BPF(),f.bp):f.bp]);if(f.type)L.push(['type','Type',f.type]);if(f.pic)L.push(['pic','PIC',nm(f.pic)]);
+ if(f.cf||f.ct)L.push(['cf','Completed',cfLbl()]);if(f.nokpi)L.push(['nokpi','','Needs IKU year']);if(f.noext)L.push(['noext','','Hide external']);
+ return L.length?`<div class="fchips">${L.map(([k,n,v])=>`<span class="fchip" title="${esc((n?n+': ':'')+v)}">${n?`<small>${n}</small>`:''}<b>${esc(v)}</b><button type="button" data-a="fchip" data-k="${k}" aria-label="Remove filter ${esc((n?n+' ':'')+v)}">✕</button></span>`).join('')}<button class="lnk" data-a="tfreset">Clear all</button>${f.rp?'<button class="lnk" data-a="rpback">Back to Report</button>':''}</div>`:''}
+ACT.fchip=a=>{const f=S.tiket,k=a.dataset.k;if(k==='cf')f.cf=f.ct='';else f[k]=k==='rp'?null:k==='nokpi'||k==='noext'?false:'';f.page=1;render()};
+ACT.fsapply=()=>{const g=id=>document.getElementById(id).value,c=id=>document.getElementById(id).checked;Object.assign(S.tiket,cfRead(),{status:g('fs_status'),bp:g('fs_bp'),type:g('fs_type'),pic:g('fs_pic'),nokpi:c('fs_nokpi'),noext:c('fs_noext'),page:1},document.getElementById('fs_sort')?{sort:{k:g('fs_sort'),d:+g('fs_dir')}}:{});fsClose();render()};
+ACT.tfreset=()=>{Object.assign(S.tiket,TF0(),{card:'',due:'',ld:'',rp:null,page:1});fsClose();render()};
+ACT.fsreset=()=>{Object.assign(S.tiket,TF0(),{sort:null,page:1});fsClose();render()};
 ACT.tsort=a=>{const f=S.tiket,k=a.dataset.k,s=f.sort||{k:'id',d:-1};f.sort=s.k===k?{k,d:-s.d}:{k,d:1};f.page=1;render()};
 function tiketTable(){
  const L=tiketFiltered();const f=S.tiket;const per=tper();const pages=Math.max(1,Math.ceil(L.length/per));if(f.page>pages)f.page=pages;const s=f.sort||{k:'id',d:-1};
@@ -129,22 +142,11 @@ PAGES.tiket=()=>{
  let panel=f.mode==='add'?addPanel():(f.mode==='edit'||f.mode==='view')?editPanel():'';if(f.mode==='view')panel=panel.replace(/<(input|select|textarea)\b/g,'<$1 disabled');
  return `<div class="${FIT()?'fitpg tkpg':'tkpg'}"><h1>Issues</h1><p class="sub">Status follows the ticket dates. A ticket is completed only when you mark it.</p>
 <div class="row" style="flex-wrap:nowrap"><div class="tkl">
-<div class="tb"><div class="bar b1"><input id="tq" data-i="tq" data-clr aria-label="Search tickets" placeholder="Search tickets" value="${esc(f.q)}" style="width:160px"><button class="btn cm cfb${f.cf||f.ct?' on':''}" data-a="cfopen" aria-haspopup="dialog" title="Show tickets completed on a date or between two dates">${cfLbl()}</button><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can add tickets"':''}>Add ticket</button><button class="btn flt" data-a="tflt">Filter${tfCount()?' ('+tfCount()+')':''}</button>${innerWidth>1320?`<button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can import"':''}>Import</button>`:''}</div>
-<div class="bar"><select aria-label="Status" data-c="tf" data-f="status" style="width:170px">${opts([{v:'ns',l:'Not Started'},{v:'ip',l:'In Progress'},{v:'dt',l:'Due Today'},{v:'ds',l:'Due Soon'},{v:'od',l:'Overdue'},{v:'cot',l:'Completed On Time'},{v:'cl',l:'Completed Late'},{v:'np',l:'Not Proceeded'},{v:'cu',l:'Completed (no end date)'},{v:'inc',l:'Incomplete data'}],f.status,'All statuses')}</select>
-<select aria-label="Business process" data-c="tf" data-f="bp" style="width:140px">${opts(BPF(),f.bp,'All business processes')}</select>
-<select aria-label="Ticket type" data-c="tf" data-f="type" style="width:128px">${opts(DB.types.map(t=>t.name),f.type,'All types')}</select>
-<select aria-label="PIC" data-c="tf" data-f="pic" style="width:100px">${opts(picOpts(),f.pic,'All PICs')}</select>
-<span class="tsw"><label class="sw" title="Show only tickets that count toward IKU but have no year yet. Set it in Assignment."><span>Needs IKU year</span><input type="checkbox" data-c="nokpi" aria-label="Needs IKU year"${f.nokpi?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Show only tickets that count toward IKU but have no year yet. Set it in Assignment.">i</span><label class="sw" title="Hide tickets with an external PIC or BP (ex badge)."><span>Hide ex</span><input type="checkbox" data-c="noext" aria-label="Hide external"${f.noext?' checked':''}><i></i></label><span class="inf dn" tabindex="0" role="img" aria-label="Info" data-tip="Hide tickets with an external PIC or BP (ex badge).">i</span></span>${tfActive()?'<button class="btn rst" data-a="tfreset">Reset</button>':''}</div></div>
-${f.rp?`<p class="sub">Report filter: <span class="tag">${esc(f.rp.l)}</span> <button class="lnk" data-a="clearcard">Clear filter</button> <button class="lnk" data-a="rpback">Back to Report</button></p>`:''}
-${f.card||f.due||f.ld?`<p class="sub">Card filter: <span class="tag">${f.ld?'Workload '+dshowE(f.ld,1):f.due?'Due '+dshowE(f.due,1):cardNames[f.card]}</span> <button class="lnk" data-a="clearcard">Clear filter</button></p>`:''}
+<div class="tb"><div class="bar b1"><button class="btn flt" data-a="tflt" aria-haspopup="dialog"><svg class="dkonly" width="15" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 1.5h13M3.5 6h8M6 10.5h3"/></svg>Filter${tfCount()?`<em>${tfCount()}</em>`:''}</button><input id="tq" data-i="tq" data-clr aria-label="Search tickets" placeholder="Search tickets" value="${esc(f.q)}" style="width:160px"><button class="btn pri" data-a="newtiket" style="margin-left:auto"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can add tickets"':''}>Add ticket</button>${innerWidth>1320?`<button class="btn cm" data-a="goimp"${Remote.on&&Remote.role!=='admin'?' disabled title="Only Admin can import"':''}>Import</button>`:''}</div>${tfChips()}</div>
 <div class="card" id="tlist">${tiketTable()}</div></div>
 ${panel?`<aside class="card pnl" style="width:340px;flex:none"><div class="pnh"><button class="btn" data-a="closepanel">‹ Back</button></div>${panel}</aside>`:''}</div></div>`;
 };
 INP.tq=a=>{clearTimeout(INP._t);INP._t=setTimeout(()=>{S.tiket.q=a.value;S.tiket.page=1;const el=$('#tlist');if(el)el.innerHTML=tiketTable()},180)};
-CHG.nokpi=a=>{S.tiket.nokpi=a.checked;S.tiket.page=1;render()};
-CHG.noext=a=>{S.tiket.noext=a.checked;S.tiket.page=1;render()};
-CHG.tf=a=>{S.tiket[a.dataset.f]=a.value;S.tiket.page=1;render()};
-ACT.clearcard=()=>{S.tiket.card='';S.tiket.due='';S.tiket.ld='';S.tiket.rp=null;S.tiket.page=1;render()};
 ACT.newtiket=()=>{if(Remote.on&&Remote.role!=='admin')return;Object.assign(S.tiket,{mode:'add',errs:[],msg:'',sel:null,form:{}});render()};
 ACT.cxrun=a=>{if(Remote.on&&Remote.role!=='admin')return;const t=byId(S.tiket.sel);if(!t)return;
  const n=descOf(t.id).filter(x=>!x.cx&&!x.done).length;
