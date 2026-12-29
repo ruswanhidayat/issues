@@ -2,7 +2,7 @@
 
 <!-- Dibuat otomatis oleh build.js dari version.json. Jangan diubah langsung. -->
 
-Versi terbaru: **rel.20261229.3**. Versi yang terpasang tampil di halaman masuk, di header (di HP: di bagian bawah menu), dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
+Versi terbaru: **rel.20261229.4**. Versi yang terpasang tampil di halaman masuk, di header (di HP: di bagian bawah menu), dan di Settings > Data > App version. Cara mengambil versi baru ada di [Panduan pasang dan fork](docs/panduan-fork.md#mengambil-pembaruan).
 
 ## Aturan versi
 
@@ -19,6 +19,14 @@ Catatan yang sama tampil di file ini dan di kartu App version.
 ## Daftar versi
 
 Versi tanpa catatan tidak ditulis di sini. Catatan sebelum rel.20261208 digabung ke versi itu.
+
+### rel.20261229.4
+
+29 Desember 2026
+
+- Issues: the diagram icon now opens the progress of the whole project in one place: how many tickets are completed, the IKU marking, and the ticket structure. It also works on phones, from View progress in the ticket details.
+- Issues: in the project progress, Admins can fill in IKU marking directly: Unit or Organization, Planning, Handover, Testing, Survey or Deploy, and IKU year. What still needs marking is orange. It is the same data as in Assignment.
+- Issues: the ticket structure is now compact and shows every ticket, no longer only the first 40. Select a row to see its child tickets, or show only tickets that are not completed or overdue.
 
 ### rel.20261229.3
 
