@@ -139,7 +139,7 @@ const rpYear=D=>String(D.W.all?'All':D.W.yr);
 /* Kerangka grafik bulanan: garis bantu, nama bulan, dan (PDF) tabel angka di bawah grafik. rows: [nama, nilai per bulan, tebal].
    lb, lw, off: hanya untuk Weekly dan Daily (label kolom, jarak minimum antar label, dan kolom yang diberi latar karena libur) */
 function rpMonFrame(mons,o){
- const n=mons.length,pdf=!!o.rows,W=pdf?760:o.W,H0=rpMB()?200:230,pl=pdf?150:o.pct?34:32,pr=6,pt=16,rh=15,H=H0+(pdf?o.rows.length*rh+10:0),gw=(W-pl-pr)/n,ph=H0-pt-24;
+ const n=mons.length,pdf=!!o.rows,W=pdf?760:o.W,H0=(rpMB()?200:230)*(o.tall||1),pl=pdf?150:o.pct?34:32,pr=6,pt=16,rh=15,H=H0+(pdf?o.rows.length*rh+10:0),gw=(W-pl-pr)/n,ph=H0-pt-24;
  const Y=v=>pt+ph*(1-v/o.top);let g='',gt='';
  const st=o.step||o.top/4;for(let i=0;i<=Math.round(o.top/st);i++){const v=st*i,yy=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${_f(yy)}" y2="${_f(yy)}" stroke="${i?'#E3EAF1':'#B8C4D0'}"/><text x="${pl-5}" y="${_f(yy+3)}" font-size="9.5" text-anchor="end" fill="#6B7A8C">${o.pct?Math.round(v*100)+'%':Math.round(v)}</text>`}
  let every=o.lb?1:n>24?4:n>14?2:1;while(gw*every<(o.lb?o.lw:30))every++;
@@ -157,7 +157,7 @@ function rpBars(D,G,o){
  const [s0,s1]=o.rg||[0,D.mons.length],mons=D.mons.slice(s0,s1),val=(b,i)=>b.v[s0+i]||[],n=mons.length;
  const {top,step}=rpNice(Math.max(1,...G.flatMap(b=>b.v.map(a=>a?rpSum(a):0))));
  const rows=o.pdf?G.flatMap(b=>[[b.name,mons.map((m,i)=>b.v[s0+i]?rpSum(val(b,i)):'–'),1]].concat(b.c.length>1?RPAGE.map((l,a)=>[l,mons.map((m,i)=>b.v[s0+i]?val(b,i)[a]:'–')]):[])):null;
- const F=rpMonFrame(mons,{W:o.W||rpCW(),top,step,rows,lb:o.lb,lw:o.lw,off:o.off}),bw=Math.max(3,Math.min(G.length>1?32:36,(F.gw-(rows?3:6))/G.length)),bg=bw>=10?2.5:bw*0.2,w=bw-bg,fs=8.5,tw=v=>String(v).length*fs*0.56+2,lab=Math.max(...G.flatMap(b=>b.v.map(a=>a?tw(rpSum(a)):0)))<=bw+1;let g='',gt='',gw=''; // lab: angka total tampil hanya kalau semuanya muat. gw: alas putih di belakang batang supaya garis bantu tidak memotong angka
+ const F=rpMonFrame(mons,{W:o.W||rpCW(),top,step,rows,lb:o.lb,lw:o.lw,off:o.off,tall:o.link&&G.length>1?1.25:1}),bw=Math.max(3,Math.min(G.length>1?32:36,(F.gw-(rows?3:6))/G.length)),bg=bw>=10?2.5:bw*0.2,w=bw-bg,fs=8.5,tw=v=>String(v).length*fs*0.56+2,lab=Math.max(...G.flatMap(b=>b.v.map(a=>a?tw(rpSum(a)):0)))<=bw+1;let g='',gt='',gw=''; // lab: angka total tampil hanya kalau semuanya muat. gw: alas putih di belakang batang supaya garis bantu tidak memotong angka
  mons.forEach((m,i)=>G.forEach((b,j)=>{const a=val(b,i),tot=rpSum(a);if(!tot)return;
   const x=F.pl+F.gw*i+(F.gw-bw*G.length)/2+bw*j+bg/2,vis=a.map((v,q)=>q).filter(q=>a[q]>0),K=rpStackH(vis.map(q=>a[q]),Math.max(1,F.ph*tot/top));let yb=F.y0-1;
   vis.forEach((q,z)=>{const v=a[q],h=K.h[z],yy=yb-h,one=b.c.length<2;yb=yy-K.gap;
@@ -198,11 +198,12 @@ function rpFineNote(F){
  const lb=w?(i==null?rpWin().label:'This week so far ('+rpSpan(F.L[i])+')'):rpMonFull(F.L[0][0].slice(0,7))+(F.now==null?'':' so far');
  return `${lb}: ${rpSum(s(0,i))} recorded, ${rpSum(c)} completed${old?` (${old} from earlier months)`:''}, ${rpSum(s(2,i))} not proceeded.${w?' Weeks run Monday to Sunday.':' Weekends and holidays are shaded.'}`;
 }
+// tombol pilihan ditaruh di luar alur (di HP: di bawah legenda) supaya judul dan legenda tidak bergeser saat tombolnya muncul
 function rpMonCard(D,N){
  const u=rpU(),F=u==='m'?null:rpFine(D);
  const ctl=+S.rep.m!==3?'':`<div class="rpu">${F&&u==='d'?`<select data-c="repdm" aria-label="Month">${opts(rpDays(D).map(m=>({v:m,l:rpMonFull(m)})),rpDM(D))}</select>`:''}<div class="seg">${RPU.map(([k,l])=>`<button type="button" class="${u===k?'on':''}" aria-pressed="${u===k}" data-a="repu" data-u="${k}">${l}</button>`).join('')}</div></div>`;
  const leg=F?[[RPLEG.mon[0][0],'Recorded',u==='w'?'Tickets recorded that week.':'Tickets recorded that day.']].concat(RPLEG.mon.slice(1)):RPLEG.mon;
- return `<div class="rpuh"><h2>Completion</h2>${ctl}</div>${rpLeg(leg)}${F?rpFineChart(F):rpMonChart(D,{link:1})}<p class="rn">${esc(F?rpFineNote(F):N.mon)} Dark to light, by month recorded: this month, M-1, M-2, M-3 or earlier.</p>`;
+ return `<div class="rpuh"><h2>Completion</h2>${rpLeg(leg)}${ctl}</div>${F?rpFineChart(F):rpMonChart(D,{link:1})}<p class="rn">${esc(F?rpFineNote(F):N.mon)} Dark to light, by month recorded: this month, M-1, M-2, M-3 or earlier.</p>`;
 }
 /* Monthly rate: batang Same month dan garis On-time rate pada satu skala 0-100%. Saat perbandingan menyala, tahun lalu lebih pucat dan garisnya putus-putus */
 const rpRateSer=D=>[{y:rpYear(D),bar:D.sc,line:D.rc,bc:'#90E0EF',lc:'#03045E',m:m=>m}].concat(D.rp?[{y:String(D.W.yr-1),bar:D.sp,line:D.rp,bc:'#DCE3EA',lc:'#8794A3',dash:'5 4',m:m=>(D.W.yr-1)+m.slice(4)}]:[]);

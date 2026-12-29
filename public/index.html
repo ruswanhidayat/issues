@@ -116,7 +116,7 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--cy);outline-offset:2p
 .rpk{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.rpk small{font-size:12px;color:var(--mute)}.rpk b{font-size:24px;font-weight:600;line-height:1.15;color:var(--ink)}.rpk em{font-style:normal;font-size:11.5px;color:var(--mute)}
 .rpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .rpcards>[hidden]{display:none!important}.rpflt .btn+.btn{margin-left:0}.rpsecb b{font-weight:600;color:var(--ac);margin-left:4px}.rpsp{width:300px}.rpsp .rpsn{color:var(--mute);margin:0 0 8px;line-height:1.45}.rpsp .rpsa{display:flex;gap:14px;margin-bottom:4px}.rpsp section{border-top:1px solid var(--line2);padding:8px 0 4px}.rpsp section small{display:block;font-size:11px;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}.rpsp .chk{padding:5px 0;cursor:pointer}
-.rpuh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:8px}.rpuh h2{margin:0}.rpu{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.rpu select{width:130px}.rpu .seg{background:var(--page)}.rpu .seg button{min-height:32px;padding:0 14px}.rpsx{overflow-x:auto;-webkit-overflow-scrolling:touch}@media (max-width:700px){.rpu{width:100%}.rpu .seg{order:-1;display:grid;grid-template-columns:repeat(3,1fr);width:100%}.rpu select{width:100%}}
+.rpuh{position:relative}.rpu{position:absolute;top:-6px;right:0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.rpu select{width:130px}.rpu .seg{background:var(--page)}.rpu .seg button{min-height:32px;padding:0 14px}.rpsx{overflow-x:auto;-webkit-overflow-scrolling:touch}@media (max-width:900px){.rpu{position:static;margin:0 0 10px}.rpu .seg{order:-1;display:grid;grid-template-columns:repeat(3,1fr);width:100%}.rpu select{width:100%}}
 .rpst{align-items:stretch}.rpwide{grid-column:1/-1}.rpg .card{margin:0;min-width:0}.rn{font-size:12.5px;line-height:1.5;color:var(--mute);margin:10px 0 0}
 .rlg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 8px;font-size:12px;color:var(--mute)}.rlg span{display:inline-flex;align-items:center;gap:6px}.rlg i{width:10px;height:10px;border-radius:3px;display:inline-block}.rlg i.mix{width:auto;display:inline-flex;overflow:hidden}.rlg i.mix u{width:9px;height:10px}.rlg i.ln{width:14px;height:3px;border-radius:2px}.rlg i.hat{box-sizing:border-box;border:1px solid var(--hl);background:repeating-linear-gradient(135deg,var(--hb) 0 2px,var(--hl) 2px 3px)}
 table.rpt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}table.rpt th{text-align:left;font-weight:500;color:var(--mute);padding:6px 6px;white-space:normal;line-height:1.25;vertical-align:bottom;border-bottom:1px solid var(--line2);font-size:12px}table.rpt td{padding:7px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -645,7 +645,7 @@ table.rpt td[data-l="On-Time Rate"] .rb{width:26px}table.rpt td:not(.rpn){overfl
 <body>
 <div id="app"></div>
 <script>'use strict';
-const APP_VERSION='rel.20261229.2';
+const APP_VERSION='rel.20261229.3';
 /* ============ util ============ */
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2936,7 +2936,7 @@ const rpYear=D=>String(D.W.all?'All':D.W.yr);
 /* Kerangka grafik bulanan: garis bantu, nama bulan, dan (PDF) tabel angka di bawah grafik. rows: [nama, nilai per bulan, tebal].
    lb, lw, off: hanya untuk Weekly dan Daily (label kolom, jarak minimum antar label, dan kolom yang diberi latar karena libur) */
 function rpMonFrame(mons,o){
- const n=mons.length,pdf=!!o.rows,W=pdf?760:o.W,H0=rpMB()?200:230,pl=pdf?150:o.pct?34:32,pr=6,pt=16,rh=15,H=H0+(pdf?o.rows.length*rh+10:0),gw=(W-pl-pr)/n,ph=H0-pt-24;
+ const n=mons.length,pdf=!!o.rows,W=pdf?760:o.W,H0=(rpMB()?200:230)*(o.tall||1),pl=pdf?150:o.pct?34:32,pr=6,pt=16,rh=15,H=H0+(pdf?o.rows.length*rh+10:0),gw=(W-pl-pr)/n,ph=H0-pt-24;
  const Y=v=>pt+ph*(1-v/o.top);let g='',gt='';
  const st=o.step||o.top/4;for(let i=0;i<=Math.round(o.top/st);i++){const v=st*i,yy=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${_f(yy)}" y2="${_f(yy)}" stroke="${i?'#E3EAF1':'#B8C4D0'}"/><text x="${pl-5}" y="${_f(yy+3)}" font-size="9.5" text-anchor="end" fill="#6B7A8C">${o.pct?Math.round(v*100)+'%':Math.round(v)}</text>`}
  let every=o.lb?1:n>24?4:n>14?2:1;while(gw*every<(o.lb?o.lw:30))every++;
@@ -2954,7 +2954,7 @@ function rpBars(D,G,o){
  const [s0,s1]=o.rg||[0,D.mons.length],mons=D.mons.slice(s0,s1),val=(b,i)=>b.v[s0+i]||[],n=mons.length;
  const {top,step}=rpNice(Math.max(1,...G.flatMap(b=>b.v.map(a=>a?rpSum(a):0))));
  const rows=o.pdf?G.flatMap(b=>[[b.name,mons.map((m,i)=>b.v[s0+i]?rpSum(val(b,i)):'–'),1]].concat(b.c.length>1?RPAGE.map((l,a)=>[l,mons.map((m,i)=>b.v[s0+i]?val(b,i)[a]:'–')]):[])):null;
- const F=rpMonFrame(mons,{W:o.W||rpCW(),top,step,rows,lb:o.lb,lw:o.lw,off:o.off}),bw=Math.max(3,Math.min(G.length>1?32:36,(F.gw-(rows?3:6))/G.length)),bg=bw>=10?2.5:bw*0.2,w=bw-bg,fs=8.5,tw=v=>String(v).length*fs*0.56+2,lab=Math.max(...G.flatMap(b=>b.v.map(a=>a?tw(rpSum(a)):0)))<=bw+1;let g='',gt='',gw=''; // lab: angka total tampil hanya kalau semuanya muat. gw: alas putih di belakang batang supaya garis bantu tidak memotong angka
+ const F=rpMonFrame(mons,{W:o.W||rpCW(),top,step,rows,lb:o.lb,lw:o.lw,off:o.off,tall:o.link&&G.length>1?1.25:1}),bw=Math.max(3,Math.min(G.length>1?32:36,(F.gw-(rows?3:6))/G.length)),bg=bw>=10?2.5:bw*0.2,w=bw-bg,fs=8.5,tw=v=>String(v).length*fs*0.56+2,lab=Math.max(...G.flatMap(b=>b.v.map(a=>a?tw(rpSum(a)):0)))<=bw+1;let g='',gt='',gw=''; // lab: angka total tampil hanya kalau semuanya muat. gw: alas putih di belakang batang supaya garis bantu tidak memotong angka
  mons.forEach((m,i)=>G.forEach((b,j)=>{const a=val(b,i),tot=rpSum(a);if(!tot)return;
   const x=F.pl+F.gw*i+(F.gw-bw*G.length)/2+bw*j+bg/2,vis=a.map((v,q)=>q).filter(q=>a[q]>0),K=rpStackH(vis.map(q=>a[q]),Math.max(1,F.ph*tot/top));let yb=F.y0-1;
   vis.forEach((q,z)=>{const v=a[q],h=K.h[z],yy=yb-h,one=b.c.length<2;yb=yy-K.gap;
@@ -2995,11 +2995,12 @@ function rpFineNote(F){
  const lb=w?(i==null?rpWin().label:'This week so far ('+rpSpan(F.L[i])+')'):rpMonFull(F.L[0][0].slice(0,7))+(F.now==null?'':' so far');
  return `${lb}: ${rpSum(s(0,i))} recorded, ${rpSum(c)} completed${old?` (${old} from earlier months)`:''}, ${rpSum(s(2,i))} not proceeded.${w?' Weeks run Monday to Sunday.':' Weekends and holidays are shaded.'}`;
 }
+// tombol pilihan ditaruh di luar alur (di HP: di bawah legenda) supaya judul dan legenda tidak bergeser saat tombolnya muncul
 function rpMonCard(D,N){
  const u=rpU(),F=u==='m'?null:rpFine(D);
  const ctl=+S.rep.m!==3?'':`<div class="rpu">${F&&u==='d'?`<select data-c="repdm" aria-label="Month">${opts(rpDays(D).map(m=>({v:m,l:rpMonFull(m)})),rpDM(D))}</select>`:''}<div class="seg">${RPU.map(([k,l])=>`<button type="button" class="${u===k?'on':''}" aria-pressed="${u===k}" data-a="repu" data-u="${k}">${l}</button>`).join('')}</div></div>`;
  const leg=F?[[RPLEG.mon[0][0],'Recorded',u==='w'?'Tickets recorded that week.':'Tickets recorded that day.']].concat(RPLEG.mon.slice(1)):RPLEG.mon;
- return `<div class="rpuh"><h2>Completion</h2>${ctl}</div>${rpLeg(leg)}${F?rpFineChart(F):rpMonChart(D,{link:1})}<p class="rn">${esc(F?rpFineNote(F):N.mon)} Dark to light, by month recorded: this month, M-1, M-2, M-3 or earlier.</p>`;
+ return `<div class="rpuh"><h2>Completion</h2>${rpLeg(leg)}${ctl}</div>${F?rpFineChart(F):rpMonChart(D,{link:1})}<p class="rn">${esc(F?rpFineNote(F):N.mon)} Dark to light, by month recorded: this month, M-1, M-2, M-3 or earlier.</p>`;
 }
 /* Monthly rate: batang Same month dan garis On-time rate pada satu skala 0-100%. Saat perbandingan menyala, tahun lalu lebih pucat dan garisnya putus-putus */
 const rpRateSer=D=>[{y:rpYear(D),bar:D.sc,line:D.rc,bc:'#90E0EF',lc:'#03045E',m:m=>m}].concat(D.rp?[{y:String(D.W.yr-1),bar:D.sp,line:D.rp,bc:'#DCE3EA',lc:'#8794A3',dash:'5 4',m:m=>(D.W.yr-1)+m.slice(4)}]:[]);
