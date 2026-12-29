@@ -81,7 +81,7 @@ const GUIDES={
   {el:()=>gAll('.mn .flt'),h:'All filters in one place',p:'Filter by status, business process, type, PIC, or completion date, then select Apply. Active filters are listed below the search box and stay on until you remove them.'},
   {el:()=>gAll('#tlist tr').slice(0,6),h:'Read the list',p:'Select a column title to sort. In Status, "Overdue 12d" means 12 working days past the end date.'+(tkUrl('1')?' Select a ticket number to open it in the main app.':'')},
   ...(id?[{set:{mode:'view',sel:id},el:()=>gAll('aside.pnl'),h:'Ticket details',p:'Select the eye icon to open this panel. '+(adm?'The pencil at the top lets you change the ticket, mark it completed, or set it to Not Proceeded.':'Only an Admin can change a ticket.')}]:[]),
-  {el:()=>gAll('#tlist [data-a=chain]').slice(0,1),h:'Related tickets',p:'This icon opens a diagram of the ticket with its parent, child, and related tickets.'},
+  {el:()=>gAll('#tlist [data-a=chain]').slice(0,1),h:'Project progress',p:'This icon opens the progress of the whole project: how many tickets are completed, what still needs IKU marking, and every parent, child, and related ticket.'},
   ...(adm?[{el:()=>gAll('.mn [data-a=newtiket],.mn [data-a=goimp]'),h:'Add tickets',p:'Add one ticket by hand, or import many at once from a CSV file.'}]:[])]},
  riwayat:()=>[
   {el:()=>gAll('#rq,.mn [data-c=rf]'),h:'Find a change',p:'Search by ticket number, or choose a field to see only that kind of change, for example End date.'},

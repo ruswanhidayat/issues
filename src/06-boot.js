@@ -161,6 +161,7 @@ function ovLayers(){
  const L=[];
  if(document.querySelector('#app aside.pnl:not(.idle)'))L.push(S.page==='tiket'?ACT.closepanel:S.page==='master'?ACT.edclose:ACT.pencancel);
  if(document.querySelector('.fsheet'))L.push(fsClose);
+ if(document.querySelector('.chm'))L.push(chClose);if(document.querySelector('.pj-ed'))L.push(pjEdClose);
  if(DD||SGV)L.push(()=>{const i=SGV&&SGV.inp;ddClose();if(i)i.blur()});
  return L}
 let OVP=0; // menunggu history.go milik sendiri selesai

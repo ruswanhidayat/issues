@@ -35,7 +35,7 @@ Penjelasan rinci tiap menu ada di [Panduan fitur](docs/panduan-fitur.md).
 |---|---|
 | **Dashboard** | Ringkasan pekerjaan yang belum selesai dibanding minggu lalu, capaian unit, beban kerja, dan Need Attention |
 | **Workload** | Beban per personil per hari dan rekomendasi PIC untuk pekerjaan baru |
-| **Issues** | Daftar tiket dengan filter, detail tiket, dan diagram rantai tiket |
+| **Issues** | Daftar tiket dengan filter, detail tiket, dan progress proyek (jumlah selesai, penandaan IKU, dan bagan tiket) |
 | **History** | Riwayat perubahan tiket, status External, dan kapasitas |
 | **Report** | Realisasi pekerjaan dalam angka dan grafik, bisa diunduh sebagai PDF |
 | **Import** (Admin, desktop saja) | Impor CSV dengan pratinjau per baris dan ekspor CSV |

@@ -10,7 +10,7 @@ Cara kerja tiap menu dan aturan hitungnya. Informasi umum ada di [README](../REA
 - [Nama dan alias petugas](#nama-dan-alias-petugas)
 - [Dashboard](#dashboard)
 - [Workload dan rekomendasi](#workload-dan-rekomendasi)
-- [Issues dan rantai tiket](#issues-dan-rantai-tiket)
+- [Issues dan progress proyek](#issues-dan-progress-proyek)
 - [Report](#report)
 - [Performance](#performance)
 - [Import](#import)
@@ -38,7 +38,7 @@ Semua menu bisa dibuka di HP kecuali Import. Bedanya dengan desktop:
 - Tombol atau gestur kembali di HP menutup yang sedang terbuka lebih dulu (daftar pilihan, panel, menu, atau filter), baru pindah halaman.
 - Urutan tiket di Issues diatur lewat **Sort by** dan **Order** di panel filter. Di desktop, klik judul kolom tabel.
 - Akun, **Sign out**, Data as of, versi aplikasi, dan **Take the tour** ada di bagian bawah menu.
-- Rantai tiket, panduan per halaman, dan pengubahan rumus Work Package hanya ada di desktop.
+- Panduan per halaman dan pengubahan rumus Work Package hanya ada di desktop.
 
 ## Status tiket
 
@@ -66,7 +66,7 @@ Tiket induk, anak, atau tiket lain milik unit lain boleh ikut diimpor supaya ran
 
 Kedua sumbu ini berdiri sendiri. Tiket dengan PIC milik unitmu tetap masuk capaian personil walaupun BP-nya eksternal, dan tiket dengan BP milikmu tetap masuk capaian BP walaupun PIC-nya eksternal. Tiket keluar dari angka keseluruhan hanya kalau PIC dan BP-nya sama-sama eksternal.
 
-Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (Issues, Assignment, diagram rantai), dan Issues punya filter **Hide external** untuk menyembunyikannya. Specialist dan Lead Specialist yang tiketnya berinduk tiket milik personil eksternal dinilai dari tiket miliknya sendiri, bukan dari induk. Impor tidak menandai apa pun otomatis: personil dan BP baru dibuat seperti biasa dan namanya dicatat di log impor, lalu kamu yang menandai External.
+Tiket yang PIC atau BP-nya eksternal diberi badge kecil **ex** di nomor tiket (Issues, Assignment, popup progress), dan Issues punya filter **Hide external** untuk menyembunyikannya. Specialist dan Lead Specialist yang tiketnya berinduk tiket milik personil eksternal dinilai dari tiket miliknya sendiri, bukan dari induk. Impor tidak menandai apa pun otomatis: personil dan BP baru dibuat seperti biasa dan namanya dicatat di log impor, lalu kamu yang menandai External.
 
 ### Status eksternal per periode
 
@@ -103,7 +103,7 @@ Tabel **Load per person per day** berupa kotak per personil per hari: angkanya j
 
 Pilih durasi pekerjaan (hari kerja) untuk melihat rekomendasi PIC (**Best picks**). Tiap PIC diambil satu jendela dengan rata-rata beban terendah (kalau sama, yang paling awal). Urutan daftar: level (Lead Specialist, Specialist, Staff), lalu tanggal mulai, lalu beban. PIC yang jendelanya mulai lebih dari satu durasi setelah yang paling awal ditaruh di bawah. Hari libur tidak dihitung, dan personil Eksternal tidak ikut. Arahkan kursor ke baris rekomendasi untuk melihat beban di seluruh rentang. **Days to avoid** berisi hari dengan PIC yang sudah penuh. Tiap PIC punya warna avatar tetap, dan namanya muncul saat kursor diarahkan atau di-tap.
 
-## Issues dan rantai tiket
+## Issues dan progress proyek
 
 Daftar tiket dengan pencarian dan satu tombol **Filter**. Di desktop tombolnya membuka kartu yang melayang di atas tabel, di HP membuka lembar dari bawah. Isinya status, BP, tipe, PIC, tanggal selesai (**Completed from** dan **Completed to**), **Needs IKU year** (tiket yang tipenya masuk IKU tetapi tahunnya belum ditentukan), dan **Hide external** (menyembunyikan tiket dengan PIC atau BP bertanda ex). Filter berlaku setelah **Apply**, lalu kartunya menutup. Untuk satu hari cukup isi Completed from, dan salah satu tanggal boleh dikosongkan.
 
@@ -111,12 +111,22 @@ Filter yang aktif tampil sebagai chip kecil di bawah pencarian. Hapus satu per s
 
 **Nomor tiket sebagai tautan:** di halaman selain Issues (Detail BP, History, Performance, Assignment), nomor tiket membuka tiket itu di Issues beserta panel detailnya. Filter Issues yang sedang aktif dilepas supaya tiketnya pasti terlihat, dan tombol kembali di browser membawa ke halaman asal. Tautan ke aplikasi utama hanya ada di Issues, yaitu nomor tiket di tabel dan di judul panel detail. Polanya diisi di Settings > Tickets > **Ticket links**.
 
-### Rantai tiket (desktop saja)
+### Progress proyek
 
-Di tabel Issues, tiket yang punya induk, anak, atau tiket terkait memiliki ikon diagram di samping ikon mata. Klik untuk membuka modal berisi
-seluruh rantai dari tiket paling atas (induk ke anak dengan garis, tiket terkait dengan garis putus-putus), lengkap dengan tanggal mulai dan end serta warna status.
-Klik kartu untuk membuka tiketnya di tab baru (alamat `#tiket/NOMOR`, bisa juga di-bookmark). Tutup dengan tombol ×, klik di luar modal, atau Esc.
-Diagram menampilkan paling banyak 40 kartu. Kalau rantainya lebih besar, jumlah tiket yang tidak tampil ditulis di bawah diagram.
+Di tabel Issues, tiket yang punya induk, anak, atau tiket terkait memiliki ikon diagram di samping ikon mata. Di HP, buka detail tiketnya lalu pilih **View progress**. Popup-nya menampilkan seluruh proyek dari tiket paling atas, walaupun yang dipilih tiket anaknya.
+
+- **Overall progress:** persentase tiket di bawah tiket teratas yang sudah punya tanggal selesai. Tiket Not Proceeded tidak dihitung, dan jumlahnya ditulis di bagian bawah.
+- **IKU marking:** penandaan yang sama dengan menu Assignment. Admin mengisinya langsung dengan memilih salah satu tahap, User hanya melihat. Untuk AD dan RFC Request ada pilihan **Unit** atau **Organization**, lalu Planning, Handover, Testing, dan Survey (Organization) atau Deploy (Unit) milik Work Package-nya. Hotfix dan tipe lain yang dinilai per tiket tidak punya tahap, jadi yang tampil tahun IKU dan skornya.
+- **Structure:** bagan bergaris dari induk ke anak. Pilih satu baris untuk membuka tiket anaknya, atau **Expand all**. Satu kotak kecil mewakili satu tiket anak: berisi centang kalau selesai, tanda seru kalau Overdue, kosong kalau belum selesai. Filter **Not completed** dan **Overdue** hanya menyisakan tiket yang cocok beserta induknya. Nomor tiket membuka tiketnya di tab baru (alamat `#tiket/NOMOR`, bisa juga di-bookmark).
+- **Related tickets:** tiket terkait di luar struktur itu.
+
+Yang perlu ditandai berwarna oranye:
+
+- **Planning:** User Requirement sudah selesai tetapi tanggal Planning-nya masih kosong.
+- **Handover, Testing, lalu Survey atau Deploy:** satu per satu sesuai urutan, setelah semua tiket di bawah Work Package selesai.
+- Work Package dengan tahun IKU Not measured tidak ditandai oranye.
+
+Tutup dengan tombol ×, klik di luar popup, atau Esc.
 
 ## Report
 
