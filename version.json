@@ -1,6 +1,7 @@
 {
-  "version": "rel.20261228.2",
+  "version": "rel.20261229",
   "notes": [
+    "Settings IKU: the switch Quarter follows the parent target is no longer locked on forks. Every app, including forks, chooses it per IKU year and keeps its own choice when saving or restoring a backup. The default stays off (each ticket's own End date).",
     "Issues: all filters are now in one Filter button, which opens a card over the list, so the list has more room. The filters take effect when you select Apply.",
     "Issues: active filters are listed below the search box, where you can remove them one by one or all at once. This includes filters set by links from Report, Dashboard, and Workload.",
     "Links from Dashboard now clear a filter left over from Report, so the list matches the number you selected.",
@@ -9,10 +10,15 @@
     "Report: the top line in Completion and Backlog now follows the highest value, so the bars fill the chart. A highest value of 194 gives a top line of 200, and 230 gives 300. The PDF uses the same scale.",
     "Ticket numbers outside Issues now open the ticket in Issues instead of going straight to the main app. The browser's back button returns to the page you came from.",
     "Links to the main app are now only in Issues: on the ticket numbers in the list and at the top of the ticket details panel.",
-    "Documentation: the README and guides now cover how the app works on phones and the step by step guide on each page. The app itself has not changed.",
-    "Every page now has its own step by step guide on desktop, in the same style as Settings: Dashboard, BP details, Workload, Issues, History, Report, Import, Assignment, and Performance."
+    "Documentation: the README and guides now cover how the app works on phones and the step by step guide on each page. The app itself has not changed."
   ],
   "releases": [
+    {
+      "version": "rel.20261229",
+      "notes": [
+        "Settings IKU: the switch Quarter follows the parent target is no longer locked on forks. Every app, including forks, chooses it per IKU year and keeps its own choice when saving or restoring a backup. The default stays off (each ticket's own End date)."
+      ]
+    },
     {
       "version": "rel.20261228.2",
       "notes": [
